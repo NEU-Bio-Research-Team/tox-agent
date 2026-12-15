@@ -308,7 +308,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - run: pip install -e './backend/predictor[dev]' -c backend/predictor/research/constraints/py310.txt
+      # `benchmark` brings scikit-learn, which run_benchmark.py imports for its
+      # metrics; with `dev` alone the benchmark step below dies on ImportError.
+      - run: pip install -e './backend/predictor[dev,benchmark]' -c backend/predictor/research/constraints/py310.txt
       # Model weights live outside Git. Without this the golden suite skipped
       # itself and the job went green having verified nothing (I26).
       - name: Provision model artifacts
