@@ -1,5 +1,17 @@
-# Tested scientific runtime from unified-baseline-v1.json.
+# Scientific runtime the scientific-regression job installs under.
+#
+# torch is the version the served image installs (deploy/Dockerfile) and that
+# pyproject.toml declares: the job should test what ships. pip cannot satisfy
+# two torch pins, which is how this job failed to install from 2026-09-29
+# (d8622b3 moved pyproject to 2.6.0 while this file still said 2.11.0).
+# test_predictor_runtime_pins.py keeps the three in step.
+#
+# Why 2.6.0 is safe for the artifacts: the golden baseline was captured under
+# torch 2.11.0+cu130 (manifests/unified-baseline-v1.json), and the golden suite
+# (tolerance 1e-6, TOXPRED_REQUIRE_GOLDEN=1) passes under both that runtime and
+# torch 2.6.0 with the pins below (Python 3.10, CPU, 4 threads, 2026-12-15).
+# If the image's torch changes, change it here too and re-run the golden suite.
 numpy==2.2.6
-torch==2.11.0
+torch==2.6.0
 transformers==4.56.2
 rdkit==2025.9.6
