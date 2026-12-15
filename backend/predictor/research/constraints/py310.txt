@@ -1,4 +1,5 @@
-# Scientific runtime the scientific-regression job installs under.
+# Scientific runtime the scientific-regression job and the predictor unit lane
+# (fast-pr) install under.
 #
 # torch is the version the served image installs (deploy/Dockerfile) and that
 # pyproject.toml declares: the job should test what ships. pip cannot satisfy
