@@ -124,6 +124,14 @@ _LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)]+)\)")
 _CODE = re.compile(r"^(```|~~~).*?^\1[^\n]*$|`[^`\n]+`", re.DOTALL | re.MULTILINE)
 
 
+#: Markdown the React app renders in-page. A link there that starts with "/" is
+#: a route of that app (`/docs/reading-results`, `/settings`), not a path in the
+#: repository, so it is not a file the customer could be missing. The exemption
+#: is this directory only: a root-absolute link in any other shipped document is
+#: still checked, and still reported.
+APP_ROUTE_DOCS = "frontend/src/features/docs/content/"
+
+
 def dangling_references(included: list[str]) -> list[tuple[str, str]]:
     """Links from a shipped document to a path that is not shipped.
 
@@ -142,6 +150,8 @@ def dangling_references(included: list[str]) -> list[tuple[str, str]]:
         for target in _LINK.findall(text):
             target = target.split("#", 1)[0].strip()
             if not target or "://" in target or target.startswith(("mailto:", "#")):
+                continue
+            if target.startswith("/") and path.startswith(APP_ROUTE_DOCS):
                 continue
             resolved = (base / target).as_posix()
             resolved = Path(resolved).resolve().relative_to(ROOT).as_posix() if (

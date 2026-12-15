@@ -80,6 +80,25 @@ def test_no_shipped_document_links_to_a_withheld_one(classified):
     assert handoff.dangling_references(classified[0]) == []
 
 
+def test_an_in_app_route_is_not_read_as_a_repository_path(tmp_path, monkeypatch):
+    """`/docs/reading-results` in the app's own docs content is a route of the
+    React app. It was read as a file link, which failed supply-chain and
+    pinned-artifacts on every push after the docs moved into the frontend.
+    The exemption is that one directory: the same link elsewhere still counts."""
+    monkeypatch.setattr(handoff, "ROOT", tmp_path)
+    in_app = f"{handoff.APP_ROUTE_DOCS}intro.md"
+    elsewhere = "docs/guide.md"
+    for rel in (in_app, elsewhere):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text("[results](/docs/reading-results) [gone](missing.md)\n")
+
+    assert handoff.dangling_references([in_app, elsewhere]) == [
+        (in_app, "missing.md"),
+        (elsewhere, "/docs/reading-results"),
+        (elsewhere, "missing.md"),
+    ]
+
+
 def test_code_is_not_read_as_a_link():
     """SMILES in a prompt file look like Markdown links; code renders literally,
     so it must not count, while a real link beside it still does."""
