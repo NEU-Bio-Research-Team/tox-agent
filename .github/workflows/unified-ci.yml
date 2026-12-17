@@ -5,6 +5,13 @@ name: Unified quality gates
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      live_matrix:
+        description: >-
+          Also run the credentialed live OpenCode matrix (job live-runtime-matrix).
+          It fails, with status not_evaluated, if its credential or runtime is missing.
+        type: boolean
+        default: false
   # Called by .github/workflows/deploy.yml, so nothing is deployed until the
   # gates a pull request has to pass have passed on that same commit (I30).
   workflow_call:
@@ -117,7 +124,7 @@ jobs:
       # A CI checkout holds only tracked roots; a stray source tree here means
       # something generated or vendored code into the workspace.
       - run: python devops/checks/check_workspace.py --strict
-      - run: pip install pytest
+      - run: pip install pytest pyyaml
       # bin/toxagent against recorded docker/ss argv. Two subcommands were
       # dropping an argument (I28/I29) in ways no unit of the script shows.
       # The release manifest records what an installed environment resolved;
@@ -344,7 +351,11 @@ jobs:
           name: benchmark-results
           path: benchmark-results.json
 
+  # Deterministic runtime tests only. A green run of this job says nothing about a
+  # live runtime: the credentialed matrix is `live-runtime-matrix` below, a separate
+  # job that is not on the schedule (H1, docs/internal/recovery/decisions.md).
   runtime-contracts:
+    name: runtime-contracts (deterministic tests only)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
@@ -354,35 +365,48 @@ jobs:
           python-version: '3.10'
       - run: pip install -e './backend/control[dev]'
       - run: cd backend/control && python -m pytest -q tests/e2e/test_scripted_runtime.py tests/unit/test_runtime_recovery.py tests/unit/test_opencode_surface_assertion.py
-      # P0-05: a missing credential is not a green nightly. The step always
-      # runs; without the credential it writes a `not_evaluated` status file
-      # and fails the scheduled job, so "the live suite passed" can never be
-      # read off a run that did not happen. A manual dispatch without the
-      # secret records the same status but does not fail.
-      - name: Credentialed OpenCode matrix
+      - name: Say what this run did not evaluate
+        run: |
+          echo "Deterministic runtime tests passed. The credentialed live OpenCode matrix was NOT evaluated by this job; it is the manually dispatched live-runtime-matrix job." >> "$GITHUB_STEP_SUMMARY"
+
+  # The credentialed matrix against a real runtime. Manual only: a hosted runner has
+  # neither the credential nor a reachable runtime, and the weekly schedule used to
+  # carry this step and fail on every run. It still must not pass by not running: with
+  # the credential or runtime missing it records `not_evaluated` and FAILS, on any
+  # event. A green result here means the matrix ran and passed.
+  live-runtime-matrix:
+    name: live-runtime-matrix (manual, credentialed)
+    if: github.event_name == 'workflow_dispatch' && inputs.live_matrix
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: pip install -e './backend/control[dev]'
+      - name: Preflight (fails with not_evaluated when credential or runtime is missing)
         env:
           TOXAGENT_LIVE_RUNTIME: ${{ secrets.TOXAGENT_LIVE_RUNTIME }}
           TOXAGENT_LIVE_BASE_URL: ${{ secrets.TOXAGENT_LIVE_BASE_URL }}
           TOXAGENT_LIVE_TOKEN: ${{ secrets.TOXAGENT_LIVE_TOKEN }}
-          EVENT_NAME: ${{ github.event_name }}
+        run: python devops/ops/live_matrix_gate.py preflight --out backend/control/eval-live
+      - name: Credentialed OpenCode matrix
+        env:
+          TOXAGENT_LIVE_BASE_URL: ${{ secrets.TOXAGENT_LIVE_BASE_URL }}
+          TOXAGENT_LIVE_TOKEN: ${{ secrets.TOXAGENT_LIVE_TOKEN }}
         run: |
           cd backend/control
-          mkdir -p eval-nightly
-          if [ "$TOXAGENT_LIVE_RUNTIME" != "1" ]; then
-            printf '{"status": "not_evaluated", "reason": "TOXAGENT_LIVE_RUNTIME credential absent", "event": "%s"}\n' "$EVENT_NAME" > eval-nightly/status.json
-            cat eval-nightly/status.json
-            echo "::error::live TAB-Suite not evaluated: credential absent"
-            if [ "$EVENT_NAME" = "schedule" ]; then exit 1; fi
-            exit 0
-          fi
+          set +e
           python -m evals.runner --runtime opencode --packs suite:nightly --trials 3 \
-            --base-url "${TOXAGENT_LIVE_BASE_URL:-http://127.0.0.1:8000}" \
-            --token "${TOXAGENT_LIVE_TOKEN:-dev-local}" --out eval-nightly
+            --base-url "$TOXAGENT_LIVE_BASE_URL" --token "$TOXAGENT_LIVE_TOKEN" --out eval-live
+          code=$?
+          python ../../devops/ops/live_matrix_gate.py finalize --out eval-live --exit-code "$code"
+          exit "$code"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: eval-nightly
-          path: backend/control/eval-nightly
+          name: eval-live
+          path: backend/control/eval-live
 
   # What is in a release, and whether anything in it is known-vulnerable.
   # Neither question was asked anywhere before: the tag named a commit and
