@@ -16,5 +16,6 @@
 - Unsupported: clinical safety decisions, incidence estimates, dose-specific
   risk, aggregate toxicity scores and ClinTox substitution.
 
-The benchmark report and immutable split are under `benchmarks/results/` and
-`benchmarks/manifests/eval-split-v1.json`.
+The benchmark report and immutable split are under
+`backend/predictor/evals/benchmark/results/` and
+`backend/predictor/evals/benchmark/manifests/eval-split-v1.json`.
