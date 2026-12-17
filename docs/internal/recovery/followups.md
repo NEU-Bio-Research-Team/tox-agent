@@ -341,3 +341,46 @@ the import). The GPU variant (`TORCH_VARIANT=gpu`, and the cu130 wheels the base
 CPU. Whether 2.13.0 needs a CUDA runtime newer than the deployment has is unchecked. `transformers` and `weasyprint` are
 separate parity questions. Python 3.12 as the CI and image target is **not** moved here (see the control-plane evidence
 and the next section when it exists); only the predictor's evidence under 3.12 is in this PR.
+
+## H8: Python 3.12 is the CI and image target (PR "Phase 16")
+
+The decision: build an isolated 3.12 environment, test the control and predictor suites and dependencies, repeat the golden
+and benchmark checks against the 3.10 baseline, move CI and images only after parity and integration checks, keep 3.10 only as
+a controlled temporary reproduction baseline, and leave the incomplete 3.13 environment alone (it was not touched).
+
+**Evidence, all on Python 3.12.3 in throwaway environments built from the repository's own locks** (the 3.10-compiled locks;
+the new 3.12-compiled ones differ only by dropping the 3.10 backports `async-timeout`, `exceptiongroup` and `tomli`, and a
+dry-run install of both locks resolves wheels on 3.12):
+
+| Check | Result on 3.12.3 | On 3.10 |
+|---|---|---|
+| control unit + e2e (`tests/unit`, `tests/e2e`) | 2955 passed, 2 skipped | 2915 passed, 2 skipped, before the H6/H7 tests existed |
+| control integration + e2e against PostgreSQL 16, `alembic upgrade head` from empty, `TOXAGENT_REQUIRE_POSTGRES=1` (CI's job) | 505 passed, 1 skipped (a test that needs a live OpenCode runtime) | not rerun |
+| control integration on SQLite | 321 passed, 5 skipped (the PostgreSQL-marked ones) | not rerun |
+| devops tests | 130 passed | 130 passed |
+| predictor unit + contract | 301 passed | 301 passed |
+| golden at 1e-6, required | 7/7 | 7/7 |
+| full frozen-split benchmark, `--require-reproduction` | PASS; all 405 metric values identical to the 3.10 run (torch 2.6.0) | PASS |
+
+(The predictor rows are the Phase 15 matrix: torch 2.6.0, 2.11.0 and 2.13.0 on both Pythons.)
+
+**What changes.**
+
+* `unified-ci.yml` and `deploy.yml`: every job moves to 3.12 **except `ocr`**, which stays on 3.10: MolScribe pins
+  `torch==1.13.1`, which has no cp312 wheel, so the OCR image cannot move. A new job `py310-baseline` (its own name, so the
+  required `fast-pr` checks keep theirs) runs the unit and contract lanes of both services under 3.10, the Python every recorded
+  result was made under, until the baseline is dropped; 3.10 left security support on 2026-10-01.
+* The control and predictor images use `python:3.12-slim` pinned by digest
+  (`sha256:5b5fe805…`, looked up 2026-12-17; the same for both). OCR keeps its own 3.10 digest.
+* `Makefile`: control and predictor locks resolve for 3.12, OCR for 3.10. The two locks lose three/one backport lines and
+  nothing else.
+* `backend/predictor/research/environment.yml` (the local conda environment) says Python 3.12.
+* Left alone on purpose: `requires-python >= 3.10` in each package (3.10 stays a supported floor while the baseline job
+  exists), ruff's `target-version = "py310"` and mypy's `python_version` for the same reason, the 3.13 environment, and the
+  file name `constraints/py310.txt` (it now pins the scientific runtime for both Pythons).
+
+**Not done.** Neither image was built or run on this laptop; CI's `containers` job builds both from the new locks and
+base digest and checks the import. The scientific-regression job runs on 3.12 now but is still red for want of model artifacts
+(H2). Nothing deployed. Whether the production host can run a 3.12 image needs no host change (the base image carries its own
+Python), but no deployment was attempted. Warnings: the 3.12 run shows 255 warnings and the 3.10 run 253; the two extra
+were not analysed.

@@ -1,16 +1,18 @@
 # Local development environment.
 #
-# Mirrors the container: Python 3.10 and torch 2.6, so a golden-parity number
-# measured here means the same thing as one measured in production. The previous
-# file pinned Python 3.11 against a 3.10 image, which is how a local baseline
-# could disagree with the deployed model for no visible reason.
+# Mirrors the container: Python 3.12 (H8) and the torch in ../pyproject.toml, so a
+# golden-parity number measured here means the same thing as one measured in production.
+# An earlier file pinned Python 3.11 against a 3.10 image, which is how a local baseline
+# could disagree with the deployed model for no visible reason. The 3.10 environment that
+# the recorded results were made under is a temporary reproduction baseline: build it from
+# this file with `python=3.10` and the constraints in constraints/py310.txt.
 #
 # The service's own runtime set is pinned in ../requirements.lock.
 name: toxpred
 channels:
   - conda-forge
 dependencies:
-  - python=3.10
+  - python=3.12
   - rdkit
   - numpy<2.0
   - pip
