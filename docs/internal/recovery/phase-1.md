@@ -72,9 +72,20 @@ a scheduler bug.
 | original test under the injected window | fails at the same assertion |
 | `ruff check backend devops` | clean |
 
-## Reviewer
+## Review of this phase
 
-The plan was critiqued by Codex, resolved model `gpt-6.2-sol` at reasoning effort
-`low` (the provider and model in `~/.codex/config.toml`; the machine notes still
-describe `gpt-5.6-terra` high, which is no longer what runs). Each finding was
-checked before use. Phase 1's own code has not had a second reviewer.
+An independent review of the Phase 1 diff by Codex, resolved model **gpt-6.2-sol**
+at reasoning effort **high** (verified from the session record; the earlier plan
+critique ran at `low`). Five findings, each checked before use:
+
+| # | Finding | Verified | Outcome |
+|---|---|---|---|
+| 1 | The gate passes a Tox21 macro computed over 11 of 12 assays (delta 0.0007 < 0.005) | yes, `n_tasks_scored` is recorded but was not compared | fixed: counts recorded, mismatch fails |
+| 2 | Reference metrics read from the checkout's `.data/models`, weights from `MODELS_ROOT` | yes, `bootstrap.py:71` vs `run_benchmark.py` | fixed: both from `MODELS_ROOT` |
+| 3 | The docs link test missed `/docs/missing?from=intro` and the `<...>` link form | yes, mutation reproduced it | fixed |
+| 4 | The new worker test returns before the second run's task is done, racing database disposal | plausible, closed the window | fixed in both worker tests |
+| 5 | The job installs no storage SDK, so a `gs://` or `s3://` URI is swallowed by the downloader | yes, already recorded as part of H2 | not fixed here: which storage backend is the owner's decision |
+
+After the fixes: gate tests 7 passed; worker tests 8 passed in three consecutive
+runs; docs test 9 passed; end to end with `MODELS_ROOT` outside the repository,
+exit 0, reproduction PASS, 12 of 12 assays.
