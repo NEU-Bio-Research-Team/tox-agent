@@ -38,10 +38,13 @@ describe('docs articles', () => {
     // release handoff check cannot validate them (it would read them as repository
     // paths), so the router itself is asked. `/docs/<slug>` always matches
     // `/docs/:slug`; whether that slug exists is the test above.
-    const link = /\]\((\/[^)#?\s]*)/g;
+    const link = /\]\(<?(\/[^)>#?\s]*)/g;
     for (const article of ARTICLES) {
       for (const match of `${article.lede}\n${article.body}`.matchAll(link)) {
-        expect(matchRoutes(router.routes, match[1]), `${article.slug} links to ${match[1]}`).not.toBeNull();
+        const path = match[1];
+        expect(matchRoutes(router.routes, path), `${article.slug} links to ${path}`).not.toBeNull();
+        const doc = /^\/docs\/([^/]+)$/.exec(path);
+        if (doc) expect(findArticle(doc[1]), `${article.slug} links to /docs/${doc[1]}`).toBeDefined();
       }
     }
   });
