@@ -1,6 +1,6 @@
 # Kiến trúc agent ToxAgent và cơ sở nghiên cứu
 
-Tài liệu dành cho kỹ sư và người đánh giá thiết kế. Nội dung tổng hợp từ [bản tập hợp kiến trúc và nguồn](../../ToxAgent_Agent_Architecture_Sources_Compiled_2026-11-07.md), đặc biệt phần 2, 5–8 và các ADR. Trạng thái và số liệu dưới đây là **snapshot ngày 30/10/2026**, không phải kết quả kiểm chứng lại deployment hiện tại. Các đường dẫn và flag cần được đối chiếu với cấu hình triển khai trước khi vận hành.
+Tài liệu dành cho kỹ sư và người đánh giá thiết kế. Nội dung tổng hợp từ [bản tập hợp kiến trúc và nguồn](../internal/archive/ToxAgent_Agent_Architecture_Sources_Compiled_2026-11-07.md), đặc biệt phần 2, 5–8 và các ADR. Trạng thái và số liệu dưới đây là **snapshot ngày 30/10/2026**, không phải kết quả kiểm chứng lại deployment hiện tại. Các đường dẫn và flag cần được đối chiếu với cấu hình triển khai trước khi vận hành.
 
 ## 1. Mục tiêu và phạm vi
 
@@ -144,7 +144,7 @@ Fallback có thể là **containment thành công** đồng thời là **agent c
 
 ## 9. Kết quả và việc còn mở tại snapshot
 
-Báo cáo ngày 22/10/2026 chạy bốn arms trên **12 case kỹ thuật tổng hợp**, mỗi case một trial. Cả 48 lượt hoàn thành không có lỗi hạ tầng; task success theo hai grader là A2 3, B2 1–3, C2 7–9 và D2 6 trên 12. Trong tập này C2 đạt bằng hoặc hơn D2 với khoảng 60% token, nên chưa có bằng chứng lợi thế cho domain design. Các lượt E ngày 29–30/10 là kiểm tra hệ thống, **không phải nghiên cứu đã chấm điểm**. Các case dùng hợp chất và số liệu giả, grader là model và một grader không blind; không suy ra hiệu quả toxicology thực tế. Nguồn: phần 5 của [bản tổng hợp](../../ToxAgent_Agent_Architecture_Sources_Compiled_2026-11-07.md).
+Báo cáo ngày 22/10/2026 chạy bốn arms trên **12 case kỹ thuật tổng hợp**, mỗi case một trial. Cả 48 lượt hoàn thành không có lỗi hạ tầng; task success theo hai grader là A2 3, B2 1–3, C2 7–9 và D2 6 trên 12. Trong tập này C2 đạt bằng hoặc hơn D2 với khoảng 60% token, nên chưa có bằng chứng lợi thế cho domain design. Các lượt E ngày 29–30/10 là kiểm tra hệ thống, **không phải nghiên cứu đã chấm điểm**. Các case dùng hợp chất và số liệu giả, grader là model và một grader không blind; không suy ra hiệu quả toxicology thực tế. Nguồn: phần 5 của [bản tổng hợp](../internal/archive/ToxAgent_Agent_Architecture_Sources_Compiled_2026-11-07.md).
 
 Ưu tiên tiếp theo là hiệu chỉnh semantic reviewer và kiểm số suy ra bằng code; xây bộ gold có SME xác minh; có generic control được cân bằng tool và tuning; tạo case sets cho H1/H2 và action selection cho H3; đo routing; kiểm vì sao model chưa chọn procedures trong live runs; và tăng số cụm case độc lập để đánh giá bất định thống kê. Không xem một cơ chế đã hiện diện là bằng chứng rằng nó cải thiện outcome.
 

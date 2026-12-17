@@ -1,7 +1,7 @@
 # Protocol v2: all four arms on the full technical set, live on openai/gpt-6-luna
 
 **Date:** 2026-10-22 · **Branch:** `feat/agent-benchmark-master-plan` · **Plan:**
-`ToxAgent_Agent_Implementation_and_Benchmark_Master_Plan_2026-10-21.md` §13–§14, §17.4 step 4
+`docs/internal/archive/ToxAgent_Agent_Implementation_and_Benchmark_Master_Plan_2026-10-21.md` §13–§14, §17.4 step 4
 
 > **This is engineering conformance on synthetic fixtures, not scientific performance.**
 > Every case in `cases_protocol_v2_technical/` uses invented compounds, numbers and sources,

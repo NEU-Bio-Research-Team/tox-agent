@@ -11,10 +11,12 @@ its own and the harness wiring that calls it is a separate, smaller change.
 Two things are decided here, and the second is why the first is safe:
 
 **Release.** A ``not_supported`` verdict blocks: the claim says something its
-sources do not. A ``partially_supported`` verdict blocks too, because the fix
-is to narrow the claim to the scope its sources carry, and a claim that
-overstates its scope is the specific error this project calls out.
-``cannot_judge`` does not block -- the reviewer has no read tool and was given
+sources do not. A ``partially_supported`` verdict is recorded and does **not**
+block (1ea0dbf, for latency: see ``BLOCKING_VERDICTS``); the repair it used to
+buy was narrowing a claim to the scope its sources carry, and a claim that
+overstates its scope is the specific error this project calls out, so whether
+that trade is right is a policy question, not a settled one. ``cannot_judge``
+does not block -- the reviewer has no read tool and was given
 a bundle, so it usually means the bundle was not enough, which is a fact about
 the review and not about the claim.
 

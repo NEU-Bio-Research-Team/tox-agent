@@ -52,7 +52,7 @@ dates and deletes no flag**.
 
 1. `docs/internal/recovery/flags.md`: per flag, the code default, the `user-ai.yaml` and `benchmark.yaml` defaults, the tests that exercise ON and OFF, and what removing it would take.
 2. A read-only report of overdue and soon-to-expire flags (exit 0), so the number cannot go stale in a document.
-3. Where a flag has no OFF-path test, add one that pins the current behaviour (tests only).
+3. Where a flag has no OFF-path test, add one that pins the current behaviour (tests only). Phase 2 found that the ON path of `external_worker_mode` cannot be started from the checked-in `external-workers.yaml` (it does not load, since 2026-09-08); record that against the flag and #75.
 
 Exit: every expired flag has a recorded, evidence-backed disposition proposal; the choice between remove, promote and exception is the owner's.
 
@@ -67,7 +67,7 @@ Exit: every closed item has an evidence comment.
 ## Phase 5: operations and supply-chain
 
 1. Triage the Dependabot alerts GitHub reports on push (read-only first). No blind bump of packages the model artifacts depend on (torch, transformers, rdkit, numpy).
-2. Restore drill for the Phase 0 cold copy: into fresh isolated storage with no published ports, check schemas and representative reads, then remove it. Output stays out of public artifacts.
+2. Restore drill. `devops/ops/restore_drill.sh` already proves dump-and-restore onto a different empty PostgreSQL; run it, and separately restore the Phase 0 cold copy into fresh isolated storage with no published ports (PostgreSQL 16), check schemas and representative reads, then remove it. Output stays out of public artifacts.
 3. A read-only public-readiness check that prints the **resolved** reviewer, gate, deadline and bind settings, using approved fields only. It is not wired into `up --public` (that is the owner's decision, H4).
 
 Exit: restore drill recorded; triage table in the report.

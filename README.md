@@ -206,6 +206,29 @@ events, logs, and `.env` receive only the non-secret provider/model IDs.
 Use `opencode models` to choose a provider/model pair available to your own
 account. Provider requests consume that account's quota.
 
+## Users' own AI, and the public stack
+
+Two further stacks run the agent on each *user's* AI connection (an API key; a
+ChatGPT sign-in where the stack enables it, which the public stack does only with
+`TOXAGENT_PUBLIC_CHATGPT_OAUTH=hosted`) instead of one provider on this machine:
+
+```bash
+./bin/toxagent up --user-ai    # the agent on users' own connections
+./bin/toxagent up --public     # the same, as its own Compose project behind an
+                               # API gateway on 127.0.0.1:18080, for a tunnel
+```
+
+`--public` starts the API gateway on the loopback address, for a tunnel to
+publish. It also starts the frontend, which is published on host port 8088 on
+**all** interfaces (`FRONTEND_PORT`) and proxies `/v1/` and `/health/` to the
+control plane, around the gateway. So the API is reachable from your network
+without any tunnel, and from the internet if that port or a tunnel is exposed.
+Read [the how-to](docs/how-to/public-local-backend.md) before starting it, and
+check what a tunnel on this machine already points at. Both stacks turn most
+rollout flags on, and a non-empty value in `.env` overrides that for the flags
+the overlay lists: see [the rollout flags](docs/agent-layer/running.md#rollout-flags).
+How the connections work: [Users' own AI connections](docs/agent-layer/ai-connections.md).
+
 ## Documentation
 
 - [Documentation index](docs/README.md)
