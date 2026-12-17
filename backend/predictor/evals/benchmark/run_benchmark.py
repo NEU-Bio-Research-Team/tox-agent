@@ -159,6 +159,61 @@ def predict_chunked(predictor, smiles: list[str], endpoints: list[str], chunk: i
 #: reference file) is a weaker check, not a passing one.
 REQUIRED_REPRODUCTION_METRICS = ("herg.auc_roc", "herg.pr_auc", "tox21.macro_auc_roc")
 
+#: The digest of the recorded-metrics file, pinned apart from the model manifest: the
+#: manifest verifies the weights, and this file is not among its weight files.
+REFERENCE_PIN = Path(__file__).resolve().parent / "manifests" / "reference-metrics-v1.json"
+
+
+def _number(data: object, dotted: str) -> bool:
+    for key in dotted.split("."):
+        if not isinstance(data, dict) or key not in data:
+            return False
+        data = data[key]
+    return isinstance(data, (int, float)) and not isinstance(data, bool)
+
+
+def inspect_reference(path: Path, pin_path: Path = REFERENCE_PIN) -> dict:
+    """The recorded-metrics file measured against its pin. Never raises.
+
+    ``problems`` is every way the file cannot be trusted as the reference: absent,
+    unreadable, not the pinned bytes, not valid JSON, or without a number a required
+    comparison needs (or the pin itself missing or malformed). ``recorded`` is the
+    ``test`` block, and only when there is no problem: numbers from a file that does not
+    match its pin are never used to pass a check.
+    """
+    problems: list[str] = []
+    try:
+        pin = json.loads(pin_path.read_text())
+        pinned = str(pin["sha256"]).lower()
+        required = list(pin["required_numbers"])
+        if len(pinned) != 64 or any(ch not in "0123456789abcdef" for ch in pinned):
+            raise ValueError("sha256 is not 64 hex characters")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return {"sha256": None, "pinned_sha256": None, "recorded": None,
+                "problems": [f"the pin {pin_path.name} is missing or malformed ({exc})"]}
+    digest = None
+    data = None
+    try:
+        raw = path.read_bytes()
+    except OSError as exc:
+        problems.append(f"cannot read the reference file ({type(exc).__name__})")
+    else:
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != pinned:
+            problems.append(f"sha256 {digest[:12]}... is not the pinned {pinned[:12]}...")
+        if "bytes" in pin and len(raw) != int(pin["bytes"]):
+            problems.append(f"{len(raw)} bytes, not the pinned {pin['bytes']}")
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            problems.append("not valid JSON")
+        else:
+            missing = [key for key in required if not _number(data, key)]
+            if missing:
+                problems.append("no number at " + ", ".join(missing))
+    recorded = data.get("test") if (data is not None and not problems and isinstance(data, dict)) else None
+    return {"sha256": digest, "pinned_sha256": pinned, "recorded": recorded, "problems": problems}
+
 
 def reproduction_failures(reproduction: dict | None) -> list[str]:
     """Why a required reproduction check does not hold; empty when it does.
@@ -170,6 +225,11 @@ def reproduction_failures(reproduction: dict | None) -> list[str]:
     if reproduction is None:
         return ["the reproduction check did not run: no recorded metrics were found"]
     failures = []
+    reference = reproduction.get("reference")
+    if reference is None:
+        failures.append("the reference file was not checked against its pinned digest")
+    else:
+        failures.extend(f"reference metrics: {p}" for p in reference["problems"])
     compared = {c["metric"] for c in reproduction["checks"]}
     missing = [m for m in REQUIRED_REPRODUCTION_METRICS if m not in compared]
     if missing:
@@ -339,7 +399,8 @@ def main() -> int:
         / "pretrained_2head_herg_tox21_metrics.json"
     )
     if recorded_path.exists() and args.limit is None:
-        recorded = json.loads(recorded_path.read_text()).get("test", {})
+        reference = inspect_reference(recorded_path)
+        recorded = reference["recorded"] or {}
         checks = []
         if "herg" in report["endpoints"] and "herg" in recorded:
             for key in ("auc_roc", "pr_auc"):
@@ -362,8 +423,10 @@ def main() -> int:
             "source": str(recorded_path.relative_to(ROOT)) if recorded_path.is_relative_to(ROOT) else str(
                 Path("$MODELS_ROOT") / recorded_path.relative_to(models_root)),
             "tolerance": tolerance,
-            "passed": all(c["within_tolerance"] for c in checks) if checks else None,
+            "passed": (all(c["within_tolerance"] for c in checks)
+                       if checks and not reference["problems"] else False),
             "checks": checks,
+            "reference": {k: reference[k] for k in ("sha256", "pinned_sha256", "problems")},
         }
         if "tox21" in report["endpoints"]:
             # A macro over fewer assays can sit inside the tolerance and still not
@@ -374,6 +437,8 @@ def main() -> int:
             }
         status = "PASS" if report["reproduction_check"]["passed"] else "FAIL"
         print(f"\n  reproduction vs artifact-recorded test metrics: {status}")
+        for problem in reference["problems"]:
+            print(f"    reference metrics file: {problem}")
         for c in checks:
             print(f"    {c['metric']:22s} recorded={c['recorded']:.4f} "
                   f"recomputed={c['recomputed']:.4f} delta={c['abs_delta']:.5f}")
