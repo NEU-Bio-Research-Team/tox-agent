@@ -60,7 +60,7 @@ Exit: every expired flag has a recorded, evidence-backed disposition proposal; t
 
 1. For each candidate in the audit (3.1): read the acceptance criteria, verify each against code and tests, write the result to a document, then comment with evidence and close **only** items where every criterion holds. Anything unverifiable stays open with a comment naming what is missing. #58 is the owner's call.
 2. PR #57: verify its head is an ancestor of `main`, then say so.
-3. Milestones: write the mapping first; apply it only after that.
+3. Milestones: not applied; reorganising 37 open issues is the owner's call (see `tracker.md`).
 
 Exit: every closed item has an evidence comment.
 
