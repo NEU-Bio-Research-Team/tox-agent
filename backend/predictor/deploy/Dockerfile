@@ -33,7 +33,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 ARG TORCH_VARIANT=cpu
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --timeout 600 --retries 5 torch==2.6.0+${TORCH_VARIANT} \
+    pip install --timeout 600 --retries 5 torch==2.13.0+${TORCH_VARIANT} \
       --extra-index-url https://download.pytorch.org/whl/${TORCH_VARIANT}
 
 # Every other dependency, pinned: requirements.lock is resolved from

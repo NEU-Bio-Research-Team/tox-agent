@@ -289,3 +289,55 @@ benchmark report was not overwritten (H9); new output went to a scratch director
 **Not done.** The image was **not built or run on this laptop**. The CI `containers` job builds it from the new lock and
 checks `import toxpred`; the parity evidence above is from environments built from the same lock, not from inside the
 image. The split was not re-frozen (that would be a new scientific artifact).
+
+## Torch 2.6.0 -> 2.13.0 and the Python 3.12 evidence (PR "Phase 15")
+
+The decision: upgrade in a separate predictor PR, to a version compatible with the validated Python target and
+addressing the reachable advisories, **without assuming 2.11 fixes all alerts**; verify artifact loading, golden parity
+at 1e-6, the complete benchmark against the frozen split and reference metrics, and the other consumers; keep the
+rollback hashes.
+
+**Which version.** Of the 12 open torch advisories, the ones with a patched version are fixed in: 2.2.0, 2.6.0, 2.7.1, 2.8.0,
+2.9.1, 2.10.0 (the high *untrusted checkpoint* RCE) and **2.13.0** (a low `torch.jit.script` memory-corruption advisory,
+affected through 2.12.1). 2.11.0 would leave that last one open; 2.15.0 (latest) needs Python 3.11 and would break the
+retained 3.10 baseline. 2.13.0 is the lowest release with every patchable advisory fixed and `requires-python >=3.10`.
+Three advisories (one low quantised-module, one low tuple-handler, one medium `pad_packed_sequence`) list only
+"<= 2.6.0" with no patched version; versions above 2.6.0 fall outside the stated range.
+
+**Evidence** (CPU wheels, RDKit 2025.9.6, numpy 2.2.6, transformers 4.56.2, 4 threads; golden at 1e-6 with
+`TOXPRED_REQUIRE_GOLDEN=1`; benchmark = `run_benchmark.py --require-reproduction` on the frozen split):
+
+| Python | torch | golden | predictor unit + contract | benchmark gate | largest difference from the 3.12 / 2.6.0 run |
+|---|---|---|---|---|---|
+| 3.10.20 | 2.6.0 | 7/7 (Phase 0) | | PASS | 0 (all 405 values identical to the 3.12 run) |
+| 3.12.3 | 2.6.0 | 7/7 | 301 | PASS | n/a |
+| 3.12.3 | 2.11.0 | 7/7 | 301 | PASS | 6.96e-7 (`herg.pr_auc`) |
+| 3.12.3 | 2.13.0 | 7/7 | 301 | PASS | 6.96e-7 |
+| 3.10.20 | 2.13.0 | 7/7 | 301 | PASS | 6.96e-7 |
+
+Against the **committed 2026-09-03 report**, captured under torch 2.11.0+cu130: the 2.13.0 run agrees on every one of the
+392 metric values the two share (largest difference 0); the 2.6.0 run differs by up to 6.96e-7. So the move brings the
+served numbers *closer* to the baseline the golden set was captured under, and every difference seen is below 1e-6.
+(Latency values vary run to run and were excluded; 13 keys exist in only one of the older and newer reports, which is
+structure, not a disagreement.) The reference-metrics digest check (Phase 13) passed in each benchmark run.
+The first 3.12 predictor run showed 6 failures in `test_sair_phase1_etl`: the `sair` extra (pyarrow) was not installed,
+which CI does install; with it, 301 pass.
+
+**The lock.** `requirements.lock` had torch 2.6.0's transitive pins (`sympy==1.13.1`). Installing torch first and then
+`pip install -r requirements.lock`, as the Dockerfile does, would have downgraded sympy under torch 2.13.0, so the lock was
+regenerated (the repository's recipe): `sympy` 1.13.1 -> 1.14.0 and `setuptools==84.2.1` added; nothing else changed.
+
+**Consumers.** The OCR service has its own environment on torch 1.13.1 (MolScribe pins `torch<2.0`) and never shares
+one with the predictor, so this does not touch it, and it **cannot move to Python 3.12 either**: torch 1.13.1 has no
+cp312 wheels. The control plane has no torch. `torch.load(..., weights_only=False)` in the hERG provider is unchanged: the
+checkpoint is a pickle, so the control that matters for the "untrusted checkpoint" advisory is the manifest hash check on
+the bundle, not the torch version.
+
+**Rollback.** No artifact changed (weights, manifest, split hashes all as before). Revert this commit and rebuild: the
+previous resolution is the lock at the parent commit; the base image digest is unchanged.
+
+**Not done.** The image was not built or run on this laptop (CI's `containers` job builds it from the new lock and checks
+the import). The GPU variant (`TORCH_VARIANT=gpu`, and the cu130 wheels the baseline used) was not tested: all evidence is
+CPU. Whether 2.13.0 needs a CUDA runtime newer than the deployment has is unchecked. `transformers` and `weasyprint` are
+separate parity questions. Python 3.12 as the CI and image target is **not** moved here (see the control-plane evidence
+and the next section when it exists); only the predictor's evidence under 3.12 is in this PR.
