@@ -442,3 +442,26 @@ The reviewer said it did not verify every historical run or tracker statement; i
   2026-12-31 23:59 UTC; `flag-lifecycle` goes red on 2026-12-24 and 2027-01-01 respectively without a decision.
 * **H8:** the images were not built here (CI builds them); the GPU variant of torch is untested.
 * **Merging:** nothing is merged. #92 and up, in order.
+
+## H4, the gateway's routes are tested against the real nginx (PR "Phase 18")
+
+H4 asks for the gateway's intended routes and identity boundaries to be tested before Funnel is turned back on. This is the
+route half; the identity half is not here (below).
+
+`devops/tests/test_gateway_routes.py` (36 tests): static checks on `devops/compose/gateway/nginx.conf` (exactly the locations
+`^~ /v1/`, `= /health/live`, `= /health/ready`, `= /gateway-healthz` and the catch-all `/`; three `proxy_pass`, all to the
+control plane; the catch-all is a 404 without a proxy; no regex location; the overlay publishes only the gateway, on loopback);
+and the **real nginx image the overlay pins** (`nginx:1.27-alpine@sha256:6564...`) in front of a stub upstream that echoes the
+request target, probed with raw request lines so no client normalises the path first. Result on this machine: the API and
+the two health probes reach the upstream byte-for-byte; `/gateway-healthz` is answered by the gateway; `/`, `/metrics`,
+`/internal/mcp`, `/docs`, `/redoc`, `/openapi.json`, `/health`, `/health/ready/`, `/V1/...`, `/v1x/...`, `/.env` and the rest
+of a list of 18 are 404 and never reach the upstream; and seven traversal forms (`/v1/../metrics`, `/v1/%2e%2e/metrics`,
+`//metrics`, ...) never make the upstream see a forbidden path. One expectation was wrong: `/v1` without the slash is a
+`301` to `/v1/`, not a 404; the test now says so. Adding a `/metrics` proxy location to the config fails 5 tests. The
+`pinned-artifacts` CI job sets `TOXAGENT_REQUIRE_DOCKER_TESTS=1`, so a runner without Docker fails instead of skipping.
+
+**Not done.** The identity boundary: whether the control plane in production mode refuses an unauthenticated or
+static-token request on these paths was not tested here (the overlay's own comment says production refuses the static token
+shim and requires an identity provider; the tests for that live with the control plane and were not re-read or extended). The
+gateway sets no rate limit and no request-size limit beyond `client_max_body_size 10m`; none was asked for. A rollback test is
+still unwritten.
