@@ -16,9 +16,13 @@ state the model is not allowed to own.
 - **Not a safety verdict.** Every answer carries the limitations its sources
   require. A margin is a ratio of two measurements; whether it is acceptable is
   a judgement about the conditions they were measured under.
-- **Not on by default.** Each capability here is behind a rollout flag whose
-  default is off. A deployment with every flag off answers from the artifacts
-  it already holds, as it did before this layer existed.
+- **Off in the code, on in the stacks that serve users.** Each capability here
+  is behind a rollout flag whose default in `flags.py` is off, so a deployment
+  with every flag off answers from the artifacts it already holds, as it did
+  before this layer existed. The user-AI and public stacks
+  (`devops/compose/user-ai.yaml`) turn the flags they list on; the benchmark
+  overlay turns its arms off. The three profiles, and how to read the effective
+  values, are in [running.md](running.md#rollout-flags).
 
 ## The one-paragraph version
 
