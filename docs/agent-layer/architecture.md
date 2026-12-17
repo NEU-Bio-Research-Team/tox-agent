@@ -207,6 +207,11 @@ Three gates, in order, and each one can only subtract:
    the reviewer still blocks is withheld. A run can publish the grounded part
    and withhold the rest (`partial_facts`), which is more useful than
    publishing nothing and honest in a way publishing everything is not.
+   `strict-reviewed-v2` is the same gate with one more blocking verdict:
+   `partially_supported` (a claim its sources state only for a narrower scope)
+   gets the same one repair, and is withheld if still unresolved. It is the policy
+   for public decision support; v1 stays as it was because the study arms run under
+   it, and each policy's blocking set is part of its hashed identity.
 
 If a model spends both attempts and still fails validation, the server writes a
 **deterministic fallback** containing no model text at all — only facts read

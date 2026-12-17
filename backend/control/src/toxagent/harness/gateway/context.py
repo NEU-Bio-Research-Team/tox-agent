@@ -210,12 +210,13 @@ class ContextMixin:
     def _review_reserve_s(self, context: RunContext) -> int:
         """Seconds of the run deadline kept for review and repair, when the
         preset keeps any and the run's answer will be reviewed."""
+        from ...domain.run_result import STRICT_POLICIES
         from ...platform.config import release_policy, run_budget_preset, total_call_accounting
         from .release import release_gate_on
 
         if context.intent is not Intent.DECISION_SUPPORT or not total_call_accounting():
             return 0
-        reviewed = release_gate_on() or release_policy() == "strict-reviewed-v1"
+        reviewed = release_gate_on() or release_policy() in {p.value for p in STRICT_POLICIES}
         return int(run_budget_preset()[1].get("review_reserve_s") or 0) if reviewed else 0
 
     async def _resolve_pending_subject(self, context: RunContext) -> RunContext:
