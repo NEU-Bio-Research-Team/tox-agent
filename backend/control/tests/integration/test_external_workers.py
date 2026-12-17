@@ -181,6 +181,8 @@ async def test_a_workers_slot_is_held_until_the_run_task_has_finished(db):
     finishing.set()
     await _until(lambda: _idle(worker))
     assert await worker.adopt() == 1
+    await _until(lambda: _is(db, reports[1].run_id, RunStatus.COMPLETED))
+    await _until(lambda: _idle(worker))
 
 
 async def test_a_saturated_report_worker_does_not_hold_up_a_question(db):
@@ -208,6 +210,7 @@ async def test_a_saturated_report_worker_does_not_hold_up_a_question(db):
     await _until(lambda: _idle(report_worker))
     assert await report_worker.adopt() == 1
     await _until(lambda: _is(db, reports[1].run_id, RunStatus.COMPLETED))
+    await _until(lambda: _idle(report_worker))
 
 
 async def test_a_job_written_before_queue_classes_is_routed_by_its_intent(db):
