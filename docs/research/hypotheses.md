@@ -114,10 +114,17 @@ at the same or lower cost. On a small corpus this is likely, and that is worth
 reporting rather than hiding: the mechanism's value should scale with how much
 there is to not read.
 
-**Status: the weakest of the three.** The gap vocabulary exists and the
-contract declares the gap for one calculation. Ranking candidate actions by
-what they would discriminate is not implemented, so H3 cannot currently be
-tested as stated.
+**Status: the mechanism exists; nothing has been measured.** Since `9ba266d`
+(2026-11-07, flag `decision_loop_v1`) the investigator calls `plan_next_action`
+before each search, read or answer: it lists candidate actions, each naming the
+requirement it serves, the gap or competing explanation its result could tell
+apart, and a one-sentence reason. The server refuses inadmissible and repeated
+actions, ranks the rest, and keeps a typed gap ledger; a stop carries what is
+missing and which claim it limits. So H3 can now be stated as an experiment. It
+has not been run: the benchmark with its controls (a fixed schedule, random
+selection, and a ReAct arm) is not built, and the prior that ranks reachable
+sources is a development-set prior and labelled as such. Earlier text here said
+action ranking was not implemented; that stopped being true on that date.
 
 ---
 
