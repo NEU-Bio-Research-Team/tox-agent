@@ -384,3 +384,11 @@ base digest and checks the import. The scientific-regression job runs on 3.12 no
 (H2). Nothing deployed. Whether the production host can run a 3.12 image needs no host change (the base image carries its own
 Python), but no deployment was attempted. Warnings: the 3.12 run shows 255 warnings and the 3.10 run 253; the two extra
 were not analysed.
+
+## Tracker: the three milestones are created and applied (2026-12-17)
+
+Applied as the decision's table says, in one tracker action, after checking that the 37 issues open on GitHub were
+exactly the 37 numbers in the table and that no milestone existed: **Product stable** (12 issues), **Research pilot** (13) and
+**Predictor science** (9), each **undated**, with a description saying it is a prioritization map and not a delivery
+commitment or evidence that an issue is done. #75, #76 and #77 have no milestone. No issue was closed, commented on or
+otherwise edited, and #44's dependency on #54 across milestones is unchanged. This is reversible (clear the milestone).
