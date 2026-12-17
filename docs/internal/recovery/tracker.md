@@ -5,6 +5,9 @@ PR as likely closable and said to re-check each one's criteria before closing. T
 is that re-check. A box counts as met only if code does what it says **and** a test
 asserts it; a box that needs a measurement or a human judgement is not met.
 
+The subsequent decisions on #60, #69 and milestone grouping are in
+[decisions.md](decisions.md); the GitHub actions below are the original snapshot.
+
 ## Result
 
 | Item | Outcome | Why |

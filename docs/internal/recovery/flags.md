@@ -6,6 +6,8 @@ importable, for example after `pip install -e backend/control`); everything else
 read from the code and checked, twice, by an independent fact-check whose findings
 were verified before use. **Nothing here changes a flag, a date or a default.** The
 choice between removing, promoting and excepting a flag is the owner's.
+The subsequent lifecycle decision is recorded in [decisions.md](decisions.md);
+the inventory and dates below remain the 2026-12-17 snapshot.
 
 ## 1. Snapshot
 

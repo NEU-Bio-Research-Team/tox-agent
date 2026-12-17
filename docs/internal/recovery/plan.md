@@ -1,11 +1,13 @@
 # ToxAgent recovery: plan for Phases 1 to 6
 
-Status: **derived, not approved.** The owner defined only Phase 0
+Status: **derived, with the scope accepted for this review.** The owner defined only Phase 0
 ([phase-0.md](phase-0.md)) and asked for the remaining phases to be carried out
 one after another. Nothing defines them, so these are derived from the audit
 ([PROJECT_STATUS_2026-12-15.md](../PROJECT_STATUS_2026-12-15.md), section 6 and
-sections 3 to 5) and from what Phase 0 found. If the owner's phases differ,
-this file is the thing to correct. Written 2026-12-17.
+sections 3 to 5) and from what Phase 0 found. Codex accepted this scope on
+2026-12-17 when asked to decide the outstanding questions; this does not claim
+that the phases were approved in advance or that their PRs have been merged.
+The decisions and their implementation status are in [decisions.md](decisions.md).
 
 ## Standing constraints (from Phase 0, unless the owner lifts them)
 
@@ -76,11 +78,21 @@ Exit: restore drill recorded; triage table in the report.
 
 One document that separates (a) historical results with their original runtime and provenance, (b) results Phase 0 reproduced today, with runtime, and (c) results waiting on external data: SME gold (#51, #52, #53, #72), the ClinTox tokenizer, the grading packets `lab-1` and `lab-pe-1`, #36, #50 and #78, #56, #64. No new experiments.
 
-Exit: every scientific claim in `docs/results/` points to a reproducible command or is labelled pending.
+Exit: the status page names the measured results reproduced with a command and
+runtime, identifies the historical reports as historical, and names work waiting
+on data. This is a report-level inventory, not a claim that every individual
+scientific statement in the repository has been checked or labelled. The original
+derived exit required every claim in `docs/results/` to have a reproducible
+command or a pending label; that broader criterion has not been demonstrated.
 
-## What no phase can do (needs the owner)
+## Decisions and actions outside the phases
 
-Merge PR #85; H1 live matrix; H2 where model weights are hosted and the storage client; H3 the `partially_supported` policy; H4 whether the public site runs and whether `up --public` refuses with the reviewer or gate off; H5 an off-machine copy of `~/toxagent-backups/`; H8 supported local interpreter; H9 the frozen split; H10 which RDKit; the remove-or-promote choice for each expired flag; `CHANGELOG.md` and `VERSION`; the lab packets; the SME gold itself.
+The policy choices for H1–H10, the flag lifecycle, issues, dependencies and
+milestones are recorded in [decisions.md](decisions.md). A decision is not an
+implemented change: the PRs remain unmerged, and the external infrastructure,
+backups, GitHub issue changes and product fixes described there remain to be done.
+`CHANGELOG.md` and `VERSION` still require a release decision; the lab packets
+and SME gold still require the people who hold or grade them.
 
 ## Review of this plan
 
