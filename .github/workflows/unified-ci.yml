@@ -35,12 +35,19 @@ jobs:
           # them. The serving import boundary is checked by AST
           # (test_import_boundaries.py), so having these installed here does
           # not let a serving module start depending on them unnoticed.
+          # The predictor lane installs under the pinned scientific runtime, as the
+          # scientific-regression job does. Left to float, rdkit moved to a release
+          # whose canonical SMILES differ from the ones the frozen evaluation split
+          # was written with (2 of 3473 molecules), and the split's canonical-form
+          # test is only meaningful under the RDKit that froze it.
           - service: predictor
             dir: backend/predictor
             extras: dev,sair
+            constraints: -c backend/predictor/research/constraints/py310.txt
           - service: control
             dir: backend/control
             extras: dev
+            constraints: ''
     name: fast-pr (${{ matrix.service }})
     steps:
       - uses: actions/checkout@v4
@@ -48,7 +55,7 @@ jobs:
         with:
           python-version: '3.10'
           cache: pip
-      - run: pip install -e './${{ matrix.dir }}[${{ matrix.extras }}]'
+      - run: pip install -e './${{ matrix.dir }}[${{ matrix.extras }}]' ${{ matrix.constraints }}
       - if: matrix.service == 'predictor'
         run: python backend/predictor/scripts/check_no_agent_deps.py
       - run: python -m pytest -q tests/unit tests/contract --junitxml=junit-${{ matrix.service }}.xml
@@ -308,7 +315,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - run: pip install -e './backend/predictor[dev]' -c backend/predictor/research/constraints/py310.txt
+      # `benchmark` brings scikit-learn, which run_benchmark.py imports for its
+      # metrics; with `dev` alone the benchmark step below dies on ImportError.
+      - run: pip install -e './backend/predictor[dev,benchmark]' -c backend/predictor/research/constraints/py310.txt
       # Model weights live outside Git. Without this the golden suite skipped
       # itself and the job went green having verified nothing (I26).
       - name: Provision model artifacts

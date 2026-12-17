@@ -35,7 +35,11 @@ import numpy as np
 
 warnings.filterwarnings("ignore")
 
-ROOT = Path(__file__).resolve().parents[5]
+# backend/predictor/evals/benchmark/run_benchmark.py -> four levels up. It was
+# [5] after the file moved here from benchmarks/ (ce49f5d), one level too high,
+# which made `recorded_path` below point nowhere and skipped the reproduction
+# check without a word.
+ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "backend" / "predictor"))
 
 HERE = Path(__file__).resolve().parent
@@ -154,6 +158,7 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=None, help="cap molecules per dataset")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     args = ap.parse_args()
+    args.out = args.out.resolve()
 
     if not SPLIT_MANIFEST.exists():
         print(f"missing {SPLIT_MANIFEST}. Run backend/predictor/research/benchmark/build_split_manifest.py first.")
@@ -329,7 +334,7 @@ def main() -> int:
     payload = json.dumps(report, indent=2, sort_keys=True)
     report["content_sha256"] = hashlib.sha256(payload.encode()).hexdigest()
     out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-    print(f"\nwrote {out.relative_to(ROOT)}")
+    print(f"\nwrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
     return 0
 
 
