@@ -30,6 +30,17 @@ flag:
 ./bin/toxagent down --public     # stops the containers; the volumes remain
 ```
 
+To see what `up --public` would run with before starting it:
+
+```bash
+python devops/ops/public_readiness.py
+```
+
+It asks Docker Compose to render the configuration, prints only the claim reviewer,
+release gate and deadline settings and the published ports, and exits 1 when the
+reviewer or gate resolves to off or a port is published on every interface. It starts
+nothing, and `up --public` does not call it.
+
 Two things that differ from the default stack:
 
 * `backup` without the flag dumps the **default** project's database, not the
@@ -39,5 +50,7 @@ Two things that differ from the default stack:
   `COMPOSE_PROJECT_NAME` says otherwise, so by default it does not reach the
   public database. `devops/ops/restore_drill.sh` proves that a dump restores onto
   a different, empty PostgreSQL and compares every table; it uses two throwaway
-  containers and does not touch the public project, so a public backup has not
-  itself been restored by it.
+  containers and does not touch the public project. A `backup --public` dump
+  (2026-11-12) and a cold copy of the public volume (2026-12-15) were each restored
+  into a throwaway PostgreSQL 16 with no network and read back (48 tables, schema
+  revision `0030_session_ai_model`); neither went through `./bin/toxagent restore`.
