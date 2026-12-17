@@ -47,6 +47,16 @@ def test_comparing_fewer_metrics_than_required_does_not_hold():
     assert failure == "not compared: tox21.macro_auc_roc"
 
 
+def test_a_macro_over_fewer_assays_does_not_hold_even_inside_the_tolerance():
+    """Dropping one of twelve assays moved the macro AUROC by 0.0007, far inside
+    the 0.005 tolerance. The measurement was not the same one."""
+    module = _load()
+    reproduction = _reproduction(*(_check(m) for m in module.REQUIRED_REPRODUCTION_METRICS))
+    reproduction["tox21_tasks"] = {"scored": 11, "expected": 12}
+    (failure,) = module.reproduction_failures(reproduction)
+    assert failure == "tox21 scored 11 of 12 assays"
+
+
 def test_a_metric_outside_tolerance_does_not_hold():
     module = _load()
     drifted = _reproduction(
