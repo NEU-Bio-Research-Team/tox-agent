@@ -26,7 +26,7 @@ flag:
 ```bash
 ./bin/toxagent status --public
 ./bin/toxagent logs --public
-./bin/toxagent backup --public   # the stack must be up; writes backups/toxagent-public-<timestamp>.sql.gz
+./bin/toxagent backup --public   # needs the public PostgreSQL container running; writes backups/toxagent-public-<timestamp>.sql.gz
 ./bin/toxagent down --public     # stops the containers; the volumes remain
 ```
 
@@ -34,7 +34,10 @@ Two things that differ from the default stack:
 
 * `backup` without the flag dumps the **default** project's database, not the
   public one.
-* `restore <file>` has no `--public` form. It restores into the default project's
-  database, so a public backup cannot be restored with it, and restoring one into
-  the public project has not been exercised. Until it has, treat a public backup
-  as a copy to read, not a procedure that has been proven.
+* `restore <file>` has no `--public` form. It streams the archive into whichever
+  project Compose selects, which is the default project unless
+  `COMPOSE_PROJECT_NAME` says otherwise, so by default it does not reach the
+  public database. `devops/ops/restore_drill.sh` proves that a dump restores onto
+  a different, empty PostgreSQL and compares every table; it uses two throwaway
+  containers and does not touch the public project, so a public backup has not
+  itself been restored by it.

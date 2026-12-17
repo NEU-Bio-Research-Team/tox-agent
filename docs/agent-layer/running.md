@@ -100,10 +100,13 @@ profiles, and they disagree on purpose:
 |---|---|
 | `flags.py`: a deployment that sets nothing, and the unit tests | **off**, except `runtime_profile_selector_v2` and `normalized_usage_v2`, which are on |
 | `devops/compose/user-ai.yaml`: the user-AI and the public stacks | **on** for the 20 flags it lists (`${TOXAGENT_FLAG_<NAME>:-1}`). It does not set `external_worker_mode`, `fixed_workflow_v1`, `normalized_usage_v2` or `runtime_profile_selector_v2` |
-| `devops/compose/benchmark.yaml`: the benchmark arms | **off** for the 12 flags it lists (`:-0`), so an arm is the old path unless a study turns a flag on |
+| `devops/compose/benchmark.yaml`: the benchmark arms | **off** for the 12 flags it lists (`:-0`). The other flags keep their `flags.py` default; a study's arm manifest declares the flag values it requires and preflight rejects a deployment that differs (protocol v2: `backend/control/evals/investigation/arms/protocol-v2/common.json`) |
 
-A value in `.env` beats a compose default. The effective value, not the table,
-is what a deployment does: read it from the endpoint below.
+One more overlay, `devops/compose/external-workers.yaml`, declares `external_worker_mode` on. **It does not load as checked in**: its `extends` path points at a root `compose.yaml` that moved to `devops/compose/` in `314261b` (2026-09-08), and `docker compose config` fails on it.
+
+A non-empty value in `.env` beats the compose default for a flag the overlay
+lists; an empty one falls back to the default. The effective value, not the
+table, is what a deployment does: read it from the endpoint below.
 
 The ones this layer is made of:
 
@@ -119,7 +122,7 @@ The ones this layer is made of:
 | `evidence_full_text_v1` | `read_evidence_text` over captured full text |
 | `activity_replay_v1` | Activity screenings, replayed from the pinned frozen file |
 | `claim_reviewer_v1` | The independent reviewer turn (`submit_claim_review`) |
-| `release_gate_v1` | A candidate answer, reviewed before release. A `not_supported` claim gets one repair turn and a second review; `partially_supported` is recorded and does not |
+| `release_gate_v1` | A candidate answer, reviewed before release. A `not_supported` claim gets at most one repair attempt per candidate (skipped when the remaining budget is too low); a repaired candidate is reviewed again when the budget allows. The release records how it was reached (`reviewed`, `repaired_and_reviewed`, `released_with_unresolved_review`, `ungated`). `partially_supported` is recorded and does not trigger a repair |
 | `typed_stop_v1` | A draft may declare why it stopped |
 | `fixed_workflow_v1` | Arm B of the study: a fixed pipeline, same tools and gates |
 
@@ -131,12 +134,16 @@ generated table.
 
 `scientific_primitives_v1` also exposes a **live PubChem bioassay provider**
 (`get_pubchem_bioassays`, chosen by `TOXAGENT_COMPOUND_PROVIDER`, default
-`pubchem`). The effective product reports `providers.activity_lookup:
-pubchem_bioassay` while the flag is on, so a benchmark preflight can refuse an
-arm that has it. Today there is no environment setting that turns the provider
-off while keeping the flag on: an empty value falls back to the default, and any
-other non-empty value fails at startup. For a run that must not reach
-the network, leave `scientific_primitives_v1` off.
+`pubchem`; the compose files do not forward that variable from `.env`). While
+the flag is on and the provider is `pubchem`, the effective product reports
+`providers.activity_lookup: pubchem_bioassay`, so a benchmark preflight can
+refuse an arm that has it. There is no documented switch that turns the provider
+off while keeping the flag on: an empty value falls back to the default and any
+other value but `pubchem` fails at startup. A whitespace-only value is stripped
+to empty by the parser and does disable it, but that is an accident of parsing,
+not a supported setting. Turning `scientific_primitives_v1` off removes the
+bioassay tool; it does not make a run network-free, because evidence search
+(Europe PMC by default) and the PubChem compound-identity lookup are separate.
 
 A deployment answers for itself: `GET /v1/system/effective-product` returns
 every flag, the budget, the release policy and the pinned providers. That is

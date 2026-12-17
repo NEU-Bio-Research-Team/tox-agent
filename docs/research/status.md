@@ -1,21 +1,24 @@
 # Status
 
 Written for reviewers assessing what this system claims. Mechanisms and open
-items are as of 2026-12-17, on `main` at `0b3d3c0` (the first version of this
-page was 2026-10-30, at `e5275df`). The measurements below keep the date they
-were taken. The two studies of October have not been repeated.
+items are as of 2026-12-17, on `main` at `0b3d3c0` (the previous version of
+this page described 2026-10-30, `main` at `e5275df`). The measurements below keep
+the date they were taken. The two studies of October have not been repeated.
 
 ## Summary
 
 The agent layer runs end to end: a question is routed, given a contract and a
 case view, investigated with typed tools, validated field by field, reviewed
 claim by claim, and released or withheld with a recorded reason. The mechanisms
-of H1 and H2 exist and work in a live run; since 2026-11-07 so do per-claim
-verification and the gap-driven loop of H3. **No hypothesis has been tested on
-scientifically meaningful data.** On 2026-10-30 the semantic reviewer withheld
-correct answers often enough to be the main obstacle to measuring anything;
-derived numbers are now recomputed by code instead of judged (`b623b6a`), and
-no recorded run measures what that did to withholding.
+of H1 and H2 exist and work in a live run. Per-claim verification and the
+gap-driven loop of H3 were added on 2026-11-07; both are covered by scripted
+end-to-end tests, and the tracked 2026-11-07 pilot traces contain no call to the
+loop. **No hypothesis has been tested on scientifically meaningful data.** On
+2026-10-29/30 the semantic reviewer withheld correct answers in arm E (a correct
+margin in 3 of 4 rounds), one of the defects that limited every measurement taken
+through the release gate. The exposure margin is now recomputed by
+code instead of judged (`b623b6a`); other derived numbers still go to the
+reviewer, and no recorded run measures what the change did to withholding.
 
 ## Mechanisms
 
@@ -24,12 +27,12 @@ no recorded run measures what that did to withholding.
 | Measurement semantics (H1) | Implemented | Three layers separated; unit and comparator no longer read as identity differences |
 | Researcher values as citable versions | Implemented | A value the researcher states is citable, versioned, and declared unverified |
 | Claim dependencies (H2) | Implemented | Transitive; a second standing justification keeps the claim; nothing deleted. Currently reachable through one calculation (the exposure margin), because that is the only one the server performs |
-| Typed stops and gaps | Implemented | Nine stop reasons (`sources_unresolved` added in `9ba266d`), seven gaps; provider failure separated from insufficient evidence, and an insufficient stop says what is missing and which claim it limits |
+| Typed stops and gaps | Implemented | Nine stop reasons (`sources_unresolved` added in `9ba266d`), seven gaps; provider failure separated from insufficient evidence. An insufficient stop can say what is missing and which claim it limits, when the decision-loop ledger has an open gap |
 | Goal contract, case view | Implemented | Contract cannot be handed gold; view carries refs and counts what it withheld |
 | Four serving routes | Implemented | The route selects the capability profile, so a read can do less |
 | Scientific procedures | Implemented | Seven operations behind one allowlisted tool: the five of 2026-10-30 plus `resolve_subject_context` and `collect_assay_records` (`694fc23`); a procedure's sub-operations are counted in the run's usage |
-| Verification per claim type (§9.1) | Implemented, unmeasured | Since `b623b6a` each claim gets one of six types: code settles artifact facts, derived numbers (the approved calculation re-run from its recorded inputs) and quoted measurements; only scope relations, assessments and what code cannot settle reach the reviewer. `evals/reviewer_agreement.py` measures false accept and false block per checker and type against human gold; that gold does not exist |
-| Gap-driven action selection (H3) | Implemented, unmeasured | Since `9ba266d` (flag `decision_loop_v1`) `plan_next_action` ranks admissible actions by the gap they would close and keeps a gap ledger. The H3 benchmark with its controls is not built, and the source-likelihood prior is a development-set prior |
+| Verification per claim type (§9.1) | Partly implemented, unmeasured | Since `b623b6a` the verifier types each claim (limitation claims are skipped). Code settles artifact facts, quoted measurements whose concentrations equal the cited record's (a record that states a bound the claim omits still goes to the reviewer), and derived numbers whose calculation is registered for recomputation: only the exposure margin is. Any other method, scope relations and assessments go to the reviewer. `evals/reviewer_agreement.py` would measure false accept and false block per checker and type against human gold; that gold does not exist, and the script still counts `partially_supported` as blocking, as the gate did before `1ea0dbf` |
+| Gap-driven action selection (H3) | Implemented, unmeasured | Since `9ba266d` (flag `decision_loop_v1`) `plan_next_action` lists candidate actions, refuses inadmissible ones and repeats of searches and reads already recorded, ranks the rest by the gap they would close, and keeps a gap ledger; repeat refusal covers the five search and read actions it tracks. `1ea0dbf` later reduced how often the model is asked to call it. Covered by a scripted end-to-end test; not seen in a recorded live run. The H3 benchmark with its controls is not built, and the source-likelihood prior is a development-set prior |
 | Workers, caching, model routing, durable resume | Not implemented | Deliberately deferred until traces show the benefit |
 
 ## What has been measured
@@ -64,16 +67,21 @@ the fixes it produced are in `main`, not because its outcomes are results.
   have invalidated a study: an arm reaching live ChEMBL on a frozen case set,
   and a refused submission recording no reason.
 
-**All of the above used invented compounds and numbers, one trial per case, and
-language-model graders — one of them not blind.** It is evidence about
-machinery.
+**The 2026-10-22 study used invented compounds and numbers, one trial per case
+(plus four prespecified repeats), and language-model graders, one of them not
+blind. The arm E runs used the same invented cases, several times, and were not
+graded.** Both are evidence about machinery.
 
 **2026-11-07, ToxBench adversarial v2 pilot through the agent layer.** Reported
-in `docs/results/toxbench-agent-layer-v2-pilot-2026-11-07.md` (Vietnamese). The
-first comparison on real compounds, against ChatGPT and Gemini web outputs. It is
-a pilot: ten hand-picked cases, one trial each, two model configurations
-(`gpt-5.6-luna`, `gpt-6.1-terra`), a regex evaluator whose flags are not verified
-hallucinations, and dataset labels and citations that no expert has verified.
+in `docs/results/toxbench-agent-layer-v2-pilot-2026-11-07.md` (Vietnamese; **a
+local file, not in Git**: `results/` is ignored, so a clean checkout does not have
+it). The adversarial v2 prompts sent through the agent layer, set against ChatGPT
+and Gemini web outputs; an earlier run (2026-09-30) had
+compared the predictor with the same two. It is a pilot: ten hand-picked cases,
+one trial each, two model configurations (`gpt-5.6-luna`, `gpt-6.1-terra`; one
+Terra case was re-run after a predictor HTTP 500 and the table uses the retry), a
+regex evaluator whose flags are not verified hallucinations, and dataset labels
+and citations that no expert has independently verified.
 
 - Valid JSON for the right case: 7/10 and 9/10 for the two agent configurations,
   10/10 for each web platform.
@@ -82,10 +90,15 @@ hallucinations, and dataset labels and citations that no expert has verified.
 - Regex-flagged answers: 1/7 and 0/9 against 3/10 and 4/10. The report's own
   limit: this does not measure hallucination, and covers only the answers that
   were JSON.
-- Two single-case live runs through the full layer (Astemizole, Terfenadine)
-  ended `deadline_exceeded` with no answer released; the second had a draft
-  rejected by the validator. The trace shows a live ChEMBL call, so that run was
-  not on frozen inputs.
+- Two single-case runs through the full layer (Astemizole, Terfenadine) at the
+  baseline limits (300 s run, 180 s per turn, 40 tool calls) ended
+  `deadline_exceeded` with no answer. Re-run with larger limits (900 s, 600 s,
+  80 tool calls) both completed: Terfenadine was `reviewed`; Astemizole was
+  `released_with_unresolved_review`, and its answer gave 4.31 as µM from a source
+  field of 4.31 nM, a factor of 1,000 that six passing regex gates did not catch.
+  One trial per configuration: the report says this does not show that the budget
+  was the cause. Both runs used live providers (a ChEMBL call is in the trace),
+  not frozen inputs.
 - A 95-case scorecard for the agent layer does not exist; the 95 cases were run
   only for the two web platforms. The report says no system can be ranked on this.
 
@@ -96,8 +109,9 @@ hallucinations, and dataset labels and citations that no expert has verified.
    rounds), and it limits every measurement taken through the release gate.
    Derived numbers are now recomputed rather than judged; what remains is
    measuring the reviewer's false-accept and false-block rates against human
-   gold, and re-measuring how often it still withholds. The November pilot did
-   not measure it: its two full-layer runs never reached a release.
+   gold, and re-measuring how often it still withholds. The November pilot gives
+   release outcomes for two cases (one `reviewed`, one
+   `released_with_unresolved_review`), which is not a rate.
 2. **SME-verified gold for the pilot.** Until it exists, no number is about
    toxicology.
 3. **A tool-matched generic control.** C2 must be raised to a generic agent
@@ -111,12 +125,12 @@ hallucinations, and dataset labels and citations that no expert has verified.
    and the second-justification case, are not written.
 6. **Routing errors are unmeasured**: no gold states the route a turn should
    take.
-7. **Procedures were never chosen by the model** in any live run recorded in
-   this repository (as of `694fc23`, 2026-11-07, no turn had called
-   `run_scientific_procedure`). Each open gap now names the procedure that closes
-   it, in the goal contract and in `plan_next_action`; whether that changes the
-   model's behaviour has not been measured. A tool the model does not reach for
-   cannot help.
+7. **Whether procedures help is unmeasured.** In the 29 arm E turns of
+   2026-10-29 the model never called `run_scientific_procedure`. Four of the seven
+   gap kinds now carry the procedure that would close them as a hint, in the goal contract and in
+   `plan_next_action`, when the tool is available; in the 2026-11-07 pilot traces
+   the tool has completed calls (7 in the Terra set, 1 in the Luna set). Whether
+   those calls helped has not been assessed.
 8. **Statistical power.** The technical set is two dependency clusters. A real
    comparison needs enough clusters for its interval to mean something.
 

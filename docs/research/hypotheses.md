@@ -115,16 +115,23 @@ reporting rather than hiding: the mechanism's value should scale with how much
 there is to not read.
 
 **Status: the mechanism exists; nothing has been measured.** Since `9ba266d`
-(2026-11-07, flag `decision_loop_v1`) the investigator calls `plan_next_action`
-before each search, read or answer: it lists candidate actions, each naming the
-requirement it serves, the gap or competing explanation its result could tell
-apart, and a one-sentence reason. The server refuses inadmissible and repeated
-actions, ranks the rest, and keeps a typed gap ledger; a stop carries what is
-missing and which claim it limits. So H3 can now be stated as an experiment. It
-has not been run: the benchmark with its controls (a fixed schedule, random
-selection, and a ReAct arm) is not built, and the prior that ranks reachable
-sources is a development-set prior and labelled as such. Earlier text here said
-action ranking was not implemented; that stopped being true on that date.
+(2026-11-07, flag `decision_loop_v1`) the investigator can call
+`plan_next_action`: it lists candidate actions, each naming the requirement it
+serves (when there is one) and, for a search or read, the gap or competing explanation its result
+could tell apart. The server refuses inadmissible actions and repeats of the five
+search and read actions it tracks (not every read), ranks the rest, and keeps a
+typed gap ledger;
+an insufficient stop can say what is missing and which claim it limits when the
+ledger has an open gap. `1ea0dbf` later changed the goal contract to ask for a
+call at the start and again when a result changes which question is open; the
+tool's own description still says to call it before every search, read or answer.
+So H3
+can now be stated as an experiment. It has not been run: the benchmark with its
+controls (a fixed schedule, random selection, and a ReAct arm) is not built, the
+tracked 2026-11-07 pilot traces contain no call to it, and the prior that ranks
+reachable sources is a development-set prior and labelled as such. Earlier text
+here said action ranking was not implemented; that stopped being true on that
+date.
 
 ---
 
