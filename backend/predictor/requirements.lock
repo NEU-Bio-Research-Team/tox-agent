@@ -30,8 +30,9 @@ rdkit==2025.9.6
 regex==2026.9.10
 requests==2.34.2
 safetensors==0.8.0
+setuptools==84.2.1
 starlette==1.6.0
-sympy==1.13.1
+sympy==1.14.0
 tokenizers==0.22.2
 tqdm==4.70.1
 transformers==4.56.2

@@ -29,7 +29,7 @@ dependencies = [
     # split is identified by molecules; re-freezing it would be a new scientific artifact.
     "rdkit==2025.9.6",
     # The version deploy/Dockerfile installs (for its TORCH_VARIANT).
-    "torch==2.6.0",
+    "torch==2.13.0",
     # Pinned: the served tokenizer's output is part of golden parity.
     "transformers==4.56.2",
 ]
