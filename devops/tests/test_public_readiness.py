@@ -8,6 +8,8 @@ import importlib.util
 import sys
 from pathlib import Path
 
+import pytest
+
 SCRIPT = Path(__file__).resolve().parents[1] / "ops" / "public_readiness.py"
 
 
@@ -19,9 +21,11 @@ def _load():
     return module
 
 
-def _config(*, reviewer="1", gate="1", draft="1", frontend_host=None):
-    return {"services": {
+def _config(*, reviewer="1", gate="1", draft="1", frontend_host=None,
+            policy="strict-reviewed-v2", frontend=True, gateway=True):
+    services = {
         "toxagent-control": {"environment": {
+            "TOXAGENT_RELEASE_POLICY": policy,
             "TOXAGENT_FLAG_ANSWER_DRAFT_V2": draft,
             "TOXAGENT_FLAG_CLAIM_REVIEWER_V1": reviewer,
             "TOXAGENT_FLAG_RELEASE_GATE_V1": gate,
@@ -30,9 +34,14 @@ def _config(*, reviewer="1", gate="1", draft="1", frontend_host=None):
             "TOXAGENT_SOME_API_KEY": "sk-do-not-print-me",
             "DATABASE_PASSWORD": "hunter2",
         }},
-        "api-gateway": {"ports": [{"host_ip": "127.0.0.1", "published": "18080", "target": 8080}]},
-        "frontend": {"ports": [{"host_ip": frontend_host, "published": "8088", "target": 8080}]},
-    }}
+    }
+    if gateway:
+        services["api-gateway"] = {
+            "ports": [{"host_ip": "127.0.0.1", "published": "18080", "target": 8080}]}
+    if frontend:
+        services["frontend"] = {
+            "ports": [{"host_ip": frontend_host, "published": "8088", "target": 8080}]}
+    return {"services": services}
 
 
 def test_flag_states_follow_the_control_planes_own_reading():
@@ -45,6 +54,21 @@ def test_flag_states_follow_the_control_planes_own_reading():
 def test_a_stack_with_the_reviewer_and_gate_on_and_only_loopback_ports_is_clean():
     report = _load().evaluate(_config(frontend_host="127.0.0.1"))
     assert report.findings == []
+
+
+def test_the_gateway_alone_published_on_loopback_is_clean():
+    assert _load().evaluate(_config(frontend=False)).findings == []
+
+
+@pytest.mark.parametrize("policy", ["legacy", "strict-reviewed-v1", "hard-only-v1", "", None])
+def test_any_policy_but_the_v2_one_is_a_finding(policy):
+    findings = _load().evaluate(_config(policy=policy, frontend=False)).findings
+    assert any("TOXAGENT_RELEASE_POLICY" in f and "strict-reviewed-v2" in f for f in findings)
+
+
+def test_a_missing_gateway_is_a_finding():
+    findings = _load().evaluate(_config(gateway=False, frontend=False)).findings
+    assert any("api-gateway" in f for f in findings)
 
 
 def test_the_reviewer_and_the_gate_off_are_each_a_finding():
