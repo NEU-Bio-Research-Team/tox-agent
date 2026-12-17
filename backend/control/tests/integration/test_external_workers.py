@@ -120,6 +120,13 @@ async def _is(db, run_id: str, status: RunStatus) -> bool:
     return await _status(db, run_id) is status
 
 
+async def _idle(scheduler) -> bool:
+    """No run task left. A run is COMPLETED in the database a moment before its
+    task has finished its own cleanup, and a worker's slot comes back with the
+    task, not with the status."""
+    return scheduler.in_flight == 0
+
+
 async def test_two_workers_sweeping_at_once_execute_each_run_exactly_once(db):
     executed: list[str] = []
     api = RunScheduler(db, external=True)
@@ -140,6 +147,40 @@ async def test_two_workers_sweeping_at_once_execute_each_run_exactly_once(db):
 
     await _until(all_done)
     assert sorted(executed) == sorted(c.run_id for c in contexts)
+
+
+async def test_a_workers_slot_is_held_until_the_run_task_has_finished(db):
+    """Why the test below waits for `_idle`: it failed intermittently on CI
+    (`adopt()` returned 0) because it called `adopt()` as soon as the database
+    said COMPLETED. The scheduler is right: the slot is the task, and the task
+    is still running its cleanup after the handler has committed. Here the
+    window is held open, so the behaviour is asserted, not raced."""
+    executed: list[str] = []
+    finishing = asyncio.Event()
+    api = RunScheduler(db, external=True)
+    reports = [await _seed(db, Intent.BUILD_REPORT, Lane.MIXED) for _ in range(2)]
+    for context in reports:
+        await _accept(db, api, context)
+
+    async def handler(context: RunContext) -> None:
+        executed.append(context.run_id)
+        async with db.unit_of_work() as uow:
+            run = await uow.runs.get(context.run_id)
+            await advance(uow, run, RunStatus.COMPLETED)
+            await uow.commit()
+        await finishing.wait()  # COMPLETED is on record; the task is not done
+
+    worker = RunScheduler(db, external=True, queues=("report",), max_in_flight=1)
+    worker.register(Intent.BUILD_REPORT, handler)
+
+    assert await worker.adopt() == 1
+    await _until(lambda: _is(db, reports[0].run_id, RunStatus.COMPLETED))
+    assert worker.in_flight == 1
+    assert await worker.adopt() == 0  # COMPLETED, yet still occupying the worker
+
+    finishing.set()
+    await _until(lambda: _idle(worker))
+    assert await worker.adopt() == 1
 
 
 async def test_a_saturated_report_worker_does_not_hold_up_a_question(db):
@@ -164,6 +205,7 @@ async def test_a_saturated_report_worker_does_not_hold_up_a_question(db):
 
     gate.set()
     await _until(lambda: _is(db, reports[0].run_id, RunStatus.COMPLETED))
+    await _until(lambda: _idle(report_worker))
     assert await report_worker.adopt() == 1
     await _until(lambda: _is(db, reports[1].run_id, RunStatus.COMPLETED))
 
