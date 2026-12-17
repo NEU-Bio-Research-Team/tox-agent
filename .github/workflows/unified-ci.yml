@@ -54,7 +54,7 @@ jobs:
           - service: control
             dir: backend/control
             extras: dev
-            constraints: ''
+            constraints: -c backend/control/requirements.lock
     name: fast-pr (${{ matrix.service }})
     steps:
       - uses: actions/checkout@v4
@@ -62,6 +62,9 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
+      # Control installs under its own lock: the image installs requirements.lock, so CI should test
+      # the versions that ship. Unconstrained, Python 3.12 resolved SQLAlchemy 2.1, which no longer
+      # installs greenlet by default and which the image does not run (2.0.x).
       - run: pip install -e './${{ matrix.dir }}[${{ matrix.extras }}]' ${{ matrix.constraints }}
       - if: matrix.service == 'predictor'
         run: python backend/predictor/scripts/check_no_agent_deps.py
@@ -107,7 +110,7 @@ jobs:
           - service: control
             dir: backend/control
             extras: dev
-            constraints: ''
+            constraints: -c backend/control/requirements.lock
     name: py310-baseline (${{ matrix.service }})
     steps:
       - uses: actions/checkout@v4
@@ -130,7 +133,7 @@ jobs:
           cache: pip
       - run: pip install ruff==0.13.3
       - run: ruff check backend devops
-      - run: pip install -e './backend/control[dev]'
+      - run: pip install -e './backend/control[dev]' -c backend/control/requirements.lock
       # The frontend types its API calls from this document; a response model
       # changed without regenerating it is a build failure here.
       - name: OpenAPI document is current
@@ -176,7 +179,7 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-      - run: pip install -e './backend/predictor[dev]' -e './backend/control[dev]'
+      - run: pip install -e './backend/predictor[dev]' -e './backend/control[dev]' -c backend/control/requirements.lock -c backend/predictor/requirements.lock
       - run: python -m pytest -q tests/contract/test_predictor_contract.py -rs
         working-directory: backend/control
         env:
@@ -281,7 +284,7 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-      - run: pip install -e './backend/control[dev,postgres]'
+      - run: pip install -e './backend/control[dev,postgres]' -c backend/control/requirements.lock
       # Forward-only, from an empty database — the production contract.
       - run: alembic -c alembic.ini upgrade head
         working-directory: backend/control
@@ -394,7 +397,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -e './backend/control[dev]'
+      - run: pip install -e './backend/control[dev]' -c backend/control/requirements.lock
       - run: cd backend/control && python -m pytest -q tests/e2e/test_scripted_runtime.py tests/unit/test_runtime_recovery.py tests/unit/test_opencode_surface_assertion.py
       - name: Say what this run did not evaluate
         run: |
@@ -414,7 +417,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -e './backend/control[dev]'
+      - run: pip install -e './backend/control[dev]' -c backend/control/requirements.lock
       - name: Preflight (fails with not_evaluated when credential or runtime is missing)
         env:
           TOXAGENT_LIVE_RUNTIME: ${{ secrets.TOXAGENT_LIVE_RUNTIME }}
@@ -471,7 +474,7 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-      - run: pip install -e './backend/control[dev,postgres]'
+      - run: pip install -e './backend/control[dev,postgres]' -c backend/control/requirements.lock
 
       # Every Dockerfile pinned to a digest, the resolved versions recorded,
       # and the served model registry named. The assertions are in

@@ -394,6 +394,16 @@ exactly the 37 numbers in the table and that no milestone existed: **Product sta
 commitment or evidence that an issue is done. #75, #76 and #77 have no milestone. No issue was closed, commented on or
 otherwise edited, and #44's dependency on #54 across milestones is unchanged. This is reversible (clear the milestone).
 
+**What the first CI run on 3.12 found (H8).** Four jobs failed on #102 with `ImportError: The SQLAlchemy asyncio module
+requires ... 'greenlet'`. Unconstrained, `pip install -e backend/control[dev]` on Python 3.12 resolved SQLAlchemy **2.1.10**
+(it needs Python 3.11 or later), which no longer installs greenlet unless asked with the `asyncio` extra; on 3.10 the same
+command resolved 2.0.x, which did. Two consequences, both fixed here: the control package now declares
+`sqlalchemy[asyncio]`, so a fresh install on 3.11+ works at all; and CI had been testing a dependency set that is **not the
+one that ships** (the image installs `requirements.lock`, which pins SQLAlchemy 2.0.53). Every CI install of the control
+package now passes `-c backend/control/requirements.lock` (and `predictor-contract` the predictor's lock as well), and a test
+(`devops/tests/test_ci_installs.py`) keeps both true. My local 3.12 evidence was unaffected because it was built from the
+lock. Whether SQLAlchemy 2.1 can be adopted is a separate question nobody has asked the suite yet.
+
 
 ## Independent review of Phases 8 to 16, and what is still open
 
