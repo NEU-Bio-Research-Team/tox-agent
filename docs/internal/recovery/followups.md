@@ -177,3 +177,40 @@ an expired exception cover a flag fails a test.
   `flag-lifecycle` blocks pull requests, pushes to `main` and deploys alike until
   resolved. That is what "must fail" means; an owner who prefers the deploy path to be
   exempt should say so.
+
+## H7, #60: a patch that would close a claim dependency cycle is refused (PR "Phase 12")
+
+**Before.** `cycles()` reported a claim dependency cycle after it had been written; the
+tracker (Phase 4) left #60 open because "reject the patch" was not met. The decision:
+refuse a newly submitted patch that introduces a cycle, keep detecting and reporting
+cycles in historical or imported data, keep the issue open until every criterion is checked.
+
+**After.**
+
+* `dependencies.introduced_cycles(before, after)` finds the cycles that pass through an
+  edge `before` did not have (a claim citing a claim it did not cite). It is exact about
+  *new* edges: a cycle already in `before` is not reported, so an old log that holds one
+  still takes unrelated updates. A claim citing its own id and a loop closed through an
+  earlier dangling reference are both caught.
+* `operations.apply` refuses a `record_derived_claim` that introduces one
+  (`InvalidCaseUpdate`, naming the path, e.g. `dc1 -> dc3 -> dc2 -> dc1`, and telling the
+  model to cite what the claim was computed from). The model's batch path already applies
+  operation by operation, so the refused operation is reported and the others are kept;
+  nothing refused enters the append-only log.
+* `replay` passes `historical=True`: a log accepted before this existed is rebuilt as it
+  was, and `cycles()` still reports its cycles. `changes.py`'s revision diffs use `replay`,
+  so they are unaffected.
+* Unresolved references are still accepted and reported, as the issue asks only to refuse
+  cycles.
+
+**Tests.** `tests/unit/test_claim_cycle_refusal.py` (13): self-citation, a longer path
+(`dc1 -> dc3 -> dc2 -> dc1`), the case left unchanged after a refusal, the message, a diamond and a
+second independent justification still accepted, an idempotent repeat still a no-op, a
+dangling reference accepted then a loop through it refused, a cyclic historical log still
+replaying and reported, an unrelated update accepted in a cyclic case, a route that closes a
+new cycle refused in a case with an old one, and `introduced_cycles` exact about which edge is
+new. Disabling the refusal fails 6.
+
+**Not done.** #60 stays open: this closes the "refuse the patch" box, not the issue; the
+other boxes were checked in Phase 4 and nothing here re-checks them. The refusal was tested at
+the domain operation; no new end-to-end test drives it through the model tool.

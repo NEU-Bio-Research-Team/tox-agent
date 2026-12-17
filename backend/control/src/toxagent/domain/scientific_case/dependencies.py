@@ -230,6 +230,55 @@ def cycles(claims: Iterable[DerivedClaim]) -> tuple[tuple[str, ...], ...]:
     return tuple(found)
 
 
+def introduced_cycles(
+    before: Iterable[DerivedClaim], after: Iterable[DerivedClaim]
+) -> tuple[tuple[str, ...], ...]:
+    """The cycles that ``after`` has and ``before`` could not have, each as its path.
+
+    A cycle is *introduced* when it passes through an edge (a claim citing another
+    claim) that ``before`` did not have: it cannot have existed without it. A cycle
+    already in ``before`` is not reported here, so a case that holds one (a historical
+    or imported log) can still take unrelated updates; :func:`cycles` is what reports
+    those. Each path starts and ends at the claim that gained the edge, e.g.
+    ``("dc-1", "dc-2", "dc-1")``; a claim that cites itself is ``("dc-1", "dc-1")``.
+    """
+    before_inputs = {c.id: set(c.inputs) for c in before}
+    after = tuple(after)
+    by_id = {c.id: c for c in after}
+
+    def path(start: str, goal: str) -> tuple[str, ...] | None:
+        """A path of claim ids from ``start`` to ``goal`` along inputs, or None."""
+        stack: list[tuple[str, tuple[str, ...]]] = [(start, (start,))]
+        seen: set[str] = set()
+        while stack:
+            node, trail = stack.pop()
+            if node == goal:
+                return trail
+            if node in seen:
+                continue
+            seen.add(node)
+            claim = by_id.get(node)
+            if claim is None:
+                continue
+            for ref in claim.inputs:
+                target = referenced_claim_id(ref)
+                if target is not None:
+                    stack.append((target, trail + (target,)))
+        return None
+
+    found: list[tuple[str, ...]] = []
+    for claim in after:
+        old = before_inputs.get(claim.id, set())
+        for ref in claim.inputs:
+            target = referenced_claim_id(ref)
+            if target is None or ref in old:
+                continue
+            closing = path(target, claim.id)
+            if closing is not None:
+                found.append((claim.id, *closing))
+    return tuple(found)
+
+
 # ── what a change reaches ─────────────────────────────────────────────────
 
 
