@@ -260,3 +260,32 @@ numbers 2e-5, 3e-5, 7e-5). The same command against a copy of the bundle whose r
 pinned 9ed6f5f5208e...", "17181 bytes, not the pinned 23463" and "not compared:" for all three
 metrics. The new output was written to a scratch directory; the historical report was not touched
 (H9).
+
+## H10: one RDKit, 2025.9.6, for the split, the scientific CI job and the image (PR "Phase 14")
+
+**Before.** Three RDKits: the frozen split and golden baseline were made under 2025.09.6 (`unified-baseline-v1.json`);
+the scientific CI job and the fast-pr predictor lane were pinned to 2025.9.6 in Phase 0 (an unpinned lane resolved
+2026.9.2, which canonicalises two Tox21 molecules differently); and the **served image**, which installs from
+`requirements.lock`, had `rdkit==2026.3.6` because `pyproject.toml` said just `rdkit`.
+
+**After.**
+
+* `backend/predictor/pyproject.toml` pins `rdkit==2025.9.6`; `requirements.lock` regenerated with the repository's
+  own recipe (`uv pip compile`, as `make lock`): **one line changes**, `rdkit==2026.3.6` -> `rdkit==2025.9.6`.
+* `devops/tests/test_predictor_runtime_pins.py` gains `test_the_four_rdkit_declarations_agree`: pyproject, lock,
+  the scientific-regression constraints and the golden baseline's recorded runtime (compared after PEP 440
+  normalisation, since RDKit prints `2025.09.6`). Removing the pyproject pin fails it.
+
+**Assessment.** The GitHub advisory database lists **no advisory for `rdkit`** (queried for the pip ecosystem), and none
+of the 110 open Dependabot alerts is on it. 2025.9.6 has manylinux wheels for cp310, cp311 and cp312, so it installs under
+both the 3.10 baseline and the 3.12 target. It is older than 2026.3.6 (released 2026-03-02 against 2026-09-03), and no
+RDKit release note was checked for fixes.
+
+**Evidence.** The golden suite (1e-6, required) and the full 12-assay benchmark with `--require-reproduction` under
+RDKit 2025.9.6 pass on Python 3.10.20 and on 3.12.3 with torch 2.6.0 (CPU), with every one of 405 compared metric values
+**identical** between the two Pythons. Details, with the other torch versions, in the Phase 15 section. The committed
+benchmark report was not overwritten (H9); new output went to a scratch directory.
+
+**Not done.** The image was **not built or run on this laptop**. The CI `containers` job builds it from the new lock and
+checks `import toxpred`; the parity evidence above is from environments built from the same lock, not from inside the
+image. The split was not re-frozen (that would be a new scientific artifact).
