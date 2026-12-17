@@ -11,7 +11,9 @@ dependencies = [
     "fastapi>=0.111",
     "uvicorn[standard]>=0.30",
     "pydantic>=2.7",
-    "sqlalchemy>=2.0",
+    # [asyncio]: SQLAlchemy 2.1 no longer installs greenlet by default, and the async engine
+    # needs it. A fresh install on Python 3.11+ resolved 2.1 and could not import the app.
+    "sqlalchemy[asyncio]>=2.0",
     "alembic>=1.13",
     "httpx>=0.27",
     "sse-starlette>=2.1",

@@ -14,10 +14,10 @@
 # the fixtures into the deployed image, and there was no documented way to run
 # the suite in a container at all (P2-3, P2-4 of the 2026-09-13 audit).
 #
-# Pinned by digest (2026-09-06) — W6-11: a floating tag can change under a
+# Pinned by digest (re-pinned 2026-12-17 for Python 3.12, decision H8; first pinned 2026-09-06) — W6-11: a floating tag can change under a
 # rebuild with no diff in this repo to review. Re-pin deliberately, not by
 # accident, when a base image needs to move.
-FROM python:3.10-slim@sha256:fd76ade0c607f27677bc04be3c60749f400eedc941d9e72967e19a4cedff80c2 AS base
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS base
 
 ENV PORT=8000 \
     PYTHONDONTWRITEBYTECODE=1 \

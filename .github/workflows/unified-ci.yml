@@ -54,14 +54,17 @@ jobs:
           - service: control
             dir: backend/control
             extras: dev
-            constraints: ''
+            constraints: -c backend/control/requirements.lock
     name: fast-pr (${{ matrix.service }})
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
           cache: pip
+      # Control installs under its own lock: the image installs requirements.lock, so CI should test
+      # the versions that ship. Unconstrained, Python 3.12 resolved SQLAlchemy 2.1, which no longer
+      # installs greenlet by default and which the image does not run (2.0.x).
       - run: pip install -e './${{ matrix.dir }}[${{ matrix.extras }}]' ${{ matrix.constraints }}
       - if: matrix.service == 'predictor'
         run: python backend/predictor/scripts/check_no_agent_deps.py
@@ -88,6 +91,37 @@ jobs:
   # One ruff configuration (ruff.toml) for every Python tree. Blocking: the
   # tree is clean against it. Type checking is reported, not yet enforced —
   # see Phase 0 of the workspace structure review (removed 2026-10-30, in git history).
+  # The 3.10 reproduction baseline, kept only while 3.12 is being adopted (H8). The unit and
+  # contract lanes of both services under 3.10, as before: the Python every recorded result
+  # (the frozen split, the golden set, the committed benchmark report) was made under. Its
+  # names are its own, so the required fast-pr checks keep theirs. Remove it once the
+  # baseline is no longer needed; 3.10 reached end of security support on 2026-10-01.
+  py310-baseline:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: predictor
+            dir: backend/predictor
+            extras: dev,sair
+            constraints: -c backend/predictor/research/constraints/py310.txt
+          - service: control
+            dir: backend/control
+            extras: dev
+            constraints: -c backend/control/requirements.lock
+    name: py310-baseline (${{ matrix.service }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: pip
+      - run: pip install -e './${{ matrix.dir }}[${{ matrix.extras }}]' ${{ matrix.constraints }}
+      - run: python -m pytest -q tests/unit tests/contract
+        working-directory: ${{ matrix.dir }}
+
   lint:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
@@ -95,11 +129,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
           cache: pip
       - run: pip install ruff==0.13.3
       - run: ruff check backend devops
-      - run: pip install -e './backend/control[dev]'
+      - run: pip install -e './backend/control[dev]' -c backend/control/requirements.lock
       # The frontend types its API calls from this document; a response model
       # changed without regenerating it is a build failure here.
       - name: OpenAPI document is current
@@ -117,7 +151,7 @@ jobs:
       - run: git diff --exit-code -- backend/predictor/evals/benchmark/manifests backend/control/src/toxagent/predictor/contract_snapshot.json
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
       # Links resolve, and no current document names a path the relocation
       # removed. Historical records are exempt by name, not by accident (I32).
       - run: python devops/checks/check_docs.py
@@ -143,9 +177,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
           cache: pip
-      - run: pip install -e './backend/predictor[dev]' -e './backend/control[dev]'
+      - run: pip install -e './backend/predictor[dev]' -e './backend/control[dev]' -c backend/control/requirements.lock -c backend/predictor/requirements.lock
       - run: python -m pytest -q tests/contract/test_predictor_contract.py -rs
         working-directory: backend/control
         env:
@@ -248,9 +282,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
           cache: pip
-      - run: pip install -e './backend/control[dev,postgres]'
+      - run: pip install -e './backend/control[dev,postgres]' -c backend/control/requirements.lock
       # Forward-only, from an empty database — the production contract.
       - run: alembic -c alembic.ini upgrade head
         working-directory: backend/control
@@ -268,7 +302,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
       - run: pip install build
       - run: cd backend/predictor && python -m build --wheel
       - run: python -m venv /tmp/toxpred-clean
@@ -321,7 +355,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
       # `benchmark` brings scikit-learn, which run_benchmark.py imports for its
       # metrics; with `dev` alone the benchmark step below dies on ImportError.
       - run: pip install -e './backend/predictor[dev,benchmark]' -c backend/predictor/research/constraints/py310.txt
@@ -362,8 +396,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
-      - run: pip install -e './backend/control[dev]'
+          python-version: '3.12'
+      - run: pip install -e './backend/control[dev]' -c backend/control/requirements.lock
       - run: cd backend/control && python -m pytest -q tests/e2e/test_scripted_runtime.py tests/unit/test_runtime_recovery.py tests/unit/test_opencode_surface_assertion.py
       - name: Say what this run did not evaluate
         run: |
@@ -382,8 +416,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
-      - run: pip install -e './backend/control[dev]'
+          python-version: '3.12'
+      - run: pip install -e './backend/control[dev]' -c backend/control/requirements.lock
       - name: Preflight (fails with not_evaluated when credential or runtime is missing)
         env:
           TOXAGENT_LIVE_RUNTIME: ${{ secrets.TOXAGENT_LIVE_RUNTIME }}
@@ -419,7 +453,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
       - run: PYTHONPATH=backend/control/src python backend/control/scripts/flag_report.py --check
 
   # What is in a release, and whether anything in it is known-vulnerable.
@@ -434,9 +468,9 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
           cache: pip
-      - run: pip install -e './backend/control[dev,postgres]'
+      - run: pip install -e './backend/control[dev,postgres]' -c backend/control/requirements.lock
 
       # Every Dockerfile pinned to a digest, the resolved versions recorded,
       # and the served model registry named. The assertions are in
