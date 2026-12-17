@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -153,11 +154,47 @@ def predict_chunked(predictor, smiles: list[str], endpoints: list[str], chunk: i
     return results, errors
 
 
+#: What a *required* reproduction has to have compared. A check that quietly
+#: compares fewer metrics (an endpoint not served, a key absent from the
+#: reference file) is a weaker check, not a passing one.
+REQUIRED_REPRODUCTION_METRICS = ("herg.auc_roc", "herg.pr_auc", "tox21.macro_auc_roc")
+
+
+def reproduction_failures(reproduction: dict | None) -> list[str]:
+    """Why a required reproduction check does not hold; empty when it does.
+
+    Without ``--require-reproduction`` the comparison is reported and nothing
+    more: a missing reference file skipped it for months without a word. With
+    it, "did not run" and "compared less than it should" fail like "differs".
+    """
+    if reproduction is None:
+        return ["the reproduction check did not run: no recorded metrics were found"]
+    failures = []
+    compared = {c["metric"] for c in reproduction["checks"]}
+    missing = [m for m in REQUIRED_REPRODUCTION_METRICS if m not in compared]
+    if missing:
+        failures.append("not compared: " + ", ".join(missing))
+    tasks = reproduction.get("tox21_tasks")
+    if tasks and tasks["scored"] != tasks["expected"]:
+        failures.append(f"tox21 scored {tasks['scored']} of {tasks['expected']} assays")
+    outside = [c["metric"] for c in reproduction["checks"] if not c["within_tolerance"]]
+    if outside:
+        failures.append(f"outside the {reproduction['tolerance']} tolerance: " + ", ".join(outside))
+    return failures
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None, help="cap molecules per dataset")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument(
+        "--require-reproduction", action="store_true",
+        help="exit 1 unless the artifact's recorded metrics were recomputed and match "
+             "(needs the full split)",
+    )
     args = ap.parse_args()
+    if args.require_reproduction and args.limit is not None:
+        ap.error("--require-reproduction compares the full split; drop --limit")
     args.out = args.out.resolve()
 
     if not SPLIT_MANIFEST.exists():
@@ -294,8 +331,11 @@ def main() -> int:
     # split. Recomputing them from the frozen split through the new code path
     # is the strongest available check that the split, the provider and the
     # scoring all still agree with the model that was shipped.
+    # The same root the registry loads the weights from, so the metrics compared
+    # against are the ones that belong to the model that was scored.
+    models_root = Path(os.environ["MODELS_ROOT"]) if os.environ.get("MODELS_ROOT") else ROOT / ".data" / "models"
     recorded_path = (
-        ROOT / ".data" / "models" / "pretrained_2head_herg_chemberta_model"
+        models_root / "pretrained_2head_herg_chemberta_model"
         / "pretrained_2head_herg_tox21_metrics.json"
     )
     if recorded_path.exists() and args.limit is None:
@@ -319,11 +359,19 @@ def main() -> int:
             c["abs_delta"] = abs(c["recorded"] - c["recomputed"])
             c["within_tolerance"] = c["abs_delta"] <= tolerance
         report["reproduction_check"] = {
-            "source": str(recorded_path.relative_to(ROOT)),
+            "source": str(recorded_path.relative_to(ROOT)) if recorded_path.is_relative_to(ROOT) else str(
+                Path("$MODELS_ROOT") / recorded_path.relative_to(models_root)),
             "tolerance": tolerance,
             "passed": all(c["within_tolerance"] for c in checks) if checks else None,
             "checks": checks,
         }
+        if "tox21" in report["endpoints"]:
+            # A macro over fewer assays can sit inside the tolerance and still not
+            # be the same measurement; the count has to be recorded to be checked.
+            report["reproduction_check"]["tox21_tasks"] = {
+                "scored": report["endpoints"]["tox21"]["macro"]["n_tasks_scored"],
+                "expected": len(TOX21_TASKS),
+            }
         status = "PASS" if report["reproduction_check"]["passed"] else "FAIL"
         print(f"\n  reproduction vs artifact-recorded test metrics: {status}")
         for c in checks:
@@ -335,6 +383,12 @@ def main() -> int:
     report["content_sha256"] = hashlib.sha256(payload.encode()).hexdigest()
     out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(f"\nwrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
+    if args.require_reproduction:
+        problems = reproduction_failures(report.get("reproduction_check"))
+        for problem in problems:
+            print(f"reproduction required and not met: {problem}", file=sys.stderr)
+        if problems:
+            return 1
     return 0
 
 
