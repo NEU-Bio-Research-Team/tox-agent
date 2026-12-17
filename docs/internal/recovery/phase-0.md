@@ -102,7 +102,7 @@ Caveats:
 
 `handoff.py` checks that no shipped Markdown links to a withheld file. Since `af96786` the app's own docs live in `frontend/src/features/docs/content/*.md` and link to React routes (`/settings`, `/analyze`, `/docs/reading-results`). Those were resolved as repository paths and reported as dead. `router.tsx` defines all three routes, and every `/docs/<slug>` has a source file, so this was a false positive, not a hidden dead link.
 
-Fix: a link starting with `/` is skipped **only** under that directory. Elsewhere it is resolved and reported as before. A mutation check (exemption pointed at a nonexistent directory) reproduces the finding.
+Fix: a link starting with `/` is skipped **only** under that directory. Elsewhere it is resolved and reported as before. Limit: inside that directory **every** root-absolute link is now skipped, so a mistyped route is no longer caught by this scanner; the routes present today were checked by hand against `router.tsx` and the seven slug files. A real route check is follow-up work. A mutation check (exemption pointed at a nonexistent directory) reproduces the finding.
 
 ```
 $ pytest devops/tests/test_handoff_allowlist.py        12 passed
@@ -138,7 +138,7 @@ Which side is right was an empirical question about the artifacts. The golden ba
 | Production image (Dockerfile + `requirements.lock`) | 2.6.0+cpu | 2026.03.6 | **7 passed** |
 | What the job installs after this change | 2.6.0+cpu | 2025.09.6 | **7 passed** |
 
-So the artifacts accept both and the pin follows what ships: the job should test the served runtime. Resolver, before and after: `Because toxpred depends on torch==2.6.0 and torch==2.11.0 ... unsatisfiable`, then `numpy==2.2.6 rdkit==2025.9.6 torch==2.6.0 transformers==4.56.2`. `unified-baseline-v1.json` records the capture runtime and was not touched.
+So the artifacts accept both and the torch pin follows what ships: the job should test the served runtime. (Torch only: the job keeps rdkit 2025.09.6 while the image locks 2026.03.6; see H10.) Resolver, before and after: `Because toxpred depends on torch==2.6.0 and torch==2.11.0 ... unsatisfiable`, then `numpy==2.2.6 rdkit==2025.9.6 torch==2.6.0 transformers==4.56.2`. `unified-baseline-v1.json` records the capture runtime and was not touched.
 
 A guard (`test_predictor_runtime_pins.py`) now fails if pyproject, Dockerfile and constraints disagree; it fails against the old file with `pyproject 2.6.0, Dockerfile 2.6.0, ... constraints 2.11.0`. The guard says the pins agree, not that a version is right; that needs the golden suite.
 
@@ -157,6 +157,8 @@ Rows 1 to 4 are checks that were configured and did not run; row 5 is what runni
 | 3 | With defect 2 fixed, `test_content_hash_matches` **failed**: recorded `0f0a45cf...`, recomputed `864af82d...`. | The split manifest differed from what was frozen. | See below |
 | 4 | `unified-ci.yml` installs `[dev]`; `run_benchmark.py` imports scikit-learn (extra `benchmark`). | The benchmark step would die on `ImportError` once artifacts exist. | `[dev,benchmark]` |
 | 5 | With defects 2 and 3 fixed, `test_molecules_are_canonical_and_unique` still failed **on CI only**: `fast-pr (predictor)` installs with no constraints and got rdkit 2026.9.2. | In RDKit >= 2026.3.6, 2 of the 3473 split molecules (both Tox21, conjugated polyenes with stereo double bonds) have a different canonical SMILES than in the 2025.9.6 that wrote the split. hERG: 0 of 2690. The check only means something under the RDKit that froze the split. | The unit lane installs under `py310.txt` (section 7 shows the science is unchanged); which RDKit the split and the image should share is H10 |
+
+Known limit of defect 1's fix: the reproduction check now runs, but it reports rather than gates. `run_benchmark.py` returns 0 whatever the comparison says, a missing reference file skips it, and a missing endpoint shrinks it. Making CI fail on a failed or skipped comparison is follow-up work.
 
 Defect 3, investigated before touching anything. The hash matched at the commit that created the file (`ecfb6fd`, 2026-09-03) and stopped matching at the move (`ce49f5d`, 2026-09-08). The whole difference is one provenance string: `"loader": "backend.data.load_tox21 (...)"` became `"research.legacy_backend.data.load_tox21 (...)"`, a mechanical path rewrite. Molecules, labels and indices are unchanged, but `content_sha256` covers every field. Nothing cites the post-move bytes; the committed benchmark report cites `split_sha256 0f0a45cf...`, and no application code reads `loader`. So the string was put back and the file is **byte-identical to `ecfb6fd`**. Re-hashing would have changed the split's identity and left the report citing a hash no file has. This edits a frozen scientific artifact, so it is flagged in H9.
 
@@ -180,11 +182,11 @@ The same benchmark and golden suite under the other RDKit releases (torch 2.6.0 
 | 2026.03.6 (production image lock) | 7 passed | 0.8372 / 0.7594 | PASS | **fail** (2 Tox21 molecules) |
 | 2026.09.2 (what an unpinned CI install gets) | 7 passed | not run | not run | **fail** |
 
-These match the committed 2026-09-24 report, which was produced when the check still ran, and the model manifest's own notes (0.837 / 0.760). Predictor suite, final: `284 passed` (unit, contract, golden; `TOXPRED_REQUIRE_GOLDEN=1`; no skips). `ruff check backend devops`: all checks passed.
+These match the committed `benchmark_report.json`, generated 2026-09-03 (`generated_at`, from commit `918c785`), five days before the move that broke the check, so it was produced while the check still ran (the committed copy was later rewritten by the 09-08 move, which is why its `split_manifest` shows the new path), and the model manifest's own notes (0.837 / 0.760). Predictor suite, final: `284 passed` (unit, contract, golden; `TOXPRED_REQUIRE_GOLDEN=1`; no skips). `ruff check backend devops`: all checks passed.
 
 Not run here, and unchanged from before: `scientific-regression` itself on a GitHub runner (the artifacts are not reachable from there, H2); the five PostgreSQL gate tests; ClinTox (its tokenizer is missing, `clintox-smilesgnn-v1` fails to load, as the baseline already recorded).
 
-The benchmark outputs of these runs were written outside the repository. `results/benchmark_report.json` in the tree is still the 2026-09-24 one.
+The benchmark outputs of these runs were written outside the repository. `results/benchmark_report.json` in the tree is still the 2026-09-03 one.
 
 ## 8. Public deployment readiness
 
@@ -203,7 +205,7 @@ Ordered by how much they block.
 
 **H1. `runtime-contracts` live matrix.** Adding `TOXAGENT_LIVE_RUNTIME` is not enough: the step defaults `TOXAGENT_LIVE_BASE_URL` to `http://127.0.0.1:8000`, and a GitHub-hosted runner has no ToxAgent control or OpenCode there. It needs a reachable runtime, which on this setup means a public endpoint (what you asked me not to create), a self-hosted runner, or a stack started inside the job. Options: (a) provision one of those and the secrets; (b) make the credentialed step `workflow_dispatch`-only and keep the deterministic tests on the schedule, so a red schedule means a contract broke; (c) leave it red. Recommendation: (b) now, (a) when the live matrix is wanted. The live step has never run (it has failed at the credential check in every scheduled run the audit counted, 12 since 2026-09-28), so (b) loses no signal, but it changes what the nightly means, which is yours to decide.
 
-**H2. Model artifacts for CI.** `MODEL_ARTIFACTS_URI` does not exist. Even once it does, `pyproject.toml` has neither `google-cloud-storage` nor `boto3`, and the downloader catches the `ImportError` and exits 0; the golden step then fails loudly because `TOXPRED_REQUIRE_GOLDEN=1` (so no false green). Needs: a storage backend and credentials, uploading the model weights (an outward publication), and the client library in the job. Until then `scientific-regression` is red for a stated reason. The artifacts are backed up locally (section 3).
+**H2. Model artifacts for CI.** `MODEL_ARTIFACTS_URI` does not exist. Even once it does, `pyproject.toml` has neither `google-cloud-storage` nor `boto3`, and the downloader exits 0 on a missing URI, a malformed URI, an unsupported scheme and any remote-sync exception, `ImportError` included; the golden step then fails loudly because `TOXPRED_REQUIRE_GOLDEN=1` (so no false green). Needs: a storage backend and credentials, uploading the model weights (an outward publication), and the client library in the job. Until then `scientific-regression` is red for a stated reason. The artifacts are backed up locally (section 3).
 
 **H3. The `partially_supported` policy of `1ea0dbf`.** It deliberately relaxed a safety gate for latency. Phase 0 aligned one test to the committed behaviour and made no judgement. Issues #53 and #72 (reviewer false-accept / false-block rates against human gold) are the evidence that would settle it. Meanwhile the flag description and `release_gate.py`'s docstring are stale.
 
@@ -219,7 +221,7 @@ Ordered by how much they block.
 
 **H9. Frozen split.** Confirm that restoring `eval-split-v1.json` to its frozen bytes (rather than re-hashing it) is what you want, and whether `results/benchmark_report.json` should be regenerated now that the reproduction check runs again.
 
-**H10. Which RDKit.** Three are in play: 2025.09.6 (baseline capture and the pinned CI runtime), 2026.03.6 (the image's `requirements.lock`), and whatever an unpinned install gets. Predictions and metrics agree across them (section 7); only the stored canonical form of two Tox21 SMILES differs. Options: keep the split frozen under 2025.09.6 and the lane pinned (this PR), move the image lock to 2025.09.6, or re-freeze the split under the image's RDKit, which changes its identity and invalidates the hash the committed report cites. Not done here.
+**H10. Which RDKit.** Three are in play: 2025.09.6 (baseline capture and the pinned CI runtime), 2026.03.6 (the image's `requirements.lock`), and whatever an unpinned install gets. Golden predictions agree under all three (section 7). Benchmark metrics were measured under two of them (2025.09.6 and 2026.03.6) and agree; they were not run under 2026.09.2. What is known to differ is the stored canonical form of two Tox21 SMILES. Options: keep the split frozen under 2025.09.6 and the lane pinned (this PR), move the image lock to 2025.09.6, or re-freeze the split under the image's RDKit, which changes its identity and invalidates the hash the committed report cites. Not done here.
 
 **H11. An intermittent scheduler test.** `tests/integration/test_external_workers.py::test_a_saturated_report_worker_does_not_hold_up_a_question` failed once on CI for this PR (`1 failed, 494 passed`: `assert await report_worker.adopt() == 1` got 0) and passed on the re-run of the same commit, on the previous head of the same PR, and 20 of 20 times locally on SQLite. This PR changes nothing in `backend/control/src` or `tests/integration`. A plausible mechanism, not demonstrated: the slot is returned in a `done_callback` (`application/runs/scheduler.py:246`) that runs after the run's status has already become `COMPLETED`, so under load `adopt()` can still see the worker as full. Left alone; it needs a deterministic reproduction before anyone changes the scheduler or the test.
 
