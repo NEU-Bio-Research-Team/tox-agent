@@ -186,6 +186,7 @@ def inspect_reference(path: Path, pin_path: Path = REFERENCE_PIN) -> dict:
         pin = json.loads(pin_path.read_text())
         pinned = str(pin["sha256"]).lower()
         required = list(pin["required_numbers"])
+        pinned_bytes = int(pin["bytes"]) if "bytes" in pin else None
         if len(pinned) != 64 or any(ch not in "0123456789abcdef" for ch in pinned):
             raise ValueError("sha256 is not 64 hex characters")
     except (OSError, ValueError, KeyError, TypeError) as exc:
@@ -201,8 +202,8 @@ def inspect_reference(path: Path, pin_path: Path = REFERENCE_PIN) -> dict:
         digest = hashlib.sha256(raw).hexdigest()
         if digest != pinned:
             problems.append(f"sha256 {digest[:12]}... is not the pinned {pinned[:12]}...")
-        if "bytes" in pin and len(raw) != int(pin["bytes"]):
-            problems.append(f"{len(raw)} bytes, not the pinned {pin['bytes']}")
+        if pinned_bytes is not None and len(raw) != pinned_bytes:
+            problems.append(f"{len(raw)} bytes, not the pinned {pinned_bytes}")
         try:
             data = json.loads(raw)
         except ValueError:

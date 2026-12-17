@@ -100,3 +100,18 @@ def test_nothing_outside_the_approved_fields_is_ever_printed():
 
 def test_a_missing_control_service_is_reported_rather_than_read_as_ready():
     assert _load().evaluate({"services": {}}).findings
+
+
+@pytest.mark.parametrize("stderr, shown", [
+    ("required variable TOXAGENT_OIDC_ISSUER is missing a value: set it in .env\n", True),
+    ("required variable X_1 is missing a value\n", True),
+    ("invalid interpolation format for services.control.environment.KEY: sk-do-not-print-me\n", False),
+    ("services.control.environment.PASSWORD must be a string, got hunter2\n", False),
+    ("required variable lower is missing a value\n", False),
+    ("", False),
+])
+def test_compose_stderr_is_repeated_only_in_the_one_shape_that_cannot_hold_a_value(stderr, shown):
+    said = _load().safe_error(stderr)
+    assert (said == stderr.strip()) is shown
+    for secret in ("sk-do-not-print-me", "hunter2"):
+        assert secret not in said

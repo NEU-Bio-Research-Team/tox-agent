@@ -173,9 +173,10 @@ an expired exception cover a flag fails a test.
   disposition open and I did not invent exceptions for them. The job warns now.
 * **From 2027-01-01 00:00 UTC the job is red** unless the twelve are renewed by a new
   decision, removed or promoted.
-* The job runs on every event and `deploy.yml` calls this workflow, so a red
-  `flag-lifecycle` blocks pull requests, pushes to `main` and deploys alike until
-  resolved. That is what "must fail" means; an owner who prefers the deploy path to be
+* The job runs on every event, and `deploy.yml` calls this workflow, so a red `flag-lifecycle`
+  turns the pull-request check, the `main` push run and the deploy gate red. A check cannot stop a push,
+  whether a red PR can still be merged depends on branch protection (not inspected), and
+  `frontend-hosting.yml` does not depend on this workflow at all. An owner who wants the deploy path
   exempt should say so.
 
 ## H7, #60: a patch that would close a claim dependency cycle is refused (PR "Phase 12")
@@ -362,7 +363,7 @@ dry-run install of both locks resolves wheels on 3.12):
 | golden at 1e-6, required | 7/7 | 7/7 |
 | full frozen-split benchmark, `--require-reproduction` | PASS; all 405 metric values identical to the 3.10 run (torch 2.6.0) | PASS |
 
-(The predictor rows are the Phase 15 matrix: torch 2.6.0, 2.11.0 and 2.13.0 on both Pythons.)
+(The predictor rows are the Phase 15 matrix: torch 2.6.0 and 2.13.0 on both Pythons, and 2.11.0 on 3.12 only.)
 
 **What changes.**
 
@@ -392,3 +393,42 @@ exactly the 37 numbers in the table and that no milestone existed: **Product sta
 **Predictor science** (9), each **undated**, with a description saying it is a prioritization map and not a delivery
 commitment or evidence that an issue is done. #75, #76 and #77 have no milestone. No issue was closed, commented on or
 otherwise edited, and #44's dependency on #54 across milestones is unchanged. This is reversible (clear the milestone).
+
+
+## Independent review of Phases 8 to 16, and what is still open
+
+**The review.** A second reader (`codex exec`, read-only, resolved model `gpt-6.1-terra`, reasoning effort `high`,
+read from the session log) was asked to fact-check this file against the repository, review the code it describes, and list
+gaps against `decisions.md`. Each finding was checked before it was used. All eight stood:
+
+* The claim that a red `flag-lifecycle` "blocks pushes and deploys" was overstated (reworded above).
+* The 2.11.0-on-3.10 run in the matrix did not exist (reworded above).
+* `inspect_reference()` did not "never raise": a non-numeric pinned size raised `ValueError`. **Fixed**, with a test.
+* The live-matrix job exited with the runner's code even if `finalize` failed, so a passing runner with an unwritten status
+  record was green. **Fixed**: the runner's failure wins, otherwise `finalize`'s exit code does.
+* A flag exception dated in the future covered an overdue flag before it was granted. **Fixed**: it is a violation and covers
+  nothing until its date.
+* The public preflight printed the first line of Compose's stderr, which can quote an interpolated value; my own test had the
+  secret on the second line and so did not see it. **Fixed**: stderr is repeated only in the one shape that cannot hold a
+  value (`required variable NAME is missing a value: <text from the Compose file>`), and the test now puts the secret on the
+  first line (it leaked before the change).
+* This file did not list React Router, `websocket-driver` / `@grpc/grpc-js`, or H5 as open (below).
+
+The reviewer said it did not verify every historical run or tracker statement; it is a second reader, not a proof.
+
+**Still open, and whose it is.**
+
+* **React Router:** PR #99 (`7.13.0` -> `7.18.8`, base `main`, independent of this stack). Merging it can deploy the live site.
+  Its CI shows the same three failures `main` has today (the Phase 0 fixes are in #85), and `frontend` and `frontend-e2e` pass.
+* **`websocket-driver` (critical) and `@grpc/grpc-js`:** whether they reach the browser bundle was **not investigated**. The
+  dev-only npm packages and `transformers` / `weasyprint` parity are also untouched.
+* **H5:** no off-machine, encrypted copy of the cold backup exists, no checksum verified from such a copy, no restore from it.
+  It needs a destination only the owner can name. Scheduled logical backups wait for the public database to run again.
+* **H2 infrastructure:** the private GCS bucket, GitHub OIDC trust and read-only grant, the CI storage client and the upload.
+* **H4:** Funnel is still on (not touched: it is the owner's machine); the end-to-end gateway and identity-boundary tests and
+  a rollback test are not written; the live matrix of H1 has no runtime or credential.
+* **H3:** the measurement of loss of required information, latency and false accepts/blocks needs the SME gold of #53/#72.
+* **H6:** the six flags due on 2026-12-23 need a disposition before that date, and the twelve exceptions expire on
+  2026-12-31 23:59 UTC; `flag-lifecycle` goes red on 2026-12-24 and 2027-01-01 respectively without a decision.
+* **H8:** the images were not built here (CI builds them); the GPU variant of torch is untested.
+* **Merging:** nothing is merged. #92 and up, in order.

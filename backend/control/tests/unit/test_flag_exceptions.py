@@ -164,3 +164,11 @@ def test_the_check_command_exits_1_on_a_violation_and_0_otherwise(capsys):
 
 def test_the_report_without_check_still_exits_0_whatever_it_finds(capsys):
     assert _report().main(["--today", "2027-02-01"]) == 0
+
+
+def test_an_exception_dated_in_the_future_covers_nothing_yet():
+    future = _exc(granted_on=date(2026, 12, 20), review_by=date(2026, 12, 28))
+    found = fx.violations(TODAY, [_flag()], [future])
+    assert any("dated 2026-12-20, after today" in v for v in found)
+    assert any("past its remove_by" in v for v in found)  # and the flag is still uncovered
+    assert fx.violations(datetime(2026, 12, 20, 0, 1, tzinfo=UTC), [_flag()], [future]) == []

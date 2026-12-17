@@ -432,7 +432,11 @@ jobs:
             --base-url "$TOXAGENT_LIVE_BASE_URL" --token "$TOXAGENT_LIVE_TOKEN" --out eval-live
           code=$?
           python ../../devops/ops/live_matrix_gate.py finalize --out eval-live --exit-code "$code"
-          exit "$code"
+          final=$?
+          # The runner's failure wins; but a passing runner whose status record could not
+          # be written is not a pass either.
+          if [ "$code" -ne 0 ]; then exit "$code"; fi
+          exit "$final"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
