@@ -32,14 +32,26 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Mapping, Sequence
 
+from ...domain.decision_state import CLAIM_VERDICTS
 from ...domain.errors import Violation
+from ...domain.run_result import BLOCKING_VERDICTS_BY_POLICY
 
-#: Verdicts that stop an answer being released as written. ``partially_supported``
-#: no longer does (latency: it bought a full repair turn plus a second review,
-#: ~60 s, for a claim whose scope was only too wide). The verdict is still
-#: recorded in the release's reviews, so a reader can see which claims were
-#: only partly supported; it simply no longer triggers a repair.
-BLOCKING_VERDICTS: frozenset[str] = frozenset({"not_supported"})
+#: Verdicts that stop an answer being released as written, under the legacy gate and
+#: ``strict-reviewed-v1``. ``partially_supported`` does not (latency: it bought a full
+#: repair turn plus a second review, ~60 s, for a claim whose scope was only too
+#: wide). The verdict is still recorded in the release's reviews, so a reader can see
+#: which claims were only partly supported; it simply does not trigger a repair.
+#: This set is what the study protocol ran under: do not widen it. The public policy,
+#: ``strict-reviewed-v2``, blocks on ``partially_supported`` too; see
+#: ``blocking_verdicts_for``.
+BLOCKING_VERDICTS: frozenset[str] = BLOCKING_VERDICTS_BY_POLICY["strict-reviewed-v1"]
+
+
+def blocking_verdicts_for(policy: str | None) -> frozenset[str]:
+    """The verdicts that block under ``policy``; the legacy gate's set for any
+    policy that declares none (``legacy``, ``hard-only-v1``)."""
+    return BLOCKING_VERDICTS_BY_POLICY.get(policy or "", BLOCKING_VERDICTS)
+
 
 #: What the model is asked to do about each blocking verdict. An unsupported
 #: claim has three honest exits and this names them, so "say it more
@@ -71,6 +83,7 @@ def release_decision(
     reviews: Sequence[Mapping[str, Any]],
     *,
     reviewed_claim_ids: Sequence[str],
+    blocks: frozenset[str] = BLOCKING_VERDICTS,
 ) -> ReleaseDecision:
     """Whether this answer may be released as written.
 
@@ -78,6 +91,9 @@ def release_decision(
     server put under review. A verdict for a claim that was not under review
     is ignored rather than trusted, and a claim under review with no verdict
     leaves the review incomplete -- which is recorded, not treated as support.
+    So is a verdict outside the reviewer's vocabulary: it is not a verdict, and
+    it is counted as no verdict rather than let through as one that did not block.
+    ``blocks`` is the policy's set of verdicts that stop a release.
     """
     expected = list(reviewed_claim_ids)
     if not expected:
@@ -103,8 +119,11 @@ def release_decision(
             counts["no_verdict"] = counts.get("no_verdict", 0) + 1
             continue
         verdict = str(item.get("verdict") or "")
+        if verdict not in CLAIM_VERDICTS:
+            counts["no_verdict"] = counts.get("no_verdict", 0) + 1
+            continue
         counts[verdict] = counts.get(verdict, 0) + 1
-        if verdict not in BLOCKING_VERDICTS:
+        if verdict not in blocks:
             continue
         blocking.append(claim_id)
         reason = str(item.get("reason") or "").strip()

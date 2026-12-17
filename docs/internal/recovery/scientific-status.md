@@ -55,7 +55,7 @@ provider credentials. Each states its own limits; this repeats them.
 | #36 `training_eligible` filter applied to validation and test, skewing the B0 figure | A re-run of ACT-D2 on the SAIR dataset. |
 | ClinTox | Its tokenizer (`smilesgnn_model/tokenizer.pkl`) is missing; the 2026-09-03 baseline already recorded the `FileNotFoundError`. Restore it or retrain. |
 | Chemistry-lab grading | The packets `lab-1` (`backend/control/evals/investigation/runs/pilot-2026-09-25/packets/`) and `lab-pe-1` (`.../predictor-error-2026-09-30-budget900/packets/`) exist in Git (114 and 53 files) and have not been sent. |
-| The reviewer's real error rates | Human gold (above). `evals/reviewer_agreement.py` also still counts `partially_supported` as blocking, as the gate did before `1ea0dbf`. |
+| The reviewer's real error rates | Human gold (above). `evals/reviewer_agreement.py` took `partially_supported` as blocking whatever the deployed policy; since the H3 follow-up it takes the policy as an argument ([followups.md](followups.md)). |
 | Calibration, conformal uncertainty, applicability domain | No admitted artifact (artifact card). |
 
 ## D. Corrected along the way
