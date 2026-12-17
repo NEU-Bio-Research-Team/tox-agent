@@ -335,7 +335,7 @@ jobs:
       - name: Benchmark on the frozen split
         run: |
           PYTHONPATH=backend/predictor python backend/predictor/evals/benchmark/run_benchmark.py \
-            --out benchmark-results.json
+            --out benchmark-results.json --require-reproduction
         env:
           MODELS_ROOT: ${{ github.workspace }}/.data/models
       - if: always()

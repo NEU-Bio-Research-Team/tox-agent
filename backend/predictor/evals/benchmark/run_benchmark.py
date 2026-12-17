@@ -153,11 +153,44 @@ def predict_chunked(predictor, smiles: list[str], endpoints: list[str], chunk: i
     return results, errors
 
 
+#: What a *required* reproduction has to have compared. A check that quietly
+#: compares fewer metrics (an endpoint not served, a key absent from the
+#: reference file) is a weaker check, not a passing one.
+REQUIRED_REPRODUCTION_METRICS = ("herg.auc_roc", "herg.pr_auc", "tox21.macro_auc_roc")
+
+
+def reproduction_failures(reproduction: dict | None) -> list[str]:
+    """Why a required reproduction check does not hold; empty when it does.
+
+    Without ``--require-reproduction`` the comparison is reported and nothing
+    more: a missing reference file skipped it for months without a word. With
+    it, "did not run" and "compared less than it should" fail like "differs".
+    """
+    if reproduction is None:
+        return ["the reproduction check did not run: no recorded metrics were found"]
+    failures = []
+    compared = {c["metric"] for c in reproduction["checks"]}
+    missing = [m for m in REQUIRED_REPRODUCTION_METRICS if m not in compared]
+    if missing:
+        failures.append("not compared: " + ", ".join(missing))
+    outside = [c["metric"] for c in reproduction["checks"] if not c["within_tolerance"]]
+    if outside:
+        failures.append(f"outside the {reproduction['tolerance']} tolerance: " + ", ".join(outside))
+    return failures
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None, help="cap molecules per dataset")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument(
+        "--require-reproduction", action="store_true",
+        help="exit 1 unless the artifact's recorded metrics were recomputed and match "
+             "(needs the full split)",
+    )
     args = ap.parse_args()
+    if args.require_reproduction and args.limit is not None:
+        ap.error("--require-reproduction compares the full split; drop --limit")
     args.out = args.out.resolve()
 
     if not SPLIT_MANIFEST.exists():
@@ -335,6 +368,12 @@ def main() -> int:
     report["content_sha256"] = hashlib.sha256(payload.encode()).hexdigest()
     out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(f"\nwrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
+    if args.require_reproduction:
+        problems = reproduction_failures(report.get("reproduction_check"))
+        for problem in problems:
+            print(f"reproduction required and not met: {problem}", file=sys.stderr)
+        if problems:
+            return 1
     return 0
 
 
