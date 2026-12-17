@@ -1,0 +1,78 @@
+"""The public-readiness check reads a rendered configuration, never the secrets in it.
+
+The claim reviewer and the release gate can resolve to off for the public stack
+because `.env` beats the compose default, and nothing showed it. These pin what the
+check reports and, as important, what it refuses to print.
+"""
+import importlib.util
+import sys
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "ops" / "public_readiness.py"
+
+
+def _load():
+    spec = importlib.util.spec_from_file_location("public_readiness_under_test", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module  # a dataclass looks its own module up by name
+    spec.loader.exec_module(module)
+    return module
+
+
+def _config(*, reviewer="1", gate="1", draft="1", frontend_host=None):
+    return {"services": {
+        "toxagent-control": {"environment": {
+            "TOXAGENT_FLAG_ANSWER_DRAFT_V2": draft,
+            "TOXAGENT_FLAG_CLAIM_REVIEWER_V1": reviewer,
+            "TOXAGENT_FLAG_RELEASE_GATE_V1": gate,
+            "TOXAGENT_RUN_DEADLINE_S": "1800",
+            "TOXAGENT_TURN_DEADLINE_S": "1500",
+            "TOXAGENT_SOME_API_KEY": "sk-do-not-print-me",
+            "DATABASE_PASSWORD": "hunter2",
+        }},
+        "api-gateway": {"ports": [{"host_ip": "127.0.0.1", "published": "18080", "target": 8080}]},
+        "frontend": {"ports": [{"host_ip": frontend_host, "published": "8088", "target": 8080}]},
+    }}
+
+
+def test_flag_states_follow_the_control_planes_own_reading():
+    check = _load().flag_state
+    assert [check(v) for v in ("1", "TRUE", " on ", "0", "No", "", None, "maybe")] == [
+        "on", "on", "on", "off", "off", "unset", "unset", "invalid",
+    ]
+
+
+def test_a_stack_with_the_reviewer_and_gate_on_and_only_loopback_ports_is_clean():
+    report = _load().evaluate(_config(frontend_host="127.0.0.1"))
+    assert report.findings == []
+
+
+def test_the_reviewer_and_the_gate_off_are_each_a_finding():
+    findings = _load().evaluate(_config(reviewer="0", gate="0", frontend_host="127.0.0.1")).findings
+    assert any("CLAIM_REVIEWER_V1 is off" in f for f in findings)
+    assert any("RELEASE_GATE_V1 is off" in f for f in findings)
+
+
+def test_an_unreadable_value_is_a_finding_not_a_pass():
+    findings = _load().evaluate(_config(gate="maybe", frontend_host="127.0.0.1")).findings
+    assert any("RELEASE_GATE_V1 is invalid" in f for f in findings)
+
+
+def test_a_port_published_on_every_interface_is_a_finding():
+    """The base compose file publishes the frontend with no host_ip, which binds all
+    interfaces, and the frontend proxies /v1/ to the control plane."""
+    report = _load().evaluate(_config())  # frontend_host=None: no host_ip
+    assert any("frontend publishes host port 8088 on 0.0.0.0" in f for f in report.findings)
+    assert any("ALL INTERFACES" in line and "8088" in line for line in report.lines)
+    assert not any("ALL INTERFACES" in line and "18080" in line for line in report.lines)
+
+
+def test_nothing_outside_the_approved_fields_is_ever_printed():
+    report = _load().evaluate(_config(reviewer="0", frontend_host="127.0.0.1"))
+    text = "\n".join(report.lines + report.findings)
+    for secret in ("sk-do-not-print-me", "hunter2", "SOME_API_KEY", "DATABASE_PASSWORD"):
+        assert secret not in text
+
+
+def test_a_missing_control_service_is_reported_rather_than_read_as_ready():
+    assert _load().evaluate({"services": {}}).findings
