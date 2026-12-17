@@ -47,7 +47,7 @@ HISTORICAL = (
 #: point at. Rewriting the links would make the copy stop being verbatim.
 #: Named file by file: this is not a way to exempt a document someone follows.
 VERBATIM_COMPILATIONS = frozenset({
-    "ToxAgent_Agent_Architecture_Sources_Compiled_2026-11-07.md",
+    "docs/internal/archive/ToxAgent_Agent_Architecture_Sources_Compiled_2026-11-07.md",
 })
 
 #: Paths the workspace consolidation removed, and what replaced them.
