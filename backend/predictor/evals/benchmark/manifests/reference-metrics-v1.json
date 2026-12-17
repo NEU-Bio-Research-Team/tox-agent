@@ -1,0 +1,14 @@
+{
+  "schema_version": "reference-metrics-v1",
+  "purpose": "Pins the artifact-recorded test metrics that `run_benchmark.py --require-reproduction` recomputes against. The weights are verified by the model manifest; this file is not among the manifest's weight files, so its digest is pinned here and checked separately (H2).",
+  "artifact": "herg-tox21-chemberta",
+  "path": "pretrained_2head_herg_chemberta_model/pretrained_2head_herg_tox21_metrics.json",
+  "sha256": "9ed6f5f5208ed7f5aff80e5108b0f6471b745bee6432ba805abb56a9f5dbc050",
+  "bytes": 23463,
+  "corroborated_by": "baseline-e6882b2.json: artifacts.herg-tox21-chemberta.files.pretrained_2head_herg_tox21_metrics.json records the same sha256 and size",
+  "required_numbers": [
+    "test.herg.auc_roc",
+    "test.herg.pr_auc",
+    "test.tox21.macro_auc_roc"
+  ]
+}
