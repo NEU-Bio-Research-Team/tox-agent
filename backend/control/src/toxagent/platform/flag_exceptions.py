@@ -106,22 +106,25 @@ def violations(
             out.append(f"exception for unknown flag {name!r}: remove the record")
         if len(records) > 1:
             out.append(f"{name}: {len(records)} exceptions; there is one, and a renewal replaces it")
+    today = now.date()
     for item in exceptions:
         for problem in exception_problems(item):
             out.append(f"{item.flag}: exception is not valid: {problem}")
+        if item.granted_on > today:
+            out.append(f"{item.flag}: exception is dated {item.granted_on}, after today "
+                       f"({today}); it covers nothing until then")
         if item.expires_at.tzinfo is not None and _utc(item.expires_at) <= now:
             out.append(
                 f"{item.flag}: exception expired {item.expires_at.astimezone(UTC):%Y-%m-%d %H:%M} UTC; "
                 "remove or promote the flag, or record a new decision"
             )
-    today = now.date()
     for flag in flags:
         if flag.remove_by >= today:
             continue
         records = by_flag.get(flag.name, [])
         live = [r for r in records
                 if r.expires_at.tzinfo is not None and _utc(r.expires_at) > now
-                and not exception_problems(r)]
+                and r.granted_on <= today and not exception_problems(r)]
         if not live:
             covered = "has no valid, unexpired exception" if records else "has no exception"
             out.append(

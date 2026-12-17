@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from collections.abc import Mapping, Sequence
@@ -136,6 +137,21 @@ def default_compose() -> list[str]:
     return command
 
 
+#: The one Compose error worth echoing: a `${VAR:?message}` in the overlay that has no value.
+#: The message is written in the Compose files, not read from the environment. Anything else
+#: Compose says may quote an interpolated value, so it is not repeated (run the same command
+#: by hand to read it).
+_SAFE_COMPOSE_ERROR = re.compile(r"^required variable [A-Z][A-Z0-9_]* is missing a value(: [^\n]{0,160})?$")
+
+
+def safe_error(stderr: str) -> str:
+    lines = [line.strip() for line in (stderr or "").strip().splitlines() if line.strip()]
+    first = lines[0] if lines else ""
+    if _SAFE_COMPOSE_ERROR.match(first):
+        return first
+    return "docker compose config failed (its message is not repeated here: it can quote a value)"
+
+
 def render_config(compose: Sequence[str] | None = None) -> Mapping[str, object]:
     """Ask Compose for the interpolated configuration; the caller prints none of it.
 
@@ -149,8 +165,7 @@ def render_config(compose: Sequence[str] | None = None) -> Mapping[str, object]:
     command = [*(compose or default_compose()), "config", "--format", "json"]
     done = subprocess.run(command, env=env, capture_output=True, text=True, check=False)
     if done.returncode != 0:
-        first = (done.stderr.strip().splitlines() or ["docker compose config failed"])[0]
-        raise RuntimeError(first[:200])
+        raise RuntimeError(safe_error(done.stderr))
     return json.loads(done.stdout)
 
 

@@ -142,7 +142,11 @@ def test_a_reference_missing_a_required_number_is_refused(tmp_path, content):
     assert answer["recorded"] is None
 
 
-@pytest.mark.parametrize("pin", [None, "not json", "{}", '{"sha256": "xyz", "required_numbers": []}'])
+@pytest.mark.parametrize("pin", [
+    None, "not json", "{}", '{"sha256": "xyz", "required_numbers": []}',
+    # a size that is not a number must be a named problem, not an exception
+    '{"sha256": "' + "a" * 64 + '", "required_numbers": [], "bytes": "abc"}',
+])
 def test_a_missing_or_malformed_pin_fails_closed(tmp_path, pin):
     path = tmp_path / "metrics.json"
     path.write_text(json.dumps(GOOD))
