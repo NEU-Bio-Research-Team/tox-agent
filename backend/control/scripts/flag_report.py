@@ -1,9 +1,12 @@
 """Which rollout flags are past their removal date, and what each profile defaults to.
 
-Read-only, and it always exits 0: it reports, it does not gate. `tests/unit/
-test_rollout_flags.py` checks that no flag is *scheduled* to live more than 90
-days; nothing checks the calendar, so a flag can pass its `remove_by` and every
-build stays green. This is how to see that without reading `flags.py`.
+Read-only, and it exits 0 whatever it finds: it reports, it does not gate (a bad
+`--today` is an argument error, exit 2). `tests/unit/test_rollout_flags.py` checks
+that no flag is *scheduled* to live more than 90 days; no test or gate reads the
+calendar (only the effective-product endpoint reports `expired`), so a flag can pass
+its `remove_by` and every build stays green. This is how to see that without reading
+`flags.py`. It imports the control package, so it needs it importable, for example
+after `pip install -e backend/control`.
 
     python backend/control/scripts/flag_report.py
     python backend/control/scripts/flag_report.py --today 2026-12-23
