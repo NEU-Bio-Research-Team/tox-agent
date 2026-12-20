@@ -286,7 +286,11 @@ async def test_b_goes_through_the_same_release_gate_and_repairs_in_its_synthesis
     monkeypatch.setenv("TOXAGENT_FLAG_CLAIM_REVIEWER_V1", "1")
     monkeypatch.setenv("TOXAGENT_FLAG_RELEASE_GATE_V1", "1")
     record = frozen_screening()
-    state: dict = {"verdict": "partially_supported"}
+    # `not_supported` is the verdict that blocks release and buys a repair turn.
+    # `partially_supported` stopped doing so in 1ea0dbf (recorded, not repaired);
+    # test_release_gate.py::test_a_partially_supported_claim_is_released_without_a_repair
+    # covers that half, so this test scripts the verdict that still repairs.
+    state: dict = {"verdict": "not_supported"}
     async with api_client(db, StubPredictor(), config=_config(tmp_path, record)) as client:
         await _install_scripted_runtime(client, _synthesis(state, answer=_screening_answer_with_reading))
         session_id = await _new_session(client)
