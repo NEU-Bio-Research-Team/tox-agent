@@ -43,7 +43,13 @@ from .model import (
     _values,
 )
 from ..investigation_gap import Gap
-from .dependencies import CLAIM_PROPOSED, DerivedClaim, Justification, apply_change
+from .dependencies import (
+    CLAIM_PROPOSED,
+    DerivedClaim,
+    Justification,
+    apply_change,
+    introduced_cycles,
+)
 from .values import VALUE_REF_SCHEME, VerificationStatus
 
 
@@ -601,9 +607,15 @@ _OPS = {
 MODEL_OPS = tuple(sorted(op for op, (_, actors) in _OPS.items() if Actor.MODEL in actors))
 
 
-def apply(case: ScientificCaseV1 | None, update: CaseUpdate) -> ScientificCaseV1:
+def apply(case: ScientificCaseV1 | None, update: CaseUpdate, *,
+          historical: bool = False) -> ScientificCaseV1:
     """Apply one update. Returns ``case`` itself when the update is a no-op
-    (an idempotent repeat), so a caller can skip writing it."""
+    (an idempotent repeat), so a caller can skip writing it.
+
+    A newly submitted update that would make derived claims depend on each other in a
+    cycle is refused (#60). ``historical=True`` is for rebuilding a case from a log that
+    was already accepted: it is not re-judged, so a log written before this refusal
+    existed still replays, and its cycles are still found by ``cycles``."""
     if update.op == "open":
         opened = _open(case, update)
         return replace(opened, revision=1, updated_at=update.at)
@@ -620,6 +632,15 @@ def apply(case: ScientificCaseV1 | None, update: CaseUpdate) -> ScientificCaseV1
     updated = transition(case, update)
     if updated is case:
         return case
+    if not historical and update.op == "record_derived_claim":
+        closed = introduced_cycles(case.derived_claims, updated.derived_claims)
+        if closed:
+            raise InvalidCaseUpdate(
+                "this would make a claim depend on itself: "
+                + "; ".join(" -> ".join(path) for path in closed)
+                + ". Cite what the claim was computed from (a value, an observation or "
+                "evidence), not a claim that is computed from it"
+            )
     return replace(updated, revision=case.revision + 1, updated_at=update.at)
 
 
@@ -627,7 +648,7 @@ def replay(updates: Sequence[CaseUpdate]) -> ScientificCaseV1:
     """Rebuild a case from its log. The stored snapshot must equal this."""
     case: ScientificCaseV1 | None = None
     for update in updates:
-        case = apply(case, update)
+        case = apply(case, update, historical=True)
     if case is None:
         raise InvalidCaseUpdate("an empty log is not a case")
     return case

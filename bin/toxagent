@@ -247,11 +247,19 @@ public_up() {
   bootstrap_env
   public_binary
   OWNING_COMPOSE=("${PUBLIC_COMPOSE[@]}")
-  doctor
   local key
   for key in TOXAGENT_OIDC_ISSUER TOXAGENT_OIDC_AUDIENCE TOXAGENT_OIDC_JWKS_URL TOXAGENT_CORS_ALLOW_ORIGINS; do
     [[ -n "$(env_value "$key")" ]] || fail "$key is not set in .env; see docs/how-to/public-local-backend.md"
   done
+  # Fails closed, before any container exists: the configuration this command is about
+  # to start must have the answer draft, claim reviewer and release gate on, release
+  # under strict-reviewed-v2 and publish nothing but the gateway on loopback. It renders
+  # with the same Compose arguments and the same environment as the `up` below, and
+  # prints approved fields only. A direct `docker compose up` does not pass through
+  # this; see docs/how-to/public-local-backend.md.
+  python3 "$ROOT/devops/ops/public_readiness.py" --compose "${PUBLIC_COMPOSE[@]}" \
+    || fail "the public stack's configuration needs attention (above); nothing was started"
+  doctor
   "${PUBLIC_COMPOSE[@]}" up --build --detach --wait --wait-timeout 600 \
     || fail "public stack did not become ready; run ./bin/toxagent logs --public"
   local port mode leaked

@@ -10782,7 +10782,7 @@
         "val": 782
       },
       "dataset": "tox21",
-      "loader": "research.legacy_backend.data.load_tox21 (DeepChem ScaffoldSplitter)",
+      "loader": "backend.data.load_tox21 (DeepChem ScaffoldSplitter)",
       "seed": 42,
       "split_type": "scaffold",
       "tasks": [

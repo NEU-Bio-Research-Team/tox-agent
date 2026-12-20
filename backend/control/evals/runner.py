@@ -985,6 +985,10 @@ def exit_code(summary: dict[str, Any]) -> int:
         return 1
     if summary.get("infra_error"):
         return 1
+    # Every selected task skipped leaves pass_rate and critical_all_pass at None; that
+    # is no evaluation, not a clean pass (the live matrix would report "passed").
+    if summary.get("executed") == 0:
+        return 1
     if summary["critical_all_pass"] is False:
         return 1
     if summary["pass_rate"] is not None and summary["pass_rate"] < 1.0:

@@ -42,6 +42,10 @@ class ReleasePolicy(str, Enum):
     #: review is still released with a label. Records no run result.
     LEGACY = "legacy"
     STRICT_REVIEWED_V1 = "strict-reviewed-v1"
+    #: The successor for public decision support: a ``partially_supported``
+    #: verdict blocks like ``not_supported`` (one bounded repair, then a
+    #: withhold). ``strict-reviewed-v1`` is kept as it was for the study arms.
+    STRICT_REVIEWED_V2 = "strict-reviewed-v2"
     #: The no-semantic-review ablation (proposal §4.8), declared up front.
     HARD_ONLY_V1 = "hard-only-v1"
 
@@ -97,6 +101,19 @@ _REVIEW_STATUS = {
     "fallback": ReviewStatus.NOT_APPLICABLE,
 }
 
+#: Reviewer verdicts that block a release, per strict policy. v1's set is the one
+#: the study protocol was run under and must not change; v2 adds the verdict a
+#: claim gets when its sources state it for a narrower scope.
+BLOCKING_VERDICTS_BY_POLICY: Mapping[str, frozenset[str]] = {
+    ReleasePolicy.STRICT_REVIEWED_V1.value: frozenset({"not_supported"}),
+    ReleasePolicy.STRICT_REVIEWED_V2.value: frozenset({"not_supported", "partially_supported"}),
+}
+
+#: The strict policies: both publish only what the review cleared.
+STRICT_POLICIES: tuple[ReleasePolicy, ...] = (
+    ReleasePolicy.STRICT_REVIEWED_V1, ReleasePolicy.STRICT_REVIEWED_V2,
+)
+
 #: The policy, as data: what each review status may publish under each mode.
 #: Hashed into every result, so a recorded disposition names the table that
 #: produced it.
@@ -111,6 +128,16 @@ POLICY_TABLE: Mapping[str, Mapping[str, str]] = {
         # field the hard validator checked in full, so it may be published.
         ReviewStatus.NOT_APPLICABLE.value: Disposition.PUBLISH.value,
     },
+    # The same dispositions as v1: what differs is which verdicts block (see
+    # BLOCKING_VERDICTS_BY_POLICY), and that is part of the hashed identity.
+    ReleasePolicy.STRICT_REVIEWED_V2.value: {
+        ReviewStatus.PASSED.value: Disposition.PUBLISH.value,
+        ReviewStatus.REPAIRED_AND_PASSED.value: Disposition.PUBLISH.value,
+        ReviewStatus.BLOCKED.value: Disposition.PARTIAL_FACTS.value,
+        ReviewStatus.INCOMPLETE.value: Disposition.PARTIAL_FACTS.value,
+        ReviewStatus.NOT_COMPLETED.value: Disposition.PARTIAL_FACTS.value,
+        ReviewStatus.NOT_APPLICABLE.value: Disposition.PUBLISH.value,
+    },
     ReleasePolicy.HARD_ONLY_V1.value: {
         ReviewStatus.NOT_REVIEWED_BY_DESIGN.value: Disposition.PUBLISH.value,
         ReviewStatus.NOT_APPLICABLE.value: Disposition.PUBLISH.value,
@@ -118,8 +145,23 @@ POLICY_TABLE: Mapping[str, Mapping[str, str]] = {
 }
 
 
+#: Rules hashed into a policy's identity beyond its table. v1 predates them, so it has
+#: none and its hash is unchanged (a test pins it): a recorded v1 result must keep
+#: naming the same table.
+_HASHED_RULES: Mapping[str, Mapping[str, Any]] = {
+    ReleasePolicy.STRICT_REVIEWED_V2.value: {
+        "blocking_verdicts": sorted(
+            BLOCKING_VERDICTS_BY_POLICY[ReleasePolicy.STRICT_REVIEWED_V2.value]
+        ),
+    },
+}
+
+
 def policy_sha256(policy: ReleasePolicy) -> str:
-    return content_sha256({"policy": policy.value, "table": dict(POLICY_TABLE[policy.value])})
+    payload: dict[str, Any] = {"policy": policy.value, "table": dict(POLICY_TABLE[policy.value])}
+    if policy.value in _HASHED_RULES:
+        payload["rules"] = dict(_HASHED_RULES[policy.value])
+    return content_sha256(payload)
 
 
 def review_status_of(outcome: str, *, ungated_reason: str | None = None) -> ReviewStatus:

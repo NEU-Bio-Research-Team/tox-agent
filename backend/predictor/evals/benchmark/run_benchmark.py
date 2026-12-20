@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -35,7 +36,11 @@ import numpy as np
 
 warnings.filterwarnings("ignore")
 
-ROOT = Path(__file__).resolve().parents[5]
+# backend/predictor/evals/benchmark/run_benchmark.py -> four levels up. It was
+# [5] after the file moved here from benchmarks/ (ce49f5d), one level too high,
+# which made `recorded_path` below point nowhere and skipped the reproduction
+# check without a word.
+ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "backend" / "predictor"))
 
 HERE = Path(__file__).resolve().parent
@@ -149,11 +154,109 @@ def predict_chunked(predictor, smiles: list[str], endpoints: list[str], chunk: i
     return results, errors
 
 
+#: What a *required* reproduction has to have compared. A check that quietly
+#: compares fewer metrics (an endpoint not served, a key absent from the
+#: reference file) is a weaker check, not a passing one.
+REQUIRED_REPRODUCTION_METRICS = ("herg.auc_roc", "herg.pr_auc", "tox21.macro_auc_roc")
+
+#: The digest of the recorded-metrics file, pinned apart from the model manifest: the
+#: manifest verifies the weights, and this file is not among its weight files.
+REFERENCE_PIN = Path(__file__).resolve().parent / "manifests" / "reference-metrics-v1.json"
+
+
+def _number(data: object, dotted: str) -> bool:
+    for key in dotted.split("."):
+        if not isinstance(data, dict) or key not in data:
+            return False
+        data = data[key]
+    return isinstance(data, (int, float)) and not isinstance(data, bool)
+
+
+def inspect_reference(path: Path, pin_path: Path = REFERENCE_PIN) -> dict:
+    """The recorded-metrics file measured against its pin. Never raises.
+
+    ``problems`` is every way the file cannot be trusted as the reference: absent,
+    unreadable, not the pinned bytes, not valid JSON, or without a number a required
+    comparison needs (or the pin itself missing or malformed). ``recorded`` is the
+    ``test`` block, and only when there is no problem: numbers from a file that does not
+    match its pin are never used to pass a check.
+    """
+    problems: list[str] = []
+    try:
+        pin = json.loads(pin_path.read_text())
+        pinned = str(pin["sha256"]).lower()
+        required = list(pin["required_numbers"])
+        pinned_bytes = int(pin["bytes"]) if "bytes" in pin else None
+        if len(pinned) != 64 or any(ch not in "0123456789abcdef" for ch in pinned):
+            raise ValueError("sha256 is not 64 hex characters")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return {"sha256": None, "pinned_sha256": None, "recorded": None,
+                "problems": [f"the pin {pin_path.name} is missing or malformed ({exc})"]}
+    digest = None
+    data = None
+    try:
+        raw = path.read_bytes()
+    except OSError as exc:
+        problems.append(f"cannot read the reference file ({type(exc).__name__})")
+    else:
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != pinned:
+            problems.append(f"sha256 {digest[:12]}... is not the pinned {pinned[:12]}...")
+        if pinned_bytes is not None and len(raw) != pinned_bytes:
+            problems.append(f"{len(raw)} bytes, not the pinned {pinned_bytes}")
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            problems.append("not valid JSON")
+        else:
+            missing = [key for key in required if not _number(data, key)]
+            if missing:
+                problems.append("no number at " + ", ".join(missing))
+    recorded = data.get("test") if (data is not None and not problems and isinstance(data, dict)) else None
+    return {"sha256": digest, "pinned_sha256": pinned, "recorded": recorded, "problems": problems}
+
+
+def reproduction_failures(reproduction: dict | None) -> list[str]:
+    """Why a required reproduction check does not hold; empty when it does.
+
+    Without ``--require-reproduction`` the comparison is reported and nothing
+    more: a missing reference file skipped it for months without a word. With
+    it, "did not run" and "compared less than it should" fail like "differs".
+    """
+    if reproduction is None:
+        return ["the reproduction check did not run: no recorded metrics were found"]
+    failures = []
+    reference = reproduction.get("reference")
+    if reference is None:
+        failures.append("the reference file was not checked against its pinned digest")
+    else:
+        failures.extend(f"reference metrics: {p}" for p in reference["problems"])
+    compared = {c["metric"] for c in reproduction["checks"]}
+    missing = [m for m in REQUIRED_REPRODUCTION_METRICS if m not in compared]
+    if missing:
+        failures.append("not compared: " + ", ".join(missing))
+    tasks = reproduction.get("tox21_tasks")
+    if tasks and tasks["scored"] != tasks["expected"]:
+        failures.append(f"tox21 scored {tasks['scored']} of {tasks['expected']} assays")
+    outside = [c["metric"] for c in reproduction["checks"] if not c["within_tolerance"]]
+    if outside:
+        failures.append(f"outside the {reproduction['tolerance']} tolerance: " + ", ".join(outside))
+    return failures
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None, help="cap molecules per dataset")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument(
+        "--require-reproduction", action="store_true",
+        help="exit 1 unless the artifact's recorded metrics were recomputed and match "
+             "(needs the full split)",
+    )
     args = ap.parse_args()
+    if args.require_reproduction and args.limit is not None:
+        ap.error("--require-reproduction compares the full split; drop --limit")
+    args.out = args.out.resolve()
 
     if not SPLIT_MANIFEST.exists():
         print(f"missing {SPLIT_MANIFEST}. Run backend/predictor/research/benchmark/build_split_manifest.py first.")
@@ -289,12 +392,16 @@ def main() -> int:
     # split. Recomputing them from the frozen split through the new code path
     # is the strongest available check that the split, the provider and the
     # scoring all still agree with the model that was shipped.
+    # The same root the registry loads the weights from, so the metrics compared
+    # against are the ones that belong to the model that was scored.
+    models_root = Path(os.environ["MODELS_ROOT"]) if os.environ.get("MODELS_ROOT") else ROOT / ".data" / "models"
     recorded_path = (
-        ROOT / ".data" / "models" / "pretrained_2head_herg_chemberta_model"
+        models_root / "pretrained_2head_herg_chemberta_model"
         / "pretrained_2head_herg_tox21_metrics.json"
     )
     if recorded_path.exists() and args.limit is None:
-        recorded = json.loads(recorded_path.read_text()).get("test", {})
+        reference = inspect_reference(recorded_path)
+        recorded = reference["recorded"] or {}
         checks = []
         if "herg" in report["endpoints"] and "herg" in recorded:
             for key in ("auc_roc", "pr_auc"):
@@ -314,13 +421,27 @@ def main() -> int:
             c["abs_delta"] = abs(c["recorded"] - c["recomputed"])
             c["within_tolerance"] = c["abs_delta"] <= tolerance
         report["reproduction_check"] = {
-            "source": str(recorded_path.relative_to(ROOT)),
+            "source": str(recorded_path.relative_to(ROOT)) if recorded_path.is_relative_to(ROOT) else str(
+                Path("$MODELS_ROOT") / recorded_path.relative_to(models_root)),
             "tolerance": tolerance,
-            "passed": all(c["within_tolerance"] for c in checks) if checks else None,
             "checks": checks,
+            "reference": {k: reference[k] for k in ("sha256", "pinned_sha256", "problems")},
         }
+        if "tox21" in report["endpoints"]:
+            # A macro over fewer assays can sit inside the tolerance and still not
+            # be the same measurement; the count has to be recorded to be checked.
+            report["reproduction_check"]["tox21_tasks"] = {
+                "scored": report["endpoints"]["tox21"]["macro"]["n_tasks_scored"],
+                "expected": len(TOX21_TASKS),
+            }
+        # The same verdict --require-reproduction exits on, so the uploaded report
+        # cannot say PASS for a run the job fails.
+        report["reproduction_check"]["passed"] = not reproduction_failures(
+            report["reproduction_check"])
         status = "PASS" if report["reproduction_check"]["passed"] else "FAIL"
         print(f"\n  reproduction vs artifact-recorded test metrics: {status}")
+        for problem in reference["problems"]:
+            print(f"    reference metrics file: {problem}")
         for c in checks:
             print(f"    {c['metric']:22s} recorded={c['recorded']:.4f} "
                   f"recomputed={c['recomputed']:.4f} delta={c['abs_delta']:.5f}")
@@ -329,7 +450,13 @@ def main() -> int:
     payload = json.dumps(report, indent=2, sort_keys=True)
     report["content_sha256"] = hashlib.sha256(payload.encode()).hexdigest()
     out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-    print(f"\nwrote {out.relative_to(ROOT)}")
+    print(f"\nwrote {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
+    if args.require_reproduction:
+        problems = reproduction_failures(report.get("reproduction_check"))
+        for problem in problems:
+            print(f"reproduction required and not met: {problem}", file=sys.stderr)
+        if problems:
+            return 1
     return 0
 
 

@@ -1,0 +1,224 @@
+# Recovery decisions, 2026-12-17
+
+Decisions by Codex, at the user's request, based on the Phase 0–6 reports and
+targeted checks of the current code, CI and GitHub tracker. They direct follow-up
+work; they do not assert that it has happened. The seven PRs are still open and
+these decisions are local to this working tree until committed and delivered.
+The phase reports preserve their original snapshots.
+
+## Scope and PRs
+
+Accept the derived Phase 1–6 scope in [plan.md](plan.md), subject to the corrected
+Phase 6 exit: the status page classifies the results and reports it lists, not
+every individual scientific claim in the repository. The original, broader
+claim-level exit is not demonstrated. This is acceptance of scope, not a
+substitute for reviewing every PR diff. Keep the feature freeze and the
+preservation constraints while the recovery stack is reviewed.
+
+Review and merge from #85 upward, checking the base, diff and required checks
+after each merge. Do not merge the entire stack unattended. #86 touches
+`frontend/**`, so a push containing it to `main` starts the hosting workflow;
+if its configuration and readiness checks pass, that workflow can deploy the
+live site. Schedule and monitor that event deliberately. The workflow can also
+stop before deployment, for example when the API readiness check fails. No PR
+was merged or deployment initiated by this decision.
+
+## H1–H10
+
+1. **H1 — runtime contracts.** Keep the deterministic runtime tests on the
+   weekly schedule. Run the credentialed live matrix as a separate, explicitly
+   named manual job until a suitable private runner or job-local runtime and
+   credentials exist. The manual job must fail, and record `not_evaluated`, if
+   credentials or runtime are missing; do not repeat the current manual path's
+   successful exit on missing credentials. Publish deterministic and live
+   results separately so a green schedule cannot be read as a live pass. This
+   deliberately removes the live matrix from the weekly schedule, whose current
+   failure is honest; implement the change visibly, with tests, before relying
+   on the new meaning.
+2. **H2 — scientific artifacts.** Use a private GCS bucket and the existing
+   `gs://` downloader, consistent with the repository's GCP deployment, with
+   short-lived GitHub OIDC credentials and read-only access scoped to the
+   necessary objects. Provision the bucket, access and CI client library in
+   follow-up work; do not assume an existing bucket is usable. Include the
+   weights and `pretrained_2head_herg_tox21_metrics.json`, which is needed by
+   the required reproduction check but is not in the model manifest's file
+   list. Verify the weights against the manifest and separately pin and verify
+   the reference metrics' digest. Make missing, malformed, unavailable or
+   corrupt inputs fail this CI lane explicitly; retain required golden and
+   full 12-assay benchmark gates. Do not upload weights before confirming the
+   destination and permissions. Until provisioned, the weekly job remains red.
+3. **H3 — partially supported claims.** For public decision-support runs, make
+   `partially_supported` a blocking verdict for a bounded repair: narrow,
+   correct or remove the claim; if still unresolved, do not publish the
+   original candidate. Implement this as a versioned successor to
+   `strict-reviewed-v1` (for example `strict-reviewed-v2`), preserving the
+   existing version for historical study arms and recording the new verdict
+   rules in the policy identity/hash. The shared `BLOCKING_VERDICTS` affects
+   v1 too, so changing that set globally would silently change the study
+   protocol. The successor does not exist yet. Measure loss of required
+   information and latency as well as false accepts and blocks; use SME gold
+   from #53/#72 before revisiting the latency trade. Test `not_supported`,
+   `partially_supported`, incomplete review, `cannot_judge`, reviewer failure
+   and failed repair through publication. `release_decision` and the legacy
+   path can release with no usable verdict; enabling the flags alone does not
+   provide the required behaviour. The v1 strict policy already has tests
+   withholding an uncleared candidate. Ensure the agreement evaluator measures
+   the policy actually deployed.
+4. **H4 — public site.** Keep the public backend down for now. Disable Funnel
+   while it is intentionally unused. Before any restart, explicitly enable
+   answer draft, reviewer and gate; pass `TOXAGENT_RELEASE_POLICY` into the
+   control container as the new versioned strict policy from H3 and verify
+   the resolved value. The existing Compose overlays do not forward that
+   variable, and the successor policy is not implemented yet. Remove the
+   public frontend service or bind it to loopback, and verify that public and
+   LAN traffic cannot reach the control plane around the gateway. Test the
+   gateway's intended route and identity boundaries, the release behaviour in
+   H3, a supported and tested Python runtime per H8, readiness, and a rollback
+   before turning Funnel back on. A configuration preflight is necessary but
+   is not proof that those behaviours work.
+5. **H5 — backup.** Maintain an encrypted, access-controlled copy of the cold
+   backup on storage outside this laptop and a separate copy of the benchmark
+   results. Verify checksums and restore from the off-machine copy into isolated
+   PostgreSQL 16. Once the public database is running again, schedule encrypted
+   logical backups and periodically restore-test them. Neither an off-machine
+   destination nor a successful off-machine copy has been established here.
+6. **H6 — flags.** Choose option B: preserve the 90-day rule and historical
+   `added_on`/`remove_by`; add per-flag, time-limited exceptions with a named
+   accountable maintainer, reason, evidence/removal condition and review date.
+   A calendar-aware CI check must fail on an overdue flag without a valid
+   exception, or on an expired exception; renewal requires another explicit
+   decision. Authorize a temporary exception for each of the twelve listed
+   below, expiring **2026-12-31 23:59 UTC**, with review before expiry; an
+   actual named owner and registered record are still needed for each. The six
+   due on 2026-12-23 need disposition before that date. These decisions do not
+   change any flag, rewrite its dates, create exception records or implement a
+   CI gate.
+7. **H7 — issues and branches.** Keep all unverified issues open, including
+   #58; do not invent the missing F1–F4 source. #61 and PR #57 were already
+   closed with evidence. The #60 and #69 decisions and the issue grouping are
+   below. Preserve branches, worktrees and the cited `Agent_Benchmark` history.
+8. **H8 — local environment.** Python 3.10 is the current CI and historical
+   reproduction baseline, but it reached end of security support on 2026-10-01
+   ([Python release status](https://devguide.python.org/versions/)). Choose
+   Python 3.12 as the supported local and deployment migration target; it is
+   not yet validated for this repository. First build an isolated 3.12
+   environment, test the control and predictor suites and dependencies, and
+   repeat the golden and full frozen-split benchmark against the 3.10 baseline.
+   Move CI and images only after parity and integration checks. Until then,
+   retain 3.10 only as a controlled, temporary reproduction baseline, and
+   leave the incomplete 3.13 environment and its contents untouched.
+9. **H9 — frozen split.** Keep the byte-for-byte restored frozen split and its
+   identity. Preserve the historical committed benchmark report; write any new
+   run to a separate dated output with model hashes, split hash and runtime.
+   Do not overwrite a historical report or re-freeze to make a check pass.
+10. **H10 — RDKit.** Use 2025.09.6 as the common target for the frozen split,
+    scientific CI and, after a separate tested rebuild, the served image.
+    Assess dependency/security compatibility before moving the image from
+    2026.03.6; run the image, frozen split, golden and full benchmark checks.
+    Until that happens, document the two versions rather than claim parity of
+    canonical forms. Re-freezing the split would be a new scientific artifact.
+
+### The twelve flag dispositions
+
+The temporary exceptions are for the current flags and their existing removal
+conditions, not approval to turn any of them on or to change study arms:
+
+* `evidence_pipeline_v2`, `router_v2`: prepare removal only after a compatible
+  migration preserves effective-product hashes and historical study resumption.
+* `answer_draft_v2`, `report_orchestrator_v2`, `decision_state_plan_tool`,
+  `investigator_contract_v1`, `scientific_procedures_v1`, `decision_loop_v1`:
+  retain their comparison arms until the stated evidence and a compatible arm
+  migration exist.
+* `trust_envelope_v1`: keep in the rollout catalogue as a security control;
+  do not reclassify it as merely an experiment arm. Obtain the stated security
+  evaluation before promotion or removal.
+* `runtime_profile_selector_v2`, `normalized_usage_v2`: verify deployment and
+  dashboard conditions respectively, and cover the missing environment/OFF
+  paths before promotion or removal.
+* `external_worker_mode`: keep off; its checked-in overlay has never loaded.
+  Repair and test the overlay only if that topology is brought back into scope.
+
+## Tracker and milestones
+
+* **#69: keep open.** The typed capability is implemented when its flag is on,
+  but the existing done condition says *every* run and code defaults can turn
+  it off. Preserve that distinction; do not silently narrow the criterion to
+  close it. Experimental arms that require the flag off need to be considered
+  in any future change.
+* **#60: do not accept cycle-as-finding as the final behaviour.** Reject a
+  newly submitted patch that would introduce a claim dependency cycle, with a
+  deterministic test. Continue detecting and reporting cycles in historical
+  or imported data. Keep the issue open until all its criteria are checked.
+* Create three undated milestones with the following grouping. Each number
+  appears once; this is a prioritization map, not evidence of completion or a
+  delivery-date commitment. Apply it to GitHub in a separate tracker action.
+
+| Milestone | Issues |
+|---|---|
+| Product stable: safe, reliable product paths | #43, #44, #47, #59, #60, #62, #63, #68, #69, #70, #73, #74 |
+| Research pilot: study design, pilot, grading and scientific agent mechanisms | #50, #51, #52, #53, #56, #58, #64, #65, #66, #67, #71, #72, #78 |
+| Predictor science: data, evaluation and model admission | #36, #39, #40, #41, #42, #48, #49, #54, #55 |
+| No milestone yet: deferred architecture | #75, #76, #77 |
+
+This covers the 37 issues open when checked. #44 depends on #54 across
+milestones; milestone membership does not remove that dependency. Start the
+research pilot with SME-verified gold and a locked comparison, rather than
+claiming scientific evidence from synthetic runs.
+
+## Dependencies and public-start preflight
+
+* **React Router:** upgrade in its own frontend PR to a current patched 7.x,
+  after mapping each relevant advisory to how the static frontend is actually
+  used. At least 7.18.5 fixes the cited server-side route-discovery advisory,
+  whose documented affected modes do not by themselves establish reachability
+  in this static frontend ([GHSA-2rq8-3rm6-2w8f](https://github.com/advisories/GHSA-2rq8-3rm6-2w8f)).
+  Check current advisories again when choosing the version. Run frontend tests,
+  build and e2e; merging triggers hosting and may deploy. Investigate the
+  `websocket-driver` and `@grpc/grpc-js` reachability separately.
+* **Torch:** upgrade in a separate predictor PR, choosing a version compatible
+  with the validated Python target and addressing the reachable advisories; do
+  not assume 2.11 fixes all alerts. Before changing the image, verify artifact
+  loading, golden parity at 1e-6, the complete benchmark against the frozen
+  split and reference metrics, and the other consumers such as OCR. Parity under
+  2.11 is evidence for that runtime only. Preserve the old image and artifact
+  hashes for rollback.
+  `transformers` and `weasyprint` need separate tokenizer/PDF parity work.
+* **`public_readiness.py`:** wire a fail-closed preflight into `up --public`
+  before any container is started, after the same environment and Compose
+  options have been resolved. Extend it to require the resolved H3 policy,
+  reviewer, gate and draft, and no non-loopback ports; fail on missing or
+  unrenderable configuration. Test the command path, failure before startup,
+  and redaction, not only the pure evaluator. Direct `docker compose up` can
+  bypass this CLI guard and must not be described as protected by it. The
+  preflight is a necessary guard, not a replacement for H3/H4's behaviour and
+  access tests. It is not wired in yet.
+
+## Evidence limits
+
+GitHub showed seven open PRs with successful PR workflow runs; inspected jobs
+show `scientific-regression` and `runtime-contracts` skipped on PRs. The
+read-only public-readiness command returned reviewer and gate off and frontend
+on `0.0.0.0:8088`. The reports record successful local benchmark/XAI runs and
+both database restore drills; this decision review did not rerun those heavy
+experiments or restores. The committed benchmark report's Tox21 macro is
+0.7594; the artifact's reference is 0.7595 and differs by about 0.00007, within
+the stated 0.005 tolerance. Identical rounded report values must not be
+described as bit-for-bit equality to that separate reference.
+
+## The six flags due 2026-12-23 (decided 2026-12-20)
+
+Taken by Claude Code at the owner's request ("decide it yourself"), under H6.
+
+**Decision:** a temporary exception for each of `claim_reviewer_v1`,
+`scientific_case_v1`, `scientific_primitives_v1`, `scientific_skills_v1`,
+`skill_drafts_v1` and `subjectless_research_v1`, maintainer `MinhQuangQu`, review by
+2026-12-28, expiring 2026-12-31 23:59 UTC like the other twelve.
+
+**Why not remove or promote:** each removal condition in `platform/flags.py` asks for
+evidence that does not exist (lab grades, a per-skill ablation, a paired run, or a
+reviewer-promoted draft). All six default to on in `devops/compose/user-ai.yaml`
+while the code default is off; this decision changes neither.
+
+**What it means:** on 2026-12-28 all eighteen are one review. Nothing here makes the
+evidence arrive by then, so expect to decide between another exception and removing
+a feature.

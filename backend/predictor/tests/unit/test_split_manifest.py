@@ -6,9 +6,11 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-MANIFEST = REPO / "benchmarks" / "manifests" / "eval-split-v1.json"
+MANIFEST = REPO / "evals" / "benchmark" / "manifests" / "eval-split-v1.json"
 
-pytestmark = pytest.mark.skipif(not MANIFEST.exists(), reason="split manifest not built")
+# No skip when it is missing: the manifest is tracked in Git, so its absence is a
+# broken path, not an unbuilt artifact. These five tests were skipped, silently,
+# from the move out of benchmarks/ until the path was corrected.
 
 
 @pytest.fixture(scope="module")

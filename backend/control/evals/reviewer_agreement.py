@@ -15,24 +15,40 @@ Inputs:
   not_supported: a claim that overstates its scope should be blocked.
 
 A **false accept** is a ``supported`` verdict on a claim gold says is not; a
-**false block** is a blocking verdict (``not_supported``,
-``partially_supported``) on a claim gold says is. ``cannot_judge`` is counted
-apart: it neither accepts nor blocks.
+**false block** is a verdict the *policy* blocks on, on a claim gold says is
+supported. Which verdicts block is the declared release policy's rule, read from the
+same table the gate uses (``strict-reviewed-v1`` blocks ``not_supported`` only;
+``strict-reviewed-v2`` also ``partially_supported``), and the result names the policy
+and the set, so the rates are of the policy that was deployed and not of a
+hard-coded one. ``cannot_judge`` is counted apart: it neither accepts nor blocks.
 
-    python -m evals.reviewer_agreement verdicts.json gold.json
+    python -m evals.reviewer_agreement verdicts.json gold.json --policy strict-reviewed-v2
+
+``--policy`` defaults to ``TOXAGENT_RELEASE_POLICY`` when that is set; with neither it
+is an error, rather than a guess.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
-BLOCKING = {"not_supported", "partially_supported"}
+from toxagent.application.investigation.release_gate import blocking_verdicts_for
+from toxagent.platform.config import RELEASE_POLICIES
+
+#: The policy measured when a caller does not say: the public one, whose blocking set
+#: is what this module counted before it named a policy.
+DEFAULT_POLICY = "strict-reviewed-v2"
 
 
-def agreement(verdicts: Iterable[Mapping[str, Any]], gold: Mapping[str, str]) -> dict[str, Any]:
+def agreement(verdicts: Iterable[Mapping[str, Any]], gold: Mapping[str, str],
+              *, policy: str = DEFAULT_POLICY) -> dict[str, Any]:
+    if policy not in RELEASE_POLICIES:
+        raise ValueError(f"policy {policy!r} is not one of {RELEASE_POLICIES}")
+    blocking = blocking_verdicts_for(policy)
     cells: dict[tuple[str, str], dict[str, int]] = defaultdict(
         lambda: {"n": 0, "false_accept": 0, "false_block": 0, "cannot_judge": 0,
                  "gold_supported": 0, "gold_not_supported": 0}
@@ -52,10 +68,13 @@ def agreement(verdicts: Iterable[Mapping[str, Any]], gold: Mapping[str, str]) ->
             verdict = row.get("verdict")
             if verdict == "cannot_judge":
                 cell["cannot_judge"] += 1
-            elif verdict == "supported" and truth == "not_supported":
+            elif verdict in blocking:
+                if truth == "supported":
+                    cell["false_block"] += 1
+            elif verdict in ("supported", "partially_supported") and truth == "not_supported":
+                # Whatever the policy lets through is accepted: under v1 that includes
+                # partially_supported.
                 cell["false_accept"] += 1
-            elif verdict in BLOCKING and truth == "supported":
-                cell["false_block"] += 1
     table = []
     for (checker, claim_type), cell in sorted(cells.items()):
         table.append({
@@ -66,7 +85,8 @@ def agreement(verdicts: Iterable[Mapping[str, Any]], gold: Mapping[str, str]) ->
             "false_block_rate": (cell["false_block"] / cell["gold_supported"]
                                  if cell["gold_supported"] else None),
         })
-    return {"table": table, "unlabelled": unlabelled,
+    return {"policy": policy, "blocking_verdicts": sorted(blocking),
+            "table": table, "unlabelled": unlabelled,
             "note": "rates are over gold labels from a human; without gold there is no measurement"}
 
 
@@ -74,9 +94,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("verdicts", type=Path)
     parser.add_argument("gold", type=Path)
+    parser.add_argument("--policy", choices=RELEASE_POLICIES,
+                        default=os.environ.get("TOXAGENT_RELEASE_POLICY") or None,
+                        help="the release policy whose blocking verdicts define a false block")
     args = parser.parse_args(argv)
+    if args.policy is None:
+        parser.error("--policy is required when TOXAGENT_RELEASE_POLICY is not set")
     print(json.dumps(agreement(json.loads(args.verdicts.read_text()),
-                               json.loads(args.gold.read_text())), indent=2))
+                               json.loads(args.gold.read_text()), policy=args.policy), indent=2))
     return 0
 
 

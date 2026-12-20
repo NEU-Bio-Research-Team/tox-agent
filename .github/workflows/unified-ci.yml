@@ -5,6 +5,13 @@ name: Unified quality gates
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      live_matrix:
+        description: >-
+          Also run the credentialed live OpenCode matrix (job live-runtime-matrix).
+          It fails, with status not_evaluated, if its credential or runtime is missing.
+        type: boolean
+        default: false
   # Called by .github/workflows/deploy.yml, so nothing is deployed until the
   # gates a pull request has to pass have passed on that same commit (I30).
   workflow_call:
@@ -35,20 +42,30 @@ jobs:
           # them. The serving import boundary is checked by AST
           # (test_import_boundaries.py), so having these installed here does
           # not let a serving module start depending on them unnoticed.
+          # The predictor lane installs under the pinned scientific runtime, as the
+          # scientific-regression job does. Left to float, rdkit moved to a release
+          # whose canonical SMILES differ from the ones the frozen evaluation split
+          # was written with (2 of 3473 molecules), and the split's canonical-form
+          # test is only meaningful under the RDKit that froze it.
           - service: predictor
             dir: backend/predictor
             extras: dev,sair
+            constraints: -c backend/predictor/research/constraints/py310.txt
           - service: control
             dir: backend/control
             extras: dev
+            constraints: -c backend/control/requirements.lock
     name: fast-pr (${{ matrix.service }})
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
           cache: pip
-      - run: pip install -e './${{ matrix.dir }}[${{ matrix.extras }}]'
+      # Control installs under its own lock: the image installs requirements.lock, so CI should test
+      # the versions that ship. Unconstrained, Python 3.12 resolved SQLAlchemy 2.1, which no longer
+      # installs greenlet by default and which the image does not run (2.0.x).
+      - run: pip install -e './${{ matrix.dir }}[${{ matrix.extras }}]' ${{ matrix.constraints }}
       - if: matrix.service == 'predictor'
         run: python backend/predictor/scripts/check_no_agent_deps.py
       - run: python -m pytest -q tests/unit tests/contract --junitxml=junit-${{ matrix.service }}.xml
@@ -74,6 +91,37 @@ jobs:
   # One ruff configuration (ruff.toml) for every Python tree. Blocking: the
   # tree is clean against it. Type checking is reported, not yet enforced —
   # see Phase 0 of the workspace structure review (removed 2026-10-30, in git history).
+  # The 3.10 reproduction baseline, kept only while 3.12 is being adopted (H8). The unit and
+  # contract lanes of both services under 3.10, as before: the Python every recorded result
+  # (the frozen split, the golden set, the committed benchmark report) was made under. Its
+  # names are its own, so the required fast-pr checks keep theirs. Remove it once the
+  # baseline is no longer needed; 3.10 reached end of security support on 2026-10-01.
+  py310-baseline:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: predictor
+            dir: backend/predictor
+            extras: dev,sair
+            constraints: -c backend/predictor/research/constraints/py310.txt
+          - service: control
+            dir: backend/control
+            extras: dev
+            constraints: -c backend/control/requirements.lock
+    name: py310-baseline (${{ matrix.service }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: pip
+      - run: pip install -e './${{ matrix.dir }}[${{ matrix.extras }}]' ${{ matrix.constraints }}
+      - run: python -m pytest -q tests/unit tests/contract
+        working-directory: ${{ matrix.dir }}
+
   lint:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
@@ -81,11 +129,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
           cache: pip
       - run: pip install ruff==0.13.3
       - run: ruff check backend devops
-      - run: pip install -e './backend/control[dev]'
+      - run: pip install -e './backend/control[dev]' -c backend/control/requirements.lock
       # The frontend types its API calls from this document; a response model
       # changed without regenerating it is a build failure here.
       - name: OpenAPI document is current
@@ -103,19 +151,22 @@ jobs:
       - run: git diff --exit-code -- backend/predictor/evals/benchmark/manifests backend/control/src/toxagent/predictor/contract_snapshot.json
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
       # Links resolve, and no current document names a path the relocation
       # removed. Historical records are exempt by name, not by accident (I32).
       - run: python devops/checks/check_docs.py
       # A CI checkout holds only tracked roots; a stray source tree here means
       # something generated or vendored code into the workspace.
       - run: python devops/checks/check_workspace.py --strict
-      - run: pip install pytest
+      - run: pip install pytest pyyaml
       # bin/toxagent against recorded docker/ss argv. Two subcommands were
       # dropping an argument (I28/I29) in ways no unit of the script shows.
       # The release manifest records what an installed environment resolved;
       # this job installs nothing to resolve. supply-chain runs it over one.
+      # The gateway test runs the real nginx in Docker; with this set, no Docker is a failure, not a skip.
       - run: python -m pytest devops/tests -q --ignore devops/tests/test_release_manifest.py
+        env:
+          TOXAGENT_REQUIRE_DOCKER_TESTS: '1'
 
   # The only environment where both packages are installed, so the only one
   # that can regenerate the predictor's OpenAPI and compare it to the pin.
@@ -129,9 +180,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
           cache: pip
-      - run: pip install -e './backend/predictor[dev]' -e './backend/control[dev]'
+      - run: pip install -e './backend/predictor[dev]' -e './backend/control[dev]' -c backend/control/requirements.lock -c backend/predictor/requirements.lock
       - run: python -m pytest -q tests/contract/test_predictor_contract.py -rs
         working-directory: backend/control
         env:
@@ -234,9 +285,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
           cache: pip
-      - run: pip install -e './backend/control[dev,postgres]'
+      - run: pip install -e './backend/control[dev,postgres]' -c backend/control/requirements.lock
       # Forward-only, from an empty database — the production contract.
       - run: alembic -c alembic.ini upgrade head
         working-directory: backend/control
@@ -254,7 +305,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
       - run: pip install build
       - run: cd backend/predictor && python -m build --wheel
       - run: python -m venv /tmp/toxpred-clean
@@ -303,18 +354,31 @@ jobs:
   scientific-regression:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
-      - run: pip install -e './backend/predictor[dev]' -c backend/predictor/research/constraints/py310.txt
+          python-version: '3.12'
+      # `benchmark` brings scikit-learn, which run_benchmark.py imports for its
+      # metrics; with `dev` alone the benchmark step below dies on ImportError.
+      - run: pip install -e './backend/predictor[dev,benchmark]' -c backend/predictor/research/constraints/py310.txt
       # Model weights live outside Git. Without this the golden suite skipped
       # itself and the job went green having verified nothing (I26).
+      # Short-lived GitHub OIDC credentials for a service account that can only read
+      # the model bucket, and only from workflows running on main (H2).
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/147622422092/locations/global/workloadIdentityPools/github-actions-pool/providers/github-oidc
+          service_account: ci-model-reader@tox-agent.iam.gserviceaccount.com
+      - run: pip install 'google-cloud-storage>=3,<4'
       - name: Provision model artifacts
-        run: python backend/predictor/deploy/download_model_artifacts.py
+        run: python backend/predictor/deploy/download_model_artifacts.py --require
         env:
-          MODEL_ARTIFACTS_URI: ${{ secrets.MODEL_ARTIFACTS_URI }}
+          MODEL_ARTIFACTS_URI: ${{ vars.MODEL_ARTIFACTS_URI || 'gs://tox-agent-models/models' }}
+          GOOGLE_CLOUD_PROJECT: tox-agent
           MODELS_ROOT: ${{ github.workspace }}/.data/models
       - name: Golden parity (must run, not skip)
         run: python -m pytest -q -rs -m golden backend/predictor/tests/golden
@@ -326,7 +390,7 @@ jobs:
       - name: Benchmark on the frozen split
         run: |
           PYTHONPATH=backend/predictor python backend/predictor/evals/benchmark/run_benchmark.py \
-            --out benchmark-results.json
+            --out benchmark-results.json --require-reproduction
         env:
           MODELS_ROOT: ${{ github.workspace }}/.data/models
       - if: always()
@@ -335,45 +399,80 @@ jobs:
           name: benchmark-results
           path: benchmark-results.json
 
+  # Deterministic runtime tests only. A green run of this job says nothing about a
+  # live runtime: the credentialed matrix is `live-runtime-matrix` below, a separate
+  # job that is not on the schedule (H1, docs/internal/recovery/decisions.md).
   runtime-contracts:
+    name: runtime-contracts (deterministic tests only)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
-      - run: pip install -e './backend/control[dev]'
+          python-version: '3.12'
+      - run: pip install -e './backend/control[dev]' -c backend/control/requirements.lock
       - run: cd backend/control && python -m pytest -q tests/e2e/test_scripted_runtime.py tests/unit/test_runtime_recovery.py tests/unit/test_opencode_surface_assertion.py
-      # P0-05: a missing credential is not a green nightly. The step always
-      # runs; without the credential it writes a `not_evaluated` status file
-      # and fails the scheduled job, so "the live suite passed" can never be
-      # read off a run that did not happen. A manual dispatch without the
-      # secret records the same status but does not fail.
-      - name: Credentialed OpenCode matrix
+      - name: Say what this run did not evaluate
+        run: |
+          echo "Deterministic runtime tests passed. The credentialed live OpenCode matrix was NOT evaluated by this job; it is the manually dispatched live-runtime-matrix job." >> "$GITHUB_STEP_SUMMARY"
+
+  # The credentialed matrix against a real runtime. Manual only: a hosted runner has
+  # neither the credential nor a reachable runtime, and the weekly schedule used to
+  # carry this step and fail on every run. It still must not pass by not running: with
+  # the credential or runtime missing it records `not_evaluated` and FAILS, on any
+  # event. A green result here means the matrix ran and passed.
+  live-runtime-matrix:
+    name: live-runtime-matrix (manual, credentialed)
+    if: github.event_name == 'workflow_dispatch' && inputs.live_matrix
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e './backend/control[dev]' -c backend/control/requirements.lock
+      - name: Preflight (fails with not_evaluated when credential or runtime is missing)
         env:
           TOXAGENT_LIVE_RUNTIME: ${{ secrets.TOXAGENT_LIVE_RUNTIME }}
           TOXAGENT_LIVE_BASE_URL: ${{ secrets.TOXAGENT_LIVE_BASE_URL }}
           TOXAGENT_LIVE_TOKEN: ${{ secrets.TOXAGENT_LIVE_TOKEN }}
-          EVENT_NAME: ${{ github.event_name }}
+        run: python devops/ops/live_matrix_gate.py preflight --out backend/control/eval-live
+      - name: Credentialed OpenCode matrix
+        env:
+          TOXAGENT_LIVE_BASE_URL: ${{ secrets.TOXAGENT_LIVE_BASE_URL }}
+          TOXAGENT_LIVE_TOKEN: ${{ secrets.TOXAGENT_LIVE_TOKEN }}
         run: |
           cd backend/control
-          mkdir -p eval-nightly
-          if [ "$TOXAGENT_LIVE_RUNTIME" != "1" ]; then
-            printf '{"status": "not_evaluated", "reason": "TOXAGENT_LIVE_RUNTIME credential absent", "event": "%s"}\n' "$EVENT_NAME" > eval-nightly/status.json
-            cat eval-nightly/status.json
-            echo "::error::live TAB-Suite not evaluated: credential absent"
-            if [ "$EVENT_NAME" = "schedule" ]; then exit 1; fi
-            exit 0
-          fi
+          set +e
           python -m evals.runner --runtime opencode --packs suite:nightly --trials 3 \
-            --base-url "${TOXAGENT_LIVE_BASE_URL:-http://127.0.0.1:8000}" \
-            --token "${TOXAGENT_LIVE_TOKEN:-dev-local}" --out eval-nightly
+            --base-url "$TOXAGENT_LIVE_BASE_URL" --token "$TOXAGENT_LIVE_TOKEN" --out eval-live
+          code=$?
+          python ../../devops/ops/live_matrix_gate.py finalize --out eval-live --exit-code "$code"
+          final=$?
+          # The runner's failure wins; but a passing runner whose status record could not
+          # be written is not a pass either.
+          if [ "$code" -ne 0 ]; then exit "$code"; fi
+          exit "$final"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: eval-nightly
-          path: backend/control/eval-nightly
+          name: eval-live
+          path: backend/control/eval-live
+
+  # The calendar, read (H6). A rollout flag past its remove_by is allowed only under a
+  # recorded, unexpired exception (backend/control/src/toxagent/platform/flag_exceptions.py);
+  # an expired or malformed exception fails too. No `if`: it runs on every event, the weekly
+  # schedule included, because a date passing is a change no commit announces. It needs only
+  # the standard library and the control package's source, not an install.
+  flag-lifecycle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: PYTHONPATH=backend/control/src python backend/control/scripts/flag_report.py --check
 
   # What is in a release, and whether anything in it is known-vulnerable.
   # Neither question was asked anywhere before: the tag named a commit and
@@ -387,9 +486,9 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
           cache: pip
-      - run: pip install -e './backend/control[dev,postgres]'
+      - run: pip install -e './backend/control[dev,postgres]' -c backend/control/requirements.lock
 
       # Every Dockerfile pinned to a digest, the resolved versions recorded,
       # and the served model registry named. The assertions are in
