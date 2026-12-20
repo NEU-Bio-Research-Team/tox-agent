@@ -76,15 +76,19 @@ check:
 ## torch is installed by each Dockerfile from the PyTorch index for its
 ## TORCH_VARIANT, so it is resolved against the CPU index and left out of the
 ## lock; toxocr's torchvision stays the PyPI build its image has always used.
-LOCK_FLAGS = --python-version 3.10 --python-platform x86_64-manylinux_2_28 \
+## control and predictor resolve for the Python their images run (3.12, decision H8); the
+## OCR image stays on 3.10 because MolScribe pins torch 1.13.1, which has no cp312 wheel.
+LOCK_FLAGS = --python-platform x86_64-manylinux_2_28 \
 	--quiet --no-annotate --custom-compile-command "make lock" $(UPGRADE)
+LOCK_PY = --python-version 3.12
+LOCK_PY_OCR = --python-version 3.10
 TORCH_CPU = --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
 
 lock:
-	cd backend/control && uv pip compile pyproject.toml --extra postgres $(LOCK_FLAGS) -o requirements.lock
-	cd backend/predictor && uv pip compile pyproject.toml $(LOCK_FLAGS) $(TORCH_CPU) \
+	cd backend/control && uv pip compile pyproject.toml --extra postgres $(LOCK_PY) $(LOCK_FLAGS) -o requirements.lock
+	cd backend/predictor && uv pip compile pyproject.toml $(LOCK_PY) $(LOCK_FLAGS) $(TORCH_CPU) \
 		--no-emit-package torch -o requirements.lock
-	cd backend/ocr && uv pip compile pyproject.toml $(LOCK_FLAGS) $(TORCH_CPU) \
+	cd backend/ocr && uv pip compile pyproject.toml $(LOCK_PY_OCR) $(LOCK_FLAGS) $(TORCH_CPU) \
 		--no-emit-package torch -o requirements.lock \
 		&& sed -i 's/^torchvision==\(.*\)+cpu$$/torchvision==\1/' requirements.lock
 

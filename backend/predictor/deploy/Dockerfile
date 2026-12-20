@@ -8,12 +8,13 @@
 # fails startup rather than being silently downloaded during a request.
 ARG TORCH_VARIANT=cpu
 
-# The digest, not the tag. `python:3.10-slim` is a different image next month,
+# The digest, not the tag. `python:3.12-slim` is a different image next month,
 # so a rebuild of this commit would be a different release — and this is the
 # service whose output is a scientific measurement. Control and OCR were
 # already pinned; this one was the exception, which is the wrong way round.
-# Same digest as those two, so all three share one base.
-FROM python:3.10-slim@sha256:fd76ade0c607f27677bc04be3c60749f400eedc941d9e72967e19a4cedff80c2
+# Same digest as the control image. The OCR image stays on Python 3.10 (MolScribe pins
+# torch 1.13.1, which has no cp312 wheel) and keeps its own.
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 ENV PORT=8080 \
     MODELS_ROOT=/app/models \
