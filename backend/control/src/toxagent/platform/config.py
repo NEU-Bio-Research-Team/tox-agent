@@ -82,9 +82,13 @@ TOTAL_CALL_ACCOUNTING = "total-logical-invocations-v2"
 #: #47: how a decision-support answer is published. ``legacy`` keeps the
 #: gate's flags in charge (an unresolved review is still released, labelled);
 #: ``strict-reviewed-v1`` publishes only what the review cleared and records a
-#: run result for every run; ``hard-only-v1`` is the declared no-review
-#: ablation. A study runs every arm under one of the last two.
-RELEASE_POLICIES: tuple[str, ...] = ("legacy", "strict-reviewed-v1", "hard-only-v1")
+#: run result for every run (``partially_supported`` does not block: the study
+#: protocol's policy); ``strict-reviewed-v2`` is the same with ``partially_supported``
+#: blocking too, for public decision support; ``hard-only-v1`` is the declared
+#: no-review ablation. A study runs every arm under v1 or hard-only-v1.
+RELEASE_POLICIES: tuple[str, ...] = (
+    "legacy", "strict-reviewed-v1", "strict-reviewed-v2", "hard-only-v1",
+)
 
 
 def release_policy() -> str:

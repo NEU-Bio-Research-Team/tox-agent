@@ -39,7 +39,7 @@ from ...application.investigation import (
 from ...application.runs.scheduler import RunContext
 from ...domain import decision_state
 from ...domain.answer_release import AnswerRelease, ReleaseOutcome
-from ...domain.run_result import ReleasePolicy
+from ...domain.run_result import STRICT_POLICIES, ReleasePolicy
 from ...domain.events import EventType
 from ...domain.provenance import content_sha256
 from ...platform.flags import is_enabled
@@ -71,16 +71,16 @@ def release_gate_on() -> bool:
 
 def declared_policy() -> ReleasePolicy:
     """The release policy this deployment declares (TOXAGENT_RELEASE_POLICY).
-    A strict policy needs the reviewer and the v2 draft; refusing to run
-    without them is better than a strict label on an unreviewed answer."""
+    A strict policy (v1 or v2) needs the reviewer and the v2 draft; refusing to
+    run without them is better than a strict label on an unreviewed answer."""
     from ...platform.config import release_policy
 
     policy = ReleasePolicy(release_policy())
-    if policy is ReleasePolicy.STRICT_REVIEWED_V1 and not (
+    if policy in STRICT_POLICIES and not (
         is_enabled("claim_reviewer_v1") and is_enabled("answer_draft_v2")
     ):
         raise RuntimeError(
-            "TOXAGENT_RELEASE_POLICY=strict-reviewed-v1 needs claim_reviewer_v1 and "
+            f"TOXAGENT_RELEASE_POLICY={policy.value} needs claim_reviewer_v1 and "
             "answer_draft_v2 on"
         )
     if policy is ReleasePolicy.HARD_ONLY_V1 and not is_enabled("answer_draft_v2"):
@@ -261,6 +261,9 @@ class ReleaseGateMixin:
                 *claim_verification.review_claim_ids(checks),
                 *(item["claim_id"] for item in by_code),
             ],
+            # Which verdicts block is the declared policy's rule: v2 blocks on
+            # partially_supported, v1 and the legacy gate do not.
+            blocks=release_gate.blocking_verdicts_for(declared_policy().value),
         )
         if review.get("status") == "skipped" and by_code and not claim_verification.review_claim_ids(checks):
             review = {**review, "status": "completed", "reason": "every claim was checked by code"}
