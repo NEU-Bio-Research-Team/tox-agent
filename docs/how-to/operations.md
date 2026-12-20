@@ -30,16 +30,27 @@ flag:
 ./bin/toxagent down --public     # stops the containers; the volumes remain
 ```
 
-To see what `up --public` would run with before starting it:
+`up --public` checks its own configuration before it starts anything, and refuses to
+start unless that check passes. The same check can be run on its own:
 
 ```bash
 python devops/ops/public_readiness.py
 ```
 
-It asks Docker Compose to render the configuration, prints only the claim reviewer,
-release gate and deadline settings and the published ports, and exits 1 when the
-reviewer or gate resolves to off or a port is published on every interface. It starts
-nothing, and `up --public` does not call it.
+It asks Docker Compose to render the configuration (with the same arguments `up --public`
+uses) and prints only approved fields: the answer draft, claim reviewer and release gate
+settings, the release policy, the deadlines and the published ports. It exits 1 when
+any of the three flags resolves to anything but on, when the release policy is not
+`strict-reviewed-v2`, when the gateway is missing, or when any port is published off
+loopback; and 2 when the configuration cannot be rendered. `up --public` treats any
+nonzero exit as a refusal and starts no container. The public overlay sets the three
+flags and the policy as literals, so a value in `.env` cannot turn them off, and the
+development frontend container is under the `local-ui` profile, so it is not part of the
+public stack (its nginx would proxy `/v1/` around the gateway).
+
+This guards the wrapper only. `docker compose up` run directly does not pass through it,
+and the check is a configuration check, not evidence that the release policy, the
+gateway or the identity boundary behave as intended.
 
 Two things that differ from the default stack:
 

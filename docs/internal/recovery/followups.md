@@ -86,3 +86,49 @@ v1 and v2 that same decision is overruled by the policy table (`not_completed` a
 `incomplete` are `partial_facts`), which is why v2 does not publish an unreviewed
 answer. Compose does not forward `TOXAGENT_RELEASE_POLICY` yet; that is the H4
 follow-up.
+
+## H4: `up --public` refuses an unsafe configuration before it starts anything (PR "Phase 10")
+
+**Before.** `public_readiness.py` was a check to run by hand. `up --public` did not call
+it, the overlay did not forward `TOXAGENT_RELEASE_POLICY`, the three flags were
+`${...:-1}` defaults that a `.env` value beat (on this machine the reviewer and gate
+resolved to off), and the development frontend container was published on every
+interface with an nginx that proxies `/v1/` to the control plane around the gateway.
+
+**After.**
+
+* `devops/compose/public-local.yaml` sets the answer draft, claim reviewer and release
+  gate to `"1"` and `TOXAGENT_RELEASE_POLICY` to `strict-reviewed-v2` as literals, so
+  `.env` cannot weaken them; and puts the `frontend` service under the `local-ui`
+  profile, so it is not started by `up --public` and is absent from the rendered
+  configuration (`--profile local-ui` brings it back, outside the public stack).
+* `public_readiness.py` also requires the resolved policy to be `strict-reviewed-v2`
+  and the gateway service to exist; it already failed on any off or invalid flag and
+  any port off loopback. It takes `--compose ARGS...` and renders with exactly the
+  command it is given. Exit 0 clean, 1 findings, 2 unrenderable.
+* `bin/toxagent up --public` runs it, with `"${PUBLIC_COMPOSE[@]}"`, after the
+  environment is resolved (`.env` bootstrap, the OpenCode binary, the required OIDC and
+  CORS keys) and before `doctor` and before `docker compose up`. Any non-zero exit
+  stops the command with "nothing was started". The check moved ahead of `doctor` (the
+  OIDC/CORS key loop moved with it; both are pure `.env` reads).
+
+**Tests.** `devops/tests/test_public_up_preflight.py` (11) runs the real wrapper in a
+scratch copy of the repository with `docker` replaced by a recorder: for each of
+reviewer off, gate off, draft off, v1 policy, legacy policy, a port on all interfaces
+and a port on a LAN address, the command exits non-zero, names the finding, records no
+`up` or `build`, and prints none of the secret values in the rendered configuration; an
+unrenderable configuration is a refusal; a clean one passes the preflight and the
+command moves on to `doctor`; the preflight renders with the same Compose arguments
+`status --public` uses; the standalone script still works. Removing the wrapper's call
+fails 10 of them. `test_public_readiness.py` gains the policy, gateway and
+gateway-alone cases (14 in all).
+
+**Real configuration.** `python devops/ops/public_readiness.py` against this machine's
+actual `.env` now exits 0: the three flags on, policy `strict-reviewed-v2`, only the
+gateway published, on `127.0.0.1:18080` (nothing was started).
+
+**Not done.** Nothing was started and Funnel was not touched. The decision's remaining
+preconditions are open: disable Funnel while unused (the owner's machine), test the
+gateway's route and identity boundaries end to end, run on a supported Python (H8),
+test a rollback, and do not describe a direct `docker compose up` as guarded. A
+configuration preflight is necessary, not proof that those behaviours work.
