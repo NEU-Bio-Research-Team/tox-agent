@@ -1,4 +1,6 @@
+import { matchRoutes } from 'react-router';
 import { describe, expect, it } from 'vitest';
+import { router } from '../../router';
 import { ARTICLES, DOC_GROUPS, findArticle, headingsOf, slugify } from './articles';
 
 describe('docs articles', () => {
@@ -29,6 +31,27 @@ describe('docs articles', () => {
         expect(findArticle(match[1]), `${article.slug} links to /docs/${match[1]}`).toBeDefined();
       }
     }
+  });
+
+  it('only links to routes the app has', () => {
+    // A link in these articles that starts with "/" is a route of this app. The
+    // release handoff check cannot validate them (it would read them as repository
+    // paths), so the router itself is asked. `/docs/<slug>` always matches
+    // `/docs/:slug`; whether that slug exists is the test above.
+    const link = /\]\(<?(\/[^)>#?\s]*)/g;
+    for (const article of ARTICLES) {
+      for (const match of `${article.lede}\n${article.body}`.matchAll(link)) {
+        const path = match[1];
+        expect(matchRoutes(router.routes, path), `${article.slug} links to ${path}`).not.toBeNull();
+        const doc = /^\/docs\/([^/]+)$/.exec(path);
+        if (doc) expect(findArticle(doc[1]), `${article.slug} links to /docs/${doc[1]}`).toBeDefined();
+      }
+    }
+  });
+
+  it('asks a router that can say no', () => {
+    // Without this, a catch-all route would make the test above pass for any link.
+    expect(matchRoutes(router.routes, '/settngs')).toBeNull();
   });
 
   it('keeps the no-aggregate constraint stated in the principles', () => {
