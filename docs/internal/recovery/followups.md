@@ -132,3 +132,48 @@ preconditions are open: disable Funnel while unused (the owner's machine), test 
 gateway's route and identity boundaries end to end, run on a supported Python (H8),
 test a rollback, and do not describe a direct `docker compose up` as guarded. A
 configuration preflight is necessary, not proof that those behaviours work.
+
+## H6: overdue flags need a recorded exception; a calendar check enforces it (PR "Phase 11")
+
+**Before.** A unit test capped a flag's *scheduled* life at 90 days; nothing read the
+calendar, so twelve flags were past `remove_by` on 2026-12-17 with every build green.
+
+**After (option B).** The 90-day rule and every `added_on`/`remove_by` stand; no flag, date
+or default changed.
+
+* `toxagent/platform/flag_exceptions.py` holds the registry. A record has a maintainer,
+  a reason, the condition that ends it, `granted_on`, `review_by`, an `expires_at` UTC
+  instant and the decision it comes from. Twelve records are registered, for the
+  twelve flags `decisions.md` lists, **expiring 2026-12-31 23:59 UTC**, review by
+  2026-12-28, maintainer `MinhQuangQu` (the owner's answer to who should answer for
+  them). The text of each is that flag's disposition in `decisions.md`, not a new claim.
+* `violations(now)` fails on: a flag past its `remove_by` with no valid, unexpired
+  exception; an exception that has expired (at its minute, not after); a malformed one
+  (blank or placeholder maintainer, reason, condition or decision; `review_by` not before
+  expiry or before the grant; a naive timestamp; longer than `MAX_EXCEPTION_DAYS` = 30
+  from the grant, so a renewal is a new decision and not a later date on the same record);
+  an exception for an unknown flag; two for one flag. `due_soon` warns, 14 days ahead,
+  about flags with no exception.
+* `scripts/flag_report.py --check [--now ISO]` prints GitHub annotations and exits 1 on
+  any violation. The `flag-lifecycle` CI job runs it on every event, the weekly schedule
+  included, from the source tree (no install).
+
+**Tests.** `tests/unit/test_flag_exceptions.py` (25) and a shape test in
+`devops/tests/`. Pinned at fixed instants: nothing is wrong on 2026-12-17; the six flags
+due on 2026-12-23 are violations from 2026-12-24 00:00 UTC; at 2026-12-31 23:58 only
+those six; at 23:59 the twelve exceptions expire and the gate is red. A mutation that let
+an expired exception cover a flag fails a test.
+
+**What this does to CI, stated plainly.**
+
+* **From 2026-12-24 the job is red** unless the six flags due 2026-12-23
+  (`claim_reviewer_v1`, `scientific_case_v1`, `scientific_primitives_v1`,
+  `scientific_skills_v1`, `skill_drafts_v1`, `subjectless_research_v1`) have a
+  disposition: removed, promoted, or excepted by a new decision. The decision left their
+  disposition open and I did not invent exceptions for them. The job warns now.
+* **From 2027-01-01 00:00 UTC the job is red** unless the twelve are renewed by a new
+  decision, removed or promoted.
+* The job runs on every event and `deploy.yml` calls this workflow, so a red
+  `flag-lifecycle` blocks pull requests, pushes to `main` and deploys alike until
+  resolved. That is what "must fail" means; an owner who prefers the deploy path to be
+  exempt should say so.

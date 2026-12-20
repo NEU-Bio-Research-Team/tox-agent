@@ -145,3 +145,13 @@ def test_a_manual_dispatch_declares_the_live_input_off_by_default():
     document = yaml.safe_load(WORKFLOW.read_text())
     inputs = document["on"]["workflow_dispatch"]["inputs"]["live_matrix"]
     assert inputs["type"] == "boolean" and inputs["default"] is False
+
+
+# --- the flag lifecycle job (H6) -----------------------------------------------------
+
+def test_the_flag_lifecycle_check_runs_on_every_event_including_the_schedule():
+    job = _jobs()["flag-lifecycle"]
+    assert "if" not in job, "a date passing is a change no commit announces; do not skip it"
+    runs = " ".join(step.get("run", "") for step in job["steps"])
+    assert "flag_report.py --check" in runs
+    assert "continue-on-error" not in _text(job)

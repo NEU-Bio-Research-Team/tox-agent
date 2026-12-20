@@ -13,6 +13,10 @@ convention:
 * ``remove_by`` is at most ``MAX_FLAG_LIFETIME_DAYS`` past ``added_on``, which
   is the two-release window the remediation plan allows.
 
+A third reads the calendar: a flag past its ``remove_by`` is allowed only under a
+recorded, unexpired exception (``flag_exceptions.py``), checked by the
+``flag-lifecycle`` CI job on every event, the weekly schedule included.
+
 The default *value* of a flag is the safe one — the behaviour that shipped
 before the flag existed — so a deployment that sets nothing keeps running what
 it ran yesterday.

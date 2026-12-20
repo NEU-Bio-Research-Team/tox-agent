@@ -408,6 +408,20 @@ jobs:
           name: eval-live
           path: backend/control/eval-live
 
+  # The calendar, read (H6). A rollout flag past its remove_by is allowed only under a
+  # recorded, unexpired exception (backend/control/src/toxagent/platform/flag_exceptions.py);
+  # an expired or malformed exception fails too. No `if`: it runs on every event, the weekly
+  # schedule included, because a date passing is a change no commit announces. It needs only
+  # the standard library and the control package's source, not an install.
+  flag-lifecycle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: PYTHONPATH=backend/control/src python backend/control/scripts/flag_report.py --check
+
   # What is in a release, and whether anything in it is known-vulnerable.
   # Neither question was asked anywhere before: the tag named a commit and
   # nothing named the resolved `torch`, the base image, or the served weights.
