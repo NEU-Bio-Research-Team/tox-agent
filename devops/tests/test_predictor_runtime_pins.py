@@ -40,3 +40,37 @@ def test_the_three_torch_declarations_agree():
         "and a golden-parity run under a version that is not the served one "
         "certifies something that does not ship."
     )
+
+
+# --- RDKit (H10) ------------------------------------------------------------------------
+#
+# The frozen split is identified by molecules, and canonical SMILES can differ between RDKit
+# releases (two Tox21 molecules did under 2026.9.2). The decision is one RDKit for the split,
+# the scientific CI job and the served image, so the four places that name it must agree.
+
+LOCK = PREDICTOR / "requirements.lock"
+BASELINE = PREDICTOR / "evals" / "benchmark" / "manifests" / "unified-baseline-v1.json"
+
+
+def _canonical(version: str) -> str:
+    from packaging.version import Version
+
+    return str(Version(version))  # RDKit prints 2025.09.6; PyPI and pip say 2025.9.6
+
+
+def test_the_four_rdkit_declarations_agree():
+    import json
+
+    declared = _one(r'^\s*"rdkit==([0-9][^"\s]*)"', PYPROJECT)
+    locked = _one(r"^rdkit==([0-9][^\s]*)\s*$", LOCK)
+    regression = _one(r"^rdkit==([0-9][^\s#]*)\s*$", CONSTRAINTS)
+    baseline = json.loads(BASELINE.read_text())["scientific_runtime"]["rdkit"]
+
+    seen = {"pyproject": declared, "requirements.lock (the image)": locked,
+            "scientific-regression constraints": regression,
+            "golden baseline runtime": baseline}
+    assert len({_canonical(v) for v in seen.values()}) == 1, (
+        f"RDKit differs: {seen}. The split, the scientific CI job and the served image must "
+        "use one RDKit, or canonical SMILES (and so the molecules a metric is computed over) "
+        "can differ between what is measured and what is served."
+    )
