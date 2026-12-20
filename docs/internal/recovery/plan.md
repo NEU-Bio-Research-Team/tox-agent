@@ -52,7 +52,7 @@ dates and deletes no flag**.
 
 1. `docs/internal/recovery/flags.md`: per flag, the code default, the `user-ai.yaml` and `benchmark.yaml` defaults, the tests that exercise ON and OFF, and what removing it would take.
 2. A read-only report of overdue and soon-to-expire flags (exit 0), so the number cannot go stale in a document.
-3. Where a flag has no OFF-path test, add one that pins the current behaviour (tests only). Phase 2 found that the ON path of `external_worker_mode` cannot be started from the checked-in `external-workers.yaml` (it does not load, since 2026-09-08); record that against the flag and #75.
+3. Where a flag has no OFF-path test, add one that pins the current behaviour (tests only). Phase 2 found that the ON path of `external_worker_mode` cannot be started from the checked-in `external-workers.yaml` (it has never loaded); record that against the flag.
 
 Exit: every expired flag has a recorded, evidence-backed disposition proposal; the choice between remove, promote and exception is the owner's.
 

@@ -56,10 +56,11 @@ published instead of the full candidate.
    `pubchem` raises at startup; only a whitespace-only value works, by accident of
    `strip()`. The compose files do not forward `TOXAGENT_COMPOUND_PROVIDER` anyway.
    Matters for a benchmark that must be frozen.
-2. **`devops/compose/external-workers.yaml` does not load**, since `314261b`
-   (2026-09-08): its `extends` path points at a root `compose.yaml` that moved.
-   `docker compose config` fails with `open /home/compose.yaml`. The ON path of the
-   expired flag `external_worker_mode` (issue #75) cannot be started as committed.
+2. **`devops/compose/external-workers.yaml` does not load, and never has**: it was
+   added on 2026-09-14 (`a3ee63a`) extending a root `compose.yaml` that had moved
+   six days earlier (`314261b`). `docker compose config` fails with
+   `open /home/compose.yaml`. The ON path of the expired flag `external_worker_mode`
+   cannot be started as committed.
 3. **The public stack's frontend is a second way to the API.** Published on
    `${FRONTEND_PORT:-8088}` on all interfaces, it proxies `/v1/` and `/health/` to
    the control plane without the gateway's route limits. Sharper than Phase 0's H4.
