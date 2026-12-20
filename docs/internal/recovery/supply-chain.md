@@ -4,6 +4,8 @@
 pages, state open): **110 alerts on 18 packages**: 5 critical, 55 high, 35 medium, 15
 low; 80 npm and 30 pip. GitHub flagged them on every push to this repository. **No
 dependency was changed.** The reasons are in section 3; the choices are the owner's.
+The subsequent upgrade decisions are in [decisions.md](decisions.md). This alert
+count is a snapshot, not a statement about the current number or exploitability.
 
 "Ours" is the version locked in `frontend/package-lock.json` or pinned in a Python
 manifest. "Served" means it is in something users reach; "dev" means a build or test

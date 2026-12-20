@@ -6,10 +6,11 @@ Branch `recovery/phase-6`, 2026-12-17. Documentation only; the page is
 
 ## What it does
 
-Separates every scientific claim the repository makes into three kinds: reproduced
-today with a command and a runtime (section A), historical and not re-runnable offline
-(B), and waiting on data or work that does not exist (C). The reproductions are of
-commands the repository already documents; no new experiment was run.
+Separates the results and reports listed on the status page into three kinds:
+reproduced today with a command and a runtime (section A), historical and not
+re-runnable offline (B), and waiting on data or work that does not exist (C).
+It is not an exhaustive claim-by-claim audit of the repository. The reproductions
+are of commands the repository already documents; no new experiment was run.
 
 ## What was reproduced
 
