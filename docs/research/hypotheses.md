@@ -69,8 +69,10 @@ Nothing is deleted. The earlier answer was computed from those inputs, and the
 next answer has to be able to say what changed.
 
 This is scoped truth maintenance, not a full TMS: the scope is what a server
-can check — numeric and identity rules. A dependency cycle is reported as a
-finding, not raised as an error, because a graph that is not sound still has to
+can check — numeric and identity rules. A patch submitted now that would make
+claims depend on each other in a cycle is refused (the case is unchanged and the
+refusal names the cycle); a cycle already in a stored or imported log is still
+replayed and reported as a finding, because a graph that is not sound still has to
 produce an answer.
 
 **Controls.** Generic ReAct with the full transcript; ReAct with a good
