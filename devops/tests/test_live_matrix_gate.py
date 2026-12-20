@@ -155,3 +155,13 @@ def test_the_flag_lifecycle_check_runs_on_every_event_including_the_schedule():
     runs = " ".join(step.get("run", "") for step in job["steps"])
     assert "flag_report.py --check" in runs
     assert "continue-on-error" not in _text(job)
+
+
+def test_a_passing_runner_whose_status_record_could_not_be_written_is_not_a_pass():
+    """finalize's own exit code must reach the job when the runner passed, and the runner's
+    failure must win when it did not."""
+    runner = next(step["run"] for step in _jobs()["live-runtime-matrix"]["steps"]
+                  if "evals.runner" in step.get("run", ""))
+    assert 'final=$?' in runner and 'exit "$final"' in runner
+    assert runner.index('if [ "$code" -ne 0 ]; then exit "$code"; fi') < runner.index('exit "$final"')
+    assert runner.rstrip().endswith('exit "$final"')

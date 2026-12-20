@@ -80,8 +80,8 @@ def public(tmp_path):
         case " $* " in
           *" config --format json"*)
             if [[ -f {tmp_path}/render-fails ]]; then
-              echo "error while interpolating services" >&2
-              echo "${{TOXAGENT_SECRET_ENCRYPTION_KEY:-}} {SECRETS[1]}" >&2
+              echo "invalid interpolation: {SECRETS[1]} in services.control.environment" >&2
+              echo "{SECRETS[0]}" >&2
               exit 1
             fi
             cat {rendered}; exit 0 ;;
@@ -142,6 +142,7 @@ def test_a_configuration_that_cannot_be_rendered_is_a_refusal_not_a_pass(public)
     result = public("up", "--public", render_fails=True)
     assert result.returncode != 0
     assert "cannot render" in result.stderr and "nothing was started" in result.stderr
+    assert "docker compose config failed" in result.stderr
     assert _started_something(public.calls()) == []
     _no_secrets(result)
 
