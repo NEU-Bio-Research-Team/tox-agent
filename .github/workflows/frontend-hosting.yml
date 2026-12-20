@@ -110,7 +110,10 @@ jobs:
           # Shipping a frontend to a back end that is down replaces a working
           # site with a broken one. Readiness, not liveness: the predictor and
           # the runtime have to be there too.
-          curl --fail --silent --show-error --max-time 30 "${API_ORIGIN}/health/ready" | head -c 600
+          # Not piped: `curl ... | head` exits with head's status, so a 502 passed.
+          curl --fail --silent --show-error --max-time 30 -o "${RUNNER_TEMP}/ready.json" \
+            "${API_ORIGIN}/health/ready"
+          head -c 600 "${RUNNER_TEMP}/ready.json"
 
       - id: auth
         if: steps.target.outputs.deploy == 'true'
@@ -125,7 +128,8 @@ jobs:
         if: steps.target.outputs.deploy == 'true'
         working-directory: .
         run: |
-          npx -y firebase-tools@latest deploy --only hosting \
+          # Pinned: 16 needs Node 22 and this job builds on Node 20.
+          npx -y firebase-tools@15 deploy --only hosting \
             --project "${FIREBASE_PROJECT_ID}" --non-interactive
 
       - name: The live site serves the app on a deep link
