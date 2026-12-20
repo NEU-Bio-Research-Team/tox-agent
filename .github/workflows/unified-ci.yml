@@ -354,6 +354,9 @@ jobs:
   scientific-regression:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -364,10 +367,18 @@ jobs:
       - run: pip install -e './backend/predictor[dev,benchmark]' -c backend/predictor/research/constraints/py310.txt
       # Model weights live outside Git. Without this the golden suite skipped
       # itself and the job went green having verified nothing (I26).
+      # Short-lived GitHub OIDC credentials for a service account that can only read
+      # the model bucket, and only from workflows running on main (H2).
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/147622422092/locations/global/workloadIdentityPools/github-actions-pool/providers/github-oidc
+          service_account: ci-model-reader@tox-agent.iam.gserviceaccount.com
+      - run: pip install 'google-cloud-storage>=3,<4'
       - name: Provision model artifacts
-        run: python backend/predictor/deploy/download_model_artifacts.py
+        run: python backend/predictor/deploy/download_model_artifacts.py --require
         env:
-          MODEL_ARTIFACTS_URI: ${{ secrets.MODEL_ARTIFACTS_URI }}
+          MODEL_ARTIFACTS_URI: ${{ vars.MODEL_ARTIFACTS_URI || 'gs://tox-agent-models/models' }}
+          GOOGLE_CLOUD_PROJECT: tox-agent
           MODELS_ROOT: ${{ github.workspace }}/.data/models
       - name: Golden parity (must run, not skip)
         run: python -m pytest -q -rs -m golden backend/predictor/tests/golden

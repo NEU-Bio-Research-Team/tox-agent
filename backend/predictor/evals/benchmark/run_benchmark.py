@@ -424,8 +424,6 @@ def main() -> int:
             "source": str(recorded_path.relative_to(ROOT)) if recorded_path.is_relative_to(ROOT) else str(
                 Path("$MODELS_ROOT") / recorded_path.relative_to(models_root)),
             "tolerance": tolerance,
-            "passed": (all(c["within_tolerance"] for c in checks)
-                       if checks and not reference["problems"] else False),
             "checks": checks,
             "reference": {k: reference[k] for k in ("sha256", "pinned_sha256", "problems")},
         }
@@ -436,6 +434,10 @@ def main() -> int:
                 "scored": report["endpoints"]["tox21"]["macro"]["n_tasks_scored"],
                 "expected": len(TOX21_TASKS),
             }
+        # The same verdict --require-reproduction exits on, so the uploaded report
+        # cannot say PASS for a run the job fails.
+        report["reproduction_check"]["passed"] = not reproduction_failures(
+            report["reproduction_check"])
         status = "PASS" if report["reproduction_check"]["passed"] else "FAIL"
         print(f"\n  reproduction vs artifact-recorded test metrics: {status}")
         for problem in reference["problems"]:

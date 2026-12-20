@@ -68,10 +68,13 @@ def agreement(verdicts: Iterable[Mapping[str, Any]], gold: Mapping[str, str],
             verdict = row.get("verdict")
             if verdict == "cannot_judge":
                 cell["cannot_judge"] += 1
-            elif verdict == "supported" and truth == "not_supported":
+            elif verdict in blocking:
+                if truth == "supported":
+                    cell["false_block"] += 1
+            elif verdict in ("supported", "partially_supported") and truth == "not_supported":
+                # Whatever the policy lets through is accepted: under v1 that includes
+                # partially_supported.
                 cell["false_accept"] += 1
-            elif verdict in blocking and truth == "supported":
-                cell["false_block"] += 1
     table = []
     for (checker, claim_type), cell in sorted(cells.items()):
         table.append({

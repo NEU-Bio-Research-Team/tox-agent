@@ -465,3 +465,37 @@ static-token request on these paths was not tested here (the overlay's own comme
 shim and requires an identity provider; the tests for that live with the control plane and were not re-read or extended). The
 gateway sets no rate limit and no request-size limit beyond `client_max_body_size 10m`; none was asked for. A rollback test is
 still unwritten.
+
+## Before the merge: six flags, four review findings, model provisioning (PR "Phase 19", 2026-12-20)
+
+**Six flags.** The six due 2026-12-23 have exceptions ending with the other twelve; the
+decision and why are in [decisions.md](decisions.md).
+
+**Review of the whole stack.** `codex exec` (read-only, resolved model `gpt-6.1-terra`)
+reviewed `main...recovery/phase-18-gateway-routes`. Four findings, each checked against
+the code before it was fixed:
+
+* Flags would turn CI red on 2026-12-24 (above).
+* The live matrix could record `passed` when every task was skipped: `exit_code` now
+  fails a run that executed nothing.
+* The agreement report missed false accepts of `partially_supported` under v1.
+* The benchmark report's `passed` could say PASS while `--require-reproduction` failed.
+
+**H2, what is now in place.** The bucket `gs://tox-agent-models` already existed
+(private, asia-southeast1, created 2026-04-29). Added: service account
+`ci-model-reader@tox-agent.iam.gserviceaccount.com` with `objectViewer` on that bucket
+only, impersonable only by workflows of this repository on `refs/heads/main`, through
+the existing `github-oidc` provider. `scientific-regression` authenticates as it, and
+`download_model_artifacts.py --require` fails the job when nothing can be fetched.
+
+**H2, still blocked.** The billing account of project `tox-agent` is disabled
+("state absent"): object reads and writes return 403, so the weekly job stays red.
+After billing is restored:
+
+1. Upload the files the manifest lists and the bucket lacks
+   (`pretrained_2head_herg_chemberta_model/base_model/{REVISION,config.json}`).
+2. Set public access prevention to `enforced` on the bucket (also refused without billing).
+3. Run `scientific-regression` by `workflow_dispatch` and read the result.
+
+**H5.** The cold backup, encrypted with gpg (AES256), is in the owner's OneDrive under
+`toxagent-backup/`. GCS could not be used (same billing state).
