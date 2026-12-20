@@ -214,3 +214,49 @@ new. Disabling the refusal fails 6.
 **Not done.** #60 stays open: this closes the "refuse the patch" box, not the issue; the
 other boxes were checked in Phase 4 and nothing here re-checks them. The refusal was tested at
 the domain operation; no new end-to-end test drives it through the model tool.
+
+## H2: the reference metrics file is pinned and checked (PR "Phase 13")
+
+Only the repository side of H2 is here. **Not done:** the private GCS bucket, the
+GitHub OIDC trust and read-only grant, the CI storage client, and uploading the weights.
+Per the decision, no bucket is assumed usable and nothing is uploaded before the
+destination and permissions are confirmed; the weekly `scientific-regression` job stays
+red until they exist.
+
+**Before.** `run_benchmark.py --require-reproduction` read
+`pretrained_2head_herg_tox21_metrics.json` from `MODELS_ROOT` and trusted it. The model
+manifest lists the weights, not this file, so a bundle could carry a missing, edited or
+corrupt copy and the check would compare against whatever it held (a malformed file was an
+uncaught exception, not a reported failure).
+
+**After.**
+
+* `backend/predictor/evals/benchmark/manifests/reference-metrics-v1.json` pins the file's
+  path, SHA-256 (`9ed6f5f5…dc050`), size and the three numbers a required comparison needs.
+  The same digest and size are already recorded in `baseline-e6882b2.json`, captured with the
+  model; a test asserts the two agree, so neither can drift alone.
+* `inspect_reference()` measures the file against the pin and never raises: absent,
+  unreadable, wrong bytes, wrong size, not JSON, a required number missing or not a number
+  (a string or a boolean), or the pin itself missing or malformed, are each a named
+  problem. Numbers from a file with any problem are not used.
+* `reproduction_failures()` (the `--require-reproduction` gate) fails on any reference
+  problem even when every compared number matches, and fails a record that never checked its
+  reference. The reproduction record carries the digest and the pin.
+* The golden and 12-assay benchmark gates are untouched.
+
+**Tests.** 13 added to `tests/unit/test_run_benchmark_gate.py` (24 in the file): a matching
+file is used; wrong digest, wrong size, absent, not JSON, five shapes of missing number and four
+bad pins are refused; the gate fails on a reference problem and on an unchecked reference; the
+pin agrees with the baseline manifest; and, where the artifact is present, the real file passes.
+That last test skips where it is not provisioned, like the golden suite used to, and the
+scientific job's own benchmark step is what fails loudly there. The depth of the repo-root path
+in that test was wrong at first (so it skipped on this machine); fixed, and now it runs here.
+
+**Real runs (py3.10, torch 2.6.0+cpu, rdkit 2025.9.6, this machine, 2026-12-17).**
+`run_benchmark.py --require-reproduction` against the real artifact: exit 0, reference digest
+matches the pin, hERG AUROC 0.83724 and Tox21 macro AUROC 0.75945 (deltas to the recorded
+numbers 2e-5, 3e-5, 7e-5). The same command against a copy of the bundle whose reference file held the
+**same numbers re-serialised** (different bytes): exit 1 with "sha256 d57a234f009d... is not the
+pinned 9ed6f5f5208e...", "17181 bytes, not the pinned 23463" and "not compared:" for all three
+metrics. The new output was written to a scratch directory; the historical report was not touched
+(H9).
