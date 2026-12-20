@@ -188,6 +188,12 @@ def test_invalid_or_infra_error_is_never_a_clean_exit():
     assert exit_code({**base, "conservation_violations": ["x"]}) == 1
 
 
+def test_a_run_that_executed_nothing_is_not_a_clean_exit():
+    skipped = {"invalid": 0, "conservation_violations": [], "infra_error": 0,
+               "critical_all_pass": None, "pass_rate": None}
+    assert exit_code({**skipped, "executed": 0}) == 1
+
+
 # ------------------------------------------------------- features and infra
 
 def _product(**flags: bool) -> dict:

@@ -204,3 +204,21 @@ experiments or restores. The committed benchmark report's Tox21 macro is
 0.7594; the artifact's reference is 0.7595 and differs by about 0.00007, within
 the stated 0.005 tolerance. Identical rounded report values must not be
 described as bit-for-bit equality to that separate reference.
+
+## The six flags due 2026-12-23 (decided 2026-12-20)
+
+Taken by Claude Code at the owner's request ("decide it yourself"), under H6.
+
+**Decision:** a temporary exception for each of `claim_reviewer_v1`,
+`scientific_case_v1`, `scientific_primitives_v1`, `scientific_skills_v1`,
+`skill_drafts_v1` and `subjectless_research_v1`, maintainer `MinhQuangQu`, review by
+2026-12-28, expiring 2026-12-31 23:59 UTC like the other twelve.
+
+**Why not remove or promote:** each removal condition in `platform/flags.py` asks for
+evidence that does not exist (lab grades, a per-skill ablation, a paired run, or a
+reviewer-promoted draft). All six default to on in `devops/compose/user-ai.yaml`
+while the code default is off; this decision changes neither.
+
+**What it means:** on 2026-12-28 all eighteen are one review. Nothing here makes the
+evidence arrive by then, so expect to decide between another exception and removing
+a feature.

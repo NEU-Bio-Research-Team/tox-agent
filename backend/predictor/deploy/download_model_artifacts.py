@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import os
 import sys
 from pathlib import Path
@@ -118,7 +119,8 @@ def _download_from_s3(bucket: str, prefix: str, root: Path) -> int:
     return downloaded
 
 
-def main() -> int:
+def _sync() -> Optional[str]:
+    """Sync the remote artifacts; why nothing was synced, or None."""
     MODELS_ROOT.mkdir(parents=True, exist_ok=True)
 
     if not MODEL_ARTIFACTS_URI:
@@ -126,13 +128,13 @@ def main() -> int:
             print(f"[model-artifacts] using local artifacts at {MODELS_ROOT}", flush=True)
         else:
             print("[model-artifacts] MODEL_ARTIFACTS_URI not set; skipping remote sync", flush=True)
-        return 0
+        return "MODEL_ARTIFACTS_URI is not set"
 
     try:
         scheme, bucket, prefix = _parse_storage_uri(MODEL_ARTIFACTS_URI)
     except Exception as exc:
         print(f"[model-artifacts] invalid MODEL_ARTIFACTS_URI: {exc}", flush=True)
-        return 0
+        return "MODEL_ARTIFACTS_URI is invalid"
 
     try:
         if scheme == "gs":
@@ -141,15 +143,30 @@ def main() -> int:
             downloaded = _download_from_s3(bucket, prefix, MODELS_ROOT)
         else:
             print(f"[model-artifacts] unsupported URI scheme: {scheme}", flush=True)
-            return 0
+            return f"unsupported URI scheme: {scheme}"
     except Exception as exc:
         print(f"[model-artifacts] remote sync failed: {type(exc).__name__}: {exc}", flush=True)
-        return 0
+        return f"remote sync failed: {type(exc).__name__}"
 
     if downloaded == 0:
         print(f"[model-artifacts] no files downloaded from {MODEL_ARTIFACTS_URI}", flush=True)
-    else:
-        print(f"[model-artifacts] downloaded {downloaded} files into {MODELS_ROOT}", flush=True)
+        return "no files downloaded"
+    print(f"[model-artifacts] downloaded {downloaded} files into {MODELS_ROOT}", flush=True)
+    return None
+
+
+def main(argv: Optional[list] = None) -> int:
+    parser = argparse.ArgumentParser(description="Sync model artifacts into MODELS_ROOT.")
+    parser.add_argument(
+        "--require", action="store_true",
+        help="exit 1 unless files were downloaded (CI, on a fresh checkout); without it a "
+             "failed sync is logged and the caller carries on with what is on disk",
+    )
+    args = parser.parse_args(argv)
+    problem = _sync()
+    if problem and args.require:
+        print(f"::error::model artifacts were not provisioned: {problem}", flush=True)
+        return 1
     return 0
 
 

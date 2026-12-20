@@ -146,6 +146,11 @@ def test_the_agreement_evaluator_measures_the_policy_it_is_given():
 
     assert false_blocks("strict-reviewed-v1") == 1
     assert false_blocks(V2) == 2
+    unsupported = {"a": "not_supported", "b": "not_supported"}
+    for policy, accepted in (("strict-reviewed-v1", 1), (V2, 0)):
+        rows = agreement(verdicts, unsupported, policy=policy)["table"]
+        (row,) = [r for r in rows if r["claim_type"] == "all"]
+        assert row["false_accept"] == accepted, policy
     report = agreement(verdicts, gold, policy="strict-reviewed-v1")
     assert report["policy"] == "strict-reviewed-v1"
     assert report["blocking_verdicts"] == ["not_supported"]

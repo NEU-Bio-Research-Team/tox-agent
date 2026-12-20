@@ -19,7 +19,7 @@ from toxagent.platform import flag_exceptions as fx
 from toxagent.platform.flags import FLAGS, MAX_FLAG_LIFETIME_DAYS, RolloutFlag
 
 UTC = timezone.utc
-TODAY = datetime(2026, 12, 17, 12, 0, tzinfo=UTC)
+TODAY = datetime(2026, 12, 20, 12, 0, tzinfo=UTC)
 #: The twelve flags past their remove_by on 2026-12-17, as decisions.md H6 lists them.
 DECIDED = {
     "evidence_pipeline_v2", "router_v2", "answer_draft_v2", "report_orchestrator_v2",
@@ -44,10 +44,11 @@ def _exc(flag="f", **over) -> fx.FlagException:
     return fx.FlagException(**{**base, **over})
 
 
-def test_the_committed_registry_covers_exactly_the_twelve_decided_flags():
-    assert {e.flag for e in fx.EXCEPTIONS} == DECIDED
-    assert len(fx.EXCEPTIONS) == len(DECIDED)
+def test_the_committed_registry_covers_exactly_the_eighteen_decided_flags():
+    assert {e.flag for e in fx.EXCEPTIONS} == DECIDED | DUE_1223
+    assert len(fx.EXCEPTIONS) == len(DECIDED) + len(DUE_1223)
     assert {f.name for f in FLAGS if f.remove_by < TODAY.date()} == DECIDED
+    assert {f.name for f in FLAGS if f.remove_by == date(2026, 12, 23)} == DUE_1223
 
 
 def test_every_committed_exception_is_well_formed_and_ends_at_the_decided_instant():
@@ -58,29 +59,24 @@ def test_every_committed_exception_is_well_formed_and_ends_at_the_decided_instan
         assert item.maintainer == "MinhQuangQu" and "decisions.md" in item.decision
 
 
-def test_on_the_day_it_was_decided_nothing_needs_attention_but_six_flags_are_due():
+def test_once_all_eighteen_are_decided_nothing_needs_attention():
     assert fx.violations(TODAY) == []
-    assert {w.split(":")[0] for w in fx.due_soon(TODAY)} == DUE_1223
+    assert fx.due_soon(TODAY) == []
 
 
-def test_the_six_flags_due_on_the_23rd_become_violations_the_day_after():
-    assert fx.violations(datetime(2026, 12, 23, 23, 59, tzinfo=UTC)) == []
-    after = fx.violations(datetime(2026, 12, 24, 0, 0, tzinfo=UTC))
-    assert {v.split(":")[0] for v in after} == DUE_1223
-    assert all("has no exception" in v for v in after)
+def test_the_six_flags_due_on_the_23rd_stay_covered_the_day_after():
+    assert fx.violations(datetime(2026, 12, 24, 0, 0, tzinfo=UTC)) == []
 
 
 def test_every_exception_expires_at_the_decided_minute_and_the_gate_goes_red():
-    assert {v.split(":")[0] for v in fx.violations(datetime(2026, 12, 31, 23, 58, tzinfo=UTC))} \
-        == DUE_1223
+    assert fx.violations(datetime(2026, 12, 31, 23, 58, tzinfo=UTC)) == []
     at = fx.violations(datetime(2026, 12, 31, 23, 59, tzinfo=UTC))
-    expired = {v.split(":")[0] for v in at if "exception expired" in v}
-    assert expired == DECIDED
-    assert DECIDED <= {v.split(":")[0] for v in at if "past its remove_by" in v}
+    assert {v.split(":")[0] for v in at if "exception expired" in v} == DECIDED | DUE_1223
+    assert {v.split(":")[0] for v in at if "past its remove_by" in v} == DECIDED | DUE_1223
 
 
 def test_a_flag_on_its_remove_by_day_is_not_overdue_and_the_day_after_is():
-    flag = _flag(remove_by=date(2026, 12, 17))
+    flag = _flag(remove_by=date(2026, 12, 20))
     assert fx.violations(TODAY, [flag], []) == []
     assert len(fx.violations(TODAY + timedelta(days=1), [flag], [])) == 1
 
@@ -154,12 +150,12 @@ def _report():
 
 def test_the_check_command_exits_1_on_a_violation_and_0_otherwise(capsys):
     report = _report()
-    assert report.main(["--check", "--now", "2026-12-17T12:00:00+00:00"]) == 0
+    assert report.main(["--check", "--now", "2026-12-24T00:00:00"]) == 0  # naive = UTC
     assert "flag lifecycle OK" in capsys.readouterr().out
-    assert report.main(["--check", "--now", "2026-12-24T00:00:00"]) == 1  # naive = UTC
-    out = capsys.readouterr().out
-    assert out.count("::error") == 6 and "6 flag lifecycle violation(s)" in out
     assert report.main(["--check", "--now", "2027-01-01T00:00:00+00:00"]) == 1
+    out = capsys.readouterr().out
+    # Eighteen exceptions expired, and the eighteen flags they covered are overdue.
+    assert out.count("::error") == 36 and "36 flag lifecycle violation(s)" in out
 
 
 def test_the_report_without_check_still_exits_0_whatever_it_finds(capsys):
@@ -167,8 +163,8 @@ def test_the_report_without_check_still_exits_0_whatever_it_finds(capsys):
 
 
 def test_an_exception_dated_in_the_future_covers_nothing_yet():
-    future = _exc(granted_on=date(2026, 12, 20), review_by=date(2026, 12, 28))
+    future = _exc(granted_on=date(2026, 12, 22), review_by=date(2026, 12, 28))
     found = fx.violations(TODAY, [_flag()], [future])
-    assert any("dated 2026-12-20, after today" in v for v in found)
+    assert any("dated 2026-12-22, after today" in v for v in found)
     assert any("past its remove_by" in v for v in found)  # and the flag is still uncovered
-    assert fx.violations(datetime(2026, 12, 20, 0, 1, tzinfo=UTC), [_flag()], [future]) == []
+    assert fx.violations(datetime(2026, 12, 22, 0, 1, tzinfo=UTC), [_flag()], [future]) == []
