@@ -237,7 +237,7 @@ async def test_submit_grounded_answer_is_exempt_from_the_call_budget(db):
     result = await runner.call(
         context, "submit_grounded_answer",
         {
-            "schema_version": "grounded-answer-v1",
+            "schema_version": "grounded-answer-v2",
             "answer_markdown": "no claims here",
             "claims": [],
             "limitations": [],

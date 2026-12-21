@@ -57,17 +57,23 @@ async def rig(db, stub: StubPredictor, *, max_candidates: int = 2, language: str
     return runner, context, session, run, snapshot.observation
 
 
+def wrong_number(observation) -> dict:
+    """A draft whose prose carries a number no claim states."""
+    candidate = valid_candidate(observation)
+    candidate["answer_markdown"] = "Predicted hERG blockade probability is 0.500."
+    return candidate
+
+
 def valid_candidate(observation) -> dict:
     return {
-        "schema_version": "grounded-answer-v1",
+        "schema_version": "grounded-answer-v2",
         "answer_markdown": "Predicted hERG blockade probability is 0.731.",
         "claims": [
             {
-                "claim_id": "clm_" + "1" * 32, "kind": "numeric",
+                "local_ref": "herg_p", "kind": "numeric",
                 "text": "Predicted hERG blocker probability is 0.731.",
                 "observation_id": observation.id,
-                "field_path": "predictions.herg.probability_blocker",
-                "source_value": 0.73064, "rendered_value": "0.731", "transform": "round:3",
+                "field_path": "predictions.herg.probability_blocker", "transform": "round:3",
             },
         ],
         "limitations": [
@@ -113,11 +119,11 @@ async def test_a_scientific_claim_citing_attribution_alone_needs_no_field_path(d
     (attribution_observation_id,) = attributed["observation_ids"]
 
     candidate = {
-        "schema_version": "grounded-answer-v1",
+        "schema_version": "grounded-answer-v2",
         "answer_markdown": "The nitrogen-containing ring system contributed most to the hERG score.",
         "claims": [
             {
-                "claim_id": "clm_" + "4" * 32, "kind": "scientific",
+                "local_ref": "ring", "kind": "scientific",
                 "text": "The nitrogen-containing ring system contributed most to the hERG score.",
                 "observation_id": attribution_observation_id,
             },
@@ -133,46 +139,14 @@ async def test_a_scientific_claim_citing_attribution_alone_needs_no_field_path(d
     assert result["model_view"]["is_fallback"] is False
 
 
-async def test_a_claim_id_reused_from_an_unrelated_answer_is_a_correctable_violation(db):
-    """Live sweep (2026-09-05): a model is told to "make one up" for
-    claim_id (tools/definitions/answer.py) with no reason to expect it must
-    also be unique against every other answer this deployment has ever
-    stored — a low-entropy id ("clm_1111...1"-style) reused across two
-    unrelated answers raised an unhandled sqlite3.IntegrityError on insert
-    instead of a normal, correctable violation."""
-    runner1, context1, _, _, observation1 = await rig(db, StubPredictor())
-    first = await runner1.call(context1, "submit_grounded_answer", valid_candidate(observation1))
-    assert first["status"] == "completed"
-
-    runner2, context2, _, run2, observation2 = await rig(db, StubPredictor())
-    colliding = valid_candidate(observation2)  # same "clm_" + "1" * 32 as the first answer
-    result = await runner2.call(context2, "submit_grounded_answer", colliding)
-    assert result["status"] == "error"
-    assert result["error"]["code"] == "answer_validation_failed"
-    violations = result["error"]["details"]["violations"]
-    assert any(v["code"] == "claim_id_not_unique" for v in violations)
-
-    async with db.unit_of_work() as uow:
-        assert await uow.answers.get_for_run(run2.id) is None
-
-    corrected = valid_candidate(observation2)
-    corrected["claims"][0]["claim_id"] = "clm_" + "2" * 32
-    retried = await runner2.call(context2, "submit_grounded_answer", corrected)
-    assert retried["status"] == "completed"
-    assert retried["model_view"]["is_fallback"] is False
-
-
 async def test_a_wrong_number_cannot_be_committed(db):
     """Phase 2 exit gate, verbatim."""
     runner, context, session, run, observation = await rig(db, StubPredictor())
-    candidate = valid_candidate(observation)
-    candidate["claims"][0]["source_value"] = 0.5
-    candidate["claims"][0]["rendered_value"] = "0.500"
-    result = await runner.call(context, "submit_grounded_answer", candidate)
+    result = await runner.call(context, "submit_grounded_answer", wrong_number(observation))
     assert result["status"] == "error"
     assert result["error"]["code"] == "answer_validation_failed"
     violations = result["error"]["details"]["violations"]
-    assert any(v["code"] == "claim_source_value_mismatch" for v in violations)
+    assert any(v["code"] == "unclaimed_numeric_value" for v in violations)
 
     async with db.unit_of_work() as uow:
         assert await uow.answers.get_for_run(run.id) is None
@@ -211,15 +185,15 @@ async def test_a_safety_verdict_is_rejected_regardless_of_correct_numbers(db):
     assert any(v["code"] == "safety_verdict_out_of_scope" for v in violations)
 
 
-async def test_a_malformed_claim_id_does_not_consume_a_candidate_generation(db):
-    """Progress log §4.6: a live run submitted claim_id "c1" as its *final*
+async def test_a_malformed_local_ref_does_not_consume_a_candidate_generation(db):
+    """Progress log §4.6: a live run submitted a malformed claim label as its *final*
     candidate and lost its whole correction budget to a shape error. The wire
     validator now rejects it before submit_answer.execute() runs at all, so it
     is not recorded as a submit_grounded_answer tool call and the model still
     has both attempts."""
     runner, context, session, run, observation = await rig(db, StubPredictor())
     malformed = valid_candidate(observation)
-    malformed["claims"][0]["claim_id"] = "c1"
+    malformed["claims"][0]["local_ref"] = "C 1"
     result = await runner.call(context, "submit_grounded_answer", malformed)
     assert result["status"] == "error"
     assert result["error"]["code"] == "invalid_request"
@@ -232,8 +206,7 @@ async def test_a_malformed_claim_id_does_not_consume_a_candidate_generation(db):
 
 async def test_a_correction_within_budget_can_still_be_accepted(db):
     runner, context, session, run, observation = await rig(db, StubPredictor())
-    bad = valid_candidate(observation)
-    bad["claims"][0]["source_value"] = 0.5
+    bad = wrong_number(observation)
     first = await runner.call(context, "submit_grounded_answer", bad)
     assert first["status"] == "error"
 
@@ -245,8 +218,7 @@ async def test_a_correction_within_budget_can_still_be_accepted(db):
 
 async def test_exhausting_every_attempt_commits_a_deterministic_fallback(db):
     runner, context, session, run, observation = await rig(db, StubPredictor(), max_candidates=2)
-    bad = valid_candidate(observation)
-    bad["claims"][0]["source_value"] = 0.5
+    bad = wrong_number(observation)
 
     first = await runner.call(context, "submit_grounded_answer", bad)
     assert first["status"] == "error"
@@ -269,8 +241,7 @@ async def test_the_fallback_message_is_localised(db):
     runner, context, session, run, observation = await rig(
         db, StubPredictor(), max_candidates=1, language="vi"
     )
-    bad = valid_candidate(observation)
-    bad["claims"][0]["source_value"] = 0.5
+    bad = wrong_number(observation)
     result = await runner.call(context, "submit_grounded_answer", bad)
     assert result["model_view"]["is_fallback"] is True
     async with db.unit_of_work() as uow:
@@ -293,7 +264,7 @@ async def test_an_unclaimed_number_in_the_prose_is_rejected(db):
     "claims": [], "limitations": []} used to be accepted outright."""
     runner, context, session, run, observation = await rig(db, StubPredictor())
     candidate = {
-        "schema_version": "grounded-answer-v1",
+        "schema_version": "grounded-answer-v2",
         "answer_markdown": "The hERG probability is 99.99%.",
         "claims": [],
         "limitations": [],
@@ -337,7 +308,7 @@ async def test_a_citation_from_another_session_is_refused(db):
     candidate = valid_candidate(observation)
     candidate["claims"].append(
         {
-            "claim_id": "clm_" + "9" * 32, "kind": "scientific",
+            "local_ref": "foreign", "kind": "scientific",
             "text": "An independent source reports a similar signal.",
             "citation_ids": [foreign.id],
         }
