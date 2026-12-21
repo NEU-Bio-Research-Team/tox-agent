@@ -27,7 +27,6 @@ from ...application.report.submit_draft import (
     SubmitReportDraft,
 )
 from ...domain.errors import Conflict
-from ...platform.flags import is_enabled
 from ...domain.report import REQUIRED_SECTION_IDS
 from ...predictor.contract import TOX21_TASKS
 from ...validation.report.draft_wire import ReportDraftCandidate
@@ -124,11 +123,8 @@ def build(database, object_store=None, predictor=None) -> list[ToolDefinition]:
             observations = (
                 await uow.observations.list_for_analysis(state.analysis_id) if snapshot else []
             )
-            dossier = (
-                await scientific_case_service.dossier_for_analysis(
-                    uow, session_id=context.session_id, analysis_id=state.analysis_id,
-                )
-                if is_enabled("scientific_case_v1") else None
+            dossier = await scientific_case_service.dossier_for_analysis(
+                uow, session_id=context.session_id, analysis_id=state.analysis_id,
             )
 
         from ...application.explanation.service import (

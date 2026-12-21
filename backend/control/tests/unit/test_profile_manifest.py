@@ -74,7 +74,7 @@ def test_every_manifest_tool_is_one_the_code_can_register(monkeypatch):
     from toxagent.tools.bootstrap import build_registry
 
     for flag_name in set(FLAG_GATED_TOOLS.values()):
-        monkeypatch.setenv(f"TOXAGENT_FLAG_{flag_name.upper()}", "1")
+        monkeypatch.setenv(f"TOXAGENT_FLAG_{flag_name.upper()}", "1")  # off by default only
     registry = build_registry(
         database=None, predictor=None, create_analysis=None,
         # A provider that can serve full text, so read_evidence_text registers.

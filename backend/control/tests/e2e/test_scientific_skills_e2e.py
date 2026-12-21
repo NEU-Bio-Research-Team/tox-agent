@@ -54,42 +54,11 @@ async def _run(db, script, *, static: bool = False) -> dict:
         return await _turn(client, session_id, "Two studies disagree about hERG — which is right?")
 
 
-@pytest.fixture
-def base_flags(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_CASE_V1", "1")
 
 
-async def test_the_off_arm_offers_nothing(db, base_flags):
-    seen: dict = {}
-
-    async def script(turn) -> None:
-        seen["prompt"] = turn.system_prompt
-        seen["read"] = await turn.call_tool("read_scientific_skill", {"skill_id": CONFLICT.skill_id})
-        await turn.call_tool("submit_grounded_answer", ANSWER)
-
-    result = await _run(db, script)
-    assert CONFLICT.description not in seen["prompt"]
-    assert seen["read"]["error"]["code"] == "tool_denied"
-    assert result["state"]["skills"] == {}
 
 
-async def test_the_static_arm_composes_and_records_every_offered_skill(db, base_flags):
-    seen: dict = {}
-
-    async def script(turn) -> None:
-        seen["prompt"] = turn.system_prompt
-        await turn.call_tool("submit_grounded_answer", ANSWER)
-
-    result = await _run(db, script, static=True)
-    assert CONFLICT.body in seen["prompt"]
-    skills = result["state"]["skills"]
-    assert skills["mode"] == "static"
-    assert skills["loaded"] == skills["offered"]
-    assert CONFLICT.pin() in skills["offered"]
-
-
-async def test_the_dynamic_arm_indexes_then_records_what_was_read(db, base_flags, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_SKILLS_V1", "1")
+async def test_the_dynamic_arm_indexes_then_records_what_was_read(db, monkeypatch):
     seen: dict = {}
 
     async def script(turn) -> None:
@@ -122,19 +91,3 @@ async def test_the_dynamic_arm_indexes_then_records_what_was_read(db, base_flags
         {**CONFLICT.pin(), "reference": "scope-comparison-checklist.md"}
     ]
 
-
-async def test_without_the_case_tools_no_skill_is_offered_even_when_dynamic(db, monkeypatch):
-    """Every shipped skill writes to the case; with the case off it cannot be used,
-    so it is not offered and cannot be read."""
-    monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_SKILLS_V1", "1")
-    seen: dict = {}
-
-    async def script(turn) -> None:
-        seen["prompt"] = turn.system_prompt
-        seen["read"] = await turn.call_tool("read_scientific_skill", {"skill_id": CONFLICT.skill_id})
-        await turn.call_tool("submit_grounded_answer", ANSWER)
-
-    result = await _run(db, script)
-    assert CONFLICT.description not in seen["prompt"]
-    assert "no scientific skill" in seen["read"]["error"]["message"]
-    assert result["state"]["skills"] == {}

@@ -5,14 +5,7 @@
   "adapter": "toxagent",
   "budget_preset": "investigator-pilot-v2",
   "required_flags": {
-    "answer_draft_v2": true,
-    "evidence_full_text_v1": true,
     "activity_replay_v1": true,
-    "claim_reviewer_v1": true,
-    "release_gate_v1": true,
-    "typed_stop_v1": true,
-    "scientific_case_v1": false,
-    "scientific_skills_v1": false,
     "fixed_workflow_v1": false,
     "subject_binding_v1": true,
     "scientific_primitives_v1": false,
@@ -22,7 +15,7 @@
   "required_product": {
     "contracts.release_policy": "strict-reviewed-v1"
   },
-  "skills_mode": "off",
+  "skills_mode": "dynamic",
   "same_across_arms": [
     "runtime.kind",
     "runtime.provider_id",
@@ -53,8 +46,6 @@
     "hashes.static_policy_text"
   ],
   "treatment_fields": [
-    "flags.scientific_case_v1",
-    "flags.scientific_skills_v1",
     "flags.fixed_workflow_v1",
     "flags.scientific_primitives_v1",
     "flags.scientific_procedures_v1",

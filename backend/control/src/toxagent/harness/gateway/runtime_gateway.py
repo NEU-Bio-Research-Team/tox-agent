@@ -143,9 +143,7 @@ class AgentRuntimeGateway(
                 context, report_build_id=await self._ensure_report_build(context)
             )
 
-        keeps_case = (
-            context.intent is Intent.DECISION_SUPPORT and is_enabled("scientific_case_v1")
-        )
+        keeps_case = context.intent is Intent.DECISION_SUPPORT
         if keeps_case:
             # Before the prompt is built, so the turn sees its own case.
             await self._begin_scientific_case(context)

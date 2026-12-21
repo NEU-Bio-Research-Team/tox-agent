@@ -29,13 +29,9 @@ pytestmark = pytest.mark.anyio
 CASE_IDS = ["inv-05-astemizole-inhouse-contradicts", "inv-06-aspirin-numeric-lookup"]
 
 
-@pytest.fixture
-def investigator(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_CASE_V1", "1")
-    monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_SKILLS_V1", "1")
-
-
 async def script(turn) -> None:
+    if turn.tool_context.profile == "claim_review":
+        return  # the reviewer turn is not what this test scripts
     case = await turn.call_tool("get_scientific_case", {})
     context_ids = [c["id"] for c in case["model_view"]["context"]]
     if not case["model_view"]["hypotheses"]:
@@ -58,7 +54,7 @@ async def script(turn) -> None:
     })
 
 
-async def test_a_study_runs_logs_everything_and_packs_blind(db, investigator, tmp_path):
+async def test_a_study_runs_logs_everything_and_packs_blind(db, tmp_path):
     async with api_client(db, StubPredictor()) as client:
         await _install_scripted_runtime(client, script)
         transport = httpx.ASGITransport(app=client.app)
@@ -66,26 +62,18 @@ async def test_a_study_runs_logs_everything_and_packs_blind(db, investigator, tm
             "D_toxagent_investigator": ToxAgentAdapter("http://control.test", USER_TOKEN,
                                                        transport=transport, poll_delay_s=0.01,
                                                        run_timeout_s=30),
-            # The shipped-product arm, pointed at a deployment with the case on:
-            # it must refuse to record rather than mislabel the arm.
-            "C_toxagent_current": ToxAgentAdapter("http://control.test", USER_TOKEN,
-                                                  transport=transport, poll_delay_s=0.01,
-                                                  run_timeout_s=30),
             "A_predictor_template": PredictorTemplateAdapter(),
         }
         manifest = await run_study(
             study_id="pilot-test", root=tmp_path,
-            system_ids=["A_predictor_template", "C_toxagent_current", "D_toxagent_investigator"],
+            system_ids=["A_predictor_template", "D_toxagent_investigator"],
             case_ids=CASE_IDS, trials=1, toxagent_urls={}, snapshot_from="http://control.test",
             token=USER_TOKEN, transport=transport, adapters=adapters,
         )
 
     store = StudyStore(tmp_path / "pilot-test")
     records = store.latest_records()
-    assert manifest["denominators"]["expected_records"] == 6
-    assert manifest["denominators"]["by_system"]["C_toxagent_current"]["error"] == 2
-    refused = records[(CASE_IDS[0], "C_toxagent_current", 1)]
-    assert "deployment is not this arm" in refused.error
+    assert manifest["denominators"]["expected_records"] == 4
 
     investigator_record = records[(CASE_IDS[0], "D_toxagent_investigator", 1)]
     assert investigator_record.status == "ok", investigator_record.error
@@ -113,4 +101,4 @@ async def test_a_study_runs_logs_everything_and_packs_blind(db, investigator, tm
     assert "ToxAgent" not in packet_text
     assert "the flux result should be compared" in packet_text
     counts = result["responses_per_case"][CASE_IDS[0]]
-    assert counts == {"expected": 3, "included": 2, "missing": 1}
+    assert counts == {"expected": 2, "included": 2, "missing": 0}

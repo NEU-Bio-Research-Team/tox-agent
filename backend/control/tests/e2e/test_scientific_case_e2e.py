@@ -25,11 +25,6 @@ BENZENE = "c1ccccc1"
 H1 = "The compound blocks hERG at relevant exposure"
 
 
-@pytest.fixture
-def flags_on(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_CASE_V1", "1")
-
-
 async def _post(client, session_id: str, text: str) -> dict:
     submitted = await client.post(
         f"/v1/sessions/{session_id}/messages",
@@ -54,7 +49,7 @@ def _answer(evidence_id: str | None, text: str, relations: list[dict] | None = N
     }
 
 
-async def test_a_case_carries_an_investigation_across_turns(db, flags_on):
+async def test_a_case_carries_an_investigation_across_turns(db):
     state: dict = {"analysis_id": "", "prompts": [], "results": []}
 
     async def first_turn(turn) -> None:
@@ -182,33 +177,9 @@ async def test_a_case_carries_an_investigation_across_turns(db, flags_on):
         assert "context c1" not in state["prompts"][-1]
 
 
-async def test_with_the_flag_off_there_is_no_case_anywhere(db, monkeypatch):
-    seen: dict = {}
-
-    async def script(turn) -> None:
-        seen["prompt"] = turn.system_prompt
-        seen["read"] = await turn.call_tool("get_scientific_case", {})
-        await turn.call_tool("submit_grounded_answer", _answer(None, "Noted."))
-
-    async with api_client(db, StubPredictor()) as client:
-        await _install_scripted_runtime(client, script)
-        session_id = await _new_session(client)
-        await _analyse(client, session_id)
-        run = await _post(client, session_id, "Should hERG stop us?")
-        assert run["status"] == "completed"
-        assert seen["read"]["error"]["code"] == "tool_denied"
-        assert "scientific case" not in seen["prompt"]
-        cases = await client.get(f"/v1/sessions/{session_id}/cases", headers=AUTH)
-        assert cases.json() == {"cases": []}
-        dossier = await client.get(
-            f"/v1/sessions/{session_id}/runs/{run['run_id']}/dossier", headers=AUTH
-        )
-        assert dossier.status_code == 404
 
 
-
-
-async def test_a_case_restricted_to_internal_data_cannot_search_outside(db, flags_on):
+async def test_a_case_restricted_to_internal_data_cannot_search_outside(db):
     """W9-07: the researcher's data scope is enforced by the tool, not the prompt."""
     state: dict = {"analysis_id": "", "prompts": [], "searches": []}
 
@@ -253,7 +224,7 @@ async def test_a_case_restricted_to_internal_data_cannot_search_outside(db, flag
                                          "reason": "unpublished structure", "run_id": None}
 
 
-async def test_a_batch_may_name_a_hypothesis_it_adds_later_in_the_list(db, flags_on):
+async def test_a_batch_may_name_a_hypothesis_it_adds_later_in_the_list(db):
     """Live e2e, 2026-09-26: an entry naming "h2" listed before the
     add_hypothesis that issues h2 refused the whole batch."""
     state: dict = {}

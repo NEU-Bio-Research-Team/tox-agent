@@ -4,7 +4,5 @@
   "arm": "D",
   "system_id": "D2_investigator",
   "role": "treatment",
-  "label": "Case-based investigator, skills on demand",
-  "required_flags": {"scientific_case_v1": true, "scientific_skills_v1": true},
-  "skills_mode": "dynamic"
+  "label": "Case-based investigator, skills on demand"
 }

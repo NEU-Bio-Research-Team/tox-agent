@@ -38,13 +38,13 @@ names), `risk_tier` (`low` | `medium` | `high`), `output_contract`, `eval_set`
   shows gain on its positive cases with no rise in unsupported claims, false
   reassurance, or false triggers on its negative cases.
 
-## Arms
+## How skills reach a run
 
-| Arm | How to select | What the run records |
-|---|---|---|
-| off | default | nothing |
-| static | `TOXAGENT_SCIENTIFIC_SKILLS_STATIC=1` | every offered skill as read |
-| dynamic | `TOXAGENT_FLAG_SCIENTIFIC_SKILLS_V1=1` | offered skills; each read and reference read, with its hash |
+Skills are always read on demand ("dynamic"): the decision_support prompt lists the offered
+skills, and the run reads a body or a reference only when the situation calls for it. The run
+records the offered skills and each read, with its hash. (The static arm, every skill composed
+into the prompt, and the off arm existed for the paired ablation; both are gone with the
+rollout flags.)
 
 The record is in the run's decision state (`GET
 /v1/sessions/{id}/runs/{run_id}/decision-state`, field `skills`).

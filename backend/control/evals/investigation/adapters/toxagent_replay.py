@@ -134,7 +134,7 @@ class ToxAgentReplayAdapter(ToxAgentAdapter):
             "skills_mode": (product.get("scientific_skills") or {}).get("mode"),
             "skill_catalog_sha256": (product.get("scientific_skills") or {}).get("catalog_sha256"),
         }
-        keeps_case = bool(spec.required_flags.get("scientific_case_v1"))
+        keeps_case = True  # the product keeps a case for every decision_support run
         declared = turn_actions.declared_digests(inputs)
         later = turn_actions.switched_to(inputs)
         turns: list[TurnRecord] = []

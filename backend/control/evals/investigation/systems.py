@@ -66,26 +66,12 @@ class SystemSpec:
         }
 
 
-_CASE_OFF = {"scientific_case_v1": False, "scientific_skills_v1": False}
-
 SYSTEMS: dict[str, SystemSpec] = {spec.system_id: spec for spec in (
     SystemSpec("A_predictor_template", "A", "predictor", "predictor_template",
                "ToxPred output rendered by a fixed template; no language model"),
-    SystemSpec("C_toxagent_current", "C", "toxagent", "toxagent",
-               "ToxAgent decision support as shipped (no case, no skills)",
-               required_flags=_CASE_OFF, skills_mode="off"),
     SystemSpec("D_toxagent_investigator", "D", "toxagent", "toxagent",
                "ToxAgent case-based investigator, skills loaded on demand",
-               required_flags={"scientific_case_v1": True, "scientific_skills_v1": True},
                skills_mode="dynamic"),
-    SystemSpec("D0_toxagent_case_no_skills", "D-ablation", "toxagent", "toxagent",
-               "ToxAgent case-based investigator without skills",
-               required_flags={"scientific_case_v1": True, "scientific_skills_v1": False},
-               skills_mode="off"),
-    SystemSpec("Ds_toxagent_case_static_skills", "D-ablation", "toxagent", "toxagent",
-               "ToxAgent case-based investigator, every skill composed into the prompt",
-               required_flags={"scientific_case_v1": True, "scientific_skills_v1": False},
-               skills_mode="static"),
     SystemSpec("P_openai_bare", "P", "platform", "codex_cli",
                "OpenAI model through the codex CLI, question only", platform="openai"),
     SystemSpec("B_openai_snapshot", "B", "platform", "codex_cli",

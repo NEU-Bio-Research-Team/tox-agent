@@ -331,7 +331,7 @@ class CompletionMixin:
                     "run_id": context.run_id, "disposition": result.disposition.value,
                     "review_status": result.review_status.value,
                 }))
-            if context.intent is Intent.DECISION_SUPPORT and is_enabled("scientific_case_v1"):
+            if context.intent is Intent.DECISION_SUPPORT:
                 # Stored before the run completes (_commit_with_case), so it
                 # exists here for every completed case run.
                 dossier = await uow.scientific_cases.get_dossier(

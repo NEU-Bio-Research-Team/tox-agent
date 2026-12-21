@@ -42,7 +42,6 @@ from ...domain.answer_release import AnswerRelease, ReleaseOutcome
 from ...domain.run_result import ReleasePolicy
 from ...domain.events import EventType
 from ...domain.provenance import content_sha256
-from ...platform.flags import is_enabled
 from ._common import _no_commit, _now, log
 
 #: A repair is one more turn of the answering agent; it is not started with
@@ -402,7 +401,7 @@ class ReleaseGateMixin:
                              "release_outcome": outcome.value},
                 )
             await uow.commit()
-        if not answer.is_fallback and is_enabled("scientific_case_v1"):
+        if not answer.is_fallback:
             await self._record_released_in_case(context, answer)
 
     async def _record_publication(
@@ -497,7 +496,7 @@ class ReleaseGateMixin:
                          "release_policy": policy.value},
             )
             await uow.commit()
-        if published and not answer.is_fallback and is_enabled("scientific_case_v1"):
+        if published and not answer.is_fallback:
             await self._record_released_in_case(context, answer, promote=True)
 
     async def _record_terminal_result(self, context: RunContext, *, policy: ReleasePolicy,

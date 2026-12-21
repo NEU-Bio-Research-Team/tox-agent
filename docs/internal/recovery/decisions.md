@@ -298,3 +298,13 @@ full text was not read now always owes the `evidence_full_text_not_read` limitat
 Not removed here: the v1 candidate models and validators in `validation/answer/` and
 `SubmitAnswer` (nothing reaches them through the tool now; a dead-code pass will take them), and
 `TOXAGENT_RELEASE_POLICY` itself, which is a setting with four values, not a rollout flag.
+
+**(2a) Done in this step:** `scientific_case_v1` and `scientific_skills_v1`. A decision_support
+run always keeps a case and offers the skills dynamically. Deleted with them: the static skills
+arm (`TOXAGENT_SCIENTIFIC_SKILLS_STATIC`, `scientific_skills_static`) and the "off" skills mode,
+the study arms that existed to be the no-case and no-skills controls (`C_toxagent_current`,
+`D0_toxagent_case_no_skills`, `Ds_toxagent_case_static_skills`, protocol v2's arm C), and the
+`required_flags` entries that named the retired flags. Both study adapters now file the
+researcher's context into the case for every ToxAgent arm. The tool-count guardrail in
+`test_tool_registry.py` no longer separates default from flag-gated tools: with no flags the
+whole roster ships, so each profile has a ceiling equal to its roster (decision_support 23).

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from typing import Any, Mapping, Sequence
 
 from ...application.investigation import case_view, goal_contract, router, scientific_case_service
-from ...application.investigation.skill_catalog import render_index, render_static
+from ...application.investigation.skill_catalog import render_index
 from ...application.runs.scheduler import RunContext
 from ...connections.model import ConnectionStatus
 from ...domain import decision_state, scientific_case
@@ -396,7 +396,7 @@ class ContextMixin:
             run_case = None
             carried_over: list = []
             previous_contract: dict = {}
-            if context.intent is Intent.DECISION_SUPPORT and is_enabled("scientific_case_v1"):
+            if context.intent is Intent.DECISION_SUPPORT:
                 run_case = await scientific_case_service.case_for_run(
                     uow, session_id=context.session_id, run_id=context.run_id
                 )
@@ -553,10 +553,7 @@ class ContextMixin:
             pinned=pinned,
             recent_messages=recent,
             scientific_case=case_summary,
-            scientific_skills=(
-                render_index(offered_skills) if skills_mode == "dynamic"
-                else render_static(offered_skills) if skills_mode == "static" else ""
-            ),
+            scientific_skills=render_index(offered_skills) if skills_mode == "dynamic" else "",
             subjectless=(
                 context.intent is Intent.DECISION_SUPPORT
                 and is_enabled("subjectless_research_v1")

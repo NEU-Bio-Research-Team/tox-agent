@@ -332,11 +332,6 @@
       "owner": "backend-runtime",
       "remove_by": "2026-12-12"
     },
-    "scientific_case_v1": {
-      "default": false,
-      "owner": "backend-scientific",
-      "remove_by": "2026-12-23"
-    },
     "scientific_primitives_v1": {
       "default": false,
       "owner": "backend-scientific",
@@ -346,11 +341,6 @@
       "default": false,
       "owner": "backend-agent",
       "remove_by": "2026-12-12"
-    },
-    "scientific_skills_v1": {
-      "default": false,
-      "owner": "backend-scientific",
-      "remove_by": "2026-12-23"
     },
     "skill_drafts_v1": {
       "default": false,

@@ -130,10 +130,7 @@ async def _user_case_update(request: Request, principal: Actor, session_id: str,
                             op: str, **payload: Any):
     from ...application.investigation import scientific_case_service
     from ...domain import scientific_case as sc
-    from ...platform.flags import is_enabled
 
-    if not is_enabled("scientific_case_v1"):
-        raise NotFound("scientific cases are not enabled on this deployment")
     services, case = await _owned_case(request, principal, session_id, case_id)
     async with services.database.unit_of_work() as uow:
         try:

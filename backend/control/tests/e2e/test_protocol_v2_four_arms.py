@@ -43,12 +43,10 @@ CASES = ["inv-t01-herg-score-explained", "inv-a01-screening-review-explained",
 _BUNDLE = re.compile(r"```json\n(.*?)\n```", re.DOTALL)
 _MATERIAL = re.compile(r"Material:\n```json\n(.*?)\n```", re.DOTALL)
 
-COMMON = {"ANSWER_DRAFT_V2", "EVIDENCE_FULL_TEXT_V1", "ACTIVITY_REPLAY_V1", "CLAIM_REVIEWER_V1",
-          "RELEASE_GATE_V1", "TYPED_STOP_V1", "SUBJECT_BINDING_V1"}
+COMMON = {"ACTIVITY_REPLAY_V1", "SUBJECT_BINDING_V1"}
 ARM_FLAGS = {
     "B2_fixed_workflow": COMMON | {"FIXED_WORKFLOW_V1"},
-    "C2_generic_react": COMMON,
-    "D2_investigator": COMMON | {"SCIENTIFIC_CASE_V1", "SCIENTIFIC_SKILLS_V1"},
+    "D2_investigator": COMMON,
 }
 
 
@@ -149,7 +147,7 @@ async def _run_arm(db, monkeypatch, tmp_path, system_id: str, *, predictor, seen
 async def test_four_arms_share_inputs_and_the_study_holds_them_to_it(db, monkeypatch, tmp_path):
     predictor = StubPredictor()
     seen: dict[str, dict] = {}
-    for system_id in ("B2_fixed_workflow", "C2_generic_react", "D2_investigator"):
+    for system_id in ("B2_fixed_workflow", "D2_investigator"):
         seen[system_id] = {"keeps_case": system_id == "D2_investigator"}
         await _run_arm(db, monkeypatch, tmp_path, system_id, predictor=predictor,
                        seen=seen[system_id])
@@ -159,20 +157,19 @@ async def test_four_arms_share_inputs_and_the_study_holds_them_to_it(db, monkeyp
     store = StudyStore(tmp_path / "v2")
     primary = store.primary_records()
     assert predictor.requests == []
-    assert manifest["denominators"]["expected_records"] == 12
-    for system_id in ("A2_template", "B2_fixed_workflow", "C2_generic_react", "D2_investigator"):
+    assert manifest["denominators"]["expected_records"] == 9
+    for system_id in ("A2_template", "B2_fixed_workflow", "D2_investigator"):
         row = manifest["denominators"]["by_system"][system_id]
         assert row == {"ok": 3, "error": 0, "not_run": 0, "diagnostic_reruns": 0}, (system_id, row)
 
     for case_id in CASES:
         observed = {sid: primary[(case_id, sid, 1)].toxagent["observed_source_sha256"]
-                    for sid in ("A2_template", "B2_fixed_workflow", "C2_generic_react",
-                                "D2_investigator")}
+                    for sid in ("A2_template", "B2_fixed_workflow", "D2_investigator")}
         subject_keys = [{k: v for k, v in o.items() if not k.startswith("toxicity_snapshot")}
                         for o in observed.values()]
         assert all(keys == subject_keys[0] for keys in subject_keys), (case_id, observed)
         sent = {sid: [t.sent_text for t in primary[(case_id, sid, 1)].turns]
-                for sid in ("B2_fixed_workflow", "C2_generic_react", "D2_investigator")}
+                for sid in ("B2_fixed_workflow", "D2_investigator")}
         assert len({json.dumps(v) for v in sent.values()}) == 1, sent
 
     multi = primary[(CASES[2], "D2_investigator", 1)]
@@ -191,24 +188,19 @@ async def test_four_arms_share_inputs_and_the_study_holds_them_to_it(db, monkeyp
     assert context["unit"] == "pIC50" and context["scope"]["target_id"] == "EGFR"
     assert context["source"] == "researcher"
     assert cases["KCNH2"]["context"] == []
-    # C keeps no case, so it has nowhere to file the context; it reads it in
-    # the message like B does.
-    c_trace = json.loads((store.root / primary[(CASES[2], "C2_generic_react", 1)]
-                          .artifacts["trace"]).read_text())
-    assert c_trace["context_posts"] == [] and c_trace["cases"] == []
 
     assert primary[(CASES[0], "D2_investigator", 1)].artifacts["trace"].split("/")[-2] \
         .startswith("p-")
     assert sorted(p.stem for p in (store.root / "products").glob("*.json")) == [
-        "B2_fixed_workflow", "C2_generic_react", "D2_investigator"]
+        "B2_fixed_workflow", "D2_investigator"]
     order = manifest["protocol_v2"]["execution_order"]
-    assert len(order) == 12 and manifest["protocol_v2"]["order_seed"]
+    assert len(order) == 9 and manifest["protocol_v2"]["order_seed"]
     assert all(r.attempt_kind == "primary" for r in store.records())
 
 
 async def test_an_arm_on_another_effective_budget_is_refused(db, monkeypatch, tmp_path):
     predictor = StubPredictor()
-    await _run_arm(db, monkeypatch, tmp_path, "C2_generic_react", predictor=predictor,
+    await _run_arm(db, monkeypatch, tmp_path, "B2_fixed_workflow", predictor=predictor,
                    seen={}, case_ids=CASES[:1])
     # The same preset label, a longer deadline and more calls: another budget.
     longer = _config(policy=PolicySettings(run_deadline_s=900, max_tool_calls_per_run=50))
