@@ -19,13 +19,6 @@ from toxagent.platform.flags import FLAGS, MAX_FLAG_LIFETIME_DAYS, RolloutFlag
 
 UTC = timezone.utc
 TODAY = datetime(2026, 12, 20, 12, 0, tzinfo=UTC)
-RENEWED = datetime(2026, 12, 21, 12, 0, tzinfo=UTC)  # the day the exceptions were renewed
-RENEWED_EXPIRY = datetime(2027, 1, 20, 23, 59, tzinfo=UTC)  # 30 days from the 2026-12-21 grant
-#: The twelve flags past their remove_by on 2026-12-17, as decisions.md H6 lists them.
-DECIDED = {"external_worker_mode"}
-DUE_1223: set[str] = set()
-#: Not overdue yet, so no exception: they need a decision at the 2027-01-13 review.
-DUE_0118 = {"fixed_workflow_v1"}
 
 
 def _flag(name="f", remove_by=date(2026, 12, 1)) -> RolloutFlag:
@@ -41,48 +34,14 @@ def _exc(flag="f", **over) -> fx.FlagException:
     return fx.FlagException(**{**base, **over})
 
 
-def test_the_committed_registry_covers_exactly_the_flags_still_decided():
-    assert {e.flag for e in fx.EXCEPTIONS} == DECIDED | DUE_1223
-    assert len(fx.EXCEPTIONS) == len(DECIDED) + len(DUE_1223)
-    assert {f.name for f in FLAGS if f.remove_by < RENEWED.date()} == DECIDED
-    assert {f.name for f in FLAGS if f.remove_by == date(2026, 12, 23)} == DUE_1223
-    assert {f.name for f in FLAGS if f.remove_by == date(2027, 1, 18)} == DUE_0118
-
-
-def test_every_committed_exception_is_well_formed_and_ends_at_the_decided_instant():
-    for item in fx.EXCEPTIONS:
-        assert fx.exception_problems(item) == [], item.flag
-        assert item.expires_at == RENEWED_EXPIRY
-        assert item.granted_on == date(2026, 12, 21) and item.review_by == date(2027, 1, 13)
-        assert item.review_by < item.expires_at.date()
-        assert item.maintainer == "MinhQuangQu" and "decisions.md" in item.decision
-
-
-def test_once_all_remaining_are_decided_nothing_needs_attention():
-    assert fx.violations(RENEWED) == []
-    assert fx.due_soon(RENEWED) == []
-
-
-def test_the_six_flags_due_on_the_23rd_stay_covered_the_day_after():
-    assert fx.violations(datetime(2026, 12, 24, 0, 0, tzinfo=UTC)) == []
-
-
-def test_every_exception_expires_at_the_decided_minute_and_the_gate_goes_red():
-    just_before = fx.violations(datetime(2027, 1, 20, 23, 58, tzinfo=UTC))
-    assert {v.split(":")[0] for v in just_before} <= DUE_0118  # the remaining are still covered
-    at = fx.violations(datetime(2027, 1, 20, 23, 59, tzinfo=UTC))
-    assert {v.split(":")[0] for v in at if "exception expired" in v} == DECIDED | DUE_1223
-    # The ones due on 2027-01-18 are overdue by then too, and no exception covers them.
-    assert {v.split(":")[0] for v in at if "past its remove_by" in v} == (
-        DECIDED | DUE_1223 | DUE_0118)
-
-
-def test_the_flags_due_on_2027_01_18_are_warned_ahead_and_go_red_the_day_after():
-    """They are not covered by the renewal: the 2027-01-13 review has to decide them."""
-    assert {w.split(":")[0] for w in fx.due_soon(datetime(2027, 1, 4, tzinfo=UTC))} == DUE_0118
-    assert fx.violations(datetime(2027, 1, 18, 23, 59, tzinfo=UTC)) == []
-    red = fx.violations(datetime(2027, 1, 19, 0, 0, tzinfo=UTC))
-    assert {v.split(":")[0] for v in red} == DUE_0118
+def test_every_rollout_flag_has_been_retired_so_the_committed_registry_is_empty():
+    """The single-path reset (decisions.md, "One path"): no flag, so no exception, and the
+    gate has nothing to say on any date. A new flag brings its own exception when it is
+    overdue; the checks below run the rule on synthetic flags."""
+    assert FLAGS == () and fx.EXCEPTIONS == ()
+    for day in (date(2026, 12, 21), date(2027, 1, 20), date(2030, 1, 1)):
+        assert fx.violations(datetime(day.year, day.month, day.day, 12, tzinfo=UTC)) == []
+        assert fx.due_soon(datetime(day.year, day.month, day.day, 12, tzinfo=UTC)) == []
 
 
 def test_a_flag_on_its_remove_by_day_is_not_overdue_and_the_day_after_is():
@@ -158,15 +117,19 @@ def _report():
     return module
 
 
-def test_the_check_command_exits_1_on_a_violation_and_0_otherwise(capsys):
+def test_the_check_command_exits_1_on_a_violation_and_0_otherwise(capsys, monkeypatch):
     report = _report()
     assert report.main(["--check", "--now", "2026-12-24T00:00:00"]) == 0  # naive = UTC
     assert "flag lifecycle OK" in capsys.readouterr().out
+    overdue = fx.FlagException(
+        flag="x", maintainer="m", reason="r", removal_condition="c",
+        granted_on=date(2026, 12, 1), review_by=date(2026, 12, 5),
+        expires_at=datetime(2026, 12, 10, tzinfo=UTC), decision="d")
+    monkeypatch.setattr(fx, "EXCEPTIONS", (overdue,))
     assert report.main(["--check", "--now", "2027-01-21T00:00:00+00:00"]) == 1
     out = capsys.readouterr().out
-    # One exception expired, the one flag they covered are overdue, and so are
-    # the one that fell due on 2027-01-18 and were never covered.
-    assert out.count("::error") == 3 and "3 flag lifecycle violation(s)" in out
+    # An exception for a flag that no longer exists, and an expired one.
+    assert out.count("::error") == 2 and "2 flag lifecycle violation(s)" in out
 
 
 def test_the_report_without_check_still_exits_0_whatever_it_finds(capsys):

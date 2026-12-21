@@ -345,3 +345,25 @@ visible now: with the contract on, the case section of the prompt is the contrac
 no longer prints the data-scope sentence; the restriction is still enforced by the search tool's
 denial. If either behaviour is not what the owner wants, it is a one-line change in
 `application/investigation/router.py` and `harness/gateway/context.py`.
+
+**(4) Done in this step:** the last two flags, `fixed_workflow_v1` and `external_worker_mode`,
+which production had off. `FLAGS` is empty now and so is `EXCEPTIONS`; `RETIRED` holds all 24
+names. Deleted: the fixed-workflow arm (`harness/gateway/fixed_workflow.py`, the
+`workflow_synthesis` profile, `record_workflow`, the arm-B JSON, its e2e tests and the two user
+stories that only it covered), `toxagent.worker`, the worker branch of the container entrypoint
+and `devops/compose/external-workers.yaml`. The API process always executes runs
+(`topology.external_worker_mode` stays in the effective-product document as `false`).
+Protocol v2 is left with arms A (template) and D (investigator); the two end-to-end study tests
+that needed a second agent arm (`test_protocol_v2_four_arms.py`,
+`test_protocol_v2_packet_and_score.py`) are gone, and the fairness checks are tested with a
+clone of D. Rewrite an end-to-end study test when the next benchmark has two real arms.
+
+**Not deleted, said plainly.** `RunScheduler` still carries the external-worker design (claims,
+leases, queues, `serve`, `SlotLeaser`, the `WorkerSettings` fields only that mode reads, the
+`toxagent_worker_handoffs_total` metric) and `tests/integration/test_external_workers.py`,
+`test_run_lease_ownership.py` and `test_worker_quotas_and_drain.py` still test it as library
+behaviour. Nothing starts it. Removing it means editing the scheduler's concurrency core and the
+run-job tables, which I did not do under a deadline-free reset; it is the first item of the
+dead-code pass, together with the v1 candidate models in `validation/answer/`, the model-driven
+report builder (`report_build` profile and `REPORT_BUILD_TOOLS`), the `flag_gated_tools`
+machinery (`FLAG_GATED_TOOLS` is empty), and the retired-flag overrides in `RuntimeSettings`.

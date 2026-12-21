@@ -19,12 +19,6 @@ pytestmark = pytest.mark.anyio
 CAFFEINE = "CN1C=NC2=C1C(=O)N(C(=O)N2C)C"
 
 
-@pytest.fixture
-def flags_on(monkeypatch):
-    for name in ("ANSWER_DRAFT_V2", "SUBJECT_BINDING_V1"):
-        monkeypatch.setenv(f"TOXAGENT_FLAG_{name}", "1")
-
-
 #: A draft the validator refuses every time: its one claim cites an
 #: observation that does not exist, so the run spends its attempts and falls back.
 _UNGROUNDED = {
@@ -49,7 +43,7 @@ async def _observation_ids(db, analysis_id: str) -> set[str]:
         return {o.id for o in await uow.observations.list_for_analysis(analysis_id)}
 
 
-async def test_a_bound_runs_fallback_cites_its_own_subjects_prediction(db, flags_on):
+async def test_a_bound_runs_fallback_cites_its_own_subjects_prediction(db):
     results: list[dict] = []
 
     async def script(turn) -> None:

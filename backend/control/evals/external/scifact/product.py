@@ -27,8 +27,6 @@ Preparing the corpus (the abstracts are ODC-By and never enter this repository):
     #   TOXAGENT_RESEARCH_PROVIDER=corpus
     #   TOXAGENT_RESEARCH_CORPUS_PATH=/srv/scifact-corpus.jsonl
     #   TOXAGENT_RESEARCH_CORPUS_SHA256=<printed hash>
-    #   TOXAGENT_FLAG_ANSWER_DRAFT_V2=1   (relations exist only in v2)
-    #   TOXAGENT_FLAG_SUBJECTLESS_RESEARCH_V1=1  (a claim names no molecule)
 
 Running::
 

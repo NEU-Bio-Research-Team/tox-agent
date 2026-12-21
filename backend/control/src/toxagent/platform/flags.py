@@ -77,27 +77,6 @@ def _flag(
 
 #: The catalogue. Section numbers refer to the 2026-09-13 remediation plan.
 FLAGS: tuple[RolloutFlag, ...] = (
-    _flag(
-        "external_worker_mode",
-        "The API only enqueues run jobs; separate worker processes claim "
-        "them. Off, the API process schedules runs in-process.",
-        owner="platform",
-        removal_condition="WS08 multi-replica drills pass and worker deployment is the default topology",
-    ),
-    _flag(
-        "fixed_workflow_v1",
-        "Issue #50 arm B: decision_support runs as a fixed workflow. The server "
-        "reads the subject's artifacts, decides by rule whether to search, "
-        "searches by fixed templates, reads the top records and their tables, "
-        "notes what only the researcher can supply, and hands the material to "
-        "one synthesis turn whose only tool is submit_grounded_answer -- the "
-        "same tools, validator and gates as the agent. A study arm, never a "
-        "product setting.",
-        owner="backend-scientific",
-        added_on=date(2026, 10, 21),
-        remove_by=date(2027, 1, 18),
-        removal_condition="the locked D-versus-B comparison has run on test",
-    ),
 )
 
 #: Flags that have left the catalogue, with the value every deployment has now (2026-12-21,
@@ -127,6 +106,8 @@ RETIRED: Mapping[str, bool] = {
     "scientific_primitives_v1": True,
     "scientific_procedures_v1": True,
     "investigator_contract_v1": True,
+    "fixed_workflow_v1": False,
+    "external_worker_mode": False,
 }
 
 _BY_NAME: dict[str, RolloutFlag] = {flag.name: flag for flag in FLAGS}

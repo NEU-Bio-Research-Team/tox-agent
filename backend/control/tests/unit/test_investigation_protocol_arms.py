@@ -7,23 +7,25 @@ refusing arms whose deployments differ in anything they must share.
 """
 from __future__ import annotations
 
+from dataclasses import replace
+
 from evals.investigation.systems import (
     PROTOCOL_V2_DIR,
     SYSTEMS,
     arm_config,
-    arm_diff,
     fairness_problems,
     product_mismatch,
     protocol_arms,
 )
 
 
+def _clone():
+    """A second agent arm for the fairness checks, which compare two."""
+    return replace(SYSTEMS["D2_investigator"], system_id="D2_clone")
+
+
 def _arm(letter: str) -> dict:
     return arm_config(PROTOCOL_V2_DIR / f"{letter}.json")
-
-
-def test_b_differs_from_d_only_in_running_a_fixed_workflow():
-    assert arm_diff(_arm("B"), _arm("D")) == {"required_flags.fixed_workflow_v1": (True, False)}
 
 
 
@@ -31,7 +33,7 @@ def test_b_differs_from_d_only_in_running_a_fixed_workflow():
 
 
 def test_the_agent_arms_share_the_gates_the_budget_and_the_sources():
-    for letter in "BD":
+    for letter in "D":
         arm = _arm(letter)
         flags = arm["required_flags"]
         assert flags["activity_replay_v1"] and flags["subject_binding_v1"]
@@ -43,7 +45,7 @@ def test_the_agent_arms_share_the_gates_the_budget_and_the_sources():
 
 def test_the_v2_arms_are_registered_beside_the_historical_ones():
     v2 = protocol_arms()
-    assert set(v2) == {"A2_template", "B2_fixed_workflow", "D2_investigator"}
+    assert set(v2) == {"A2_template", "D2_investigator"}
     assert set(v2) <= set(SYSTEMS)
     assert SYSTEMS["A2_template"].adapter == "template_v2"
 
@@ -63,10 +65,10 @@ def _product(model: str = "gpt-x", preset: str = "investigator-pilot-v2", *,
 
 
 def test_arms_on_different_backbones_are_refused():
-    specs = [SYSTEMS["B2_fixed_workflow"], SYSTEMS["D2_investigator"]]
+    specs = [_clone(), SYSTEMS["D2_investigator"]]
     same = {s.system_id: _product() for s in specs}
     assert fairness_problems(specs, same) == []
-    different = {"B2_fixed_workflow": _product(model="gpt-x"),
+    different = {"D2_clone": _product(model="gpt-x"),
                  "D2_investigator": _product(model="gpt-y")}
     (problem,) = fairness_problems(specs, different)
     assert "runtime.model_id" in problem
@@ -83,7 +85,7 @@ def test_a_deployment_on_another_budget_is_not_the_arm():
 
 
 def test_an_arm_under_another_release_policy_is_not_the_arm():
-    spec = SYSTEMS["B2_fixed_workflow"]
+    spec = _clone()
     product = {**_product(**dict(spec.required_flags)), "scientific_skills": {"mode": "dynamic"}}
     assert product_mismatch(spec, product) == []
     product["contracts"] = {**product["contracts"], "release_policy": "legacy"}
@@ -94,15 +96,15 @@ def test_an_arm_under_another_release_policy_is_not_the_arm():
 def test_one_preset_label_with_different_limits_is_two_budgets():
     """The probe the master plan quotes: B at 360 s / 20 calls and D at
     900 s / 50 calls, both labelled with the same preset, were comparable."""
-    specs = [SYSTEMS["B2_fixed_workflow"], SYSTEMS["D2_investigator"]]
-    products = {"B2_fixed_workflow": _product(),
+    specs = [_clone(), SYSTEMS["D2_investigator"]]
+    products = {"D2_clone": _product(),
                 "D2_investigator": _product(deadline_s=900, max_tool_calls=50)}
     (problem,) = fairness_problems(specs, products)
     assert "budget differs across arms" in problem
 
 
 def test_a_pin_no_arm_reports_is_missing_not_agreed():
-    specs = [SYSTEMS["B2_fixed_workflow"], SYSTEMS["D2_investigator"]]
+    specs = [_clone(), SYSTEMS["D2_investigator"]]
     products = {s.system_id: _product() for s in specs}
     for product in products.values():
         product["providers"]["activity_replay"] = None
@@ -111,8 +113,8 @@ def test_a_pin_no_arm_reports_is_missing_not_agreed():
 
 
 def test_a_flag_that_differs_and_is_not_a_treatment_is_refused():
-    specs = [SYSTEMS["B2_fixed_workflow"], SYSTEMS["D2_investigator"]]
-    products = {"B2_fixed_workflow": _product(router_v2=True),
+    specs = [_clone(), SYSTEMS["D2_investigator"]]
+    products = {"D2_clone": _product(router_v2=True),
                 "D2_investigator": _product(router_v2=False)}
     (problem,) = fairness_problems(specs, products)
     assert "flag router_v2 differs" in problem
@@ -121,9 +123,9 @@ def test_a_flag_that_differs_and_is_not_a_treatment_is_refused():
 def test_an_arm_that_reaches_a_live_activity_lookup_is_refused_beside_one_that_does_not():
     """2026-10-29: ChEMBL has no frozen form, so an arm that has it is not on
     the protocol's frozen inputs."""
-    specs = [SYSTEMS["B2_fixed_workflow"], SYSTEMS["D2_investigator"]]
+    specs = [_clone(), SYSTEMS["D2_investigator"]]
     live = _product()
     live["providers"]["activity_lookup"] = "chembl"
     problems = fairness_problems(specs, {"D2_investigator": _product(),
-                                         "B2_fixed_workflow": live})
+                                         "D2_clone": live})
     assert any("providers.activity_lookup" in p for p in problems), problems

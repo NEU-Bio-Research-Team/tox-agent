@@ -60,11 +60,10 @@ CC BY 4.0, abstracts ODC-By 1.0; cached under `~/.cache/toxagent-evals`).
 ```bash
 # 1. the corpus the provider serves, built from the pinned release
 python -m evals.external.scifact.product --write-corpus /srv/scifact-corpus.jsonl
-# 2. a control plane with that corpus and the two flags the study needs:
+# 2. a control plane with that corpus:
 #    TOXAGENT_RESEARCH_PROVIDER=corpus
 #    TOXAGENT_RESEARCH_CORPUS_PATH=/srv/scifact-corpus.jsonl
 #    TOXAGENT_RESEARCH_CORPUS_SHA256=<the hash step 1 printed>
-#    TOXAGENT_FLAG_ANSWER_DRAFT_V2=1 TOXAGENT_FLAG_SUBJECTLESS_RESEARCH_V1=1
 # 3. the study (refuses a deployment that is not that one)
 TOXAGENT_STUDY_TOKEN=... python -m evals.external.scifact.product \
   --base-url http://127.0.0.1:8011 --split dev --limit 25 --seed 20260927 \

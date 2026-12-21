@@ -35,13 +35,6 @@ REQUIRED = [
 ]
 
 
-@pytest.fixture
-def flags_on(monkeypatch):
-    for name in ("ANSWER_DRAFT_V2", "ACTIVITY_REPLAY_V1", "SUBJECT_BINDING_V1",
-                 "SCIENTIFIC_CASE_V1"):
-        monkeypatch.setenv(f"TOXAGENT_FLAG_{name}", "1")
-
-
 def _config(tmp_path, *records):
     path, sha = replay_file(tmp_path, *records)
     return settings(activity=ActivitySettings(replay_path=str(path), replay_sha256=sha))
@@ -82,7 +75,7 @@ async def _cases(client, session_id: str) -> list[dict]:
 
 
 async def test_two_targets_are_two_cases_and_returning_continues_the_first(
-    db, flags_on, tmp_path,
+    db, tmp_path,
 ):
     egfr = frozen_screening()
     herg = frozen_screening(target_id="KCNH2", uniprot_id="Q12809", predicted=5.2,
@@ -122,7 +115,7 @@ async def test_two_targets_are_two_cases_and_returning_continues_the_first(
     assert all(r["binding"]["binding_sha256"] for r in egfr_case["runs"])
 
 
-async def test_a_selected_screening_wins_over_the_active_analysis(db, flags_on, tmp_path):
+async def test_a_selected_screening_wins_over_the_active_analysis(db, tmp_path):
     record = frozen_screening()
     seen: dict = {}
 
@@ -156,7 +149,7 @@ async def test_a_selected_screening_wins_over_the_active_analysis(db, flags_on, 
     assert bound["artifact_refs"][0]["content_sha256"] == record["content_sha256"]
 
 
-async def test_two_subjects_and_no_selection_is_a_clarification(db, flags_on, tmp_path):
+async def test_two_subjects_and_no_selection_is_a_clarification(db, tmp_path):
     egfr = frozen_screening()
     herg = frozen_screening(target_id="KCNH2", uniprot_id="Q12809")
     dispatched: list[str] = []
@@ -183,7 +176,7 @@ async def test_two_subjects_and_no_selection_is_a_clarification(db, flags_on, tm
     assert run["status"] == "completed" and dispatched == []
 
 
-async def test_a_screening_of_another_session_cannot_be_named(db, flags_on, tmp_path):
+async def test_a_screening_of_another_session_cannot_be_named(db, tmp_path):
     record = frozen_screening()
     other = frozen_screening(target_id="KCNH2", uniprot_id="Q12809")
 
@@ -212,7 +205,7 @@ async def test_a_screening_of_another_session_cannot_be_named(db, flags_on, tmp_
 
 
 
-async def test_a_replayed_toxicity_analysis_is_read_without_the_predictor(db, flags_on, tmp_path):
+async def test_a_replayed_toxicity_analysis_is_read_without_the_predictor(db, tmp_path):
     record = frozen_screening(toxicity="completed", herg_probability=0.81)
     predictor = StubPredictor()
     seen: dict = {}
@@ -249,7 +242,7 @@ async def test_a_replayed_toxicity_analysis_is_read_without_the_predictor(db, fl
     assert analyses.get("active_analysis") is None
 
 
-async def test_the_ledger_records_activity_facts_as_what_they_are(db, flags_on, tmp_path):
+async def test_the_ledger_records_activity_facts_as_what_they_are(db, tmp_path):
     egfr = frozen_screening()
     herg = frozen_screening(target_id="KCNH2", uniprot_id="Q12809", predicted=5.2,
                             interval=(4.9, 5.5))
@@ -312,7 +305,7 @@ async def test_the_ledger_records_activity_facts_as_what_they_are(db, flags_on, 
     assert not dossier["explanation_layers"]["scientific_evidence"]
 
 
-async def test_the_screening_read_model_states_every_stage(db, flags_on, tmp_path):
+async def test_the_screening_read_model_states_every_stage(db, tmp_path):
     review = frozen_screening()
     ran = frozen_screening(target_id="KCNH2", uniprot_id="Q12809", toxicity="completed")
     failed = frozen_screening(target_id="ABL1", uniprot_id="P00519", toxicity="failed")

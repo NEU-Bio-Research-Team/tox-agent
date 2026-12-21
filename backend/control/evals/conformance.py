@@ -65,10 +65,6 @@ DRILLS: dict[str, dict[str, object]] = {
     "rolling_deploy_with_mixed_worker_versions": {
         "tests": [], "requires": "two image versions against one PostgreSQL",
     },
-    "api_and_workers_as_separate_os_processes": {
-        "tests": [f"{W}::test_an_api_process_and_a_worker_process_over_one_database"],
-        "requires": "the in-repo test shares one event loop; a real drill kills OS processes",
-    },
 }
 
 

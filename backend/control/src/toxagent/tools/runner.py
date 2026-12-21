@@ -313,8 +313,7 @@ class ToolRunner:
     async def _phase_of(self, context: ToolContext, tool_name: str) -> str:
         """The phase a call is recorded under. A second answer submission in
         the answering phase is its hard correction."""
-        if tool_name == ANSWER_TOOL_NAME and context.phase in ("investigator",
-                                                               "workflow_synthesis"):
+        if tool_name == ANSWER_TOOL_NAME and context.phase == "investigator":
             async with self._db.unit_of_work() as uow:
                 submitted = await uow.tool_calls.count_for_run_and_tool(
                     context.run_id, ANSWER_TOOL_NAME

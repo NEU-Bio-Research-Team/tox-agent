@@ -26,13 +26,6 @@ from tests.support.predictor import StubPredictor
 pytestmark = pytest.mark.anyio
 
 
-@pytest.fixture
-def flags_on(monkeypatch):
-    for name in ("ANSWER_DRAFT_V2", "ACTIVITY_REPLAY_V1", "SUBJECT_BINDING_V1",
-                 "SCIENTIFIC_CASE_V1"):
-        monkeypatch.setenv(f"TOXAGENT_FLAG_{name}", "1")
-
-
 def _config(tmp_path, frozen: dict):
     path, sha = replay_file(tmp_path, analyses={frozen["origin_analysis_id"]: frozen})
     return settings(activity=ActivitySettings(replay_path=str(path), replay_sha256=sha))
@@ -57,7 +50,7 @@ async def _binding(client, session_id: str, run_id: str) -> dict:
 
 
 async def test_a_frozen_analysis_is_bound_by_reference_without_the_predictor(
-    db, flags_on, tmp_path,
+    db, tmp_path,
 ):
     frozen = frozen_analysis(herg_probability=0.81)
     predictor = StubPredictor()
@@ -96,7 +89,7 @@ async def test_a_frozen_analysis_is_bound_by_reference_without_the_predictor(
     assert [v["subject"]["subject_ref"]["analysis_id"] for v in seen] == [local_id, local_id]
 
 
-async def test_an_analysis_the_replay_file_does_not_hold_is_not_found(db, flags_on, tmp_path):
+async def test_an_analysis_the_replay_file_does_not_hold_is_not_found(db, tmp_path):
     frozen = frozen_analysis()
     predictor = StubPredictor()
     async with api_client(db, predictor, config=_config(tmp_path, frozen)) as client:

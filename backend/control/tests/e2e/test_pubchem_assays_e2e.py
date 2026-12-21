@@ -31,8 +31,6 @@ class StubAssays:
 
 
 async def test_pubchem_record_is_citable_and_denied_before_external_lookup(db, monkeypatch):
-    for flag in ("ANSWER_DRAFT_V2", "SCIENTIFIC_CASE_V1", "SCIENTIFIC_PRIMITIVES_V1", "TRUST_ENVELOPE_V1"):
-        monkeypatch.setenv(f"TOXAGENT_FLAG_{flag}", "1")
     provider = StubAssays()
     state = {"results": []}
 

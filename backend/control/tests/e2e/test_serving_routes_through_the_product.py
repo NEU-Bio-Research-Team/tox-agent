@@ -24,20 +24,13 @@ CAFFEINE = "CN1C=NC2=C1C(=O)N(C(=O)N2C)C"
 _NOTED = {"answer_markdown": "Noted.", "claims": [], "limitations": []}
 
 
-@pytest.fixture
-def flags_on(monkeypatch):
-    for flag in ("ANSWER_DRAFT_V2", "SCIENTIFIC_CASE_V1", "SCIENTIFIC_PROCEDURES_V1",
-                 "INVESTIGATOR_CONTRACT_V1"):
-        monkeypatch.setenv(f"TOXAGENT_FLAG_{flag}", "1")
-
-
 async def _contract(client, session_id: str, run_id: str) -> dict:
     state = (await client.get(f"/v1/sessions/{session_id}/runs/{run_id}/decision-state",
                               headers=AUTH)).json()
     return state["goal_contract"]
 
 
-async def test_a_lookup_runs_under_the_read_profile_and_cannot_search(db, flags_on):
+async def test_a_lookup_runs_under_the_read_profile_and_cannot_search(db):
     seen: dict = {}
 
     async def script(turn) -> None:
@@ -60,7 +53,7 @@ async def test_a_lookup_runs_under_the_read_profile_and_cannot_search(db, flags_
     assert seen["search"]["status"] == "error"
 
 
-async def test_a_value_filed_since_the_last_turn_makes_an_update_and_only_once(db, flags_on):
+async def test_a_value_filed_since_the_last_turn_makes_an_update_and_only_once(db):
     async def script(turn) -> None:
         await turn.call_tool("submit_grounded_answer", _NOTED)
 
@@ -89,7 +82,7 @@ async def test_a_value_filed_since_the_last_turn_makes_an_update_and_only_once(d
     assert contracts[2]["researcher_values_seen"] == ["case_value:free_cmax@v1"]
 
 
-async def test_a_comparison_reads_each_candidate_from_its_own_artifact(db, flags_on):
+async def test_a_comparison_reads_each_candidate_from_its_own_artifact(db):
     seen: dict = {}
 
     async def script(turn) -> None:
@@ -120,7 +113,7 @@ async def test_a_comparison_reads_each_candidate_from_its_own_artifact(db, flags
     assert "ask the researcher" in seen["no_criterion"]["error"]["message"]
 
 
-async def test_asking_to_compare_one_candidate_asks_which_others(db, flags_on):
+async def test_asking_to_compare_one_candidate_asks_which_others(db):
     seen: dict = {}
 
     async def script(turn) -> None:
@@ -140,7 +133,7 @@ async def test_asking_to_compare_one_candidate_asks_which_others(db, flags_on):
     assert "Which others" in contract["must_answer"][0]["question"]
 
 
-async def test_a_read_routes_repair_runs_under_the_read_profile(db, flags_on, monkeypatch):
+async def test_a_read_routes_repair_runs_under_the_read_profile(db, monkeypatch):
     """Live (2026-10-29, arm E, a05): the repair turn reuses the investigator's
     prompt -- which listed the read tools and said no other tool exists -- and
     was dispatched under the full profile. It now runs under the turn's own."""
