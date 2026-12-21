@@ -59,3 +59,32 @@ tool.
 4. `transformers` 5.x and `weasyprint` only with their own parity checks.
 5. Let Dependabot propose these as PRs rather than doing them by hand, if it is
    configured to (the repository has no `dependabot.yml`; nothing was added).
+
+## 5. Update, 2026-12-21: the npm side
+
+Done in one frontend PR at the owner's request ("handle the criticals"). `npm audit` went
+from 28 advisories (5 critical, 12 high, 11 moderate) to 4 (high), and Dependabot's open
+npm alerts with it.
+
+* **`websocket-driver` (critical) and `@grpc/grpc-js`: not in the served site.** The app
+  imports only `firebase/app` and `firebase/auth` (dynamically). `websocket-driver` comes
+  from `@firebase/database` through `faye-websocket`, and `@grpc/grpc-js` from
+  `@firebase/firestore`; neither package is imported. The production bundle contains no
+  `faye-websocket`, `websocket-driver` or `@grpc/grpc-js` (only the string
+  `@firebase/firestore`, in `firebase/app`'s package-name registry). `websocket-driver` is
+  nevertheless in the lockfile at a patched version now (`npm audit fix`, same semver
+  range). The remaining 4 advisories are `@firebase/firestore`, `@firebase/firestore-compat`,
+  `@grpc/grpc-js` and `firebase`; clearing them needs `firebase` 13, a major change to the
+  sign-in library of a live site, for code that is not shipped. Left open on purpose.
+* **Dev tooling, exact pins moved:** `vite` 6.3.5 to 6.4.6, `vitest` 2.1.9 to 5.1.2 (this
+  drops `tinypool` 1.x and `esbuild`; vitest 5 needs Node 22, so the three `node-version`
+  entries in the workflows moved from 20 to 22), `@playwright/test` 1.52.0 to 1.66.1,
+  `typescript-eslint` 8.44.1 to 8.76.0, and `tailwindcss` / `@tailwindcss/vite` 4.1.12 to
+  4.3.5 (the only way to drop `tar`: `@tailwindcss/oxide` 4.3.5 no longer depends on it).
+  `vitest.config.ts` uses `maxWorkers: 2` because Vitest 4 removed `poolOptions`.
+* **Checked locally:** typecheck, lint, 304 unit tests, build and bundle budget. The built
+  CSS has the same 807 class selectors before and after the Tailwind bump; declarations
+  differ only in how zero and one spacing units are written.
+* **Not checked locally:** the Playwright e2e run (laptop memory); CI does it.
+* **Not done here:** the `ubuntu-24.04` pin of `frontend-e2e` is kept; whether Playwright
+  1.66 installs on ubuntu-latest was not tested.

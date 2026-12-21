@@ -28,6 +28,7 @@ export default defineConfig({
     // as a flaky suite rather than as a memory ceiling. Two forks finish this
     // suite in a few seconds and leave the machine usable.
     pool: 'forks',
-    poolOptions: { forks: { maxForks: 2, minForks: 1 } },
+    // Vitest 4 removed `poolOptions`; the ceiling is a top-level option now.
+    maxWorkers: 2,
   },
 });
