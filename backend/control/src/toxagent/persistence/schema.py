@@ -169,77 +169,6 @@ runtime_bindings = Table(
     Column("closed_at", _TS),
 )
 
-# The five tables below (cases, case_revisions, investigation_plans, investigation_steps,
-# kernel_transitions) belonged to the scientific agent kernel that ADR 0011 superseded. The
-# kernel, its repository and its domain model were deleted on 2026-12-21; nothing reads or
-# writes these tables. They stay only because dropping them destroys whatever a deployment
-# stored there: a migration that drops them is a decision for whoever owns that data.
-#
-# Product-owned investigation state.  The current row is the fast read model;
-# every accepted update is also appended to case_revisions for audit/recovery.
-cases = Table(
-    "cases", metadata,
-    Column("id", _ID, primary_key=True),
-    Column("session_id", _ID, ForeignKey("sessions.id", ondelete="CASCADE"), nullable=False),
-    Column("goal", String(64), nullable=False),
-    Column("subject", Json, nullable=False),
-    Column("active_analysis_id", _ID, ForeignKey("analysis_snapshots.id")),
-    Column("active_plan_id", _ID),
-    Column("state", Json, nullable=False),
-    Column("revision", Integer, nullable=False),
-    Column("revision_reason", Text, nullable=False),
-    Column("created_at", _TS, nullable=False),
-    Column("updated_at", _TS, nullable=False),
-    UniqueConstraint("session_id", "id", name="uq_cases_session_id"),
-    Index("ix_cases_session_updated", "session_id", "updated_at"),
-)
-
-case_revisions = Table(
-    "case_revisions", metadata,
-    Column("case_id", _ID, ForeignKey("cases.id", ondelete="CASCADE"), primary_key=True),
-    Column("revision", Integer, primary_key=True),
-    Column("reason", Text, nullable=False),
-    Column("state", Json, nullable=False),
-    Column("created_at", _TS, nullable=False),
-)
-
-investigation_plans = Table(
-    "investigation_plans", metadata,
-    Column("id", _ID, primary_key=True),
-    Column("case_id", _ID, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False),
-    Column("revision", Integer, nullable=False),
-    Column("reason", Text, nullable=False),
-    Column("created_at", _TS, nullable=False),
-    UniqueConstraint("case_id", "revision", name="uq_plan_case_revision"),
-)
-
-investigation_steps = Table(
-    "investigation_steps", metadata,
-    Column("id", _ID, primary_key=True),
-    Column("plan_id", _ID, ForeignKey("investigation_plans.id", ondelete="CASCADE"), nullable=False),
-    Column("position", Integer, nullable=False),
-    Column("question", Text, nullable=False),
-    Column("capability", String(64), nullable=False),
-    Column("input_refs", Json, nullable=False),
-    Column("expected_output", Text, nullable=False),
-    Column("success_condition", Text, nullable=False),
-    Column("case_revision", Integer, nullable=False),
-    Column("status", String(24), nullable=False),
-    Column("output_refs", Json, nullable=False),
-    Column("failure_reason", Text),
-    UniqueConstraint("plan_id", "position", name="uq_plan_step_position"),
-)
-
-kernel_transitions = Table(
-    "kernel_transitions", metadata,
-    Column("id", Integer, primary_key=True, autoincrement=True),
-    Column("case_id", _ID, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False),
-    Column("state", String(32), nullable=False),
-    Column("detail", Text, nullable=False, server_default=""),
-    Column("occurred_at", _TS, nullable=False),
-    Index("ix_kernel_transition_case", "case_id", "id"),
-)
-
 model_connections = Table(
     "model_connections", metadata,
     Column("id", _ID, primary_key=True),
@@ -606,25 +535,6 @@ run_jobs = Table(
     Index("ix_run_jobs_queue", "queue_name", "priority", "created_at"),
 )
 
-concurrency_slots = Table(
-    "concurrency_slots", metadata,
-    # WS08 / PR-15: global, tenant, provider and queue caps that hold across
-    # every worker. One row per occupied slot index; the primary key is the
-    # mutual exclusion, the lease is what frees a dead worker's slot.
-    Column("scope", String(16), nullable=False),
-    Column("scope_key", String(128), nullable=False),
-    Column("slot_index", Integer, nullable=False),
-    # No foreign key on purpose: a slot outliving its run by one lease period
-    # is harmless, and a cascade would make deleting a session contend with
-    # the claim path for these rows.
-    Column("run_id", _ID, nullable=False),
-    Column("worker_id", String(64), nullable=False),
-    Column("expires_at", _TS, nullable=False),
-    Column("acquired_at", _TS, nullable=False),
-    PrimaryKeyConstraint("scope", "scope_key", "slot_index"),
-    Index("ix_concurrency_slots_run", "run_id"),
-)
-
 explanation_checkpoints = Table(
     "explanation_checkpoints", metadata,
     # sha256 over canonical SMILES, endpoint, task and the model that produced
@@ -920,7 +830,6 @@ IMMUTABLE_TABLES = frozenset(
      "answer_releases",
      # A frozen screening is a record of what was produced; never edited.
      "session_screenings",
-     "case_revisions", "investigation_plans", "kernel_transitions",
      # A report is immutable for the same reason an answer is: it is cited,
      # downloaded and audited. A changed report needs a new version row, not an
      # UPDATE that quietly rewrites what someone already read.
