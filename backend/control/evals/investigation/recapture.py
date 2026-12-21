@@ -17,7 +17,7 @@ turns' ``response_text`` (each amended turn says so in its ``meta``), with a
 read is left as it was and listed as such.
 
     python -m evals.investigation.recapture --study <id> --derived <id> \\
-        --arm B2_fixed_workflow=http://127.0.0.1:8021 ... --token <token>
+        --arm D2_investigator=http://127.0.0.1:8024 ... --token <token>
 """
 from __future__ import annotations
 
