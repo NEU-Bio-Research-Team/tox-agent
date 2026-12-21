@@ -1,189 +1,22 @@
-"""Decision state, scientific cases, development postures, skill drafts, and the superseded kernel's store (ADR 0011)."""
+"""Decision state, scientific cases, development postures and skill drafts."""
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, Mapping, Sequence
+from typing import Any, Mapping
 
-from sqlalchemy import and_, insert, select, update
+from sqlalchemy import insert, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from ....domain.errors import Conflict
-from ....domain.investigation import (
-    CaseState,
-    ConflictStatus,
-    Coverage,
-    EvidenceConflict,
-    EvidenceGap,
-    GapSeverity,
-    GoalType,
-    InvestigationPlan,
-    InvestigationStep,
-    StepStatus,
-)
-from ....domain.observation import Observation
-from ....superseded.kernel import KernelTransition
 from ...schema import (
-    case_revisions,
-    cases,
     decision_support_states,
     development_postures,
-    investigation_plans,
-    investigation_steps,
-    kernel_transitions,
-    observations,
     scientific_case_dossiers,
     scientific_case_events,
     scientific_cases,
     skill_drafts,
 )
 from .. import mapping as m
-
-
-class SqlInvestigationStore:
-    def __init__(self, conn: AsyncConnection) -> None:
-        self._conn = conn
-
-    async def save_case(self, case: CaseState, *, expected_revision: int | None) -> None:
-        state = case.to_dict()
-        row = {
-            "id": case.id, "session_id": case.session_id, "goal": case.goal.value,
-            "subject": dict(case.subject), "active_analysis_id": case.active_analysis_id,
-            "active_plan_id": case.plan_id, "state": state, "revision": case.revision,
-            "revision_reason": case.revision_reason, "created_at": case.created_at,
-            "updated_at": case.updated_at,
-        }
-        if expected_revision is None:
-            await self._conn.execute(insert(cases).values(row))
-        else:
-            values = dict(row)
-            values.pop("id")
-            values.pop("session_id")
-            values.pop("created_at")
-            result = await self._conn.execute(
-                update(cases).where(and_(cases.c.id == case.id, cases.c.revision == expected_revision)).values(**values)
-            )
-            if result.rowcount == 0:
-                raise Conflict("case changed underneath this write", case_id=case.id)
-        await self._conn.execute(insert(case_revisions).values(
-            case_id=case.id, revision=case.revision, reason=case.revision_reason,
-            state=state, created_at=case.updated_at,
-        ))
-
-    async def get_case(self, case_id: str, *, session_id: str) -> CaseState | None:
-        row = (await self._conn.execute(select(cases).where(and_(
-            cases.c.id == case_id, cases.c.session_id == session_id,
-        )))).mappings().first()
-        if row is None:
-            return None
-        state = row["state"]
-        conflicts = tuple(EvidenceConflict(
-            item["id"], item["proposition"], tuple(item["claim_ids"]),
-            ConflictStatus(item["status"]), item.get("resolution_reason"),
-        ) for item in state.get("conflicts", ()))
-        gaps = tuple(EvidenceGap(
-            item["id"], item["question"], GapSeverity(item["severity"]), item["reason"],
-        ) for item in state.get("gaps", ()))
-        coverage = state.get("coverage", {})
-        return CaseState(
-            id=row["id"], session_id=row["session_id"], subject=row["subject"],
-            goal=GoalType(row["goal"]), active_analysis_id=row["active_analysis_id"],
-            questions=tuple(state.get("questions", ())),
-            hypothesis_refs=tuple(state.get("hypothesis_refs", ())),
-            claim_refs=tuple(state.get("claim_refs", ())), conflicts=conflicts, gaps=gaps,
-            plan_id=row["active_plan_id"], coverage=Coverage(
-                tuple(coverage.get("required_questions", ())),
-                tuple(coverage.get("answered_questions", ())),
-                tuple(coverage.get("unresolved_conflict_ids", ())),
-                tuple(coverage.get("blocking_gap_ids", ())),
-            ), action_refs=tuple(state.get("action_refs", ())), revision=row["revision"],
-            revision_reason=row["revision_reason"], created_at=m.utc(row["created_at"]),
-            updated_at=m.utc(row["updated_at"]),
-        )
-
-    async def save_plan(self, plan: InvestigationPlan) -> None:
-        await self._conn.execute(insert(investigation_plans).values(
-            id=plan.id, case_id=plan.case_id, revision=plan.revision,
-            reason=plan.reason, created_at=plan.created_at,
-        ))
-        await self._conn.execute(insert(investigation_steps), [
-            {
-                "id": step.id, "plan_id": plan.id, "position": position,
-                "question": step.question, "capability": step.capability,
-                "input_refs": list(step.input_refs), "expected_output": step.expected_output,
-                "success_condition": step.success_condition, "case_revision": step.case_revision,
-                "status": step.status.value, "output_refs": list(step.output_refs),
-                "failure_reason": step.failure_reason,
-            }
-            for position, step in enumerate(plan.steps)
-        ])
-
-    async def save_step(self, plan_id: str, step: InvestigationStep) -> None:
-        result = await self._conn.execute(update(investigation_steps).where(and_(
-            investigation_steps.c.id == step.id, investigation_steps.c.plan_id == plan_id,
-        )).values(status=step.status.value, output_refs=list(step.output_refs),
-                  failure_reason=step.failure_reason))
-        if result.rowcount == 0:
-            raise Conflict("investigation step does not exist", step_id=step.id)
-
-    async def get_plan(self, plan_id: str) -> InvestigationPlan | None:
-        """The committed plan and its steps, in order, with their outcomes.
-
-        I31: the kernel could only ever plan afresh, so a control plane that
-        restarted mid-investigation started over — a new plan, a new model
-        turn, and every completed step's work paid for again. Reading the plan
-        back is what makes resuming possible.
-        """
-        row = (
-            await self._conn.execute(
-                select(investigation_plans).where(investigation_plans.c.id == plan_id)
-            )
-        ).mappings().first()
-        if row is None:
-            return None
-        step_rows = (
-            await self._conn.execute(
-                select(investigation_steps)
-                .where(investigation_steps.c.plan_id == plan_id)
-                .order_by(investigation_steps.c.position)
-            )
-        ).mappings().all()
-        steps = tuple(
-            InvestigationStep(
-                step["id"], step["question"], step["capability"],
-                tuple(step["input_refs"] or ()), step["expected_output"],
-                step["success_condition"], step["case_revision"],
-                StepStatus(step["status"]), tuple(step["output_refs"] or ()),
-                step["failure_reason"],
-            )
-            for step in step_rows
-        )
-        return InvestigationPlan(
-            id=row["id"], case_id=row["case_id"], revision=row["revision"],
-            steps=steps, reason=row["reason"], created_at=m.utc(row["created_at"]),
-        )
-
-    async def load_observations(self, ids: Sequence[str]) -> tuple[Observation, ...]:
-        """Observations a completed step already produced, in the given order.
-
-        Committed observations are immutable and product-owned, so a resumed
-        investigation reads them rather than calling the predictor or the
-        evidence provider again for answers it already has.
-        """
-        if not ids:
-            return ()
-        rows = (
-            await self._conn.execute(
-                select(observations).where(observations.c.id.in_(list(ids)))
-            )
-        ).mappings().all()
-        by_id = {row["id"]: m.row_to_observation(row) for row in rows}
-        return tuple(by_id[i] for i in ids if i in by_id)
-
-    async def append_transition(self, case_id: str, transition: KernelTransition) -> None:
-        await self._conn.execute(insert(kernel_transitions).values(
-            case_id=case_id, state=transition.state.value, detail=transition.detail,
-            occurred_at=transition.occurred_at,
-        ))
 
 
 class SqlDecisionStateStore:

@@ -105,8 +105,7 @@ and database password registered at startup. The filter is on the root
 handler, so a dependency that logs a URL is covered too. It is a second line of
 defence and not a licence to log a credential.
 
-Metrics are served at `GET /metrics` (Prometheus text) by the API, and by a
-worker on `TOXAGENT_METRICS_PORT` (0 = no listener); every metric is declared in
+Metrics are served at `GET /metrics` (Prometheus text) by the API; every metric is declared in
 [`observability/METRICS.md`](metrics.md). Distributed trace spans
 are not emitted yet: the per-run trace a benchmark grades is the
 `eval-trace-v1` projection of the run API (`backend/control/evals/trace.py`).

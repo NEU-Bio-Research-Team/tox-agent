@@ -25,9 +25,7 @@ HERE = Path(__file__).resolve().parent
 SERVICE_ROOT = HERE.parent
 SCHEMA_VERSION = "control-plane-conformance-v1"
 
-W = "tests/integration/test_external_workers.py"
 L = "tests/integration/test_run_lease_ownership.py"
-Q = "tests/integration/test_worker_quotas_and_drain.py"
 
 DRILLS: dict[str, dict[str, object]] = {
     "api_restart_does_not_cancel_active_run": {
@@ -36,28 +34,16 @@ DRILLS: dict[str, dict[str, object]] = {
     },
     "lease_expiry_adoption_without_duplicate_side_effect": {
         "tests": [f"{L}::test_an_expired_lease_is_claimed_by_exactly_one_of_two_workers",
-                  f"{W}::test_two_workers_sweeping_at_once_execute_each_run_exactly_once",
                   f"{L}::test_a_fenced_worker_stops_executing_the_run_it_lost"],
     },
-    "report_burst_does_not_starve_interactive_queue": {
-        "tests": [f"{W}::test_a_saturated_report_worker_does_not_hold_up_a_question"],
-    },
     "cancellation_across_processes": {
-        "tests": [f"{L}::test_a_cancellation_through_another_replica_reaches_the_owning_worker",
-                  f"{W}::test_cancelling_a_queued_job_settles_it_without_a_worker"],
-    },
-    "concurrency_caps_and_backpressure": {
-        "tests": [f"{Q}::test_a_global_cap_holds_across_three_workers",
-                  f"{Q}::test_a_tenant_cap_keeps_one_owner_from_occupying_the_fleet",
-                  f"{Q}::test_racing_for_the_last_slots_grants_exactly_the_limit",
-                  f"{Q}::test_a_deferred_job_reports_why_and_when_it_can_run"],
+        "tests": [f"{L}::test_a_cancellation_through_another_replica_reaches_the_owning_worker"],
     },
     "drain_hands_off_instead_of_cancelling": {
-        "tests": [f"{Q}::test_a_draining_worker_hands_its_run_on_instead_of_cancelling_it",
-                  f"{Q}::test_a_dead_workers_lease_and_slot_are_reclaimed_by_the_next"],
+        "tests": [f"{L}::test_a_draining_replica_hands_its_run_on_instead_of_cancelling_it"],
     },
     "poisoned_job_is_bounded": {
-        "tests": [f"{Q}::test_recovery_is_bounded_to_one_generation"],
+        "tests": [f"{L}::test_recovery_is_bounded_to_one_generation"],
     },
     "provider_rate_limit_backpressure_live": {
         "tests": [], "requires": "live provider or snapshot fault under concurrent load",
@@ -91,7 +77,6 @@ def run(out: Path | None = None) -> dict[str, object]:
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "drills": results,
         "summary": {s: statuses.count(s) for s in ("pass", "fail", "not_covered")},
-        "external_worker_cutover_supported": all(s == "pass" for s in statuses),
     }
     if out is not None:
         out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")

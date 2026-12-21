@@ -67,8 +67,8 @@ def test_an_undeclared_metric_or_label_is_a_programming_error():
 
 def test_series_past_the_cap_fold_into_overflow():
     for index in range(metrics.MAX_SERIES + 25):
-        metrics.inc("toxagent_concurrency_refusals_total", scope=f"s{index}")
-    series = metrics.REGISTRY.get("toxagent_concurrency_refusals_total").series()
+        metrics.inc("toxagent_worker_handoffs_total", reason=f"s{index}")
+    series = metrics.REGISTRY.get("toxagent_worker_handoffs_total").series()
     assert len(series) == metrics.MAX_SERIES + 1
     assert series[("overflow",)] == [25.0]
 

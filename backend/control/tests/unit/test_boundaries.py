@@ -113,7 +113,6 @@ LAYERS: tuple[tuple[str, ...], ...] = (
     ("harness",),
     ("tools",),
     ("application",),
-    ("superseded",),                # the ADR 0011 kernel, kept until its tables retire
     ("report",),
     ("validation",),
     ("persistence",),
@@ -125,8 +124,6 @@ LAYERS: tuple[tuple[str, ...], ...] = (
 #: yet. The list may only shrink: ``test_every_layer_exception_is_still_real``
 #: fails once an entry stops being true, so a fix has to delete its line.
 LAYER_EXCEPTIONS: dict[tuple[str, str], str] = {
-    ("persistence/investigations.py", "superseded"): "the kernel's own store (ADR 0011)",
-    ("persistence/sql/repositories/investigation.py", "superseded"): "the kernel's own store (ADR 0011)",
 }
 
 _LEVEL = {name: level for level, line in enumerate(LAYERS) for name in line}

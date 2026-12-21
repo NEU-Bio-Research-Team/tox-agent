@@ -35,7 +35,7 @@ import logging
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Any, Awaitable, Callable, Mapping, Sequence
+from typing import Any, Awaitable, Callable, Mapping
 
 from ...domain.errors import ToxAgentError
 from ...domain.events import EventType
@@ -137,29 +137,13 @@ class RunScheduler:
         handlers: Mapping[Intent, RunHandler] | None = None,
         *,
         worker_id: str | None = None,
-        external: bool = False,
-        queues: Sequence[str] | None = None,
-        max_in_flight: int | None = None,
-        slots=None,
         max_attempts: int | None = None,
-        quota_retry_s: float = 5.0,
     ) -> None:
         self._db = database
-        #: WS08. On, `enqueue` writes an unowned job and `submit` does not run
-        #: it here: a worker claims it through `adopt`. Off, this process
-        #: executes what it accepts, which is every deployment before PR-14.
-        self._external = external
-        #: Queues this scheduler claims from. None means all of them.
-        self._queues: tuple[str, ...] | None = tuple(queues) if queues is not None else None
-        self._max_in_flight = max_in_flight
         #: False once shutdown has begun: nothing new is claimed.
         self._accepting = True
-        #: PR-15: database-held concurrency caps, taken after a claim and
-        #: before execution. None means no caps are configured.
-        self._slots = slots
         #: Executions a job may have before adoption refuses it.
         self._max_attempts = max_attempts
-        self._quota_retry = timedelta(seconds=quota_retry_s)
         #: Runs this worker gave back while draining. Like `_fenced`, their
         #: outcome belongs to whoever adopts them, so nothing terminal is
         #: written here when their task is cancelled.
@@ -200,18 +184,6 @@ class RunScheduler:
         """
         moment = now or _now()
         queue = queue_for_intent(context.intent)
-        if self._external:
-            # Unowned, and claimable from this instant. Returns epoch 0, which
-            # `submit` reads as "someone else will execute this".
-            return await uow.run_jobs.enqueue(
-                context.run_id,
-                to_envelope(context),
-                worker_id=None,
-                lease_expires_at=moment,
-                now=moment,
-                queue_name=queue.value,
-                priority=PRIORITY[queue],
-            )
         return await uow.run_jobs.enqueue(
             context.run_id,
             to_envelope(context),
@@ -232,13 +204,7 @@ class RunScheduler:
         adoption by another worker if this process dies, because nothing was
         written down for another worker to adopt. That distinction is visible
         in `startup_reconciliation`, which closes those runs out.
-
-        Epoch 0 is an unowned job (external-worker mode): the run is on record
-        and a worker will claim it, so starting a task here would be the API
-        executing the very work it was configured to hand off.
         """
-        if epoch == 0:
-            return
         if epoch is not None:
             self._epochs[context.run_id] = epoch
         task = asyncio.create_task(self._execute(context), name=f"run:{context.run_id}")
@@ -258,32 +224,18 @@ class RunScheduler:
         it. A live lease is never touched: a job is adoptable only once its
         lease has expired, and the claim is conditional on the epoch that was
         read, so two workers sweeping at once produce one owner each.
-
-        In external-worker mode this is also how a job is taken for the first
-        time — an unowned job and an abandoned one are the same row state — so
-        it claims only from this worker's queues and never past its capacity.
         """
         if not self._accepting:
             return 0
         capacity = limit
-        if self._max_in_flight is not None:
-            capacity = min(limit, self._max_in_flight - self.in_flight)
-        if capacity <= 0:
-            return 0
         adopted = 0
         now = _now()
         async with self._db.unit_of_work() as uow:
-            candidates = await uow.run_jobs.claimable(
-                now=now, limit=max(capacity * 4, capacity), queue_names=self._queues
-            )
+            candidates = await uow.run_jobs.claimable(now=now, limit=max(capacity * 4, capacity))
         for job in candidates:
             if adopted >= capacity or not self._accepting:
                 break
             if job["run_id"] in self._tasks:
-                continue
-            if self._queues is not None and queue_of_job(job) not in self._queues:
-                # A pre-0014 row the query could not filter. Its intent says
-                # which worker class owns it, and this is not that worker.
                 continue
             try:
                 context = from_envelope(job["envelope"])
@@ -345,28 +297,6 @@ class RunScheduler:
                     "finished it; it is not retried again",
                 )
                 continue
-            if self._slots is not None:
-                decision = await self._slots.acquire(
-                    run_id=context.run_id,
-                    worker_id=self._worker_id,
-                    tenant=context.actor.subject_id,
-                    provider=context.ai_profile_id or "deployment-default",
-                    queue_name=queue_of_job(job),
-                    now=now,
-                )
-                if not decision.granted:
-                    metrics.inc("toxagent_concurrency_refusals_total", scope=decision.refused_scope)
-                    metrics.inc("toxagent_run_claims_total", queue=queue_of_job(job), result="deferred")
-                    # Not started, so not an attempt. Back in the queue, not
-                    # before a slot has had a chance to free.
-                    async with self._db.unit_of_work() as uow:
-                        await uow.run_jobs.defer(
-                            context.run_id, worker_id=self._worker_id, epoch=epoch,
-                            available_at=now + self._quota_retry,
-                            error_code=f"quota_wait:{decision.refused_scope}", now=now,
-                        )
-                        await uow.commit()
-                    continue
             log.info("adopted orphaned run %s at epoch %d", context.run_id, epoch)
             metrics.inc("toxagent_run_claims_total", queue=queue_of_job(job), result="claimed")
             created_at = job.get("created_at")
@@ -413,10 +343,6 @@ class RunScheduler:
                     )
                     cancelled = await uow.runs.cancel_requested(run_id) if held else False
                     await uow.commit()
-                if held and self._slots is not None:
-                    # Same cadence as the job lease: a slot outlives a dead
-                    # worker by one lease period and no longer.
-                    await self._slots.renew(run_id=run_id, worker_id=self._worker_id, now=now)
                 if not held:
                     log.warning(
                         "run %s was claimed by another worker; stopping the local task", run_id
@@ -455,8 +381,6 @@ class RunScheduler:
                 else:
                     await uow.run_jobs.release(run_id, worker_id=self._worker_id, epoch=epoch)
                 await uow.commit()
-            if self._slots is not None:
-                await self._slots.release(run_id=run_id, worker_id=self._worker_id)
         except Exception:  # noqa: BLE001 — an unreleased lease expires by itself
             log.exception("could not release the lease on run %s", run_id)
 
@@ -775,33 +699,9 @@ class RunScheduler:
         if pending:
             await asyncio.wait(pending, timeout=10.0)
 
-    async def serve(self, *, poll_interval_s: float) -> None:
-        """A worker's claim loop: take what fits, sleep, repeat (WS08).
-
-        A failed sweep is logged and retried at the next interval. Ending the
-        loop on a database blip would leave a worker process alive, healthy by
-        every external measure, and executing nothing.
-        """
-        while True:
-            try:
-                await self.adopt()
-            except asyncio.CancelledError:
-                raise
-            except Exception:  # noqa: BLE001
-                log.exception("worker claim sweep failed; retrying at the next interval")
-            await asyncio.sleep(poll_interval_s)
-
     @property
     def in_flight(self) -> int:
         return len([t for t in self._tasks.values() if not t.done()])
-
-    @property
-    def external(self) -> bool:
-        return self._external
-
-    @property
-    def queues(self) -> tuple[str, ...] | None:
-        return self._queues
 
 
 #: A recovery with less of the original's clock left than this is not started.

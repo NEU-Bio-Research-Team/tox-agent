@@ -208,13 +208,6 @@ def describe_effective_product(
         },
         "topology": {
             "external_worker_mode": False,  # one topology: runs execute in the API process
-            "process_role": worker.role,
-            "queues": list(worker.queues),
-            "max_in_flight": worker.max_in_flight,
-            "concurrency_caps": {
-                "global": worker.global_max_runs, "tenant": worker.tenant_max_runs,
-                "provider": worker.provider_max_runs, "report": worker.report_max_runs,
-            },
             "max_run_attempts": worker.max_run_attempts,
             "max_concurrent_runs_per_session": settings.policy.max_concurrent_runs_per_session,
         },
