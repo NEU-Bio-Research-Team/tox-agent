@@ -124,7 +124,7 @@ class ToxAgentAdapter:
                 trace["session_id"] = session_id
                 analysis = await api.analyse(session_id, case["compound"]["smiles"])
                 trace["analysis"] = analysis
-                keeps_case = bool(spec.required_flags.get("scientific_case_v1"))
+                keeps_case = True  # the product keeps a case for every decision_support run
                 for index, turn in enumerate(case["turns"]):
                     if turn.get("context") and keeps_case:
                         cases = (await api.get(f"/v1/sessions/{session_id}/cases") or {}).get("cases", [])

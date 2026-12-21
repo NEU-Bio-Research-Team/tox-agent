@@ -14,7 +14,6 @@ from typing import Final
 from ...application.investigation import scientific_case_service
 from ...application.conversation.submit_answer import SubmitAnswer, release_gated
 from ...platform.config import PolicySettings
-from ...platform.flags import is_enabled
 from ...validation.answer.draft_wire import draft_model
 from ..registry import ToolContext, ToolDefinition, ToolOutput
 
@@ -83,7 +82,7 @@ def build(database, settings: PolicySettings) -> list[ToolDefinition]:
             gated = await release_gated(uow, context.run_id)
         # Under the release gate (#47) the case records the answer that is
         # released, at release, so a candidate a repair replaces never enters it.
-        if not outcome.is_fallback and not gated and is_enabled("scientific_case_v1"):
+        if not outcome.is_fallback and not gated:
             # ADR 0012: an accepted answer's relations (v2) and cited sources
             # (any schema, W9-04) join the case ledger as server entries —
             # after the answer committed, in their own unit of work, so case

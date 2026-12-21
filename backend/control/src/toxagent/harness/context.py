@@ -109,7 +109,7 @@ is missing and why it would change the answer — that is a complete, valid \
 answer, not a reason to fall back to a generic non-answer.
 """
 
-#: ADR 0012. Stated only while scientific_case_v1 is on. It says how to keep
+#: ADR 0012. Stated to every decision_support turn. It says how to keep
 #: the case, which is the product object; *methods* (weighing conflicting
 #: evidence, reading an attribution) belong in skills, not here.
 #:

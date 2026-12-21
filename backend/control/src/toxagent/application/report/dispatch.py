@@ -382,11 +382,8 @@ class OrchestratedReportBuild:
     async def _case_dossier(self, context, build: ReportBuild) -> dict[str, Any] | None:
         """The analysis's latest dossier as the report reads it, recorded on the
         build (``case_dossier_ref``) so the report says which one it used."""
-        from ...platform.flags import is_enabled
         from ..investigation import scientific_case_service
 
-        if not is_enabled("scientific_case_v1"):
-            return None
         async with self._db.unit_of_work() as uow:
             dossier = await scientific_case_service.dossier_for_analysis(
                 uow, session_id=context.session_id, analysis_id=build.analysis_id,

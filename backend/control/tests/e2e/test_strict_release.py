@@ -197,7 +197,6 @@ async def test_hard_only_publishes_without_a_review_by_design(db, monkeypatch):
 
 async def test_a_withheld_run_proposes_its_conclusion_and_never_trusts_it(db, strict,
                                                                            monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_CASE_V1", "1")
     state: dict = {}
     blocked = {"lit": "supported", "overreach": "not_supported"}
     inner = _script(state, rounds=[blocked, blocked],

@@ -13,8 +13,7 @@ reliably, and the domain names exactly which field an operation is missing.
 Refs are checked here against what the session really holds — an observation
 of the right kind, an accepted evidence record, a report artifact — before the
 domain sees them, so a ledger entry can never cite something that does not
-exist. Registered only while ``scientific_case_v1`` is on
-(``tools.registry.FLAG_GATED_TOOLS``).
+exist. Always registered.
 """
 from __future__ import annotations
 

@@ -234,12 +234,6 @@ EXCEPTIONS: tuple[FlagException, ...] = (
         "until then it stays off.",
     ),
     _exception(
-        "scientific_case_v1",
-        "The paired comparison study graded by the lab has not been run.",
-        "The lab-graded paired study shows no rise in unsupported claims or false reassurance "
-        "and TAB-Suite core has no critical pass-to-fail; then promote or remove.",
-    ),
-    _exception(
         "subjectless_research_v1",
         "The paired run on literature-only questions has not been made.",
         "That run shows no rise in uncited or off-topic claims against the clarification "
@@ -250,12 +244,6 @@ EXCEPTIONS: tuple[FlagException, ...] = (
         "The cases that need an exposure margin or measured potency have not been evaluated.",
         "On those cases answers cite the computed or looked-up value with no rise in "
         "unsupported claims; then promote or remove.",
-    ),
-    _exception(
-        "scientific_skills_v1",
-        "The per-skill paired ablation (no skill, static, dynamic) has not been run.",
-        "The ablation shows gain on each skill's positive cases with no rise in unsupported "
-        "claims, false reassurance or false triggers; then promote or remove.",
     ),
     _exception(
         "skill_drafts_v1",

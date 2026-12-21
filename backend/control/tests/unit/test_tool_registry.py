@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 from pydantic import BaseModel
 
-from toxagent.tools.registry import FLAG_GATED_TOOLS, PROFILES, ToolDefinition, ToolRegistry
+from toxagent.tools.registry import PROFILES, ToolDefinition, ToolRegistry
 
 
 class Args(BaseModel):
@@ -74,6 +74,10 @@ REPORT_BUILD_TOOLS = frozenset(
 )
 
 
+#: The shipped roster of the profiles wider than six tools.
+ROSTER_CEILING = {"decision_support": 23, "decision_support_read": 13, "evidence_research": 7}
+
+
 def test_every_conversational_profile_is_a_small_closed_set():
     """Plan section 21: a large tool roster costs money and misroutes."""
     for name, tools in PROFILES.items():
@@ -83,31 +87,15 @@ def test_every_conversational_profile_is_a_small_closed_set():
         if name in ("report_build", "report_synthesis", "claim_review", "workflow_synthesis"):
             continue
         # decision_support is deliberately the adaptive superset of
-        # report_qa + evidence_research (ADR 0010, ADS plan section 7.2) plus
-        # the read-your-own-artifacts tools of W2-03/04 — its ceiling is wider
-        # on purpose, not an oversight this guardrail should catch.
-        # decision_support_read (#68, §4.1) is a strict subset of it -- the
-        # reads, minus search, case writes and skills -- so it shares that
-        # ceiling; the subset relation is asserted below.
-        ceiling = 10 if name in ("decision_support", "decision_support_read") else 6
-        default = tools - set(FLAG_GATED_TOOLS)
-        assert 2 <= len(default) <= ceiling, f"{name} has {len(default)} default tools"
-        # Every flag on at once still has a ceiling, so a flag cannot become a
-        # way around this one. It is wider than the default ceiling because
-        # the flag-gated tools are separate experiments, each measured on its
-        # own arm (ADR 0012 case and skill tools, W9-11 drafts, W9-13
-        # primitives), never meant to ship all at once. Raised from +8 to
-        # +11 for #44's three activity reads, which #44 names one per
-        # artifact so each states its own invariant (not-run is not negative,
-        # pIC50 is not efficacy, a policy is a rule); they are useful only
-        # with a screening attached. +12 for #66's run_scientific_procedure,
-        # which is one entry for four determinate operations precisely because
-        # §7.3 asks the core surface to stay small: four tools would have cost
-        # four here and made the list harder to choose from.
-        # +14 for #70/#71's plan_next_action (one bookkeeping call, fetches
-        # nothing) and #75's delegate_evidence_workers (one entry for at most
-        # two bounded workers): each is its own flag and its own experiment.
-        assert len(tools) <= ceiling + 14, f"{name} has {len(tools)} tools with every flag on"
+        # report_qa + evidence_research (ADR 0010, ADS plan section 7.2), plus the
+        # read-your-own-artifacts tools, the case and skill tools, the activity
+        # reads, the primitives and the decision loop. decision_support_read (#68)
+        # is a strict subset of it -- the reads, minus search, case writes and
+        # skills; the subset relation is asserted below. With no rollout flags the
+        # whole roster is the product, so each ceiling is the shipped roster: a new
+        # tool raises it here, in the open, with the reason.
+        ceiling = ROSTER_CEILING.get(name, 6)
+        assert 2 <= len(tools) <= ceiling, f"{name} has {len(tools)} tools, ceiling {ceiling}"
 
 
 def test_the_orchestrated_synthesis_turn_sees_exactly_one_tool():

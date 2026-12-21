@@ -151,22 +151,8 @@ FLAGS: tuple[RolloutFlag, ...] = (
         remove_by=date(2026, 12, 14),
         removal_condition="paired TAB-Suite ads-plan pack shows no first-pass regression "
                           "and coverage/stop grading improves over flag-off",
-    ),    _flag(
-        "scientific_case_v1",
-        "Keep a ScientificCaseV1 per session and subject across decision_support "
-        "turns: open or continue the case at run start, register "
-        "get_scientific_case/update_scientific_case, record what the accepted "
-        "answer cited (and, with answer_draft_v2, its evidence relations) in "
-        "the case ledger, and compile a "
-        "DecisionDossierV1 when the run ends. Off, no case is written and the "
-        "tool surface and prompt are unchanged.",
-        owner="backend-scientific",
-        added_on=date(2026, 9, 25),
-        remove_by=date(2026, 12, 23),
-        removal_condition="paired comparison study (evals/investigation) graded by the lab "
-                          "shows no increase in unsupported claims or false reassurance, and "
-                          "TAB-Suite core has no critical pass->fail with the flag on",
-    ),    _flag(
+    ),
+    _flag(
         "subjectless_research_v1",
         "A literature question with no molecule in the session runs as a "
         "decision_support turn on a subjectless case, and "
@@ -207,21 +193,6 @@ FLAGS: tuple[RolloutFlag, ...] = (
         remove_by=date(2026, 12, 23),
         removal_condition="a reviewer has promoted at least one draft through the flow and the "
                           "model-proposed drafts reviewed so far are judged useful, not noise",
-    ),
-    _flag(
-        "scientific_skills_v1",
-        "The dynamic skill arm: decision_support prompts list the scientific "
-        "skill catalog (names and descriptions) and register "
-        "read_scientific_skill/read_skill_reference, so the model loads a "
-        "skill's pinned instructions only when the situation calls for it. "
-        "Off, no skill is offered (TOXAGENT_SCIENTIFIC_SKILLS_STATIC=1 selects "
-        "the static comparison arm instead).",
-        owner="backend-scientific",
-        added_on=date(2026, 9, 25),
-        remove_by=date(2026, 12, 23),
-        removal_condition="per-skill paired ablation (no skill / static / dynamic) shows gain "
-                          "on the skill's positive cases with no rise in unsupported claims, "
-                          "false reassurance or false triggers on its negative cases",
     ),
     _flag(
         "activity_replay_v1",
@@ -320,6 +291,8 @@ RETIRED: Mapping[str, bool] = {
     "release_gate_v1": True,
     "typed_stop_v1": True,
     "evidence_full_text_v1": True,
+    "scientific_case_v1": True,
+    "scientific_skills_v1": True,
 }
 
 _BY_NAME: dict[str, RolloutFlag] = {flag.name: flag for flag in FLAGS}

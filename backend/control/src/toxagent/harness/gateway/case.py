@@ -5,7 +5,6 @@ from __future__ import annotations
 from ...application.investigation import decision_state_service, scientific_case_service
 from ...application.runs.scheduler import RunContext
 from ...domain import decision_state
-from ...platform.flags import is_enabled
 from ._common import log
 
 
@@ -15,24 +14,17 @@ class ScientificCaseMixin:
     def _skills_for(self, profile: str) -> tuple[str, tuple]:
         """The run's skill arm and the skills it offers (RETHINK §5.5).
 
-        ``dynamic`` (flag scientific_skills_v1): an index in the prompt, bodies
-        read on demand. ``static`` (TOXAGENT_SCIENTIFIC_SKILLS_STATIC): every
-        offered skill composed into the prompt. ``off`` otherwise, and for
-        every profile but decision_support. Offered means active, allowed for
-        the profile, and with every required tool visible to this run.
+        ``dynamic``: an index in the prompt, bodies read on demand. ``off`` for
+        every profile but decision_support, and when nothing is offered. Offered
+        means active, allowed for the profile, and with every required tool
+        visible to this run.
         """
         if profile != "decision_support":
-            return "off", ()
-        if is_enabled("scientific_skills_v1"):
-            mode = "dynamic"
-        elif getattr(self._settings, "scientific_skills_static", False):
-            mode = "static"
-        else:
             return "off", ()
         offered = self._skill_catalog.available(
             profile, [tool.name for tool in self._registry.visible_for(profile)]
         )
-        return (mode, offered) if offered else ("off", ())
+        return ("dynamic", offered) if offered else ("off", ())
 
     #: The reviewer's turn gets at most this long, and is skipped when the run
     #: has less than the floor left: the answer is already accepted, and the

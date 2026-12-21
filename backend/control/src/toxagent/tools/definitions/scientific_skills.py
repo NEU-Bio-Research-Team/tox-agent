@@ -13,7 +13,7 @@ capability it does not have. Every read is recorded in the run's
 DecisionSupportStateV1 with the skill's version and content hash: "which
 instructions shaped this answer" stays answerable from the run alone.
 
-Registered only while ``scientific_skills_v1`` is on (FLAG_GATED_TOOLS).
+Always registered; a skill is readable only if its required tools are visible to the run.
 """
 from __future__ import annotations
 

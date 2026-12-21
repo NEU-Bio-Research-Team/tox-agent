@@ -121,13 +121,7 @@ def intent_lane(intent: str, *, report_orchestrator_v2: bool) -> str:
 def _skills_section(settings: Settings, flags: dict[str, Any]) -> dict[str, Any]:
     from ..application.investigation.skill_catalog import load_catalog
 
-    if flags["scientific_skills_v1"]["enabled"]:
-        mode = "dynamic"
-    elif getattr(settings.runtime, "scientific_skills_static", False):
-        mode = "static"
-    else:
-        mode = "off"
-    return {"mode": mode, **load_catalog(settings.profiles_dir).manifest()}
+    return {"mode": "dynamic", **load_catalog(settings.profiles_dir).manifest()}
 
 
 def _contracts() -> dict[str, Any]:

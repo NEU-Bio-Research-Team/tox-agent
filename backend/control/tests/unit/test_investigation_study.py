@@ -141,15 +141,14 @@ def test_usage_counts_each_message_once_at_its_latest_revision():
     assert usage["provider_reported_models"] == ["gpt-x"]
 
 
-def test_a_toxagent_arm_refuses_a_deployment_with_the_wrong_flags():
-    product = {"flags": {"scientific_case_v1": {"enabled": False},
-                         "scientific_skills_v1": {"enabled": False},
-                         "answer_draft_v2": {"enabled": True}},
-               "scientific_skills": {"mode": "off"}}
-    assert product_mismatch(SYSTEMS["C_toxagent_current"], product) == []
+def test_a_toxagent_arm_refuses_a_deployment_with_the_wrong_skills_mode():
+    product = {"flags": {}, "scientific_skills": {"mode": "off"}}
     problems = product_mismatch(SYSTEMS["D_toxagent_investigator"], product)
-    assert any("scientific_case_v1" in p for p in problems)
     assert any("skills mode is off" in p for p in problems)
+    assert product_mismatch(
+        SYSTEMS["D_toxagent_investigator"],
+        {"flags": {}, "scientific_skills": {"mode": "dynamic"}},
+    ) == []
 
 
 async def test_codex_output_records_the_model_it_reports(tmp_path, monkeypatch):
