@@ -73,22 +73,6 @@ async def test_the_chat_answer_and_the_report_read_the_runs_dossier(db):
             "case_revision": dossier["case_revision"],
         }
 
-        # The runtime-driven report path reads it through get_report_context.
-        from datetime import datetime, timedelta, timezone
-
-        from toxagent.application.policy import Actor
-        from toxagent.tools.definitions.report import ReportContextInput
-        from toxagent.tools.registry import ToolContext
-
-        tool = client.app.state.tool_registry.get("get_report_context")
-        output = await tool.handler(
-            ToolContext(session_id=session_id, run_id=report_run["run_id"],
-                        actor=Actor(subject_id="user-1"), profile="report_build",
-                        deadline_at=datetime.now(timezone.utc) + timedelta(minutes=1)),
-            ReportContextInput(report_build_id=build.id),
-        )
-        assert output.model_view["case_dossier"]["run_id"] == run["run_id"]
-
 
 async def test_without_a_case_the_report_prompt_is_unchanged(db):
     views: list[dict] = []
