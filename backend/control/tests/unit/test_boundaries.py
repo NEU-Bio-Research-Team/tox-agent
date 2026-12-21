@@ -186,9 +186,9 @@ def test_imports_follow_the_layer_order(path):
     )
 
 
-@pytest.mark.parametrize("key", sorted(LAYER_EXCEPTIONS), ids=lambda k: f"{k[0]}->{k[1]}")
-def test_every_layer_exception_is_still_real(key):
-    rel, target = key
-    assert target in _layer_violations(PACKAGE / rel), (
-        f"{rel} no longer imports {target}; delete its LAYER_EXCEPTIONS entry"
-    )
+def test_every_layer_exception_is_still_real():
+    """Empty today, and meant to stay so; an entry added later must stay true."""
+    for rel, target in sorted(LAYER_EXCEPTIONS):
+        assert target in _layer_violations(PACKAGE / rel), (
+            f"{rel} no longer imports {target}; delete its LAYER_EXCEPTIONS entry"
+        )

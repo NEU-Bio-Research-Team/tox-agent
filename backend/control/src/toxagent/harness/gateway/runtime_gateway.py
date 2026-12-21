@@ -120,10 +120,7 @@ class AgentRuntimeGateway(
         typed error here is intentional: it prevents an unavailable or
         malformed runtime from looking like a completed conversation.
         """
-        if context.intent not in {
-            Intent.DECISION_SUPPORT,
-            Intent.BUILD_REPORT,
-        }:
+        if context.intent is not Intent.DECISION_SUPPORT:
             raise RuntimeProtocolError(
                 "the runtime gateway only accepts conversational intents",
                 intent=context.intent.value,
@@ -133,16 +130,8 @@ class AgentRuntimeGateway(
             await self._snapshot_before_runtime(context)
             context = await self._resolve_pending_subject(context)
 
-        if context.intent is Intent.BUILD_REPORT:
-            from dataclasses import replace
-            context = replace(
-                context, report_build_id=await self._ensure_report_build(context)
-            )
-
-        keeps_case = context.intent is Intent.DECISION_SUPPORT
-        if keeps_case:
-            # Before the prompt is built, so the turn sees its own case.
-            await self._begin_scientific_case(context)
+        # Before the prompt is built, so the turn sees its own case.
+        await self._begin_scientific_case(context)
         try:
             system_prompt, profile, deadline, instructions_hash = await self._prepare_context(
                 context
@@ -189,7 +178,7 @@ class AgentRuntimeGateway(
             })
         run_status = "failed"
         failure: BaseException | None = None
-        commit = self._commit_with_case if keeps_case else self._commit_product_and_complete
+        commit = self._commit_with_case
         policy = declared_policy()
 
         def gated(base_commit, **repair):
@@ -244,7 +233,7 @@ class AgentRuntimeGateway(
                 self._db, context.run_id,
                 lambda state: decision_state.finalize(state, run_status=run_status),
             )
-            if keeps_case and run_status != "completed":
+            if run_status != "completed":
                 # A run that ended without committing its answer: the case
                 # records how it ended and the dossier says so. A completed
                 # run did this in _commit_with_case, before it completed.

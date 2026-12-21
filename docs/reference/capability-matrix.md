@@ -81,16 +81,6 @@ provider count.
 | `required_limitations_guide` | 182 |
 | `decision_support_policy` | 762 |
 
-**report_build** — static: compose_report_profile() concatenates AGENTS.md, every shared reference, every declared SKILL.md and every skill reference into the prompt of every report run; the runtime's own skill tool is denied, so no skill is chosen or loaded on demand. About 11306 tokens per report run.
-
-| Skill | Estimated tokens (SKILL.md + references) |
-|---|---|
-| `assemble-report-context` | 1579 |
-| `explain-predictor-results` | 1056 |
-| `research-toxicology-evidence` | 1149 |
-| `compose-scientific-report` | 2034 |
-| `preflight-report-draft` | 2425 |
-
 ## Scientific skills (ADR 0012)
 
 off by default; dynamic with flag scientific_skills_v1 (an index of names and descriptions in the decision_support prompt, bodies and references read on demand through read_scientific_skill/read_skill_reference, every read recorded with its hash); static with TOXAGENT_SCIENTIFIC_SKILLS_STATIC=1 (all offered skills composed into the prompt, for the ablation only). A skill is offered only when every tool it requires is visible to the run.

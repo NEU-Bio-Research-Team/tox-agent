@@ -124,36 +124,6 @@ def _decision_support_prompt() -> dict[str, Any]:
     }
 
 
-def _report_build_skills() -> dict[str, Any]:
-    from toxagent.harness.prompt_budget import estimate_tokens
-    from toxagent.harness.report_profile import compose_report_profile
-    from toxagent.platform.config import PACKAGE_ROOT
-
-    profiles_dir = PACKAGE_ROOT / "agent_profiles"
-    composed = compose_report_profile(profiles_dir)
-    root = profiles_dir / "report_build"
-    files: dict[str, dict[str, Any]] = {}
-    for relative in sorted(composed.file_hashes):
-        text = (root / relative).read_text(encoding="utf-8")
-        files[relative] = {"characters": len(text), "estimated_tokens": estimate_tokens(text)}
-    per_skill = {
-        skill: sum(v["estimated_tokens"] for k, v in files.items() if k.startswith(f"skills/{skill}/"))
-        for skill in composed.skills
-    }
-    return {
-        "loading": (
-            "static: compose_report_profile() concatenates AGENTS.md, every shared reference, "
-            "every declared SKILL.md and every skill reference into the prompt of every report "
-            "run; the runtime's own skill tool is denied, so no skill is chosen or loaded on demand"
-        ),
-        "skills": list(composed.skills),
-        "estimated_tokens_by_skill": per_skill,
-        "files": files,
-        "estimated_tokens_total": estimate_tokens(composed.instructions),
-        "instructions_sha256": composed.content_sha256,
-    }
-
-
 def _scientific_skills() -> dict[str, Any]:
     from toxagent.application.investigation.skill_catalog import (
         load_catalog,
@@ -218,7 +188,6 @@ def build_matrix() -> dict[str, Any]:
         "rollout_flags": _flags(),
         "instruction_surfaces": {
             "decision_support": _decision_support_prompt(),
-            "report_build": _report_build_skills(),
         },
         "scientific_skills": _scientific_skills(),
     }
@@ -297,7 +266,6 @@ def render_markdown(matrix: dict[str, Any]) -> str:
             f"| `{name}` | {_cell(f['default'])} | {f['owner']} | {f['remove_by']} | {_cell(f['gates_tools'])} |"
         )
     ds = matrix["instruction_surfaces"]["decision_support"]
-    rb = matrix["instruction_surfaces"]["report_build"]
     out += [
         "", "## Instruction surfaces", "",
         "Token counts are the deterministic estimate of `harness/prompt_budget.py`, never a",
@@ -308,14 +276,6 @@ def render_markdown(matrix: dict[str, Any]) -> str:
     ]
     for name, c in ds["components"].items():
         out.append(f"| `{name}` | {c['estimated_tokens']} |")
-    out += [
-        "",
-        f"**report_build** — {rb['loading']}. About {rb['estimated_tokens_total']} tokens per "
-        "report run.", "",
-        "| Skill | Estimated tokens (SKILL.md + references) |", "|---|---|",
-    ]
-    for skill, tokens in rb["estimated_tokens_by_skill"].items():
-        out.append(f"| `{skill}` | {tokens} |")
     sk = matrix["scientific_skills"]
     out += [
         "", "## Scientific skills (ADR 0012)", "",

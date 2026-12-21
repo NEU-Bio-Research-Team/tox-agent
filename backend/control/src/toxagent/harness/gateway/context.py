@@ -22,7 +22,6 @@ from ...domain.run import Intent
 from ...domain.runtime import AuthMode
 from ...domain.subject import SubjectKind
 from ..context import PinnedReference, SessionCheckpoint, build_system_prompt
-from ..report_profile import compose_report_profile
 from ._common import ResolvedProfile, _now
 
 
@@ -503,15 +502,6 @@ class ContextMixin:
                             ),
                         )
                     )
-            if context.intent is Intent.BUILD_REPORT:
-                builds = await uow.reports.list_builds_for_session(context.session_id, limit=50)
-                build = next((item for item in builds if item.id == context.report_build_id), None)
-                if build is None:
-                    raise RuntimeProtocolError("the report build manifest is missing")
-                pinned.append(PinnedReference(
-                    kind="report_build", id=build.id,
-                    summary="call get_report_context with this report_build_id before any other work",
-                ))
 
         profile = self._registry.profile_for_intent(context.intent.value)
         route_decision = None
@@ -526,11 +516,7 @@ class ContextMixin:
         self._routes[context.run_id] = route_decision
         deadline = min(
             run.deadline_at,
-            _now() + timedelta(seconds=(
-                self._settings.report_turn_deadline_s
-                if context.intent is Intent.BUILD_REPORT
-                else self._settings.turn_deadline_s
-            )),
+            _now() + timedelta(seconds=self._settings.turn_deadline_s),
         )
         reserve = self._review_reserve_s(context)
         if reserve:
@@ -559,19 +545,4 @@ class ContextMixin:
             ),
         )
         instructions_hash = None
-        if context.intent is Intent.BUILD_REPORT:
-            if self._profiles_dir is None:
-                raise RuntimeProtocolError("the report instruction profile directory is not configured")
-            composed = compose_report_profile(self._profiles_dir)
-            prompt = composed.instructions + "\n\n---\n\n# Run context\n\n" + prompt
-            instructions_hash = composed.content_sha256
-            async with self._db.unit_of_work() as uow:
-                builds = await uow.reports.list_builds_for_session(context.session_id, limit=50)
-                build = next((item for item in builds if item.id == context.report_build_id), None)
-                if build is not None:
-                    from dataclasses import replace
-                    state = dict(build.stage_state)
-                    state["instruction_manifest"] = composed.manifest()
-                    await uow.reports.save_build(replace(build, stage_state=state, updated_at=_now()))
-                    await uow.commit()
         return prompt, profile, deadline, instructions_hash

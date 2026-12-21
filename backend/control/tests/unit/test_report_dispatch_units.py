@@ -25,8 +25,6 @@ from toxagent.domain.report import (
     ExplanationStatus,
     SubstanceProfile,
 )
-from toxagent.harness.prompt_budget import estimate_tokens
-from toxagent.harness.report_profile import compose_report_profile
 from toxagent.harness.synthesis_profile import compose_synthesis_profile
 from toxagent.platform.config import Settings
 from toxagent.report.fact_bundle import assemble
@@ -171,14 +169,9 @@ def test_a_gap_the_schema_cannot_count_refuses_translation_rather_than_vanishing
 # --- PR-16's second half: the synthesis turn is not sent the builder's manual --
 
 
-def test_the_synthesis_instructions_are_a_fraction_of_the_builder_profile():
+def test_the_synthesis_instructions_name_no_builder_tool():
     profiles_dir = Settings.from_env().profiles_dir
-    builder = compose_report_profile(profiles_dir)
     synthesis = compose_synthesis_profile(profiles_dir)
-
-    builder_tokens = estimate_tokens(builder.instructions)
-    synthesis_tokens = estimate_tokens(synthesis.instructions)
-    assert synthesis_tokens * 3 <= builder_tokens, (synthesis_tokens, builder_tokens)
     for tool in (
         "save_report_draft", "patch_saved_report_draft", "get_report_context",
         "search_toxicology_evidence", "get_or_create_explanation",

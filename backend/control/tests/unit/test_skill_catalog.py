@@ -215,28 +215,6 @@ def test_report_skills_are_offered_only_to_the_report_builder():
     assert report == REPORT_SKILLS
 
 
-#: The composed report prompt before W9-10. Moving the skills into the catalog
-#: must not change one byte of what a report run is told.
-REPORT_PROMPT_SHA256 = "9090e20f71725dc14bf0239810b186da79c0daa04018fb2e0a642248bd568ae5"
 
 
-def test_the_report_prompt_is_byte_identical_and_pins_every_skill():
-    from toxagent.harness.report_profile import compose_report_profile
 
-    composed = compose_report_profile(SHIPPED)
-    assert composed.content_sha256 == REPORT_PROMPT_SHA256
-    pins = composed.manifest()["skill_pins"]
-    assert [pin["skill_id"] for pin in pins] == list(composed.skills)
-    assert all(len(pin["content_sha256"]) == 64 for pin in pins)
-
-
-def test_a_report_skill_that_is_not_active_stops_composition(tmp_path):
-    from toxagent.harness.report_profile import ProfileUnavailable, compose_report_profile
-
-    shutil.copytree(SHIPPED / "report_build", tmp_path / "report_build")
-    path = tmp_path / "report_build" / "skills" / "preflight-report-draft" / "skill.manifest.json"
-    data = json.loads(path.read_text())
-    data["status"] = "draft"
-    path.write_text(json.dumps(data))
-    with pytest.raises(ProfileUnavailable, match="not an active catalog skill"):
-        compose_report_profile(tmp_path)
