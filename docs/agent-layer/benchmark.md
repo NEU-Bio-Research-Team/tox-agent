@@ -16,21 +16,22 @@ python scripts/agent_benchmark.py freeze  --study <id> --case-set <set>
 
 ## The arms
 
-Each arm is a **separate deployment of this control plane**, differing only in
-the flags it declares. `arms/protocol-v2/*.json` are the configs; each
-`extends` `common.json`, scalars replace and `required_flags` merge key by key.
+Each arm is a **separate deployment of this control plane**; `arms/protocol-v2/*.json` are the
+configs. Each `extends` `common.json`: scalars replace and `required_flags` merge key by key.
 
-| Arm | Adds to the one above | The question it answers |
+Since the rollout flags were retired (2026-12-21, `docs/internal/recovery/decisions.md`, "One
+path") the product is one configuration, so only two arms remain:
+
+| Arm | What it is | The question it answers |
 |---|---|---|
 | `A2_template` | No model at all: code renders the frozen record through a fixed template | The floor |
-| `B2_fixed_workflow` | `fixed_workflow_v1`: the server reads, retrieves and cross-checks by rule; one synthesis turn writes | Is an agent needed, or is a good pipeline enough? |
-| `C2_generic_react` | The model chooses its own actions, same tools and gates, no case, no skills | Is a generic agent enough? |
-| `D2_investigator` | `scientific_case_v1`, `scientific_skills_v1` | Does a persistent case and on-demand skills add anything? |
-| `E2_contract_investigator` | `investigator_contract_v1`, `scientific_procedures_v1`, `scientific_primitives_v1` | Does the 2026-10-28 architecture add anything over D? |
+| `D2_investigator` | The product: persistent case, skills on demand, the investigator contract | Does the product beat the floor, and a platform baseline? |
 
-B, C, D and E share the model, the budget preset, the output schema, the hard
-validator, the reviewer, the release policy and the frozen inputs, so a
-difference between them comes from the design.
+The arms that differed by flag are gone with the flags: the fixed workflow (B), the generic
+agent without a case (C) and the contract-only bundle (E). The old arm files, and the records of
+the studies that used them, are in the tag `legacy/pre-flag-reset-2026-12-21`. A new arm needs a
+way to differ that is not a rollout flag; deciding that, with the experiment each new arm
+answers, is the benchmark plan this reset was done to make room for.
 
 ## Fairness, enforced rather than remembered
 
@@ -64,8 +65,8 @@ ones.
 export PYTHONPATH="$PWD/src"
 python scripts/agent_benchmark.py run --study <id> --root <out> \
   --case-set evals/investigation/cases_protocol_v2_technical \
-  --arm E2_contract_investigator=http://127.0.0.1:8024 \
-  --systems E2_contract_investigator --trials 1 --parallel 1 --cases <case-id>
+  --arm D2_investigator=http://127.0.0.1:8024 \
+  --systems D2_investigator --trials 1 --parallel 1 --cases <case-id>
 ```
 
 A run that fails `runtime_unavailable` is retried once by the server as a

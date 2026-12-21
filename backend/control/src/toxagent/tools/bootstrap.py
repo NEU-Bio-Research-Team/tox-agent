@@ -25,7 +25,6 @@ from .definitions import inventory as inventory_tools
 from .definitions import primitives as primitive_tools
 from .definitions import procedures as procedure_tools
 from .definitions import pubchem_assays as pubchem_assay_tools
-from .definitions import report as report_tools
 from .definitions import report_synthesis as report_synthesis_tools
 from .definitions import scientific_case as scientific_case_tools
 from .definitions import scientific_skills as scientific_skill_tools
@@ -84,8 +83,6 @@ def build_registry(
     # provider means the tool is simply absent, and a report records an
     # identity gap rather than calling something that could only fail.
     for definition in explanation_tools.build(database, predictor, object_store):
-        add(definition)
-    for definition in report_tools.build(database, object_store, predictor):
         add(definition)
     # Visible only under ``report_synthesis``, the profile an orchestrated
     # build dispatches; registering it unconditionally changes no other

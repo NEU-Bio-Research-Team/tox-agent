@@ -31,14 +31,8 @@ services:
       # The private hosts run in this container, so they reach the tool plane
       # on loopback.
       TOXAGENT_MCP_RUNTIME_URL: http://127.0.0.1:8000/internal/mcp
-      # The agent layer as merged (arm E of protocol v2). Each can be turned
-      # off from .env.
-      # The remaining product-path flags, on for the same reason: a feature
-      # that ships behind a flag must be reachable in the product. Each can
-      # still be turned off from .env.
       # Activity screenings are replayed from a pinned file of frozen records
       # (TOXAGENT_ACTIVITY_REPLAY_PATH and _SHA256). With no file configured
       # the routes answer an empty list and nothing can be attached.
-      # Deliberately not here: external_worker_mode (needs separate worker
-      # processes, see external-workers.yaml; without them no run executes)
-      # and fixed_workflow_v1 (a study arm that replaces the agent).
+      # There are no rollout flags to set here: every capability of the agent layer is part of
+      # the product (docs/agent-layer/running.md, "Rollout flags").

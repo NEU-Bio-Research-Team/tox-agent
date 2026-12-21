@@ -40,7 +40,7 @@ def _broken(mutate):
     (lambda d: d["profiles"]["analysis"].update(tools=[]), "at least one tool"),
     (lambda d: d["profiles"]["analysis"]["tools"].append("get_analysis_slice"), "more than once"),
     (lambda d: d["profiles"]["analysis"]["tools"].append("rm -rf"), "not a tool identifier"),
-    (lambda d: d["profiles"]["report_build"]["tools"].append("submit_grounded_answer"),
+    (lambda d: d["profiles"]["claim_review"]["tools"].append("submit_grounded_answer"),
      "one way to finish"),
     (lambda d: d["profiles"]["audit_readonly"]["tools"].append("update_scientific_case"),
      "write or finish"),

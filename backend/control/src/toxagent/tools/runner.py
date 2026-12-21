@@ -20,12 +20,6 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from ..application.report.submit_draft import (
-    SUBMIT_SAVED_TOOL_NAME,
-)
-from ..application.report.submit_draft import (
-    SUBMIT_TOOL_NAME as REPORT_SUBMIT_TOOL_NAME,
-)
 from ..application.runs.budget import MAX_IDENTICAL_CALLS
 from ..domain.errors import ToolDenied, ToxAgentError
 from ..domain.events import EventType
@@ -235,11 +229,7 @@ class ToolRunner:
                     # submit path, kept trying to re-read instead, and ended
                     # with no report: the denial said what was closed and never
                     # said what was still open.
-                    exempt = (
-                        SUBMIT_SAVED_TOOL_NAME
-                        if context.intent == Intent.BUILD_REPORT.value
-                        else ANSWER_TOOL_NAME
-                    )
+                    exempt = ANSWER_TOOL_NAME
                     denial = ToolDenied(
                         f"this run has reached its budget of {max_calls} tool calls. "
                         f"{exempt} is exempt from this budget and can still be called: "
@@ -291,8 +281,7 @@ class ToolRunner:
             if tool_name in _SUBMISSION_TOOLS:
                 return total
             return max(0, total - int(preset.get("reserved_submission_slots") or 0))
-        if tool_name in {ANSWER_TOOL_NAME, REPORT_SUBMIT_TOOL_NAME, SUBMIT_SAVED_TOOL_NAME,
-                         CLAIM_REVIEW_TOOL_NAME}:
+        if tool_name in {ANSWER_TOOL_NAME, CLAIM_REVIEW_TOOL_NAME}:
             return None
         if context.intent == Intent.BUILD_REPORT.value:
             return self._max_calls_report

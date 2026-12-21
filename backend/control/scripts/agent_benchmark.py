@@ -4,7 +4,7 @@
     python scripts/agent_benchmark.py run     --study <id> --case-set <dir> --arm ID=URL ...
     python scripts/agent_benchmark.py packet  --study <id> --case-set <dir> --packet-id <id>
     python scripts/agent_benchmark.py score   --study <id> --case-set <dir> --packet-id <id> \\
-        --grades a.csv b.csv [--compare D2_investigator:B2_fixed_workflow]
+        --grades a.csv b.csv [--compare D2_investigator:A2_template]
     python scripts/agent_benchmark.py freeze  --study <id> --case-set <dir>
 
 It wraps the ``evals.investigation`` modules; there is no second runner, no

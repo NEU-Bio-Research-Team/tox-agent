@@ -3,7 +3,7 @@
 # configuration per run. Every value here is visible in
 # GET /v1/system/effective-product, so the eval manifest records it.
 #
-#   TOXAGENT_FLAG_REPORT_ORCHESTRATOR_V2=1 TOXAGENT_RESEARCH_PROVIDER=snapshot \
+#   TOXAGENT_RESEARCH_PROVIDER=snapshot \
 #   TOXAGENT_RESEARCH_SNAPSHOT_PATH=/opt/toxagent-evals/fixtures/evidence-conflicting.json \
 #   docker compose --project-directory . -f devops/compose/compose.yaml \
 #     -f devops/compose/local-opencode-host.yaml -f devops/compose/benchmark.yaml \

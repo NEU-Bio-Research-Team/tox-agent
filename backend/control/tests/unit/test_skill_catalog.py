@@ -15,7 +15,6 @@ from toxagent.application.investigation.skill_catalog import (
 )
 from toxagent.domain import decision_state as ds
 from toxagent.platform.config import PACKAGE_ROOT
-from toxagent.tools.registry import PROFILES
 
 SHIPPED = PACKAGE_ROOT / "agent_profiles"
 CASE_TOOLS = ["get_scientific_case", "update_scientific_case"]
@@ -27,9 +26,6 @@ def test_the_shipped_catalog_loads_and_every_skill_is_active():
         "assess-conflicting-evidence", "critique-case", "estimate-exposure-margin",
         "interpret-model-attribution", "read-activity-screening",
         "update-case-across-turns",
-        # W9-10: the report builder's skills, pinned like the scientific ones.
-        "assemble-report-context", "compose-scientific-report", "explain-predictor-results",
-        "preflight-report-draft", "research-toxicology-evidence",
     ]
     assert {s.status for s in catalog.skills} == {"active"}
     for skill in catalog.skills:
@@ -198,21 +194,6 @@ def test_a_final_state_records_no_more_skills():
     assert ds.record_skill_loaded(state, pin={"skill_id": "a"}) is state
 
 
-# --- W9-10: report skills in the catalog ------------------------------------
-
-REPORT_SKILLS = {
-    "assemble-report-context", "compose-scientific-report", "explain-predictor-results",
-    "preflight-report-draft", "research-toxicology-evidence",
-}
-
-
-def test_report_skills_are_offered_only_to_the_report_builder():
-    catalog = load_catalog(SHIPPED)
-    every_tool = [t for tools in PROFILES.values() for t in tools]
-    decision = {s.skill_id for s in catalog.available("decision_support", every_tool)}
-    report = {s.skill_id for s in catalog.available("report_build", every_tool)}
-    assert decision.isdisjoint(REPORT_SKILLS)
-    assert report == REPORT_SKILLS
 
 
 

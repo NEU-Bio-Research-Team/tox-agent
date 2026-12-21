@@ -91,23 +91,16 @@
       ]
     },
     "report_build": {
-      "description": "The model-driven report builder (report spec section 8): durable draft, patch and submit; no conversational answer.",
+      "description": "The reads and searches an orchestrated report build makes on the server's behalf (the model sees none of them); the build's one model turn runs under report_synthesis.",
       "read_only": false,
       "tools": [
-        "check_report_draft",
-        "check_saved_report_draft",
         "get_analysis_bundle",
         "get_analysis_slice",
         "get_evidence_record",
         "get_explanation_package",
         "get_or_create_explanation",
-        "get_report_context",
-        "patch_saved_report_draft",
         "resolve_compound_record",
-        "save_report_draft",
-        "search_toxicology_evidence",
-        "submit_report_draft",
-        "submit_saved_report_draft"
+        "search_toxicology_evidence"
       ]
     },
     "report_synthesis": {

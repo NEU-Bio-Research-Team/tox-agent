@@ -392,6 +392,20 @@ coverage guess, and deleted with its tests; the old tree is the tag
   `execute`, the prompt builder, `_has_answer` and the commit path; the old stage walk of
   `_ensure_report_build`; `_commit_report_and_complete`, `_report_failure_detail`;
   `compose_report_profile` and the capability-matrix section that measured it.
+* The model-driven report builder's surface: the seven report-draft tools
+  (`get_report_context`, `check_report_draft`, `save_report_draft`, `check_saved_report_draft`,
+  `patch_saved_report_draft`, `submit_report_draft`, `submit_saved_report_draft`), the draft
+  checkpoint mixin and the `check`/`execute` path of `SubmitReportDraft` (only the figure and
+  rendering helpers the orchestrator borrows remain), the orphaned `validation/report/validator/`
+  package, the builder manual under `agent_profiles/report_build/` (AGENTS.md, five skills, two
+  references; `profile.json` stays for the agent's step cap and `wording-and-safety-policy.md`
+  stays because the synthesis prompt shares it), and the catalog directory that loaded those
+  skills. The `report_build` tool profile is now the seven reads the orchestrated build makes on
+  the server's behalf.
+* Helpers nothing references, with their tests where they had one: `arm_diff`, `_suite_hash`,
+  `ToolTimeout`, `contains_prompt_injection`, `from_decision_support`, `from_report_synthesis`,
+  `from_relevance`, `prefix_of`, `object_count`, `list_for_proposition`, `latest_for_session`,
+  `get_for_public_answer`, `held_by`, `rollout_matrix`, `with_default`, `AttributionTokenScore`.
 * In the frontend: an unused component (`card.tsx`), one API wrapper and three exports nothing
   reads, four unused type aliases.
 
@@ -401,6 +415,18 @@ coverage guess, and deleted with its tests; the old tree is the tag
   `kernel_transitions` (the kernel) and `concurrency_slots` (the caps) have no code. Dropping
   them destroys whatever a deployment stored there, so that is a migration for whoever owns the
   data; `persistence/schema.py` says so above them.
+* `validation/report/draft_wire.py` and `report/draft_compiler.py` (the model-driven report draft's
+  wire model and compiler): no product code calls them any more, but the renderer tests build
+  their artifacts with them. Rewrite those fixtures on the synthesis compiler, then delete both.
+* Predictor-side scientific modules that nothing wires (`uncertainty.fit_binary_conformal` and
+  `prediction_set`, `EmbeddingDomain`, `EcfpSimilarityDomain`, `RawPrediction`,
+  `load_calibration_artifact`, `validate_count`): unwired is not the same as dead for a model
+  service, so they are the owner's call.
+* A handful of control helpers only their own tests call (the three activity `*_observation`
+  wrappers, `contains_phrase`, `opens_hypotheses`, `query_signature`, `equivalent_to`,
+  `comparable_with`, `rank_atoms_by_absolute_total`, `report_usage`, `runtime_environment`,
+  `credential_fingerprint`, the profile-cache helpers, `forget_secrets`, `select_for_promotion`,
+  the text-access `after_*` helpers): deleting them means deleting what their tests pin.
 * `GroundedAnswerCandidate` and the validators in `validation/answer/` are not v1 leftovers: the
   v2 draft is resolved into that model before validation. Only the v1 *tool input* was removed
   (step 1).
