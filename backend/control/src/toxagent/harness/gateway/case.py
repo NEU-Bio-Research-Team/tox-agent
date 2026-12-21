@@ -54,7 +54,7 @@ class ScientificCaseMixin:
             self._db, session_id=context.session_id, run_id=context.run_id,
             stop_reason=stop_reason,
         )
-        await self._commit_product_and_complete(context)
+        await self._commit_answer_and_complete(context)
 
     async def _begin_scientific_case(self, context: RunContext) -> None:
         """Open or continue the session's case for this subject (ADR 0012).

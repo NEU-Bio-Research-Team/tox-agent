@@ -67,14 +67,6 @@ export type RunProjection = Schemas['RunProjection'];
 
 // -- analysis -------------------------------------------------------------
 
-export interface EndpointSectionCommon {
-  measurement: string;
-  label: string;
-  threshold: number;
-  threshold_source: string;
-  model_id: string;
-}
-
 export type HergSection = Schemas['HergSection'];
 
 export type ClintoxSection = Schemas['ClintoxSection'];
@@ -275,15 +267,11 @@ export function isStructureRecognitionContent(
   );
 }
 
-export type TextPartContent = AssistantTextContent | ClarificationTextContent | StructureRecognitionTextContent;
-
 export function isClarificationContent(content: Record<string, unknown>): content is ClarificationTextContent {
   return typeof content.code === 'string' && !isStructureRecognitionContent(content);
 }
 
 export type MessagePart = Schemas['MessagePart'];
-
-export type MessageRole = 'user' | 'assistant' | 'system_event';
 
 export type Message = Schemas['Message'];
 
@@ -444,7 +432,6 @@ export class ApiError extends Error {
 // --- scientific cases (ADR 0012) ---------------------------------------------
 
 export type HypothesisStatus = 'open' | 'supported' | 'weakened' | 'refuted' | 'unresolvable';
-export type EvidenceStance = 'supports' | 'contradicts' | 'contextual' | 'insufficient';
 
 export type CaseContextItem = Schemas['CaseContextItem'];
 

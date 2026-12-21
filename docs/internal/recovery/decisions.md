@@ -367,3 +367,40 @@ run-job tables, which I did not do under a deadline-free reset; it is the first 
 dead-code pass, together with the v1 candidate models in `validation/answer/`, the model-driven
 report builder (`report_build` profile and `REPORT_BUILD_TOOLS`), the `flag_gated_tools`
 machinery (`FLAG_GATED_TOOLS` is empty), and the retired-flag overrides in `RuntimeSettings`.
+
+## The dead-code pass (2026-12-21)
+
+Done at the owner's request ("dọn sạch mã chết trước, và những thứ dư thừa"), right after the
+flag reset. Each item was found by reading who references it (outside the tests), not by a
+coverage guess, and deleted with its tests; the old tree is the tag
+`legacy/pre-flag-reset-2026-12-21`.
+
+**Deleted**
+
+* The external-worker design inside `RunScheduler`: the claim loop (`serve`), the queue filter,
+  `max_in_flight`, the concurrency caps (`SlotLeaser`, `application/runs/concurrency.py`,
+  `SqlConcurrencySlotStore`, `RunJobStore.defer`), `parse_queues`/`ALL_QUEUES`, the worker-only
+  `WorkerSettings` fields (role, queues, poll interval, caps, metrics port: only `drain_grace_s`
+  and `max_run_attempts` remain), the `toxagent_concurrency_refusals_total` metric, and the
+  integration tests of that mode. What the in-process scheduler needs stays: leases, adoption of an
+  abandoned run, fencing, the drain handoff and bounded recovery; the last two are tested
+  in-process in `test_run_lease_ownership.py` now.
+* `toxagent/superseded/` (the ADR 0011 agent kernel, 620 lines), its store
+  (`SqlInvestigationStore`, `DurableInvestigationRepository`), its domain model
+  (`domain/investigation.py`) and their tests.
+* The model-driven report builder's path through the gateway: the BUILD_REPORT branches of
+  `execute`, the prompt builder, `_has_answer` and the commit path; the old stage walk of
+  `_ensure_report_build`; `_commit_report_and_complete`, `_report_failure_detail`;
+  `compose_report_profile` and the capability-matrix section that measured it.
+* In the frontend: an unused component (`card.tsx`), one API wrapper and three exports nothing
+  reads, four unused type aliases.
+
+**Kept on purpose, and why**
+
+* Tables: `cases`, `case_revisions`, `investigation_plans`, `investigation_steps`,
+  `kernel_transitions` (the kernel) and `concurrency_slots` (the caps) have no code. Dropping
+  them destroys whatever a deployment stored there, so that is a migration for whoever owns the
+  data; `persistence/schema.py` says so above them.
+* `GroundedAnswerCandidate` and the validators in `validation/answer/` are not v1 leftovers: the
+  v2 draft is resolved into that model before validation. Only the v1 *tool input* was removed
+  (step 1).

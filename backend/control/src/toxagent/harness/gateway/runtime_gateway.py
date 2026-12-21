@@ -153,7 +153,7 @@ class AgentRuntimeGateway(
                 deadline=deadline,
                 instructions_hash=instructions_hash,
                 has_product=self._has_answer,
-                commit=self._commit_product_and_complete,
+                commit=self._commit_answer_and_complete,
             )
             return
 
