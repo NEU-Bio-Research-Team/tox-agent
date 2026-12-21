@@ -148,32 +148,25 @@ def due_soon(now: datetime, flags: Iterable[RolloutFlag] | None = None,
     ]
 
 
-_DECISION = "docs/internal/recovery/decisions.md, H6 (2026-12-17)"
-_GRANTED = date(2026, 12, 17)
-_REVIEW_BY = date(2026, 12, 28)
-_EXPIRES = datetime(2026, 12, 31, 23, 59, tzinfo=UTC)
+_DECISION = "docs/internal/recovery/decisions.md, the eighteen flags renewed (2026-12-21)"
+_GRANTED = date(2026, 12, 21)
+_REVIEW_BY = date(2027, 1, 13)
+_EXPIRES = datetime(2027, 1, 20, 23, 59, tzinfo=UTC)  # the 30-day cap, from _GRANTED
 _MAINTAINER = "MinhQuangQu"
-_DECISION_SIX = "docs/internal/recovery/decisions.md, the six flags due 2026-12-23 (2026-12-20)"
-_GRANTED_SIX = date(2026, 12, 20)
 
 
-def _exception(flag: str, reason: str, removal_condition: str, *,
-               granted_on: date = _GRANTED, decision: str = _DECISION) -> FlagException:
+def _exception(flag: str, reason: str, removal_condition: str) -> FlagException:
     return FlagException(
         flag=flag, maintainer=_MAINTAINER, reason=reason, removal_condition=removal_condition,
-        granted_on=granted_on, review_by=_REVIEW_BY, expires_at=_EXPIRES, decision=decision,
+        granted_on=_GRANTED, review_by=_REVIEW_BY, expires_at=_EXPIRES, decision=_DECISION,
     )
 
 
-def _exception_six(flag: str, reason: str, removal_condition: str) -> FlagException:
-    return _exception(flag, reason, removal_condition,
-                      granted_on=_GRANTED_SIX, decision=_DECISION_SIX)
-
-
-#: The temporary exceptions H6 authorises for the twelve flags past their ``remove_by`` on
-#: 2026-12-17, and those decided on 2026-12-20 for the six due on 2026-12-23. All end at the
-#: same instant, so they are one review. They are for the flags as they are and their existing
-#: removal conditions; they are not approval to turn a flag on or to change a study arm.
+#: The temporary exceptions for the eighteen flags past their ``remove_by`` (twelve on
+#: 2026-12-17, six more from 2026-12-24): first granted under H6 on 2026-12-17 (twelve) and 2026-12-20 (six), renewed
+#: as one decision on 2026-12-21. All end at the same instant, so they are one review. They are
+#: for the flags as they are and their existing removal conditions; they are not approval to
+#: turn a flag on or to change a study arm.
 EXCEPTIONS: tuple[FlagException, ...] = (
     _exception(
         "evidence_pipeline_v2",
@@ -245,38 +238,38 @@ EXCEPTIONS: tuple[FlagException, ...] = (
         "That topology is brought back into scope and its overlay is repaired and tested; "
         "until then it stays off.",
     ),
-    _exception_six(
+    _exception(
         "claim_reviewer_v1",
         "Its removal condition needs the lab's unsupported-claim grades, which do not exist. "
         "The public stack sets it on (H4), which is not a promotion.",
         "The reviewer's not_supported verdicts are compared with the lab's grades, without a "
         "rise in deadline failures; then promote or remove.",
     ),
-    _exception_six(
+    _exception(
         "scientific_case_v1",
         "The paired comparison study graded by the lab has not been run.",
         "The lab-graded paired study shows no rise in unsupported claims or false reassurance "
         "and TAB-Suite core has no critical pass-to-fail; then promote or remove.",
     ),
-    _exception_six(
+    _exception(
         "subjectless_research_v1",
         "The paired run on literature-only questions has not been made.",
         "That run shows no rise in uncited or off-topic claims against the clarification "
         "baseline; then promote or remove.",
     ),
-    _exception_six(
+    _exception(
         "scientific_primitives_v1",
         "The cases that need an exposure margin or measured potency have not been evaluated.",
         "On those cases answers cite the computed or looked-up value with no rise in "
         "unsupported claims; then promote or remove.",
     ),
-    _exception_six(
+    _exception(
         "scientific_skills_v1",
         "The per-skill paired ablation (no skill, static, dynamic) has not been run.",
         "The ablation shows gain on each skill's positive cases with no rise in unsupported "
         "claims, false reassurance or false triggers; then promote or remove.",
     ),
-    _exception_six(
+    _exception(
         "skill_drafts_v1",
         "No reviewer has promoted a draft and the model-proposed drafts have not been judged.",
         "A reviewer has promoted a draft through the flow and the reviewed drafts are judged "

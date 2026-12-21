@@ -508,3 +508,9 @@ deployed only because `firebase-tools@latest` (16) refuses Node 20. Both are fix
 response goes to a file, and the tool is pinned to 15. This corrects the statement in
 [decisions.md](decisions.md) that a failing readiness check stops the workflow: until this
 commit it did not.
+
+## The eighteen flag exceptions were renewed (2026-12-21)
+
+All eighteen now end **2027-01-20 23:59 UTC**, review by 2027-01-13
+([decisions.md](decisions.md), "The eighteen flags renewed"). The 2026-12-31 dates above
+are superseded. Six more flags fall due on 2027-01-18 and need a decision at that review.

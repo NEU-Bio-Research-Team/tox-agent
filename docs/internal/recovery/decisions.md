@@ -222,3 +222,44 @@ while the code default is off; this decision changes neither.
 **What it means:** on 2026-12-28 all eighteen are one review. Nothing here makes the
 evidence arrive by then, so expect to decide between another exception and removing
 a feature.
+
+## The eighteen flags renewed (decided 2026-12-21)
+
+Taken by Claude Code at the owner's request ("decide it yourself"), under H6, ahead of the
+2026-12-28 review the two earlier decisions named.
+
+**Decision:** renew the exception of each of the eighteen flags once, as one record with
+a new `decision` reference. Maintainer `MinhQuangQu`, granted 2026-12-21, **review by
+2027-01-13, expires 2027-01-20 23:59 UTC**. That is the 30-day cap
+(`MAX_EXCEPTION_DAYS`); nothing longer can be written as an exception. The flags'
+`added_on` and `remove_by` are unchanged.
+
+**Why not remove, and why not promote.**
+
+* Remove: the recovery freeze forbids deleting a flag in this effort ([flags.md](flags.md),
+  section 5, option A), and for the two flags that gate nothing (`evidence_pipeline_v2`,
+  `router_v2`) removal needs a migration that keeps effective-product hashes and
+  historical study resumption intact; that migration does not exist. Six more are
+  comparison arms of the study protocol; removing one changes what a study can be resumed
+  as.
+* Promote: every removal condition asks for evidence (lab grades, a paired run, a pilot,
+  a canary, a deployment fact). I found no such result added to the repository since the
+  inventory in [flags.md](flags.md) (no commit since 2026-12-17 touches a study result,
+  pilot or lab grade); that is not proof that none exists elsewhere.
+* So the only choice that does not change a flag, a study arm or a default is the renewal.
+  It is not approval to turn any of them on. `claim_reviewer_v1` and the other
+  `user-ai.yaml` defaults stay as H4 left them.
+
+**What this does not fix.** A 30-day exception that is renewed every month is a record of
+a flag nobody has removed, not progress. Nothing here makes the evidence arrive by
+2027-01-13. When the freeze ends, the choice the inventory called C, reclassifying the
+comparison arms as experiment arms outside the rollout catalogue, removes six of the
+eighteen from this loop without deleting anything, and the two no-op flags can leave after
+their migration. Both are policy and code changes, so they are the owner's.
+
+**Also due.** Six more flags reach `remove_by` on **2027-01-18**: `evidence_full_text_v1`,
+`activity_replay_v1`, `release_gate_v1`, `typed_stop_v1`, `subject_binding_v1`,
+`fixed_workflow_v1`. They have no exception, and none can be written before they are
+overdue to any use (it would expire before the review). `flag-lifecycle` warns from
+2027-01-04 and fails from 2027-01-19. The 2027-01-13 review decides them together with the
+eighteen, so it covers twenty-four flags.
