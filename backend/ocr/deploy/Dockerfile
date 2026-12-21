@@ -7,8 +7,11 @@
 # reasoning as toxagent-control's Dockerfile (ADR 0006): this image must not
 # be able to import toxpred or toxagent-control even by accident.
 #
-# MolScribe pins torch<2.0 (see pyproject.toml) — this image never shares a
-# base with toxpred's (torch 2.6) or toxagent-control's (no torch at all).
+# MolScribe declares torch<2.0 (see pyproject.toml and overrides.txt) but is run
+# on torch 2.13.0 here, which is why the lock installs with --no-deps. This image
+# still never shares a base with toxpred's or toxagent-control's (no torch at all):
+# MolScribe's other old pins (timm 0.4.12, albumentations 1.1.0, numpy<2) are
+# its own environment's business.
 # Pinned by digest (2026-09-06) — W6-11, same reasoning as
 # toxagent-control/deploy/Dockerfile.
 FROM python:3.10-slim@sha256:fd76ade0c607f27677bc04be3c60749f400eedc941d9e72967e19a4cedff80c2
@@ -34,14 +37,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # (e.g. typing-extensions) — a clean image (unlike a conda env that already
 # has them) then fails trying to build one from source.
 ARG TORCH_VARIANT=cpu
-RUN --mount=type=cache,target=/root/.cache/pip pip install torch==1.13.1+${TORCH_VARIANT} --extra-index-url https://download.pytorch.org/whl/${TORCH_VARIANT}
+RUN --mount=type=cache,target=/root/.cache/pip pip install torch==2.13.0+${TORCH_VARIANT} --extra-index-url https://download.pytorch.org/whl/${TORCH_VARIANT}
 
 # Every other dependency, pinned: requirements.lock is resolved from
 # pyproject.toml (`make lock`) with torch left out, since the line above
-# installs it for the chosen variant. It pins numpy 1.x, which molscribe's own
-# pinned dependencies (timm, torchvision 0.14, albumentations 1.1.0) need.
+# installs it for the chosen variant (TORCH_VARIANT must be one that torch 2.13.0
+# publishes). It pins numpy 1.x, which molscribe's own pinned dependencies (timm,
+# albumentations 1.1.0) need. --no-deps: the lock is complete, and without it pip
+# would honour molscribe's torch<2.0 and replace the torch installed above.
 COPY requirements.lock /app/requirements.lock
-RUN --mount=type=cache,target=/root/.cache/pip pip install -r /app/requirements.lock
+RUN --mount=type=cache,target=/root/.cache/pip pip install --no-deps -r /app/requirements.lock
 
 # The source follows the same src layout as the predictor. Copy just the
 # package, rather than turning deployment files and tests into importable code.

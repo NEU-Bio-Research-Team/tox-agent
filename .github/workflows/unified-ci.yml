@@ -248,7 +248,12 @@ jobs:
         with:
           python-version: '3.10'
           cache: pip
-      - run: pip install -e './backend/ocr[dev]'
+      # Not `pip install -e './backend/ocr[dev]'`: pip would honour molscribe's declared
+      # torch<2.0 and refuse the pinned torch 2.13.0 (see backend/ocr/pyproject.toml).
+      - run: pip install torch==2.13.0 --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: pip install --no-deps -r backend/ocr/requirements.lock
+      - run: pip install --no-deps -e './backend/ocr'
+      - run: pip install 'pytest>=8' httpx anyio ruff==0.13.3
       # Contract-level only: these tests must not download a checkpoint. A
       # model smoke belongs in a scheduled job with an artifact cache.
       - run: python -m pytest -q

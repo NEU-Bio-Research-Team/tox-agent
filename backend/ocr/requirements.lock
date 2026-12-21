@@ -38,6 +38,7 @@ lazy-loader==0.5
 markdown==3.10.3
 markupsafe==3.0.3
 molscribe==1.1.1
+mpmath==1.3.0
 networkx==3.4.2
 numpy==1.26.4
 oauthlib==3.3.1
@@ -71,13 +72,14 @@ smart-open==8.0.1
 smilespe==0.0.3
 soupsieve==2.9.2
 starlette==1.6.0
+sympy==1.14.0
 tensorboard==2.21.0
 tensorboard-data-server==0.7.2
 threadpoolctl==3.6.0
 tifffile==2025.5.10
 timm==0.4.12
 torchtext==0.5.0
-torchvision==0.14.1
+torchvision==0.28.0
 tqdm==4.70.1
 truststore==0.10.4
 typing-extensions==4.16.0
