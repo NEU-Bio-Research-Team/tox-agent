@@ -52,19 +52,3 @@ async def test_a_literature_question_without_a_molecule_is_answered(db, monkeypa
         cases = (await client.get(f"/v1/sessions/{session_id}/cases", headers=AUTH)).json()["cases"]
         assert [c["subject_key"] for c in cases] == ["none"]
 
-
-async def test_with_the_flag_off_the_router_still_asks_for_a_molecule(db, monkeypatch):
-    monkeypatch.delenv("TOXAGENT_FLAG_SUBJECTLESS_RESEARCH_V1", raising=False)
-    async with api_client(db, StubPredictor()) as client:
-        session_id = await _new_session(client)
-        submitted = await client.post(
-            f"/v1/sessions/{session_id}/messages",
-            json={"intent_hint": "auto", "content": [{"type": "text", "text": QUESTION}]},
-            headers=AUTH,
-        )
-        assert submitted.status_code == 202, submitted.text
-        messages = (await client.get(f"/v1/sessions/{session_id}/messages", headers=AUTH)).json()
-        text = str(messages)
-        assert "research_subject_missing" in text
-        schema = client.app.state.tool_registry.get("search_toxicology_evidence").json_schema()
-        assert "analysis_id" in schema["required"]

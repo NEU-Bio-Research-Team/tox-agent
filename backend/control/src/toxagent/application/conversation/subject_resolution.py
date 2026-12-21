@@ -40,7 +40,6 @@ from ...domain.subject import (
     analysis_binding,
     pending_analysis_binding,
 )
-from ...platform.flags import is_enabled
 from ..activity import replay
 
 #: The wire kind naming a frozen toxicity analysis by its origin id (#50).
@@ -113,7 +112,6 @@ async def choose_subject(
     """Which subject this message is about. Raises a 404 for a subject the
     session does not hold -- including another session's -- and asks rather
     than guesses when the session holds several."""
-    screenings_on = is_enabled("activity_replay_v1")
     if requested is not None:
         if new_molecule_smiles:
             raise InvalidRequest(
@@ -127,7 +125,7 @@ async def choose_subject(
         if requested.kind == FROZEN_ANALYSIS:
             frozen = (
                 replay_store.get_analysis(requested.subject_id)
-                if screenings_on and replay_store is not None else None
+                if replay_store is not None else None
             )
             if frozen is None:
                 raise AnalysisNotFound(
@@ -144,10 +142,7 @@ async def choose_subject(
                 raise AnalysisNotFound("no such analysis in this session",
                                        analysis_id=requested.subject_id)
             return SubjectChoice(SubjectKind.ANALYSIS, snapshot.id, "explicit", artifact=snapshot)
-        attachment = (
-            await uow.screenings.get(requested.subject_id, session_id=session.id)
-            if screenings_on else None
-        )
+        attachment = await uow.screenings.get(requested.subject_id, session_id=session.id)
         if attachment is None:
             raise ScreeningNotFound("no such screening attached to this session",
                                     screening_id=requested.subject_id)
@@ -171,12 +166,11 @@ async def choose_subject(
             candidates.append(
                 SubjectChoice(SubjectKind.ANALYSIS, snapshot.id, "only_candidate", artifact=snapshot)
             )
-    if screenings_on:
-        for attachment in await uow.screenings.list_for_session(session.id):
-            candidates.append(SubjectChoice(
-                SubjectKind.ACTIVITY_SCREENING, attachment.screening_id, "only_candidate",
-                artifact=attachment,
-            ))
+    for attachment in await uow.screenings.list_for_session(session.id):
+        candidates.append(SubjectChoice(
+            SubjectKind.ACTIVITY_SCREENING, attachment.screening_id, "only_candidate",
+            artifact=attachment,
+        ))
     if not candidates:
         return NO_SUBJECT
     if len(candidates) == 1:

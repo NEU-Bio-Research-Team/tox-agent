@@ -74,39 +74,28 @@ def test_an_explicit_ask_for_sources_routes_to_research(text):
     assert "research_phrase" in decision.decision.reason_codes
 
 
-def test_research_without_a_subject_asks_rather_than_searching():
-    decision = route(RouteRequest(text="find me some literature"))
-    assert decision.intent is Intent.CLARIFICATION_REQUIRED
-    assert decision.clarification.code == "research_subject_missing"
-    assert not decision.calls_a_runtime
-
-
-def test_research_without_a_subject_runs_when_subjectless_research_is_allowed():
-    """W9-08, flag subjectless_research_v1: a literature question needs no molecule."""
-    decision = route(RouteRequest(text="find me some literature on hERG and macrolides",
-                                  allow_subjectless_research=True))
+def test_research_without_a_subject_runs_as_subjectless_research():
+    """W9-08: a literature question needs no molecule."""
+    decision = route(RouteRequest(text="find me some literature on hERG and macrolides"))
     assert decision.intent is Intent.DECISION_SUPPORT
     assert decision.lane is Lane.AGENTIC
     assert not decision.needs_snapshot_first
     assert "subject_absent" in decision.decision.reason_codes
 
 
-def test_a_subject_still_binds_research_when_subjectless_research_is_allowed():
-    decision = route(RouteRequest(text="find me some literature", has_active_analysis=True,
-                                  allow_subjectless_research=True))
+def test_a_subject_still_binds_research():
+    decision = route(RouteRequest(text="find me some literature", has_active_analysis=True))
     assert "subject_absent" not in decision.decision.reason_codes
 
 
-def test_a_general_question_with_no_molecule_is_subjectless_research_when_allowed():
+def test_a_general_question_with_no_molecule_is_subjectless_research():
     """Live e2e, 2026-09-26: a science question naming no literature term
     was asked for a SMILES."""
     text = "Những yếu tố nào làm một chất ức chế hERG in vitro không gây kéo dài QT trên lâm sàng?"
-    decision = route(RouteRequest(text=text, allow_subjectless_research=True))
+    decision = route(RouteRequest(text=text))
     assert decision.intent is Intent.DECISION_SUPPORT
     assert "subject_absent" in decision.decision.reason_codes
-    off = route(RouteRequest(text=text))
-    assert off.clarification.code == "molecule_missing"
-    typo = route(RouteRequest(text="CCO?", allow_subjectless_research=True))
+    typo = route(RouteRequest(text="CCO?"))
     assert typo.intent is Intent.CLARIFICATION_REQUIRED
 
 
@@ -148,10 +137,10 @@ def test_a_new_molecule_always_snapshots_even_with_a_different_analysis_active(
     assert decision.needs_snapshot_first
 
 
-def test_a_question_with_no_molecule_and_no_analysis_asks_for_one():
+def test_a_question_with_no_molecule_and_no_analysis_is_subjectless_research():
     decision = route(RouteRequest(text="Is this compound safe?"))
-    assert decision.intent is Intent.CLARIFICATION_REQUIRED
-    assert decision.clarification.code == "molecule_missing"
+    assert decision.intent is Intent.DECISION_SUPPORT
+    assert "subject_absent" in decision.decision.reason_codes
 
 
 def test_a_compound_name_is_not_silently_resolved():

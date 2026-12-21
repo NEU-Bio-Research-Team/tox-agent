@@ -277,11 +277,6 @@
     "report": 20
   },
   "rollout_flags": {
-    "activity_replay_v1": {
-      "default": false,
-      "owner": "backend-scientific",
-      "remove_by": "2027-01-18"
-    },
     "decision_loop_v1": {
       "default": false,
       "owner": "backend-agent",
@@ -343,16 +338,6 @@
       "remove_by": "2026-12-12"
     },
     "skill_drafts_v1": {
-      "default": false,
-      "owner": "backend-scientific",
-      "remove_by": "2026-12-23"
-    },
-    "subject_binding_v1": {
-      "default": false,
-      "owner": "backend-scientific",
-      "remove_by": "2027-01-18"
-    },
-    "subjectless_research_v1": {
       "default": false,
       "owner": "backend-scientific",
       "remove_by": "2026-12-23"

@@ -13,7 +13,6 @@ from dataclasses import dataclass
 from typing import Sequence
 
 from ..domain.message import Message, PartType
-from ..platform.flags import is_enabled
 
 #: Plan section 2.2. Restated to every runtime turn because these are the
 #: invariants a model must not violate, not a policy the validator alone should
@@ -353,8 +352,7 @@ def build_system_prompt(
         sections.append(FULL_TEXT_POLICY)
     if capability_profile == "decision_support":
         sections.append(DECISION_SUPPORT_POLICY)
-        if is_enabled("activity_replay_v1"):
-            sections.append(ACTIVITY_REPLAY_POLICY)
+        sections.append(ACTIVITY_REPLAY_POLICY)
         if subjectless:
             sections.append(SUBJECTLESS_RESEARCH_POLICY)
     if scientific_case:

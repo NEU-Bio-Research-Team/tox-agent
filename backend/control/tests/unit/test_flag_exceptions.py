@@ -29,9 +29,9 @@ DECIDED = {
     "decision_loop_v1", "trust_envelope_v1", "runtime_profile_selector_v2",
     "normalized_usage_v2", "external_worker_mode",
 }
-DUE_1223 = {"scientific_primitives_v1", "skill_drafts_v1", "subjectless_research_v1"}
+DUE_1223 = {"scientific_primitives_v1", "skill_drafts_v1"}
 #: Not overdue yet, so no exception: they need a decision at the 2027-01-13 review.
-DUE_0118 = {"activity_replay_v1", "subject_binding_v1", "fixed_workflow_v1"}
+DUE_0118 = {"fixed_workflow_v1"}
 
 
 def _flag(name="f", remove_by=date(2026, 12, 1)) -> RolloutFlag:
@@ -170,9 +170,9 @@ def test_the_check_command_exits_1_on_a_violation_and_0_otherwise(capsys):
     assert "flag lifecycle OK" in capsys.readouterr().out
     assert report.main(["--check", "--now", "2027-01-21T00:00:00+00:00"]) == 1
     out = capsys.readouterr().out
-    # Fourteen exceptions expired, the fourteen flags they covered are overdue, and so are
-    # the three that fell due on 2027-01-18 and were never covered.
-    assert out.count("::error") == 31 and "31 flag lifecycle violation(s)" in out
+    # Thirteen exceptions expired, the thirteen flags they covered are overdue, and so are
+    # the one that fell due on 2027-01-18 and were never covered.
+    assert out.count("::error") == 27 and "27 flag lifecycle violation(s)" in out
 
 
 def test_the_report_without_check_still_exits_0_whatever_it_finds(capsys):

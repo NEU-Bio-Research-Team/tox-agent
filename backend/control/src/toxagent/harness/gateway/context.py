@@ -556,7 +556,6 @@ class ContextMixin:
             scientific_skills=render_index(offered_skills) if skills_mode == "dynamic" else "",
             subjectless=(
                 context.intent is Intent.DECISION_SUPPORT
-                and is_enabled("subjectless_research_v1")
                 and not any(p.kind in ("analysis", "screening") for p in pinned)
             ),
         )

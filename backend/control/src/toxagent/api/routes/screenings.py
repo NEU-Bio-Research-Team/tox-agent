@@ -7,18 +7,11 @@ from fastapi import Depends, Request
 
 from ...application.activity import replay
 from ...application.policy import Actor
-from ...domain.errors import NotFound, ScreeningNotFound
+from ...domain.errors import ScreeningNotFound
 from ...domain.subject import activity_subject_key
 from ..responses import ScreeningDetail, ScreeningList, ScreeningSummary
 from ..schemas import AttachScreeningRequest
 from ._common import _services, actor, router
-
-
-def _replay_enabled() -> None:
-    from ...platform.flags import is_enabled
-
-    if not is_enabled("activity_replay_v1"):
-        raise NotFound("activity screenings are not enabled on this deployment")
 
 
 def _view(attachment) -> dict:
@@ -37,7 +30,6 @@ async def attach_screening(
     request: Request, session_id: str, body: AttachScreeningRequest,
     principal: Actor = Depends(actor),
 ):
-    _replay_enabled()
     services = _services(request)
     await services.sessions.get(principal, session_id)
     attached = await replay.attach(
@@ -50,7 +42,6 @@ async def attach_screening(
 
 @router.get("/sessions/{session_id}/screenings", responses={200: {"model": ScreeningList}})
 async def list_screenings(request: Request, session_id: str, principal: Actor = Depends(actor)):
-    _replay_enabled()
     services = _services(request)
     await services.sessions.get(principal, session_id)
     async with services.database.unit_of_work() as uow:
@@ -129,7 +120,6 @@ def detail_view(attachment) -> dict:
 )
 async def get_screening(request: Request, session_id: str, screening_id: str,
                         principal: Actor = Depends(actor)):
-    _replay_enabled()
     services = _services(request)
     await services.sessions.get(principal, session_id)
     async with services.database.unit_of_work() as uow:

@@ -324,11 +324,6 @@ def test_a_question_about_an_attached_screening_needs_no_molecule():
     assert decision.decision.reason_codes == ("question_about_screening",)
 
 
-def test_without_a_screening_the_same_question_still_asks_for_a_molecule():
-    decision = route(RouteRequest(text="Why was this screening sent to review?"))
-    assert decision.intent is Intent.CLARIFICATION_REQUIRED
-
-
 def test_a_research_question_with_a_screening_attached_is_not_subjectless():
     decision = route(RouteRequest(
         text="find literature on this target", intent_hint="research_evidence",

@@ -33,7 +33,6 @@ services:
       TOXAGENT_MCP_RUNTIME_URL: http://127.0.0.1:8000/internal/mcp
       # The agent layer as merged (arm E of protocol v2). Each can be turned
       # off from .env.
-      TOXAGENT_FLAG_SUBJECT_BINDING_V1: ${TOXAGENT_FLAG_SUBJECT_BINDING_V1:-1}
       TOXAGENT_FLAG_SCIENTIFIC_PRIMITIVES_V1: ${TOXAGENT_FLAG_SCIENTIFIC_PRIMITIVES_V1:-1}
       TOXAGENT_FLAG_SCIENTIFIC_PROCEDURES_V1: ${TOXAGENT_FLAG_SCIENTIFIC_PROCEDURES_V1:-1}
       TOXAGENT_FLAG_INVESTIGATOR_CONTRACT_V1: ${TOXAGENT_FLAG_INVESTIGATOR_CONTRACT_V1:-1}
@@ -46,12 +45,10 @@ services:
       TOXAGENT_FLAG_TRUST_ENVELOPE_V1: ${TOXAGENT_FLAG_TRUST_ENVELOPE_V1:-1}
       TOXAGENT_FLAG_DECISION_STATE_PLAN_TOOL: ${TOXAGENT_FLAG_DECISION_STATE_PLAN_TOOL:-1}
       TOXAGENT_FLAG_DECISION_LOOP_V1: ${TOXAGENT_FLAG_DECISION_LOOP_V1:-1}
-      TOXAGENT_FLAG_SUBJECTLESS_RESEARCH_V1: ${TOXAGENT_FLAG_SUBJECTLESS_RESEARCH_V1:-1}
       TOXAGENT_FLAG_SKILL_DRAFTS_V1: ${TOXAGENT_FLAG_SKILL_DRAFTS_V1:-1}
       # Activity screenings are replayed from a pinned file of frozen records
       # (TOXAGENT_ACTIVITY_REPLAY_PATH and _SHA256). With no file configured
       # the routes answer an empty list and nothing can be attached.
-      TOXAGENT_FLAG_ACTIVITY_REPLAY_V1: ${TOXAGENT_FLAG_ACTIVITY_REPLAY_V1:-1}
       # Deliberately not here: external_worker_mode (needs separate worker
       # processes, see external-workers.yaml; without them no run executes)
       # and fixed_workflow_v1 (a study arm that replaces the agent).
