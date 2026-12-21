@@ -499,3 +499,12 @@ After billing is restored:
 
 **H5.** The cold backup, encrypted with gpg (AES256), is in the owner's OneDrive under
 `toxagent-backup/`. GCS could not be used (same billing state).
+
+## The hosting readiness guard did not guard (2026-12-20)
+
+After the stack was merged, a hosting run passed "The API the build points at is up" on a
+502: the step piped `curl --fail` into `head`, whose exit code is the step's. Nothing was
+deployed only because `firebase-tools@latest` (16) refuses Node 20. Both are fixed: the
+response goes to a file, and the tool is pinned to 15. This corrects the statement in
+[decisions.md](decisions.md) that a failing readiness check stops the workflow: until this
+commit it did not.
