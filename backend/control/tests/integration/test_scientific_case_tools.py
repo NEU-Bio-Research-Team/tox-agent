@@ -64,21 +64,10 @@ async def _prediction_observation(runner, context, analysis_id) -> tuple[str, st
     return value["observation_id"], value["field_path"]
 
 
-async def test_with_the_flag_off_the_case_tools_do_not_exist(db):
+async def test_the_case_tools_are_part_of_the_decision_support_surface(db):
     runner, context, registry, _ = await scenario(db, attach=False)
-    assert not CASE_TOOLS & {tool.name for tool in registry.visible_for("decision_support")}
-    denied = await runner.call(context, "get_scientific_case", {})
-    assert denied["error"]["code"] == "tool_denied"
-
-
-async def test_the_flag_adds_exactly_the_case_tools_and_nothing_else(db, monkeypatch):
-    _, _, off, _ = await scenario(db, attach=False)
-    _, _, on, _ = await scenario(db, attach=False)
-    off_names = [t.name for t in off.visible_for("decision_support")]
-    on_names = [t.name for t in on.visible_for("decision_support")]
-    assert set(on_names) - set(off_names) == CASE_TOOLS
-    assert [d for d in on.descriptors("decision_support") if d["name"] not in CASE_TOOLS] == \
-        off.descriptors("decision_support")
+    assert CASE_TOOLS <= {tool.name for tool in registry.visible_for("decision_support")}
+    assert not CASE_TOOLS & {tool.name for tool in registry.visible_for("report_qa")}
 
 
 async def test_a_model_frames_and_grounds_the_case(db):
