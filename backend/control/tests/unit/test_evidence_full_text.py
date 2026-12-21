@@ -150,14 +150,10 @@ def test_citing_an_unread_article_owes_the_limitation():
     assert "evidence_full_text_not_read" not in required_for_answer([], cited_evidence=True)
 
 
-def test_the_scope_wording_stops_claiming_no_full_text_was_read(monkeypatch):
-    """Without the tool, "full texts were not read" is true of every answer.
-    With it, that half belongs to evidence_full_text_not_read."""
-    default = text_for(LimitationCode.EVIDENCE_SCOPE_LIMITED)
-    assert "full texts were not read" in default
-    monkeypatch.setenv("TOXAGENT_FLAG_EVIDENCE_FULL_TEXT_V1", "1")
-    with_tool = text_for(LimitationCode.EVIDENCE_SCOPE_LIMITED)
-    assert "full texts" not in with_tool
+def test_the_scope_wording_does_not_claim_no_full_text_was_read():
+    """A tool can read a full text, so "full texts were not read" is not true of every
+    answer: that half belongs to evidence_full_text_not_read."""
+    assert "full texts" not in text_for(LimitationCode.EVIDENCE_SCOPE_LIMITED)
     assert "abstract only" in text_for(LimitationCode.EVIDENCE_FULL_TEXT_NOT_READ)
 
 
@@ -171,14 +167,7 @@ def _answer_schema() -> dict:
     return definition.input_model.model_json_schema()
 
 
-def test_without_the_flag_claims_cannot_name_spans(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
-    assert "evidence_spans" not in str(_answer_schema())
-
-
-def test_with_the_flag_a_claim_can_name_spans(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
-    monkeypatch.setenv("TOXAGENT_FLAG_EVIDENCE_FULL_TEXT_V1", "1")
+def test_a_claim_can_name_spans():
     assert "evidence_spans" in str(_answer_schema())
 
 
@@ -198,17 +187,17 @@ def test_a_span_must_belong_to_a_cited_record():
         )
 
 
-def test_the_prompt_explains_the_tool_only_where_it_exists(monkeypatch):
+def test_the_prompt_explains_the_tool_where_it_is_offered():
     from toxagent.harness.context import FULL_TEXT_POLICY, build_system_prompt
     from toxagent.harness.context import SessionCheckpoint
 
-    def prompt() -> str:
+    def prompt(profile: str) -> str:
         return build_system_prompt(
-            capability_profile="decision_support", checkpoint=SessionCheckpoint(),
-            pinned=(), recent_messages=(), answer_schema="grounded-answer-v2",
+            capability_profile=profile, checkpoint=SessionCheckpoint(),
+            pinned=(), recent_messages=(),
         )
 
-    assert FULL_TEXT_POLICY not in prompt()
-    monkeypatch.setenv("TOXAGENT_FLAG_EVIDENCE_FULL_TEXT_V1", "1")
-    assert FULL_TEXT_POLICY in prompt()
+    assert FULL_TEXT_POLICY in prompt("decision_support")
+    assert FULL_TEXT_POLICY in prompt("evidence_research")
+    assert FULL_TEXT_POLICY not in prompt("analysis")
 

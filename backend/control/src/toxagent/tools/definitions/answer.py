@@ -15,7 +15,6 @@ from ...application.investigation import scientific_case_service
 from ...application.conversation.submit_answer import SubmitAnswer, release_gated
 from ...platform.config import PolicySettings
 from ...platform.flags import is_enabled
-from ...validation.answer.candidate_wire import GroundedAnswerCandidate
 from ...validation.answer.draft_wire import draft_model
 from ..registry import ToolContext, ToolDefinition, ToolOutput
 
@@ -134,62 +133,15 @@ def build(database, settings: PolicySettings) -> list[ToolDefinition]:
             provenance={"candidate_generation": outcome.answer.candidate_generation},
         )
 
-    if is_enabled("answer_draft_v2"):
-        spans = is_enabled("evidence_full_text_v1")
-        stop = is_enabled("typed_stop_v1")
-        return [
-            ToolDefinition(
-                name=ANSWER_TOOL_NAME,
-                title="Submit a grounded answer",
-                description=(
-                    _V2_DESCRIPTION + (_SPANS_DESCRIPTION if spans else "")
-                    + (_STOP_TOOL_DESCRIPTION if stop else "")
-                ),
-                input_model=draft_model(spans=spans, stop=stop),
-                handler=submit,
-                profiles=frozenset({"analysis", "report_qa", "evidence_research", "decision_support",
-                                    "workflow_synthesis"}),
-                soft_timeout_s=5.0,
-                hard_timeout_s=10.0,
-                idempotent=False,
-            )
-        ]
-
     return [
         ToolDefinition(
             name=ANSWER_TOOL_NAME,
             title="Submit a grounded answer",
-            description=(
-                "Submit the final answer to this turn's question. Every claim_id must be "
-                "\"clm_\" followed by 32 lowercase hex characters, unique across every answer "
-                "this deployment has ever accepted, not only within this candidate — a "
-                "low-entropy pattern like repeating one digit is rejected the first time it "
-                "collides with an unrelated answer. Generate 32 characters that look random "
-                "(e.g. \"clm_7a3f9c21b6e84d0f9a1c5e7b2d8f4a6c\"), not a short label like \"c1\" or "
-                "a repeated digit. Every numeric "
-                "or classification claim must cite an observation_id and field_path obtained "
-                "from get_analysis_slice or get_attribution; every scientific or comparison "
-                "claim needs either such a citation or an accepted evidence citation_id. For a "
-                "numeric claim, rendered_value is a single number only — e.g. \"0.731\", or "
-                "\"0,731\" with a Vietnamese decimal comma, optionally with a trailing \"%\"; put "
-                "any \"0,0315 (3,15%)\"-style phrasing in the claim's text, never in "
-                "rendered_value. A rejected candidate returns typed violations naming exactly "
-                "what to correct; at most one correction attempt is allowed per run.\n\n"
-                "To compare two predictor values (e.g. \"how much higher is X than Y\", "
-                "\"is X above or below Y\"): first submit each value as its own numeric claim "
-                "(citing its own observation_id/field_path, as always), then submit a third claim "
-                "with kind=comparison, transform=\"difference\" (first minus second) or \"ratio\", "
-                "input_claim_ids naming exactly those two claim_ids in that order, source_value "
-                "equal to the actual difference/ratio of their source_values, and rendered_value a "
-                "single number rendering that same difference/ratio — never the two source numbers "
-                "written directly into answer_markdown, which coverage checking rejects as "
-                "unclaimed. Do not use kind=numeric or kind=classification for a comparison "
-                "between two fields; a numeric claim's field_path must resolve to exactly one "
-                "predictor field, and a difference between two fields is not one."
-            ),
-            input_model=GroundedAnswerCandidate,
+            description=_V2_DESCRIPTION + _SPANS_DESCRIPTION + _STOP_TOOL_DESCRIPTION,
+            input_model=draft_model(spans=True, stop=True),
             handler=submit,
-            profiles=frozenset({"analysis", "report_qa", "evidence_research", "decision_support"}),
+            profiles=frozenset({"analysis", "report_qa", "evidence_research", "decision_support",
+                                "workflow_synthesis"}),
             soft_timeout_s=5.0,
             hard_timeout_s=10.0,
             idempotent=False,

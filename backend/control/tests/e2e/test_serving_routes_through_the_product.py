@@ -149,7 +149,6 @@ async def test_a_read_routes_repair_runs_under_the_read_profile(db, flags_on, mo
 
     from tests.e2e.test_release_gate import REPAIR_MARKER
 
-    monkeypatch.setenv("TOXAGENT_FLAG_CLAIM_REVIEWER_V1", "1")
     monkeypatch.setenv("TOXAGENT_RELEASE_POLICY", "strict-reviewed-v1")
     bundle_re = re.compile(r"```json\n(.*?)\n```", re.DOTALL)
     seen: dict = {"profiles": [], "reviews": 0}

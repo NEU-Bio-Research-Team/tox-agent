@@ -37,6 +37,8 @@ async def test_pubchem_record_is_citable_and_denied_before_external_lookup(db, m
     state = {"results": []}
 
     async def script(turn):
+        if turn.tool_context.profile == "claim_review":
+            return  # the reviewer turn is not what this test scripts
         result = await turn.call_tool("get_pubchem_bioassays", {"analysis_id": state["analysis_id"]})
         state["results"].append(result)
         claims = []
@@ -46,7 +48,7 @@ async def test_pubchem_record_is_citable_and_denied_before_external_lookup(db, m
                        "text": "PubChem reports an hERG assay.", "citation_ids": [evidence]}]
         state["answer"] = await turn.call_tool("submit_grounded_answer", {
             "answer_markdown": "An assay was reported." if claims else "No external lookup was made.",
-            "claims": claims, "limitations": [{"code": "evidence_scope_limited", "text": ""}],
+            "claims": claims, "limitations": [{"code": "evidence_scope_limited", "text": ""}, {"code": "evidence_full_text_not_read", "text": ""}],
         })
 
     async with api_client(db, StubPredictor(), pubchem_assay_provider=provider) as client:

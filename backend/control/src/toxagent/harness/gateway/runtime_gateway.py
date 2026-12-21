@@ -38,7 +38,7 @@ from ..runtime_profiles import RuntimeProfileRegistry
 from ._common import _now, log
 from .case import ScientificCaseMixin
 from .fixed_workflow import FixedWorkflowMixin, fixed_workflow_on
-from .release import ReleaseGateMixin, declared_policy, release_gate_on
+from .release import ReleaseGateMixin, declared_policy
 from .completion import CompletionMixin
 from .context import ContextMixin
 from .health import HealthMixin
@@ -201,13 +201,10 @@ class AgentRuntimeGateway(
 
         def gated(base_commit, **repair):
             # #47: a declared policy decides what is published and records a
-            # run result; the gate alone releases with a label; without
-            # either the reviewer (if on) only observes.
+            # run result; without one the gate releases with a label.
             if policy is not ReleasePolicy.LEGACY:
                 return self._with_publication(base_commit, system_prompt=system_prompt, **repair)
-            if release_gate_on():
-                return self._with_release_gate(base_commit, system_prompt=system_prompt, **repair)
-            return self._with_claim_review(base_commit)
+            return self._with_release_gate(base_commit, system_prompt=system_prompt, **repair)
 
         try:
             if fixed:

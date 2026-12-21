@@ -31,7 +31,6 @@ CASE_IDS = ["inv-05-astemizole-inhouse-contradicts", "inv-06-aspirin-numeric-loo
 
 @pytest.fixture
 def investigator(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
     monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_CASE_V1", "1")
     monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_SKILLS_V1", "1")
 

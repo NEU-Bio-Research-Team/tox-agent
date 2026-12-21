@@ -53,10 +53,10 @@ Any other target, or any other method, is `not_measured`.
 |---|---|---|
 | `analysis` | `create_analysis_snapshot`, `get_analysis_slice`, `submit_grounded_answer` | — |
 | `audit_readonly` | `get_analysis_slice`, `get_evidence_record`, `get_explanation_slice` | — |
-| `claim_review` | — | `submit_claim_review` (claim_reviewer_v1) |
-| `decision_support` | `get_analysis_bundle`, `get_analysis_slice`, `get_artifact_inventory`, `get_attribution`, `get_evidence_record`, `get_explanation_slice`, `get_report_summary`, `search_toxicology_evidence`, `submit_grounded_answer` | `compute_exposure_margin` (scientific_primitives_v1), `get_activity_snapshot` (activity_replay_v1), `get_prioritisation_decision` (activity_replay_v1), `get_pubchem_bioassays` (scientific_primitives_v1), `get_scientific_case` (scientific_case_v1), `get_screening_state` (activity_replay_v1), `plan_next_action` (decision_loop_v1), `propose_skill_draft` (skill_drafts_v1), `read_evidence_text` (evidence_full_text_v1), `read_scientific_skill` (scientific_skills_v1), `read_skill_reference` (scientific_skills_v1), `record_decision_plan` (decision_state_plan_tool), `run_scientific_procedure` (scientific_procedures_v1), `update_scientific_case` (scientific_case_v1) |
-| `decision_support_read` | `get_analysis_bundle`, `get_analysis_slice`, `get_artifact_inventory`, `get_attribution`, `get_evidence_record`, `get_explanation_slice`, `get_report_summary`, `submit_grounded_answer` | `get_activity_snapshot` (activity_replay_v1), `get_prioritisation_decision` (activity_replay_v1), `get_scientific_case` (scientific_case_v1), `get_screening_state` (activity_replay_v1), `read_evidence_text` (evidence_full_text_v1) |
-| `evidence_research` | `get_analysis_slice`, `get_evidence_record`, `search_toxicology_evidence`, `submit_grounded_answer` | `plan_next_action` (decision_loop_v1), `read_evidence_text` (evidence_full_text_v1), `run_scientific_procedure` (scientific_procedures_v1) |
+| `claim_review` | `submit_claim_review` | — |
+| `decision_support` | `get_analysis_bundle`, `get_analysis_slice`, `get_artifact_inventory`, `get_attribution`, `get_evidence_record`, `get_explanation_slice`, `get_report_summary`, `read_evidence_text`, `search_toxicology_evidence`, `submit_grounded_answer` | `compute_exposure_margin` (scientific_primitives_v1), `get_activity_snapshot` (activity_replay_v1), `get_prioritisation_decision` (activity_replay_v1), `get_pubchem_bioassays` (scientific_primitives_v1), `get_scientific_case` (scientific_case_v1), `get_screening_state` (activity_replay_v1), `plan_next_action` (decision_loop_v1), `propose_skill_draft` (skill_drafts_v1), `read_scientific_skill` (scientific_skills_v1), `read_skill_reference` (scientific_skills_v1), `record_decision_plan` (decision_state_plan_tool), `run_scientific_procedure` (scientific_procedures_v1), `update_scientific_case` (scientific_case_v1) |
+| `decision_support_read` | `get_analysis_bundle`, `get_analysis_slice`, `get_artifact_inventory`, `get_attribution`, `get_evidence_record`, `get_explanation_slice`, `get_report_summary`, `read_evidence_text`, `submit_grounded_answer` | `get_activity_snapshot` (activity_replay_v1), `get_prioritisation_decision` (activity_replay_v1), `get_scientific_case` (scientific_case_v1), `get_screening_state` (activity_replay_v1) |
+| `evidence_research` | `get_analysis_slice`, `get_evidence_record`, `read_evidence_text`, `search_toxicology_evidence`, `submit_grounded_answer` | `plan_next_action` (decision_loop_v1), `run_scientific_procedure` (scientific_procedures_v1) |
 | `report_build` | `check_report_draft`, `check_saved_report_draft`, `get_analysis_bundle`, `get_analysis_slice`, `get_evidence_record`, `get_explanation_package`, `get_or_create_explanation`, `get_report_context`, `patch_saved_report_draft`, `resolve_compound_record`, `save_report_draft`, `search_toxicology_evidence`, `submit_report_draft`, `submit_saved_report_draft` | — |
 | `report_qa` | `get_analysis_slice`, `get_attribution`, `submit_grounded_answer` | — |
 | `report_synthesis` | `submit_report_synthesis` | — |
@@ -67,17 +67,13 @@ Any other target, or any other method, is `not_measured`.
 | Flag | Default | Owner | Remove by | Gates tools |
 |---|---|---|---|---|
 | `activity_replay_v1` | no | backend-scientific | 2027-01-18 | `get_activity_snapshot`, `get_prioritisation_decision`, `get_screening_state` |
-| `answer_draft_v2` | no | backend-scientific | 2026-12-12 | — |
-| `claim_reviewer_v1` | no | backend-scientific | 2026-12-23 | `submit_claim_review` |
 | `decision_loop_v1` | no | backend-agent | 2026-12-12 | `plan_next_action` |
 | `decision_state_plan_tool` | no | backend-scientific | 2026-12-14 | `record_decision_plan` |
-| `evidence_full_text_v1` | no | backend-scientific | 2027-01-18 | `read_evidence_text` |
 | `evidence_pipeline_v2` | no | backend-scientific | 2026-12-12 | — |
 | `external_worker_mode` | no | platform | 2026-12-12 | — |
 | `fixed_workflow_v1` | no | backend-scientific | 2027-01-18 | — |
 | `investigator_contract_v1` | no | backend-agent | 2026-12-12 | — |
 | `normalized_usage_v2` | yes | backend-runtime | 2026-12-12 | — |
-| `release_gate_v1` | no | backend-scientific | 2027-01-18 | — |
 | `report_orchestrator_v2` | no | backend-report | 2026-12-12 | — |
 | `router_v2` | no | backend-platform | 2026-12-12 | — |
 | `runtime_profile_selector_v2` | yes | backend-runtime | 2026-12-12 | — |
@@ -89,20 +85,19 @@ Any other target, or any other method, is `not_measured`.
 | `subject_binding_v1` | no | backend-scientific | 2027-01-18 | — |
 | `subjectless_research_v1` | no | backend-scientific | 2026-12-23 | — |
 | `trust_envelope_v1` | no | backend-platform | 2026-12-14 | — |
-| `typed_stop_v1` | no | backend-scientific | 2027-01-18 | — |
 
 ## Instruction surfaces
 
 Token counts are the deterministic estimate of `harness/prompt_budget.py`, never a
 provider count.
 
-**decision_support** — static: every component is composed into every decision_support turn; about 2028 tokens before any session context.
+**decision_support** — static: every component is composed into every decision_support turn; about 1690 tokens before any session context.
 
 | Component | Estimated tokens |
 |---|---|
 | `product_role` | 240 |
 | `scientific_invariants` | 228 |
-| `answer_format` | 616 |
+| `answer_format` | 278 |
 | `required_limitations_guide` | 182 |
 | `decision_support_policy` | 762 |
 

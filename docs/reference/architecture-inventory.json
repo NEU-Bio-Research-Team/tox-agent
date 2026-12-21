@@ -282,16 +282,6 @@
       "owner": "backend-scientific",
       "remove_by": "2027-01-18"
     },
-    "answer_draft_v2": {
-      "default": false,
-      "owner": "backend-scientific",
-      "remove_by": "2026-12-12"
-    },
-    "claim_reviewer_v1": {
-      "default": false,
-      "owner": "backend-scientific",
-      "remove_by": "2026-12-23"
-    },
     "decision_loop_v1": {
       "default": false,
       "owner": "backend-agent",
@@ -301,11 +291,6 @@
       "default": false,
       "owner": "backend-scientific",
       "remove_by": "2026-12-14"
-    },
-    "evidence_full_text_v1": {
-      "default": false,
-      "owner": "backend-scientific",
-      "remove_by": "2027-01-18"
     },
     "evidence_pipeline_v2": {
       "default": false,
@@ -331,11 +316,6 @@
       "default": true,
       "owner": "backend-runtime",
       "remove_by": "2026-12-12"
-    },
-    "release_gate_v1": {
-      "default": false,
-      "owner": "backend-scientific",
-      "remove_by": "2027-01-18"
     },
     "report_orchestrator_v2": {
       "default": false,
@@ -391,11 +371,6 @@
       "default": false,
       "owner": "backend-platform",
       "remove_by": "2026-12-14"
-    },
-    "typed_stop_v1": {
-      "default": false,
-      "owner": "backend-scientific",
-      "remove_by": "2027-01-18"
     }
   },
   "runtime_kinds": [

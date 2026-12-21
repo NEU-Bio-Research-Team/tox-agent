@@ -45,7 +45,6 @@ CORPUS = {
 
 @pytest.fixture
 def flags_on(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
     monkeypatch.setenv("TOXAGENT_FLAG_SUBJECTLESS_RESEARCH_V1", "1")
 
 
@@ -77,7 +76,7 @@ def _draft(supporting: str, contradicting: str, *, supporting_scope: dict,
                     "aggregation.",
             "citation_ids": [supporting, contradicting],
         }],
-        "limitations": [{"code": "evidence_scope_limited", "text": ""}],
+        "limitations": [{"code": "evidence_scope_limited", "text": ""}, {"code": "evidence_full_text_not_read", "text": ""}],
         "evidence_relations": [
             {"proposition": CLAIM, "source_class": "external_experimental",
              "source_id": supporting, "relation": "supports",
@@ -94,6 +93,8 @@ def _script(seen: dict, attempts: list[tuple[dict, dict]]):
     contradicting scope) in ``attempts``, keeping each submission's result."""
 
     async def script(turn) -> None:
+        if turn.tool_context.profile == "claim_review":
+            return  # the reviewer turn is not what this test scripts
         seen["prompt"] = turn.system_prompt
         # No analysis_id: the question names no molecule of this session.
         found = await turn.call_tool("search_toxicology_evidence", {

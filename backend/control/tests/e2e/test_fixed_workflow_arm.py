@@ -33,9 +33,7 @@ _MATERIAL = re.compile(r"Material:\n```json\n(.*?)\n```", re.DOTALL)
 
 @pytest.fixture
 def arm_b(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
     monkeypatch.setenv("TOXAGENT_FLAG_ACTIVITY_REPLAY_V1", "1")
-    monkeypatch.setenv("TOXAGENT_FLAG_EVIDENCE_FULL_TEXT_V1", "1")
     monkeypatch.setenv("TOXAGENT_FLAG_FIXED_WORKFLOW_V1", "1")
 
 
@@ -127,7 +125,7 @@ async def test_a_decision_question_searches_by_rule_and_reads_the_tables(db, arm
             "claims": [{"local_ref": "lit", "kind": "scientific",
                         "text": "A retrieved study reports hERG blockade in a screened series.",
                         "citation_ids": [record["evidence_id"]]}],
-            "limitations": [{"code": "evidence_scope_limited", "text": ""}],
+            "limitations": [{"code": "evidence_scope_limited", "text": ""}, {"code": "evidence_full_text_not_read", "text": ""}],
         }
 
     async with api_client(db, StubPredictor(), research_provider=provider) as client:
@@ -235,7 +233,7 @@ async def test_a_provider_failure_is_reported_as_a_failure_not_as_no_evidence(db
     def answer(material: dict) -> dict:
         return {"schema_version": "grounded-answer-v2",
                 "answer_markdown": "The literature could not be reached.",
-                "claims": [], "limitations": [{"code": "evidence_scope_limited", "text": ""}]}
+                "claims": [], "limitations": [{"code": "evidence_scope_limited", "text": ""}, {"code": "evidence_full_text_not_read", "text": ""}]}
 
     async with api_client(db, StubPredictor(), research_provider=failing) as client:
         await _install_scripted_runtime(client, _synthesis(state, answer=answer))
@@ -283,8 +281,6 @@ def _screening_answer_with_reading(material: dict) -> dict:
 async def test_b_goes_through_the_same_release_gate_and_repairs_in_its_synthesis_step(
     db, arm_b, tmp_path, monkeypatch,
 ):
-    monkeypatch.setenv("TOXAGENT_FLAG_CLAIM_REVIEWER_V1", "1")
-    monkeypatch.setenv("TOXAGENT_FLAG_RELEASE_GATE_V1", "1")
     record = frozen_screening()
     # `not_supported` is the verdict that blocks release and buys a repair turn.
     # `partially_supported` stopped doing so in 1ea0dbf (recorded, not repaired);

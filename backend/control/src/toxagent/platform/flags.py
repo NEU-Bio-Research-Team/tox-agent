@@ -96,14 +96,6 @@ FLAGS: tuple[RolloutFlag, ...] = (
         default=True,
     ),
     _flag(
-        "answer_draft_v2",
-        "Accept GroundedAnswerDraftV2 (local claim refs, server-issued ids, "
-        "server-resolved source values). Off, the v1 wire shape is the only "
-        "one the answer tool accepts.",
-        owner="backend-scientific",
-        removal_condition="WS03 first-pass acceptance holds on the QA eval for two releases",
-    ),
-    _flag(
         "evidence_pipeline_v2",
         "Search results become candidates with an explicit relevance "
         "assessment; only direct/contextual assessments become citable "
@@ -203,20 +195,6 @@ FLAGS: tuple[RolloutFlag, ...] = (
                           "cite the computed/looked-up value with no rise in unsupported claims",
     ),
     _flag(
-        "claim_reviewer_v1",
-        "After a decision_support answer is accepted, dispatch one independent "
-        "reviewer turn (profile claim_review, one tool) that judges from the "
-        "server-supplied sources whether each claim is supported, and record "
-        "the verdicts in the run's DecisionSupportStateV1. The answer is never "
-        "changed. Off, no reviewer turn runs.",
-        owner="backend-scientific",
-        added_on=date(2026, 9, 26),
-        remove_by=date(2026, 12, 23),
-        removal_condition="on the same cases and budget, the reviewer's not_supported verdicts "
-                          "agree with the lab's unsupported-claim grades well enough to act on, "
-                          "without raising deadline failures (RETHINK 4.4 step 5)",
-    ),
-    _flag(
         "skill_drafts_v1",
         "Skill drafts for expert review (RETHINK 4.8): register "
         "propose_skill_draft in decision_support and serve /v1/skill-drafts "
@@ -246,24 +224,6 @@ FLAGS: tuple[RolloutFlag, ...] = (
                           "false reassurance or false triggers on its negative cases",
     ),
     _flag(
-        "evidence_full_text_v1",
-        "Issue #43: register read_evidence_text in evidence_research and "
-        "decision_support when the research provider can serve full text. It "
-        "fetches an accepted record's text once per session, stores its located "
-        "passages and the access outcome, and returns a selected page of them. "
-        "A v2 claim may then cite a passage (evidence_spans) and quote numbers "
-        "from it, and an answer citing an article not read in full owes "
-        "evidence_full_text_not_read. Off, the tool is absent, claims cannot "
-        "cite spans and the limitation vocabulary in use is unchanged.",
-        owner="backend-scientific",
-        added_on=date(2026, 10, 21),
-        remove_by=date(2027, 1, 18),
-        removal_condition="on cases whose answer is in a paper's body or tables, the paired "
-                          "run solves them with full text and states access_failed / "
-                          "abstract_only otherwise, with no rise in unsupported claims or "
-                          "first-draft refusals",
-    ),
-    _flag(
         "activity_replay_v1",
         "Issue #44: activity screenings in decision_support, replayed from the "
         "pinned file of frozen screenings (TOXAGENT_ACTIVITY_REPLAY_PATH and "
@@ -277,38 +237,6 @@ FLAGS: tuple[RolloutFlag, ...] = (
         remove_by=date(2027, 1, 18),
         removal_condition="the four #46 user stories run on replay with typed stop reasons, "
                           "and activity serving (#54) replaces replay behind an admitted model",
-    ),
-    _flag(
-        "release_gate_v1",
-        "Issue #47 (needs claim_reviewer_v1 and answer_draft_v2): an accepted "
-        "decision_support answer is a candidate until the independent reviewer "
-        "has judged it. A not_supported claim gets at most one repair attempt (a "
-        "partially_supported one is recorded, not repaired, unless "
-        "TOXAGENT_RELEASE_POLICY=strict-reviewed-v2 declares it blocking), a repaired "
-        "candidate is validated and reviewed again, "
-        "and only then is an answer released -- answer.accepted, the answer "
-        "route and the assistant message all wait for release, and the release "
-        "records how it was reached. Off, the reviewer only observes.",
-        owner="backend-scientific",
-        added_on=date(2026, 10, 21),
-        remove_by=date(2027, 1, 18),
-        removal_condition="on the paired pilot, gated answers have fewer unsupported claims "
-                          "than observed ones at no loss of required-information recall, and "
-                          "the repair turn does not raise deadline failures",
-    ),
-    _flag(
-        "typed_stop_v1",
-        "Issue #46 (with answer_draft_v2): a v2 draft may declare why it stops "
-        "(sufficient, needs_user_input with the inputs named, "
-        "sources_do_not_resolve, budget_reached). It is recorded beside the "
-        "stop reason the server derives, and needs_user_input becomes the run's "
-        "stop reason. Off, the answer schema has no stop field.",
-        owner="backend-scientific",
-        added_on=date(2026, 10, 21),
-        remove_by=date(2027, 1, 18),
-        removal_condition="on cases that need the researcher's input, the pilot shows "
-                          "needs_user_input declared where graders expect it and not on "
-                          "cases the corpus settles",
     ),
     _flag(
         "subject_binding_v1",
@@ -381,6 +309,18 @@ FLAGS: tuple[RolloutFlag, ...] = (
         removal_condition="the locked D-versus-B comparison has run on test",
     ),
 )
+
+#: Flags that have left the catalogue, with the value every deployment has now (2026-12-21,
+#: the single-path reset). A study manifest or eval record from before it names them, so the
+#: effective-product document still reports them (``retired: true``) and an old record can be
+#: read against today's product. Nothing reads a retired flag; new code must not.
+RETIRED: Mapping[str, bool] = {
+    "answer_draft_v2": True,
+    "claim_reviewer_v1": True,
+    "release_gate_v1": True,
+    "typed_stop_v1": True,
+    "evidence_full_text_v1": True,
+}
 
 _BY_NAME: dict[str, RolloutFlag] = {flag.name: flag for flag in FLAGS}
 

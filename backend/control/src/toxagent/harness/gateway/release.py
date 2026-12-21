@@ -39,7 +39,7 @@ from ...application.investigation import (
 from ...application.runs.scheduler import RunContext
 from ...domain import decision_state
 from ...domain.answer_release import AnswerRelease, ReleaseOutcome
-from ...domain.run_result import STRICT_POLICIES, ReleasePolicy
+from ...domain.run_result import ReleasePolicy
 from ...domain.events import EventType
 from ...domain.provenance import content_sha256
 from ...platform.flags import is_enabled
@@ -62,30 +62,11 @@ Then call submit_grounded_answer once with the whole repaired answer. You may \
 read a source again if you need to; do not start a new investigation."""
 
 
-def release_gate_on() -> bool:
-    return (
-        is_enabled("release_gate_v1") and is_enabled("claim_reviewer_v1")
-        and is_enabled("answer_draft_v2")
-    )
-
-
 def declared_policy() -> ReleasePolicy:
-    """The release policy this deployment declares (TOXAGENT_RELEASE_POLICY).
-    A strict policy (v1 or v2) needs the reviewer and the v2 draft; refusing to
-    run without them is better than a strict label on an unreviewed answer."""
+    """The release policy this deployment declares (TOXAGENT_RELEASE_POLICY)."""
     from ...platform.config import release_policy
 
-    policy = ReleasePolicy(release_policy())
-    if policy in STRICT_POLICIES and not (
-        is_enabled("claim_reviewer_v1") and is_enabled("answer_draft_v2")
-    ):
-        raise RuntimeError(
-            f"TOXAGENT_RELEASE_POLICY={policy.value} needs claim_reviewer_v1 and "
-            "answer_draft_v2 on"
-        )
-    if policy is ReleasePolicy.HARD_ONLY_V1 and not is_enabled("answer_draft_v2"):
-        raise RuntimeError("TOXAGENT_RELEASE_POLICY=hard-only-v1 needs answer_draft_v2 on")
-    return policy
+    return ReleasePolicy(release_policy())
 
 
 class ReleaseGateMixin:

@@ -23,7 +23,6 @@ HERG_Q = "Does the compound block hERG?"
 
 @pytest.fixture
 def flags_on(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
     monkeypatch.setenv("TOXAGENT_FLAG_DECISION_STATE_PLAN_TOOL", "1")
 
 
@@ -36,7 +35,7 @@ def _draft(evidence_id: str, *, relations: list[dict]) -> dict:
             "text": "A retrieved study reports hERG blockade in a related series.",
             "citation_ids": [evidence_id],
         }],
-        "limitations": [{"code": "evidence_scope_limited", "text": ""}],
+        "limitations": [{"code": "evidence_scope_limited", "text": ""}, {"code": "evidence_full_text_not_read", "text": ""}],
         "evidence_relations": relations,
     }
 

@@ -3,9 +3,8 @@
 
 The public stack takes its settings from three places that disagree on purpose
 (code defaults, `devops/compose/user-ai.yaml`, and whatever `.env` sets), and a value
-in `.env` silently beats a compose default: a `.env` that turns the claim reviewer or
-the release gate off wins over a compose default of on, and nothing printed the
-resolved value. This prints it.
+in `.env` silently beats a compose default, and nothing printed the resolved value.
+This prints it.
 
 Read-only. It asks Docker Compose to render the configuration (the same way
 `bin/toxagent` does, so `.env` is applied by Compose and never read here), keeps a
@@ -41,34 +40,12 @@ COMPOSE_FILES = ("compose.yaml", "user-ai.yaml", "public-local.yaml")
 PROJECT = "toxagent-public"
 CONTROL_SERVICE = "toxagent-control"
 
-#: The only environment values this prints. Everything else in the rendered
-#: configuration is never shown.
-REQUIRED_ON = (
-    ("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "the release gate needs it"),
-    ("TOXAGENT_FLAG_CLAIM_REVIEWER_V1", "without it no answer gets a semantic review"),
-    ("TOXAGENT_FLAG_RELEASE_GATE_V1", "without it the reviewer only observes"),
-)
 #: The release policy a public answer is published under (H3): partly supported claims
 #: block. Resolved from the rendered configuration, never assumed from the overlay.
 REQUIRED_POLICY = ("TOXAGENT_RELEASE_POLICY", "strict-reviewed-v2")
 GATEWAY_SERVICE = "api-gateway"
 INFORMATION = ("TOXAGENT_RUN_DEADLINE_S", "TOXAGENT_TURN_DEADLINE_S")
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
-
-_TRUE = {"1", "true", "yes", "on"}
-_FALSE = {"0", "false", "no", "off"}
-
-
-def flag_state(raw: object) -> str:
-    """`on`, `off`, `unset` or `invalid`, the way the control plane's `_bool` reads it."""
-    value = ("" if raw is None else str(raw)).strip().lower()
-    if not value:
-        return "unset"
-    if value in _TRUE:
-        return "on"
-    if value in _FALSE:
-        return "off"
-    return "invalid"
 
 
 @dataclass
@@ -87,11 +64,6 @@ def evaluate(config: Mapping[str, object]) -> Report:
         report.findings.append(f"service {CONTROL_SERVICE!r} is not in the rendered configuration")
 
     report.lines.append(f"resolved settings of the public stack ({PROJECT}), service {CONTROL_SERVICE}:")
-    for name, why in REQUIRED_ON:
-        state = flag_state(environment.get(name))
-        report.lines.append(f"  {name:34} {state}")
-        if state != "on":
-            report.findings.append(f"{name} is {state}: {why}")
     policy_name, policy_required = REQUIRED_POLICY
     policy = str(environment.get(policy_name) or "").strip()
     report.lines.append(f"  {policy_name:34} {policy or '(unset)'}")

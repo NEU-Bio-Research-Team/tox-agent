@@ -99,17 +99,15 @@ async def test_a_scripted_runtime_can_commit_a_grounded_report_answer(db):
         submitted = await turn.call_tool(
             "submit_grounded_answer",
             {
-                "schema_version": "grounded-answer-v1",
+                "schema_version": "grounded-answer-v2",
                 "answer_markdown": "The predicted hERG blocker probability is 0.731.",
                 "claims": [
                     {
-                        "claim_id": "clm_" + "1" * 32,
+                        "local_ref": "claim_1",
                         "kind": "numeric",
                         "text": "The predicted hERG blocker probability is 0.731.",
                         "observation_id": value["observation_id"],
                         "field_path": value["field_path"],
-                        "source_value": value["value"],
-                        "rendered_value": "0.731",
                         "transform": "round:3",
                     }
                 ],
@@ -205,17 +203,15 @@ async def test_a_claims_observation_is_readable_and_tool_calls_carry_timestamps(
         await turn.call_tool(
             "submit_grounded_answer",
             {
-                "schema_version": "grounded-answer-v1",
+                "schema_version": "grounded-answer-v2",
                 "answer_markdown": "The predicted hERG blocker probability is 0.731.",
                 "claims": [
                     {
-                        "claim_id": "clm_" + "2" * 32,
+                        "local_ref": "claim_2",
                         "kind": "numeric",
                         "text": "The predicted hERG blocker probability is 0.731.",
                         "observation_id": observation_id,
                         "field_path": value["field_path"],
-                        "source_value": value["value"],
-                        "rendered_value": "0.731",
                         "transform": "round:3",
                     }
                 ],
@@ -550,13 +546,13 @@ async def test_evidence_research_searches_reads_and_cites_a_configured_provider(
         submitted = await turn.call_tool(
             "submit_grounded_answer",
             {
-                "schema_version": "grounded-answer-v1",
+                "schema_version": "grounded-answer-v2",
                 "answer_markdown": (
                     "One retrieved study screened a related series for hERG channel blockade."
                 ),
                 "claims": [
                     {
-                        "claim_id": "clm_" + "3" * 32,
+                        "local_ref": "claim_3",
                         "kind": "scientific",
                         "text": (
                             "A retrieved study screened a related compound series for hERG "
@@ -565,7 +561,7 @@ async def test_evidence_research_searches_reads_and_cites_a_configured_provider(
                         "citation_ids": [evidence_id],
                     }
                 ],
-                "limitations": [{"code": "evidence_scope_limited", "text": ""}],
+                "limitations": [{"code": "evidence_scope_limited", "text": ""}, {"code": "evidence_full_text_not_read", "text": ""}],
                 "recommended_next_steps": [],
             },
         )
@@ -622,17 +618,17 @@ async def test_citing_evidence_without_reading_it_first_is_a_correctable_violati
         first = await turn.call_tool(
             "submit_grounded_answer",
             {
-                "schema_version": "grounded-answer-v1",
+                "schema_version": "grounded-answer-v2",
                 "answer_markdown": "One retrieved study is relevant here.",
                 "claims": [
                     {
-                        "claim_id": "clm_" + "5" * 32,
+                        "local_ref": "claim_5",
                         "kind": "scientific",
                         "text": "A retrieved study is relevant here.",
                         "citation_ids": [evidence_id],
                     }
                 ],
-                "limitations": [{"code": "evidence_scope_limited", "text": ""}],
+                "limitations": [{"code": "evidence_scope_limited", "text": ""}, {"code": "evidence_full_text_not_read", "text": ""}],
                 "recommended_next_steps": [],
             },
         )
@@ -646,17 +642,17 @@ async def test_citing_evidence_without_reading_it_first_is_a_correctable_violati
         retried = await turn.call_tool(
             "submit_grounded_answer",
             {
-                "schema_version": "grounded-answer-v1",
+                "schema_version": "grounded-answer-v2",
                 "answer_markdown": "One retrieved study is relevant here.",
                 "claims": [
                     {
-                        "claim_id": "clm_" + "5" * 32,
+                        "local_ref": "claim_5",
                         "kind": "scientific",
                         "text": "A retrieved study is relevant here.",
                         "citation_ids": [evidence_id],
                     }
                 ],
-                "limitations": [{"code": "evidence_scope_limited", "text": ""}],
+                "limitations": [{"code": "evidence_scope_limited", "text": ""}, {"code": "evidence_full_text_not_read", "text": ""}],
                 "recommended_next_steps": [],
             },
         )
@@ -699,17 +695,17 @@ async def test_accepted_evidence_is_pinned_into_a_later_turns_prompt(db):
             await turn.call_tool(
                 "submit_grounded_answer",
                 {
-                    "schema_version": "grounded-answer-v1",
+                    "schema_version": "grounded-answer-v2",
                     "answer_markdown": "One retrieved study is relevant.",
                     "claims": [
                         {
-                            "claim_id": "clm_" + "4" * 32,
+                            "local_ref": "claim_4",
                             "kind": "scientific",
                             "text": "One retrieved study screened a related series for hERG blockade.",
                             "citation_ids": [evidence_id],
                         }
                     ],
-                    "limitations": [{"code": "evidence_scope_limited", "text": ""}],
+                    "limitations": [{"code": "evidence_scope_limited", "text": ""}, {"code": "evidence_full_text_not_read", "text": ""}],
                     "recommended_next_steps": [],
                 },
             )

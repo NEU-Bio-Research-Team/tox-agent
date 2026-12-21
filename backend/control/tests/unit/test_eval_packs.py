@@ -280,7 +280,7 @@ def test_expired_flags_are_visible():
 
     # The day after the last flag is due out, whichever flag that is.
     snapshot = flag_snapshot(today=max(f.remove_by for f in FLAGS) + timedelta(days=1))
-    assert all(flag["expired"] for flag in snapshot.values())
+    assert all(flag["expired"] for flag in snapshot.values() if not flag.get("retired"))
 
 
 def test_release_blockers_name_every_gap():

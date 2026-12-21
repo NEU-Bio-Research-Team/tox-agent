@@ -108,6 +108,8 @@ async def test_a_screening_is_searched_on_its_ligand_and_target(db, flags_on, tm
     seen: dict = {}
 
     async def script(turn) -> None:
+        if turn.tool_context.profile == "claim_review":
+            return  # the reviewer turn is not what this test scripts
         found = await turn.call_tool("search_toxicology_evidence",
                                      {"query": "zaltinib EGFR", "limit": 5})
         seen["found"] = found
@@ -138,7 +140,7 @@ async def test_a_screening_is_searched_on_its_ligand_and_target(db, flags_on, tm
                      "observation_id": decision["observation_ids"][0], "field_path": "status"},
                 ],
                 "limitations": [{"code": c, "text": ""}
-                                for c in (*REQUIRED, "evidence_scope_limited")],
+                                for c in (*REQUIRED, "evidence_scope_limited", "evidence_full_text_not_read")],
                 "evidence_relations": relations,
             }
 
@@ -196,6 +198,8 @@ async def test_a_search_cannot_change_the_subject_or_pass_the_data_scope(
     seen: list = []
 
     async def script(turn) -> None:
+        if turn.tool_context.profile == "claim_review":
+            return  # the reviewer turn is not what this test scripts
         seen.append(await turn.call_tool("search_toxicology_evidence", {
             "query": "zaltinib", "screening_id": screening_id(herg),
         }))
@@ -230,6 +234,8 @@ async def test_a_target_outside_the_catalog_promotes_nothing(db, flags_on, tmp_p
     seen: dict = {}
 
     async def script(turn) -> None:
+        if turn.tool_context.profile == "claim_review":
+            return  # the reviewer turn is not what this test scripts
         seen["found"] = await turn.call_tool("search_toxicology_evidence", {"query": "zaltinib"})
         turn.say("noted")
 

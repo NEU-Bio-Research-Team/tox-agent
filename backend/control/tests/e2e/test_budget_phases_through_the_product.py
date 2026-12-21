@@ -36,8 +36,6 @@ def small_total(monkeypatch):
         "call_accounting": config.TOTAL_CALL_ACCOUNTING,
     })
     monkeypatch.setenv("TOXAGENT_RUN_BUDGET_PRESET", "test-total-v2")
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
-    monkeypatch.setenv("TOXAGENT_FLAG_CLAIM_REVIEWER_V1", "1")
     monkeypatch.setenv("TOXAGENT_RELEASE_POLICY", "strict-reviewed-v1")
 
 
