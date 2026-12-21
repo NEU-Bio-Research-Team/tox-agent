@@ -1,0 +1,4 @@
+# MolScribe 1.1.1 declares torch<2.0 but runs on the torch below (parity: docs/internal/recovery/supply-chain.md, section 6);
+# torchvision is the release paired with it. `make lock` passes this file to uv as --override.
+torch==2.13.0
+torchvision==0.28.0

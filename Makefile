@@ -77,7 +77,8 @@ check:
 ## TORCH_VARIANT, so it is resolved against the CPU index and left out of the
 ## lock; toxocr's torchvision stays the PyPI build its image has always used.
 ## control and predictor resolve for the Python their images run (3.12, decision H8); the
-## OCR image stays on 3.10 because MolScribe pins torch 1.13.1, which has no cp312 wheel.
+## OCR image stays on 3.10 until MolScribe's own old pins (timm 0.4.12, albumentations 1.1.0, numpy<2) are
+## checked on 3.12; torch itself (2.13.0) no longer holds it there.
 LOCK_FLAGS = --python-platform x86_64-manylinux_2_28 \
 	--quiet --no-annotate --custom-compile-command "make lock" $(UPGRADE)
 LOCK_PY = --python-version 3.12
@@ -89,7 +90,7 @@ lock:
 	cd backend/predictor && uv pip compile pyproject.toml $(LOCK_PY) $(LOCK_FLAGS) $(TORCH_CPU) \
 		--no-emit-package torch -o requirements.lock
 	cd backend/ocr && uv pip compile pyproject.toml $(LOCK_PY_OCR) $(LOCK_FLAGS) $(TORCH_CPU) \
-		--no-emit-package torch -o requirements.lock \
+		--override overrides.txt --no-emit-package torch -o requirements.lock \
 		&& sed -i 's/^torchvision==\(.*\)+cpu$$/torchvision==\1/' requirements.lock
 
 ## The control plane's response models (api/responses.py) -> openapi.json ->

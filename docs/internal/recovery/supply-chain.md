@@ -88,3 +88,54 @@ npm alerts with it.
 * **Not checked locally:** the Playwright e2e run (laptop memory); CI does it.
 * **Not done here:** the `ubuntu-24.04` pin of `frontend-e2e` is kept; whether Playwright
   1.66 installs on ubuntu-latest was not tested.
+
+## 6. Update, 2026-12-21: the OCR service's torch (1.13.1 to 2.13.0)
+
+After section 5 the one critical alert left was `torch` in `backend/ocr` (the other 13 torch
+alerts there are high, moderate and low; the last one needs 2.13.0, which the predictor
+already runs). The service was on torch 1.13.1 because MolScribe 1.1.1 declares
+`torch>=1.11,<2.0`. That is a declaration, not a measured limit, so it was tested.
+
+**What was run** ([evidence](evidence/ocr-torch-parity-2026-12-21.json), script
+[ocr_torch_parity.py](evidence/ocr_torch_parity.py)): the same 24 structures, drawn by RDKit at
+400x400 from fixed SMILES, through the real `swin_base_char_aux_1m.pth` checkpoint (SHA-256
+`6f0df56f...a1d`, recorded in the JSON), once under the lock with torch 1.13.1 and once with
+torch 2.13.0 (CPU, Python 3.10, one run each, same machine).
+
+| | torch 1.13.1 | torch 2.13.0 |
+|---|---|---|
+| Structures read back equal to the truth | 20 of 24 | 20 of 24 (the same four) |
+| Predicted SMILES identical between the two | 23 of 24 | |
+| Largest confidence difference | | 0.054 (a morphine drawing both versions get wrong); the next largest is 0.020 (methotrexate), the rest 0.016 or less |
+
+The one differing SMILES is haloperidol, wrong in both (a `[Cf]` for a chlorine); 2.13.0 writes
+one aromatic atom as `[c]`.
+
+**The checkpoint loads on torch 2.13 without a patch.** MolScribe calls
+`torch.load(path, map_location=cpu)`; since torch 2.6 the default is `weights_only=True`, and the
+checkpoint loads under it. So the loading path that the critical advisory is about is also the
+safe one on 2.13, and the SHA-256 check in `molscribe_predictor.py` stays a second guard.
+
+**What it does not show.**
+
+* 24 clean computer-drawn structures are not scans, handwriting or low-resolution pages. The
+  claim is "no difference on these", not "same accuracy in the field".
+* Nothing in the code reads the OCR confidence against a threshold (searched `backend/control/src`
+  and `backend/ocr/src`), so a 0.05 shift changes a displayed number, not a decision. A new gate
+  on it would need re-measuring.
+* CPU only. The GPU variants were not run; `TORCH_VARIANT` must be one that torch 2.13.0
+  publishes (the old comment's CUDA 11.7 is not).
+* The OCR image was **not built here**: no CI job builds it (`containers` builds the predictor and
+  control images only). The install path was run with plain `pip` in a fresh Python 3.10 venv,
+  which is what the Dockerfile and the `ocr` CI job now do; the `docker build` is the owner's to
+  run before rolling out.
+* `pip` will report molscribe's `torch<2.0` as a conflict with the installed torch. That is the
+  declared range, and why every install of the lock here is `--no-deps`.
+
+**Changes in the PR:** `pyproject.toml` pins torch 2.13.0; `overrides.txt` feeds uv's
+`--override` in `make lock` (torch and torchvision 0.28.0); the lock gains `mpmath` and `sympy`
+and moves torchvision; the Dockerfile installs torch 2.13.0 then the lock with `--no-deps`; the
+`ocr` CI job installs the same way instead of resolving `pyproject.toml`.
+
+**Rollback:** keep the current OCR image under its tag until the new one has served traffic; the
+change in the repository reverts with the PR.

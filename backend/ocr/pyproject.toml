@@ -10,26 +10,30 @@ requires-python = ">=3.10"
 # The one declaration of this service's dependencies; requirements.lock pins
 # the resolved set (`make lock`) and the image installs from it.
 #
-# MolScribe pins torch<2.0 (its setup.py, github.com/thomas0809/MolScribe), so
-# this service needs its own environment, never toxpred's (current torch) or
-# toxagent-control's (no torch). The image installs torch 1.13.1 first from the
-# PyTorch index for the chosen TORCH_VARIANT. Verified working locally (CPU,
-# 2026-09-05):
+# MolScribe declares torch<2.0 (its setup.py, github.com/thomas0809/MolScribe), but
+# its checkpoint loads and predicts on torch 2.13.0 (parity against 1.13.1:
+# docs/internal/recovery/supply-chain.md, section 6). pip cannot install that pair
+# from this file, because it honours molscribe's declared range, so the service is
+# installed from requirements.lock with --no-deps (see Dockerfile and README), and
+# `make lock` passes overrides.txt to uv. It keeps its own environment, never
+# toxpred's or toxagent-control's (no torch). The image installs torch first from
+# the PyTorch index for the chosen TORCH_VARIANT.
 #
 #   conda create -n toxocr-env python=3.10
-#   pip install torch==1.13.1 --index-url https://download.pytorch.org/whl/cpu
-#   pip install -e 'backend/ocr[dev]'
+#   pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
+#   pip install --no-deps -r backend/ocr/requirements.lock
+#   pip install --no-deps -e 'backend/ocr[dev]'
 dependencies = [
     "molscribe==1.1.1",
     # The version deploy/Dockerfile installs (for its TORCH_VARIANT).
-    "torch==1.13.1",
+    "torch==2.13.0",
     "fastapi>=0.111.0",
     "uvicorn[standard]>=0.30.0",
     "pydantic>=2.0",
     "pillow",
     "rdkit",
     "huggingface_hub>=0.22.2",
-    # molscribe's pinned deps (timm, torchvision 0.14, albumentations 1.1.0)
+    # molscribe's pinned deps (timm, albumentations 1.1.0)
     # predate NumPy 2.0's ABI break; left unconstrained they resolve numpy 2.x
     # and several import warnings turn into failures.
     "numpy<2",

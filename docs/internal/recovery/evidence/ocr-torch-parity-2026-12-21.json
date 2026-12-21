@@ -1,0 +1,380 @@
+{
+ "date": "2026-12-21",
+ "script": "ocr_torch_parity.py",
+ "python": "3.10",
+ "cpu_only": true,
+ "checkpoint": "yujieq/MolScribe swin_base_char_aux_1m.pth",
+ "checkpoint_sha256": "6f0df56fa32b5ffc21f8c7f311ef333da522f590bf5622e966c6bcb1f2d9ea1d",
+ "molscribe": "1.1.1",
+ "lock": "backend/ocr/requirements.lock minus torch and torchvision; torchvision 0.14.1 with torch 1.13.1, 0.28.0 with torch 2.13.0",
+ "images": "24 structures drawn by RDKit Draw.MolToImage at 400x400 from the SMILES in the script; not scans",
+ "summary": {
+  "structures": 24,
+  "identical_raw_smiles": 23,
+  "matches_truth_1_13_1": 20,
+  "matches_truth_2_13_0": 20,
+  "max_abs_confidence_difference": 0.0536
+ },
+ "rows": [
+  {
+   "name": "aspirin",
+   "truth": "CC(=O)Oc1ccccc1C(=O)O",
+   "torch_1_13_1": {
+    "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+    "confidence": 0.8852,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+    "confidence": 0.8889,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "caffeine",
+   "truth": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+   "torch_1_13_1": {
+    "smiles": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+    "confidence": 0.8605,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+    "confidence": 0.866,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "ibuprofen",
+   "truth": "CC(C)Cc1ccc(C(C)C(=O)O)cc1",
+   "torch_1_13_1": {
+    "smiles": "CC(C)Cc1ccc(C(C)C(=O)O)cc1",
+    "confidence": 0.7794,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "CC(C)Cc1ccc(C(C)C(=O)O)cc1",
+    "confidence": 0.7722,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "paracetamol",
+   "truth": "CC(=O)Nc1ccc(O)cc1",
+   "torch_1_13_1": {
+    "smiles": "CC(=O)Nc1ccc(O)cc1",
+    "confidence": 0.8614,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "CC(=O)Nc1ccc(O)cc1",
+    "confidence": 0.8536,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "nicotine",
+   "truth": "CN1CCCC1c1cccnc1",
+   "torch_1_13_1": {
+    "smiles": "CN1CCCC1c1cccnc1",
+    "confidence": 0.8783,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "CN1CCCC1c1cccnc1",
+    "confidence": 0.8799,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "bisphenol_a",
+   "truth": "CC(C)(c1ccc(O)cc1)c1ccc(O)cc1",
+   "torch_1_13_1": {
+    "smiles": "CC(C)(c1ccc(O)cc1)c1ccc(O)cc1",
+    "confidence": 0.897,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "CC(C)(c1ccc(O)cc1)c1ccc(O)cc1",
+    "confidence": 0.8989,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "ddt",
+   "truth": "Clc1ccc(C(c2ccc(Cl)cc2)C(Cl)(Cl)Cl)cc1",
+   "torch_1_13_1": {
+    "smiles": "Clc1ccc(C(c2ccc(Cl)cc2)C(Cl)(Cl)Cl)cc1",
+    "confidence": 0.9001,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "Clc1ccc(C(c2ccc(Cl)cc2)C(Cl)(Cl)Cl)cc1",
+    "confidence": 0.8999,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "atrazine",
+   "truth": "CCNc1nc(Cl)nc(NC(C)C)n1",
+   "torch_1_13_1": {
+    "smiles": "CCNc1nc(Cl)nc(NC(C)C)n1",
+    "confidence": 0.9066,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "CCNc1nc(Cl)nc(NC(C)C)n1",
+    "confidence": 0.8974,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "thalidomide",
+   "truth": "O=C1CCC(N2C(=O)c3ccccc3C2=O)C(=O)N1",
+   "torch_1_13_1": {
+    "smiles": "O=C1CCC(N2C(=O)c3ccccc3C2=O)C(=O)N1",
+    "confidence": 0.8226,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "O=C1CCC(N2C(=O)c3ccccc3C2=O)C(=O)N1",
+    "confidence": 0.8243,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "warfarin",
+   "truth": "CC(=O)CC(c1ccccc1)c1c(O)c2ccccc2oc1=O",
+   "torch_1_13_1": {
+    "smiles": "CC(=O)CC(c1ccccc1)c1c(O)c2ccccc2oc1=O",
+    "confidence": 0.8526,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "CC(=O)CC(c1ccccc1)c1c(O)c2ccccc2oc1=O",
+    "confidence": 0.8567,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "diazepam",
+   "truth": "CN1C(=O)CN=C(c2ccccc2)c2cc(Cl)ccc21",
+   "torch_1_13_1": {
+    "smiles": "CN1C(=O)CN=C(c2ccccc2)c2cc(Cl)ccc21",
+    "confidence": 0.8778,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "CN1C(=O)CN=C(c2ccccc2)c2cc(Cl)ccc21",
+    "confidence": 0.8859,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "morphine",
+   "truth": "CN1CCC23c4c5ccc(O)c4OC2C(O)C=CC3C1C5",
+   "torch_1_13_1": {
+    "smiles": "Oc1ccc2c3c1OC1C(O)C=CC4C(CCCC341)C2",
+    "confidence": 0.4103,
+    "matches_truth": false
+   },
+   "torch_2_13_0": {
+    "smiles": "Oc1ccc2c3c1OC1C(O)C=CC4C(CCCC341)C2",
+    "confidence": 0.4639,
+    "matches_truth": false
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "testosterone",
+   "truth": "CC12CCC(=O)C=C1CCC1C2CCC2(C)C(O)CCC12",
+   "torch_1_13_1": {
+    "smiles": "CC12CCC(=O)C=C1CCC1C2CCC2(C)C(O)CCC12",
+    "confidence": 0.8215,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "CC12CCC(=O)C=C1CCC1C2CCC2(C)C(O)CCC12",
+    "confidence": 0.8175,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "penicillin_g",
+   "truth": "CC1(C)SC2C(NC(=O)Cc3ccccc3)C(=O)N2C1C(=O)O",
+   "torch_1_13_1": {
+    "smiles": "CC1(C)SC2C(NC(=O)Cc3ccccc3)C(=O)N2C1C(=O)O",
+    "confidence": 0.8717,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "CC1(C)SC2C(NC(=O)Cc3ccccc3)C(=O)N2C1C(=O)O",
+    "confidence": 0.859,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "chloramphenicol",
+   "truth": "O=C(NC(CO)C(O)c1ccc([N+](=O)[O-])cc1)C(Cl)Cl",
+   "torch_1_13_1": {
+    "smiles": "O=C(NC(CO)C(O)c1ccc([N+](=O)[O-])cc1)C(Cl)Cl",
+    "confidence": 0.8545,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "O=C(NC(CO)C(O)c1ccc([N+](=O)[O-])cc1)C(Cl)Cl",
+    "confidence": 0.8444,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "methotrexate",
+   "truth": "CN(Cc1cnc2nc(N)nc(N)c2n1)c1ccc(C(=O)NC(CCC(=O)O)C(=O)O)cc1",
+   "torch_1_13_1": {
+    "smiles": "CN(Cc1cnc2nc(N)nc(N)c2n1)c1ccc(C(=O)NC(CCC(=O)O)C(=O)O)cc1",
+    "confidence": 0.844,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "CN(Cc1cnc2nc(N)nc(N)c2n1)c1ccc(C(=O)NC(CCC(=O)O)C(=O)O)cc1",
+    "confidence": 0.8644,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "tamoxifen",
+   "truth": "CCC(=C(c1ccccc1)c1ccc(OCCN(C)C)cc1)c1ccccc1",
+   "torch_1_13_1": {
+    "smiles": "CC/C(=C(/c1ccccc1)c1ccc(OCCN(C)C)cc1)c1ccccc1",
+    "confidence": 0.8861,
+    "matches_truth": false
+   },
+   "torch_2_13_0": {
+    "smiles": "CC/C(=C(/c1ccccc1)c1ccc(OCCN(C)C)cc1)c1ccccc1",
+    "confidence": 0.8854,
+    "matches_truth": false
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "benzo_a_pyrene",
+   "truth": "c1ccc2c(c1)cc1ccc3cccc4ccc2c1c34",
+   "torch_1_13_1": {
+    "smiles": "c1ccc2c(c1)cc1ccc3cccc4ccc2c1c34",
+    "confidence": 0.8635,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "c1ccc2c(c1)cc1ccc3cccc4ccc2c1c34",
+    "confidence": 0.8635,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "acrylamide",
+   "truth": "C=CC(N)=O",
+   "torch_1_13_1": {
+    "smiles": "C=CC(N)=O",
+    "confidence": 0.9133,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "C=CC(N)=O",
+    "confidence": 0.9104,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "styrene",
+   "truth": "C=Cc1ccccc1",
+   "torch_1_13_1": {
+    "smiles": "C=Cc1ccccc1",
+    "confidence": 0.8554,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "C=Cc1ccccc1",
+    "confidence": 0.8503,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "sulfamethoxazole",
+   "truth": "Cc1cc(NS(=O)(=O)c2ccc(N)cc2)no1",
+   "torch_1_13_1": {
+    "smiles": "Cc1cc(N[S@SP3](=O)(=O)c2ccc(N)cc2)no1",
+    "confidence": 0.887,
+    "matches_truth": false
+   },
+   "torch_2_13_0": {
+    "smiles": "Cc1cc(N[S@SP3](=O)(=O)c2ccc(N)cc2)no1",
+    "confidence": 0.8904,
+    "matches_truth": false
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "haloperidol",
+   "truth": "O=C(CCCN1CCC(O)(c2ccc(Cl)cc2)CC1)c1ccc(F)cc1",
+   "torch_1_13_1": {
+    "smiles": "O=C(CCCN1CCC(O)(c2ccc([Cf])cc2)CC1)c1ccc(F)cc1",
+    "confidence": 0.8867,
+    "matches_truth": false
+   },
+   "torch_2_13_0": {
+    "smiles": "O=C(CCCN1CCC(O)(c2cc[c]([Cf])cc2)CC1)c1ccc(F)cc1",
+    "confidence": 0.8859,
+    "matches_truth": false
+   },
+   "same_smiles": false
+  },
+  {
+   "name": "terfenadine",
+   "truth": "CC(C)(C)c1ccc(C(O)CCCN2CCC(C(O)(c3ccccc3)c3ccccc3)CC2)cc1",
+   "torch_1_13_1": {
+    "smiles": "CC(C)(C)c1ccc(C(O)CCCN2CCC(C(O)(c3ccccc3)c3ccccc3)CC2)cc1",
+    "confidence": 0.8407,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "CC(C)(C)c1ccc(C(O)CCCN2CCC(C(O)(c3ccccc3)c3ccccc3)CC2)cc1",
+    "confidence": 0.857,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  },
+  {
+   "name": "dioxin_tcdd",
+   "truth": "Clc1cc2c(cc1Cl)Oc1cc(Cl)c(Cl)cc1O2",
+   "torch_1_13_1": {
+    "smiles": "Clc1cc2c(cc1Cl)Oc1cc(Cl)c(Cl)cc1O2",
+    "confidence": 0.9121,
+    "matches_truth": true
+   },
+   "torch_2_13_0": {
+    "smiles": "Clc1cc2c(cc1Cl)Oc1cc(Cl)c(Cl)cc1O2",
+    "confidence": 0.9066,
+    "matches_truth": true
+   },
+   "same_smiles": true
+  }
+ ]
+}

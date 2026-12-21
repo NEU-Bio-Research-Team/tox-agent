@@ -18,15 +18,16 @@ toxocr/
 
 ## Why its own environment
 
-MolScribe pins `torch>=1.11.0,<2.0`. Neither `toxpred` nor `backend/control`
-can host that constraint (the live predictor runs a current torch). Verified
-working setup, CPU only:
+MolScribe declares `torch>=1.11.0,<2.0`, but its checkpoint loads and predicts on
+torch 2.13.0 (see `docs/internal/recovery/supply-chain.md`, section 6), so pip cannot
+resolve this package and the lock is installed with `--no-deps`. Verified working
+setup, CPU only:
 
 ```bash
 conda create -n toxocr-env python=3.10
 conda activate toxocr-env
-pip install torch==1.13.1 --index-url https://download.pytorch.org/whl/cpu
-pip install -r backend/ocr/requirements.lock   # pinned; numpy stays 1.x
+pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
+pip install --no-deps -r backend/ocr/requirements.lock   # pinned; numpy stays 1.x
 pip install --no-deps -e 'backend/ocr[dev]'
 ```
 
