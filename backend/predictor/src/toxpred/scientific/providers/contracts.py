@@ -149,10 +149,3 @@ class ProviderBatchResult(Generic[T], Sequence[T]):
 
     def __len__(self) -> int:
         return len(self.rows)
-
-    def validate_count(self, expected: int) -> "ProviderBatchResult[T]":
-        if len(self.rows) != expected:
-            raise ArtifactError(
-                f"[{self.provider_id}] returned {len(self.rows)} rows for {expected} molecules"
-            )
-        return self
