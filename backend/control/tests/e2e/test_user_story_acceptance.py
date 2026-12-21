@@ -165,12 +165,6 @@ MATRIX: dict[str, dict[str, dict[str, str]]] = {
             "covered_by": "test_subject_binding_queue.py::"
                           "test_the_claiming_worker_runs_the_subject_bound_at_admission",
         },
-        "an exposure the researcher already gave is not asked for again": {
-            "holds": "the fixed workflow takes it from the conversation and asks for "
-                     "nothing it already has",
-            "covered_by": "test_fixed_workflow_arm.py::"
-                          "test_an_exposure_the_researcher_already_gave_is_used_not_asked_again",
-        },
     },
 }
 

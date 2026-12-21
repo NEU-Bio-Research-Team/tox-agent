@@ -16,8 +16,6 @@ from tests.support.predictor import StubPredictor
 
 pytestmark = pytest.mark.anyio
 
-OTHER_AGENT_FLAGS = ("ANSWER_DRAFT_V2", "SCIENTIFIC_CASE_V1", "INVESTIGATOR_CONTRACT_V1", "TYPED_STOP_V1")
-
 
 def _visible(db) -> set[str]:
     predictor = StubPredictor().client()
@@ -27,11 +25,5 @@ def _visible(db) -> set[str]:
     return {tool.name for tool in registry.visible_for("decision_support")}
 
 
-async def test_plan_next_action_exists_only_with_its_flag_on(db, monkeypatch):
-    for flag in OTHER_AGENT_FLAGS:
-        monkeypatch.setenv(f"TOXAGENT_FLAG_{flag}", "1")
-
-    monkeypatch.delenv("TOXAGENT_FLAG_DECISION_LOOP_V1", raising=False)
-    assert "plan_next_action" not in _visible(db)
-
+async def test_plan_next_action_is_part_of_the_decision_support_surface(db):
     assert "plan_next_action" in _visible(db)

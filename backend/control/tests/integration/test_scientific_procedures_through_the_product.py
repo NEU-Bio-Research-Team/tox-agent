@@ -74,12 +74,7 @@ async def _seed_records(db, *facts):
     return session.id, ids
 
 
-async def test_the_tool_exists_only_with_its_flag_on(db, monkeypatch):
-    monkeypatch.delenv("TOXAGENT_FLAG_SCIENTIFIC_PROCEDURES_V1", raising=False)
-    assert "run_scientific_procedure" not in {
-        tool.name for tool in _registry(db).visible_for("decision_support")
-    }
-
+async def test_the_tool_exists_for_the_reading_profiles(db):
     visible = {tool.name for tool in _registry(db).visible_for("decision_support")}
     assert "run_scientific_procedure" in visible
     assert "run_scientific_procedure" in {

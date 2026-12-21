@@ -122,13 +122,3 @@ async def test_the_contract_is_recorded_where_a_grader_reads_it(db, now, monkeyp
     assert contract["route_decision"]["reason_codes"]
     assert contract["stop_conditions"]["provider_failure"]
 
-
-async def test_with_the_flag_off_the_prompt_is_what_it_was(db, now, monkeypatch):
-    monkeypatch.delenv("TOXAGENT_FLAG_INVESTIGATOR_CONTRACT_V1", raising=False)
-    gateway, context = await _seed(db, now, "Does the measured IC50 contradict it?")
-
-    prompt, _profile, _deadline, _hash = await gateway._prepare_context(context)
-
-    assert "Goal contract" not in prompt
-    assert gateway._routes[context.run_id] is None
-    assert gateway._contracts == {}

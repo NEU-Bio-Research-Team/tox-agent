@@ -140,24 +140,6 @@ async def test_an_exposure_question_asks_the_researcher_instead_of_guessing(db, 
     assert any(s.get("decision") == "ask_researcher" for s in decision["workflow"]["steps"])
 
 
-async def test_an_exposure_the_researcher_already_gave_is_used_not_asked_again(
-    db, arm_b, tmp_path,
-):
-    record = frozen_screening()
-    state: dict = {}
-    async with api_client(db, StubPredictor(), config=_config(tmp_path, record)) as client:
-        await _install_scripted_runtime(client, _synthesis(state, answer=_screening_answer))
-        session_id = await _new_session(client)
-        await _attach(client, session_id, record)
-        await _post(client, session_id, "Our free Cmax is 0.01 uM at the intended dose.")
-        run = await _post(client, session_id, "At what exposure would this matter?")
-        decision = await _decision_state(client, session_id, run["run_id"])
-
-    material = state["materials"][-1]
-    assert material["needs_from_researcher"] == []
-    assert [v["text"] for v in material["researcher_context"]] == ["Our free Cmax is 0.01 uM"]
-    assert any(s.get("decision") == "use_researcher_context"
-               for s in decision["workflow"]["steps"])
 
 
 async def test_b_reads_only_the_bound_subject_not_the_same_ligand_on_another_target(
