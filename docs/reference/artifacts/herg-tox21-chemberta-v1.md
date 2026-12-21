@@ -13,11 +13,13 @@
 - Tokenizer: vendored and hash-pinned in `backend/predictor/registry/predictor-manifest.yaml`.
 - Backbone configuration: vendored; serving performs no model download.
 - Policy: hERG and per-assay thresholds are artifact-owned policy-v1 values.
-- Calibration: no separately admitted calibration artifact; served must not
-  describe raw probabilities as calibrated.
+- Calibration: none. No calibration artifact is admitted and the code has no
+  calibrator; served must not describe raw probabilities as calibrated.
 - Applicability: `element_rules_v1` is a chemical support guard, not proof of
-  distributional membership. ECFP/embedding AD remains release-gated.
-- Uncertainty: no admitted conformal artifact in v1.
+  distributional membership. There is no ECFP or embedding applicability domain
+  in the code; the unwired prototypes were deleted on 2026-12-21.
+- Uncertainty: none. There is no conformal method in the code and no admitted
+  artifact; the payload's `uncertainty` field is `null`.
 - Attribution: logit-targeted signed gradient × input and integrated gradients
   are available under the XAI interface; neither establishes causality.
 - Unsupported: clinical safety decisions, incidence estimates, dose-specific

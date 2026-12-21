@@ -7,21 +7,18 @@ artifact carried no resolved snapshot, the renderers printed the raw id, and the
 Markdown export linked its figures at a ``figure:`` URI that nothing resolves.
 So research that had been performed and validated still reached the reader as an
 opaque identifier, and the exports were missing their pictures.
+
+How the orchestrated build resolves a cited record into a numbered snapshot is
+pinned in ``test_report_dispatch_units.py``; this file holds what a finished
+artifact guarantees and how each renderer shows it.
 """
 from __future__ import annotations
 
 import zipfile
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 
 import pytest
 from toxagent.domain.answer import Claim, ClaimKind, Limitation, LimitationCode
-from toxagent.domain.evidence import (
-    EvidenceRecord,
-    EvidenceStatus,
-    SourceIdentifier,
-    SourceQualityTier,
-    SourceType,
-)
 from toxagent.domain.ids import new_id
 from toxagent.domain.report import (
     REQUIRED_SECTION_IDS,
@@ -35,87 +32,18 @@ from toxagent.domain.report import (
     SubstanceProfile,
     is_safe_citation_url,
 )
-from toxagent.report.draft_compiler import citation_order, compile_references
 from toxagent.report.renderers import (
     figure_asset_name,
     render_html,
     render_markdown,
     render_markdown_bundle,
 )
-from toxagent.validation.report.draft_wire import ReportDraftCandidate
 
 NOW = datetime(2026, 9, 9, tzinfo=timezone.utc)
 SESSION = new_id("ses")
 
 
 # --- fixtures ---------------------------------------------------------------
-
-
-def _record(
-    *,
-    title: str,
-    url: str | None = "https://europepmc.org/article/MED/12345",
-    status: EvidenceStatus = EvidenceStatus.ACCEPTED,
-    doi: str | None = "10.1000/example",
-) -> EvidenceRecord:
-    record = EvidenceRecord.create(
-        session_id=SESSION,
-        provider="europepmc",
-        provider_record_id=title,
-        source_type=SourceType.ARTICLE,
-        title=title,
-        retrieved_at=NOW,
-        authors=("Nguyen, T.", "Tran, H."),
-        published_at=date(2024, 5, 1),
-        canonical_url=url,
-        identifier=SourceIdentifier(doi=doi, pmid="12345"),
-        source_quality_tier=SourceQualityTier.PRIMARY,
-    )
-    if status is EvidenceStatus.ACCEPTED:
-        return record.to_status(EvidenceStatus.NORMALIZED).to_status(EvidenceStatus.ACCEPTED)
-    if status is EvidenceStatus.REJECTED:
-        return record.to_status(EvidenceStatus.REJECTED, reason="off topic")
-    return record
-
-
-def _draft(*, first: str, second: str) -> ReportDraftCandidate:
-    """A draft citing ``second`` in the executive summary and ``first`` later.
-
-    Deliberately out of "claim order": the number a reader sees has to ascend
-    down the page, so the summary's inline citation must become [1] even though
-    the other record is attached to an earlier claim in the claims list.
-    """
-    bodies = {
-        "executive_summary": f"Screening summary with an inline citation [@{second}].",
-        "external_evidence": "Two records were read; they disagree about the assay.",
-    }
-    sections = []
-    for section_id in REQUIRED_SECTION_IDS:
-        source_classes = ["agent_synthesis"]
-        if section_id in {"executive_summary", "external_evidence"}:
-            source_classes = ["external_evidence"]
-        sections.append({
-            "section_id": section_id,
-            "heading": section_id.replace("_", " ").title(),
-            "body_markdown": bodies.get(section_id, "Recorded content."),
-            "source_classes": source_classes,
-        })
-    return ReportDraftCandidate.model_validate({
-        "report_build_id": new_id("rpb"),
-        "title": "Toxicity Screening Report",
-        "sections": sections,
-        "claims": [{
-            "claim_id": new_id("clm"),
-            "kind": "scientific",
-            "text": "Published work reports hERG activity for this scaffold.",
-            "citation_ids": [first],
-        }],
-        "evidence_synthesis": [{
-            "proposition": "The scaffold is associated with hERG blockade.",
-            "relation": "supports",
-            "evidence_ids": [first, second],
-        }],
-    })
 
 
 def _artifact(
@@ -214,55 +142,6 @@ def test_a_refused_url_keeps_its_citation_metadata():
     assert reference.canonical_url == "http://example.org/a"
     assert reference.title == "A published study"
     assert "Nguyen" in reference.short_form
-
-
-# --- numbering --------------------------------------------------------------
-
-def test_numbering_follows_the_reader_not_the_claims_list():
-    first, second = new_id("evd"), new_id("evd")
-    draft = _draft(first=first, second=second)
-    # The executive summary's inline token comes first in the document, so it
-    # gets [1] even though the other record is the first claim's citation.
-    assert citation_order(draft)[:2] == [second, first]
-
-
-def test_the_same_source_cited_twice_is_numbered_once():
-    evidence_id = new_id("evd")
-    draft = _draft(first=evidence_id, second=evidence_id)
-    assert citation_order(draft) == [evidence_id]
-
-
-def test_compiled_references_snapshot_the_record_rather_than_its_id():
-    first, second = _record(title="First study"), _record(title="Second study")
-    draft = _draft(first=first.id, second=second.id)
-    references = compile_references(draft, {first.id: first, second.id: second})
-
-    assert [r.number for r in references] == [1, 2]
-    by_id = {r.evidence_id: r for r in references}
-    assert by_id[first.id].title == "First study"
-    assert by_id[first.id].provider == "europepmc"
-    assert by_id[first.id].identifier == {"doi": "10.1000/example", "pmid": "12345"}
-    assert by_id[first.id].published_at == "2024-05-01"
-    assert by_id[first.id].retrieved_at == NOW.isoformat()
-    assert all(r.unresolved_reason is None for r in references)
-
-
-def test_an_unresolvable_citation_is_visible_rather_than_absent():
-    missing = new_id("evd")
-    resolved = _record(title="Present")
-    draft = _draft(first=resolved.id, second=missing)
-    references = compile_references(draft, {resolved.id: resolved})
-
-    unresolved = next(r for r in references if r.evidence_id == missing)
-    assert unresolved.unresolved_reason
-    assert unresolved.number == 1  # still numbered, still findable
-
-
-def test_a_record_that_stopped_being_citable_says_so():
-    rejected = _record(title="Withdrawn", status=EvidenceStatus.REJECTED)
-    draft = _draft(first=rejected.id, second=rejected.id)
-    reference = compile_references(draft, {rejected.id: rejected})[0]
-    assert "rejected" in (reference.unresolved_reason or "")
 
 
 # --- the artifact's own guarantee -------------------------------------------

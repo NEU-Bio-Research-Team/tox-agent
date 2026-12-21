@@ -21,14 +21,6 @@ class ModelHealth:
     detail: str = ""
 
 
-class RawPrediction(Protocol):
-    """Provider output: raw probabilities only, never labels.
-
-    Thresholding is the policy layer's job, so a provider cannot bake an
-    operating point into its result.
-    """
-
-
 @runtime_checkable
 class ModelProvider(Protocol):
     model_id: str

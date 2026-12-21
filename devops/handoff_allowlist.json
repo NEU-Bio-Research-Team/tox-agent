@@ -137,10 +137,6 @@
       "why": "our deployment account's concern, not theirs"
     },
     {
-      "glob": "devops/cloud/**",
-      "why": "a legacy Cloud Build target the current deploy.yml does not use; ship a cloud path only when it is the one contracted with that customer"
-    },
-    {
       "glob": "docs/internal/**",
       "why": "plans, audits and the backlog of the development process"
     },

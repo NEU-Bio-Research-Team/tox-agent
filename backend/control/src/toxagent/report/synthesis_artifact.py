@@ -233,3 +233,40 @@ def to_artifact(
         schema_version=SCHEMA_VERSION_V3,
         version=version,
     )
+
+
+def evidence_links(artifact: ReportArtifact) -> list[dict[str, Any]]:
+    """Rows for ``report_evidence_links``: which source a report cites, and how.
+
+    Written alongside the artifact so an audit can go from a source back to
+    every report that used it. A source the evidence synthesis relies on is
+    recorded under its relation to the proposition; one only a claim cites is
+    recorded as supporting. Each source appears once.
+    """
+    rows: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for synthesis in artifact.evidence_synthesis:
+        for evidence_id in synthesis.evidence_ids:
+            if evidence_id in seen:
+                continue
+            seen.add(evidence_id)
+            rows.append(
+                {
+                    "evidence_id": evidence_id,
+                    "relation": synthesis.relation.value,
+                    "section_id": "external_evidence",
+                }
+            )
+    for claim in artifact.claims:
+        for evidence_id in claim.citation_ids:
+            if evidence_id in seen:
+                continue
+            seen.add(evidence_id)
+            rows.append(
+                {
+                    "evidence_id": evidence_id,
+                    "relation": EvidenceRelation.SUPPORTS.value,
+                    "section_id": "references",
+                }
+            )
+    return rows
