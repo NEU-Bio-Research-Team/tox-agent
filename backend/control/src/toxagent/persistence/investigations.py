@@ -1,8 +1,8 @@
 """Short-transaction durable repository used by the scientific agent kernel."""
 from __future__ import annotations
 
-from ..superseded.kernel import KernelTransition
 from ..domain.investigation import CaseState, InvestigationPlan, InvestigationStep
+from ..superseded.kernel import KernelTransition
 
 
 class DurableInvestigationRepository:

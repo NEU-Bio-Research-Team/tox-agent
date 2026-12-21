@@ -62,7 +62,6 @@ async def test_a_run_chooses_by_gap_refuses_a_repeat_and_records_why(db, flags_o
 
 
 async def test_a_procedure_run_is_counted_and_the_contract_names_it(db, flags_on, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_PROCEDURES_V1", "1")
     state: dict = {}
 
     async def script(turn) -> None:

@@ -6,7 +6,6 @@ two-release compatibility window and a permanent second code path.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.platform.flags import FLAGS, MAX_FLAG_LIFETIME_DAYS, flag, is_enabled, rollout_matrix
 
 

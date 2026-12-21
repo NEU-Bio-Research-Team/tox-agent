@@ -23,9 +23,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
-from toxagent.platform.config import RuntimeSettings
 from toxagent.domain.runtime import RuntimeKind
+from toxagent.platform.config import RuntimeSettings
 
 ADAPTERS = Path(__import__("toxagent").__file__).resolve().parent / "harness" / "adapters"
 ADR_DIR = Path(__file__).resolve().parents[4] / "docs" / "adr"

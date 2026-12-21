@@ -6,9 +6,8 @@ green. The report is read-only and exits 0 on purpose; these pin what it reports
 """
 from datetime import date
 
-from toxagent.platform.flags import FLAGS, RolloutFlag
-
 import flag_report  # backend/control/scripts, on the test path
+from toxagent.platform.flags import FLAGS, RolloutFlag
 
 
 def _flag(name: str, remove_by: date, default: bool = False) -> RolloutFlag:

@@ -1,6 +1,5 @@
 
 import pytest
-
 from toxagent.connections.probe import ProbeResult, Support
 from toxagent.connections.secrets import FilesystemSecretStore
 from toxagent.connections.service import ModelConnectionService

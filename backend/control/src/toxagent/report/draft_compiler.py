@@ -32,6 +32,7 @@ from typing import Any, Iterable, Mapping
 
 from ..domain.answer import Claim, ClaimKind, Limitation, LimitationCode
 from ..domain.evidence import EvidenceRecord, EvidenceStatus
+from ..domain.ids import SYNTHESIS, new_id
 from ..domain.observation import Observation
 from ..domain.report import (
     EvidenceRelation,
@@ -49,7 +50,6 @@ from ..domain.report import (
     SourceClass,
     SubstanceProfile,
 )
-from ..domain.ids import SYNTHESIS, new_id
 from ..validation.answer.citations import CITATION_TOKEN
 from ..validation.limitations import text_for
 from ..validation.report.draft_wire import ReportDraftCandidate

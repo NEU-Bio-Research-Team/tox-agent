@@ -9,13 +9,11 @@ binary.
 """
 from __future__ import annotations
 
-
 import httpx
 import pytest
-
-from toxagent.platform.config import ResearchSettings
 from toxagent.domain.errors import EvidenceUnavailable, ProviderRateLimited
 from toxagent.domain.evidence import SourceIdentifier, SourceType
+from toxagent.platform.config import ResearchSettings
 from toxagent.research.providers.europepmc import (
     EuropePmcProvider,
     full_text_id,

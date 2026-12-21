@@ -13,12 +13,12 @@ import socket
 import httpx
 import pytest
 from cryptography.fernet import Fernet
-
-from tests.support.api import AUTH, OTHER_AUTH, USER_TOKEN, OTHER_TOKEN, api_client, settings
-from tests.support.predictor import StubPredictor
-from tests.unit.test_chatgpt_sign_in import AVAILABLE, OAUTH, FakeHost, FakePool
 from toxagent.connections.chatgpt import ChatGPTEnrollment
 from toxagent.platform.config import SecuritySettings
+
+from tests.support.api import AUTH, OTHER_AUTH, OTHER_TOKEN, USER_TOKEN, api_client, settings
+from tests.support.predictor import StubPredictor
+from tests.unit.test_chatgpt_sign_in import AVAILABLE, OAUTH, FakeHost, FakePool
 
 pytestmark = pytest.mark.anyio
 

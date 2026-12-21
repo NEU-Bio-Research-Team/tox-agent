@@ -16,10 +16,15 @@ from datetime import datetime
 from enum import Enum
 from typing import Awaitable, Callable, Protocol, Sequence
 
-from .answer_compiler import AnswerCompiler, SemanticAnswerDraft
-from .capability_registry import CapabilityRegistry
-from ..domain.investigation import CaseState, Coverage, InvestigationPlan, InvestigationStep, StepStatus
+from ..domain.investigation import (
+    CaseState,
+    Coverage,
+    InvestigationPlan,
+    InvestigationStep,
+    StepStatus,
+)
 from ..domain.observation import Observation
+from .answer_compiler import AnswerCompiler, SemanticAnswerDraft
 from .budget import (
     BudgetExhausted,
     BudgetLimits,
@@ -28,6 +33,7 @@ from .budget import (
     can_consume,
     stop_reason,
 )
+from .capability_registry import CapabilityRegistry
 
 
 class KernelState(str, Enum):

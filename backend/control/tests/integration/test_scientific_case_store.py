@@ -4,7 +4,6 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import pytest
-
 from toxagent.application.investigation import scientific_case_service as service
 from toxagent.domain import scientific_case as sc
 from toxagent.domain.errors import Conflict

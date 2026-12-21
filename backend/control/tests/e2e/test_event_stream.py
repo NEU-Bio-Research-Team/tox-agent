@@ -10,11 +10,11 @@ import asyncio
 import json
 
 import pytest
+from toxagent.streaming.events import EventNotifier
+from toxagent.streaming.sse import event_stream
 
 from tests.support.api import AUTH, OTHER_AUTH, api_client, wait_for_run
 from tests.support.predictor import ASPIRIN, StubPredictor
-from toxagent.streaming.events import EventNotifier
-from toxagent.streaming.sse import event_stream
 
 pytestmark = pytest.mark.anyio
 

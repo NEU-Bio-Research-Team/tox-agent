@@ -1,7 +1,6 @@
 """The gateway's scientific-case side: skills, claim review, decision state."""
 from __future__ import annotations
 
-
 from ...application.investigation import decision_state_service, scientific_case_service
 from ...application.runs.scheduler import RunContext
 from ...domain import decision_state

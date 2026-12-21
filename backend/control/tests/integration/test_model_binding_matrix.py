@@ -15,8 +15,8 @@ from __future__ import annotations
 import base64
 
 import pytest
-
 from toxagent.persistence.object_store import InMemoryObjectStore
+
 from tests.support.api import AUTH, api_client, wait_for_run
 from tests.support.ocr import stub_success
 from tests.support.predictor import ASPIRIN, StubPredictor

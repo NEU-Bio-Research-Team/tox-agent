@@ -20,21 +20,23 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from ..application.report.submit_draft import (
+    SUBMIT_SAVED_TOOL_NAME,
+)
+from ..application.report.submit_draft import (
+    SUBMIT_TOOL_NAME as REPORT_SUBMIT_TOOL_NAME,
+)
 from ..application.runs.budget import MAX_IDENTICAL_CALLS
 from ..domain.errors import ToolDenied, ToxAgentError
 from ..domain.events import EventType
 from ..domain.ids import TOOL_CALL, new_id
-from ..domain.run import Intent
 from ..domain.provenance import content_sha256
-from .activities import activity_for_tool
+from ..domain.run import Intent
+from ..platform.config import run_budget_preset, total_call_accounting
 from . import envelope
+from .activities import activity_for_tool
 from .definitions.answer import ANSWER_TOOL_NAME
 from .definitions.claim_review import CLAIM_REVIEW_TOOL_NAME
-from ..application.report.submit_draft import (
-    SUBMIT_SAVED_TOOL_NAME,
-    SUBMIT_TOOL_NAME as REPORT_SUBMIT_TOOL_NAME,
-)
-from ..platform.config import run_budget_preset, total_call_accounting
 from .registry import ToolContext, ToolRegistry
 
 #: The submissions a run must always be able to make: under total accounting

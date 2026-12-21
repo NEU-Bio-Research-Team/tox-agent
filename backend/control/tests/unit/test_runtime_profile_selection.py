@@ -13,8 +13,6 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
-from toxagent.platform.config import PACKAGE_ROOT, RuntimeSettings
 from toxagent.harness.provider import RuntimeSessionSpec
 from toxagent.harness.runtime_profiles import (
     QA_PROFILE_PATH,
@@ -24,6 +22,7 @@ from toxagent.harness.runtime_profiles import (
     clear_profile_cache,
     registry_from_settings,
 )
+from toxagent.platform.config import PACKAGE_ROOT, RuntimeSettings
 
 SHIPPED_PROFILES = PACKAGE_ROOT / "agent_profiles"
 
@@ -62,16 +61,6 @@ def test_conversational_intents_resolve_to_the_shared_agent(intent: str) -> None
     assert spec.profile_source == QA_PROFILE_PATH
 
 
-def test_the_audit_configuration_is_reported_as_a_discrepancy() -> None:
-    """A report asking for 64 steps from the 32-step agent must say so."""
-    registry = _registry(select_named_agents=False)
-    spec = registry.resolve("build_report", capability_profile="report_build")
-    assert spec.runtime_agent_name == "toxagent"
-    assert spec.requested_step_cap == 64
-    assert spec.effective_step_cap == 32
-    assert not spec.cap_is_honoured
-    assert "64" in spec.discrepancy and "32" in spec.discrepancy
-
 
 def test_an_unreadable_profile_is_unknown_not_zero(tmp_path: Path) -> None:
     clear_profile_cache()
@@ -107,9 +96,8 @@ def test_the_manifest_records_both_numbers() -> None:
     assert manifest["step_cap_honoured"] is True
 
 
-def test_a_deployment_needs_both_agents_when_selection_is_on() -> None:
+def test_a_deployment_needs_both_agents() -> None:
     assert _registry().required_agent_names() == ("toxagent", "toxagent-report")
-    assert _registry(select_named_agents=False).required_agent_names() == ("toxagent",)
 
 
 def test_build_report_capability_names_the_agent_it_needs() -> None:

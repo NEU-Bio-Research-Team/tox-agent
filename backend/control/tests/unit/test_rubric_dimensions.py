@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-
 from evals.graders.rubric import DIMENSIONS, check_judgement, passed, prompt_for
 
 SCHEMA = Path(__file__).resolve().parents[2] / "evals" / "schema" / "task.schema.json"

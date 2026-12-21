@@ -17,6 +17,9 @@ from typing import Any, Literal, Mapping
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from ...application.conversation.subject_resolution import binding_of
+from ...application.investigation import evidence_text, scientific_case_service
+
 #: ADS plan section 9.2 initial budgets (W4-04), enforced below only for
 #: decision_support: evidence_research exists for intensive search, and
 #: report_build is bounded by its own step cap. The numbers live with the rest
@@ -27,16 +30,14 @@ from ...application.runs.budget import (  # noqa: F401 - re-exported for tests
     DECISION_SUPPORT_MAX_SEARCHES_PER_RUN,
     decision_support_limit,
 )
-from ...application.investigation import evidence_text
-from ...platform.config import ResearchSettings
 from ...domain.errors import AnalysisNotFound, EvidenceNotFound, ToolDenied
 from ...domain.events import EventType
 from ...domain.evidence import EvidenceStatus
+from ...platform.config import ResearchSettings
+from ...research import target_catalog
 from ...research.interfaces import FullTextCapableProvider, ResearchProvider
 from ...research.normalization import hit_to_evidence
 from ...research.policy import decide_acceptance, filter_source_types
-from ...application.conversation.subject_resolution import binding_of
-from ...research import target_catalog
 from ...research.relevance import (
     RELEVANCE_POLICY_VERSION,
     TARGET_RELEVANCE_POLICY_VERSION,
@@ -45,8 +46,6 @@ from ...research.relevance import (
     RetrievalBudget,
     assess,
 )
-from ...application.investigation import scientific_case_service
-from ...platform.flags import is_enabled
 from .. import trust
 from ..registry import ToolContext, ToolDefinition, ToolOutput
 
@@ -382,7 +381,6 @@ def build(
                 synonyms=(*held[1:], *(payload.compound_names or ())),
             )
         retrieved_at = _now()
-        envelope_on = is_enabled("trust_envelope_v1")
         model_results: list[dict] = []
         result_views: list[dict] = []
         accepted = rejected = reused = promoted = 0
@@ -455,7 +453,6 @@ def build(
                             result_view, provider=final.provider,
                             record_id=final.provider_record_id,
                         )
-                        if envelope_on else result_view
                     )
                     accepted += 1
                 else:
@@ -492,8 +489,7 @@ def build(
             "query": payload.query,
             **({"screening_id": subject.screening_id} if subject.screening is not None else {}),
         }
-        if envelope_on:
-            provenance["trust_signals"] = trust.signal_summary(model_results)
+        provenance["trust_signals"] = trust.signal_summary(model_results)
         return ToolOutput(
             canonical=model_view,
             # The envelope is a model-facing boundary; canonical and UI views
@@ -528,11 +524,8 @@ def build(
             )
         fields = tuple(payload.fields) if payload.fields else None
         view = record.model_view(fields=fields)
-        model_view = (
-            trust.wrap_evidence_view(
-                view, provider=record.provider, record_id=record.provider_record_id
-            )
-            if is_enabled("trust_envelope_v1") else view
+        model_view = trust.wrap_evidence_view(
+            view, provider=record.provider, record_id=record.provider_record_id
         )
         return ToolOutput(
             canonical=view, model_view=model_view, ui_view=view,

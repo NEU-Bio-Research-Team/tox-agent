@@ -78,147 +78,11 @@ def _flag(
 #: The catalogue. Section numbers refer to the 2026-09-13 remediation plan.
 FLAGS: tuple[RolloutFlag, ...] = (
     _flag(
-        "runtime_profile_selector_v2",
-        "Dispatch each intent to its own named runtime agent (BUILD_REPORT to "
-        "toxagent-report) instead of the single default agent. Off, the "
-        "adapter keeps sending the configured default agent for every intent.",
-        owner="backend-runtime",
-        removal_condition="WS01 canary clean and every deployment ships both agent profiles",
-        default=True,
-    ),
-    _flag(
-        "normalized_usage_v2",
-        "Record provider usage reports as normalized facts with source "
-        "identity and cumulative/delta semantics, and serve usage.summary "
-        "from them. Off, usage rows are appended as the adapter emits them.",
-        owner="backend-runtime",
-        removal_condition="WS02 dual-read window closed and dashboards moved off raw sums",
-        default=True,
-    ),
-    _flag(
-        "evidence_pipeline_v2",
-        "Search results become candidates with an explicit relevance "
-        "assessment; only direct/contextual assessments become citable "
-        "durable records. Off, an accepted provider payload is a record.",
-        owner="backend-scientific",
-        removal_condition="WS04 promoted-evidence precision >= 0.9 on the curated set",
-    ),
-    _flag(
-        "report_orchestrator_v2",
-        "Build reports through the server-owned stage machine, invoking the "
-        "model only at the synthesis boundary. Off, the report intent goes to "
-        "the generic runtime gateway and the model drives the workflow.",
-        owner="backend-report",
-        removal_condition="WS05 at 100% and zero fallback for 14 days",
-    ),
-    _flag(
-        "router_v2",
-        "Resolve intent from the backend IntentDecision contract (token "
-        "boundaries, precedence, structured clarification). Off, the lexical "
-        "substring router decides.",
-        owner="backend-platform",
-        removal_condition="WS07 bilingual corpus at 100% golden and no substring false positives",
-    ),
-    _flag(
         "external_worker_mode",
         "The API only enqueues run jobs; separate worker processes claim "
         "them. Off, the API process schedules runs in-process.",
         owner="platform",
         removal_condition="WS08 multi-replica drills pass and worker deployment is the default topology",
-    ),
-    _flag(
-        "trust_envelope_v1",
-        "Move provider free text (title, abstract, authors, provider metadata "
-        "and errors) in evidence tool model views into trust envelopes "
-        "(tools/trust.py) with provenance, instructions_allowed=false and "
-        "audit signals. Off, those fields stay flat beside a single "
-        "untrusted_external_content flag.",
-        owner="backend-platform",
-        added_on=date(2026, 9, 16),
-        remove_by=date(2026, 12, 14),
-        removal_condition="security-evidence pack passes worst-of-3 on the live matrix with no "
-                          "first-pass regression on evsyn tasks",
-    ),
-    _flag(
-        "decision_state_plan_tool",
-        "Register record_decision_plan in the decision_support profile, so the "
-        "model can propose the propositions its answer must resolve. Off, the "
-        "DecisionSupportStateV1 is still kept (goal, usage, answer resolution, "
-        "stop reason) but has no model-proposed plan and the tool surface is "
-        "unchanged.",
-        owner="backend-scientific",
-        added_on=date(2026, 9, 16),
-        remove_by=date(2026, 12, 14),
-        removal_condition="paired TAB-Suite ads-plan pack shows no first-pass regression "
-                          "and coverage/stop grading improves over flag-off",
-    ),
-    _flag(
-        "scientific_primitives_v1",
-        "Register scientific primitives in decision_support (RETHINK 4.7, "
-        "4.10): compute_exposure_margin (IC50 over free Cmax from concentrations "
-        "written in the session's sources, stored as a citable observation), "
-        "and get_pubchem_bioassays (PubChem hERG assay summaries) "
-        "when PubChem is configured. External lookups honour the researcher's "
-        "data scope. Off, these tools do not exist.",
-        owner="backend-scientific",
-        added_on=date(2026, 9, 26),
-        remove_by=date(2026, 12, 23),
-        removal_condition="on cases that need an exposure margin or measured potency, answers "
-                          "cite the computed/looked-up value with no rise in unsupported claims",
-    ),
-    _flag(
-        "skill_drafts_v1",
-        "Skill drafts for expert review (RETHINK 4.8): register "
-        "propose_skill_draft in decision_support and serve /v1/skill-drafts "
-        "(propose, list, review by an expert who is not the author, withdraw, "
-        "export an approved package). Drafts never reach the catalog a run is "
-        "offered; promotion is a reviewed change to the shipped packages. Off, "
-        "the tool is absent and the routes answer 404.",
-        owner="backend-scientific",
-        added_on=date(2026, 9, 26),
-        remove_by=date(2026, 12, 23),
-        removal_condition="a reviewer has promoted at least one draft through the flow and the "
-                          "model-proposed drafts reviewed so far are judged useful, not noise",
-    ),
-    _flag(
-        "scientific_procedures_v1",
-        "Register run_scientific_procedure in decision_support and "
-        "evidence_research (#66, §7.1/§7.2): normalise_measurements, "
-        "deduplicate_by_origin, compare_measurements and check_dependencies, "
-        "each returning the criteria it applied, the records it excluded with "
-        "the reason, the fields the inputs did not state and its own "
-        "sub-operation count. Off, the tool does not exist and the model does "
-        "this arithmetic in prose.",
-        owner="backend-agent",
-        removal_condition="a pilot shows procedure runs quote fewer unconverted values and "
-                          "no more false contradictions than prose runs",
-        added_on=date(2026, 10, 28),
-    ),
-    _flag(
-        "decision_loop_v1",
-        "Register plan_next_action in decision_support and evidence_research (#70/#71, "
-        "§6.2-6.4): before each search, read or answer the investigator lists candidate "
-        "actions with the requirement each serves and the gap or competing explanation it "
-        "discriminates; the server refuses repeats, ranks in §6.4 order, asks for one "
-        "counter-evidence search before a decisive answer, and keeps a typed gap ledger "
-        "that an insufficient stop reports from. Off, the tool does not exist.",
-        owner="backend-agent",
-        removal_condition="a pilot shows gap-loop runs reach decisive evidence at no higher "
-                          "cost than runs without it, against the #71 controls",
-        added_on=date(2026, 11, 7),
-    ),
-    _flag(
-        "investigator_contract_v1",
-        "Send the investigator a goal contract and the six-group case view "
-        "(#69/#63/#68 of the 2026-10-28 architecture proposal): the route, the "
-        "subject, what must be answered, the actions available, the budget and "
-        "the typed stop conditions, with the case's observations, evidence, "
-        "counter-evidence, missing metadata, open gaps and prior searches as "
-        "refs. Off, the turn gets the case checkpoint summary as before.",
-        owner="backend-agent",
-        removal_condition="a pilot shows contract-and-view runs stop for a declared reason "
-                          "at least as often as checkpoint runs, with no loss in task success",
-        added_on=date(2026, 10, 28),
     ),
     _flag(
         "fixed_workflow_v1",
@@ -251,6 +115,18 @@ RETIRED: Mapping[str, bool] = {
     "subject_binding_v1": True,
     "subjectless_research_v1": True,
     "activity_replay_v1": True,
+    "runtime_profile_selector_v2": True,
+    "normalized_usage_v2": True,
+    "evidence_pipeline_v2": True,
+    "router_v2": True,
+    "report_orchestrator_v2": True,
+    "trust_envelope_v1": True,
+    "decision_state_plan_tool": True,
+    "decision_loop_v1": True,
+    "skill_drafts_v1": True,
+    "scientific_primitives_v1": True,
+    "scientific_procedures_v1": True,
+    "investigator_contract_v1": True,
 }
 
 _BY_NAME: dict[str, RolloutFlag] = {flag.name: flag for flag in FLAGS}

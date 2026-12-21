@@ -25,15 +25,15 @@ from pathlib import Path
 
 import httpx
 import pytest
-
 from evals.investigation.adapters.toxagent_replay import ToxAgentReplayAdapter
 from evals.investigation.record import StudyStore
 from evals.investigation.run import StudyManifestMismatch, run_protocol_study
+from toxagent.platform.config import ActivitySettings, PolicySettings, ResearchSettings
+
 from tests.e2e.test_scripted_runtime import _install_scripted_runtime
 from tests.support.activity import replay_file
 from tests.support.api import USER_TOKEN, api_client, settings
 from tests.support.predictor import StubPredictor
-from toxagent.platform.config import ActivitySettings, PolicySettings, ResearchSettings
 
 pytestmark = pytest.mark.anyio
 

@@ -40,13 +40,13 @@ from ...domain.errors import AnalysisNotFound, InvalidRequest
 from ...domain.events import EventType
 from ...domain.ids import EXPLANATION, new_id
 from ...domain.observation import Observation, ObservationKind, Producer
-from ...domain.xai_coverage import compute_coverage
 from ...domain.report import (
     ExplanationHighlights,
     ExplanationPackage,
     ExplanationStatus,
     ReportFigure,
 )
+from ...domain.xai_coverage import compute_coverage
 from ...predictor.client import PredictorClient
 from ...predictor.contract import TOX21_TASKS
 from ...report.figures import (

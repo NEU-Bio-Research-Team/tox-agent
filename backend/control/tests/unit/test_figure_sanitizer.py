@@ -10,7 +10,6 @@ from __future__ import annotations
 from xml.etree import ElementTree
 
 import pytest
-
 from toxagent.report.figures import FIGURE_RENDERER_VERSION, FigureRejected, sanitize_svg
 
 NS = "{http://www.w3.org/2000/svg}"

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from ..application.prediction.create_analysis import CreateAnalysis
 from ..platform.config import PolicySettings, ResearchSettings
+from ..platform.flags import is_enabled
 from ..predictor.client import PredictorClient
 from ..research.compound import CompoundProvider
 from ..research.interfaces import ResearchProvider
@@ -16,21 +17,20 @@ from .definitions import analysis as analysis_tools
 from .definitions import answer as answer_tools
 from .definitions import claim_review as claim_review_tools
 from .definitions import compound as compound_tools
+from .definitions import decision_loop as decision_loop_tools
 from .definitions import decision_plan as decision_plan_tools
 from .definitions import evidence as evidence_tools
 from .definitions import explanation as explanation_tools
 from .definitions import inventory as inventory_tools
 from .definitions import primitives as primitive_tools
-from .definitions import pubchem_assays as pubchem_assay_tools
 from .definitions import procedures as procedure_tools
-from .definitions import decision_loop as decision_loop_tools
+from .definitions import pubchem_assays as pubchem_assay_tools
 from .definitions import report as report_tools
 from .definitions import report_synthesis as report_synthesis_tools
 from .definitions import scientific_case as scientific_case_tools
 from .definitions import scientific_skills as scientific_skill_tools
 from .definitions import skill_drafts as skill_draft_tools
 from .registry import FLAG_GATED_TOOLS, ToolDefinition, ToolRegistry
-from ..platform.flags import is_enabled
 
 
 def _gated_off(definition: ToolDefinition) -> bool:
@@ -98,8 +98,8 @@ def build_registry(
     for definition in scientific_case_tools.build(database):
         add(definition)
     if skill_catalog is None:
-        from ..platform.config import PACKAGE_ROOT
         from ..application.investigation.skill_catalog import load_catalog
+        from ..platform.config import PACKAGE_ROOT
 
         skill_catalog = load_catalog(PACKAGE_ROOT / "agent_profiles")
     # Gated by scientific_skills_v1. Visibility is read at call time, from the

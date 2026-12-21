@@ -16,7 +16,6 @@ which the regression-guard registry is what surfaced.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.connections import providers
 from toxagent.domain.runtime import AuthMode
 

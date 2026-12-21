@@ -8,7 +8,6 @@ field rather than checking a handful.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.application.policy import Actor
 from toxagent.application.runs.envelope import (
     ENVELOPE_VERSION,

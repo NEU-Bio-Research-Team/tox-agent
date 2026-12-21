@@ -24,9 +24,9 @@ from ...domain.message import Message, PartType, Role
 from ...domain.run import RunStatus
 from ...persistence.object_store import ObjectNotFound, ObjectRef, ObjectStore
 from ...predictor.ocr_client import OcrClient, OcrError, OcrResult, OcrUnavailable
-from .create_analysis import CreateAnalysis
 from ..policy import Actor
 from ..runs.transitions import advance
+from .create_analysis import CreateAnalysis
 
 
 def _now() -> datetime:

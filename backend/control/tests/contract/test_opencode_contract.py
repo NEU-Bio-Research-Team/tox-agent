@@ -15,7 +15,6 @@ import re
 from pathlib import Path
 
 import pytest
-
 from toxagent.harness.adapters.opencode_v1 import OPENCODE_V1_PIN
 
 SNAPSHOT_PATH = (

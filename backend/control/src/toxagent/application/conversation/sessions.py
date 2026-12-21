@@ -10,9 +10,9 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
+from ...connections.model import ConnectionStatus
 from ...domain.errors import InvalidRequest, SessionNotFound
 from ...domain.events import EventType
-from ...connections.model import ConnectionStatus
 from ...domain.session import Language, Session, TitleSource
 from ..policy import Actor
 from .projections import display_projection

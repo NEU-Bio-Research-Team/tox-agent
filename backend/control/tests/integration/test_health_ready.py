@@ -8,10 +8,10 @@ control plane with an unreachable database answered `ready: true`.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.domain.run import Intent
 from toxagent.harness.adapters.scripted import ScriptedRuntimeProvider
 from toxagent.harness.gateway import AgentRuntimeGateway
+
 from tests.support.api import api_client
 from tests.support.predictor import StubPredictor
 

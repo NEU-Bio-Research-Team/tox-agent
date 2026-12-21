@@ -17,10 +17,8 @@ import hashlib
 from datetime import datetime, timezone
 
 import pytest
-
 from toxagent.application.policy import Actor
 from toxagent.application.prediction.create_analysis import CreateAnalysis
-from toxagent.platform.config import PolicySettings
 from toxagent.domain.attachment import Attachment, RetentionClass
 from toxagent.domain.ids import new_id
 from toxagent.domain.message import Message, Role
@@ -34,6 +32,8 @@ from toxagent.domain.report import (
 from toxagent.domain.run import Intent, Lane, Run
 from toxagent.domain.session import Session
 from toxagent.persistence.object_store import InMemoryObjectStore
+from toxagent.platform.config import PolicySettings
+
 from tests.support.api import AUTH, OTHER_AUTH, api_client
 from tests.support.predictor import StubPredictor
 from tests.support.reports import seed_report_build

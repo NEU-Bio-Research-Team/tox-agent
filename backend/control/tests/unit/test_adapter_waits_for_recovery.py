@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import httpx
 import pytest
-
 from evals.investigation.adapters.toxagent_api import ToxAgentAPI
 
 pytestmark = pytest.mark.anyio

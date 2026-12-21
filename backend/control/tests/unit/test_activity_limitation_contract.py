@@ -13,8 +13,6 @@ from datetime import datetime, timezone
 from typing import get_args
 
 import pytest
-
-from tests.unit.test_activity_projections import NOW, _run
 from toxagent.api import responses
 from toxagent.application.activity.projections import (
     ACTIVITY_LIMITATIONS,
@@ -30,6 +28,8 @@ from toxagent.validation.answer.claim_resolver import resolve_draft
 from toxagent.validation.answer.draft_wire import GroundedAnswerDraftV2
 from toxagent.validation.answer.validator import validate_candidate
 from toxagent.validation.limitations import TEXT
+
+from tests.unit.test_activity_projections import NOW, _run
 
 LATER = datetime(2026, 10, 21, tzinfo=timezone.utc)
 INTERVAL = "activity_interval_is_marginal_coverage"

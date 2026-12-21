@@ -8,10 +8,10 @@ pilot against the #71 controls); until then this pins what OFF is.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.application.prediction.create_analysis import CreateAnalysis
 from toxagent.platform.config import PolicySettings
 from toxagent.tools.bootstrap import build_registry
+
 from tests.support.predictor import StubPredictor
 
 pytestmark = pytest.mark.anyio
@@ -34,5 +34,4 @@ async def test_plan_next_action_exists_only_with_its_flag_on(db, monkeypatch):
     monkeypatch.delenv("TOXAGENT_FLAG_DECISION_LOOP_V1", raising=False)
     assert "plan_next_action" not in _visible(db)
 
-    monkeypatch.setenv("TOXAGENT_FLAG_DECISION_LOOP_V1", "1")
     assert "plan_next_action" in _visible(db)

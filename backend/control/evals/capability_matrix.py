@@ -125,9 +125,9 @@ def _decision_support_prompt() -> dict[str, Any]:
 
 
 def _report_build_skills() -> dict[str, Any]:
-    from toxagent.platform.config import PACKAGE_ROOT
     from toxagent.harness.prompt_budget import estimate_tokens
     from toxagent.harness.report_profile import compose_report_profile
+    from toxagent.platform.config import PACKAGE_ROOT
 
     profiles_dir = PACKAGE_ROOT / "agent_profiles"
     composed = compose_report_profile(profiles_dir)
@@ -155,13 +155,13 @@ def _report_build_skills() -> dict[str, Any]:
 
 
 def _scientific_skills() -> dict[str, Any]:
-    from toxagent.platform.config import PACKAGE_ROOT
-    from toxagent.harness.prompt_budget import estimate_tokens
     from toxagent.application.investigation.skill_catalog import (
         load_catalog,
         render_index,
         render_static,
     )
+    from toxagent.harness.prompt_budget import estimate_tokens
+    from toxagent.platform.config import PACKAGE_ROOT
 
     catalog = load_catalog(PACKAGE_ROOT / "agent_profiles")
     active = [s for s in catalog.skills if s.status == "active"]

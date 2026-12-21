@@ -8,9 +8,9 @@ compound knew nothing of the investigation.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.application.report.dispatch import DatabaseBuildStore
 from toxagent.persistence.object_store import InMemoryObjectStore
+
 from tests.e2e.test_orchestrated_report import _build_report, _fact_view, _install, _synthesis
 from tests.e2e.test_scientific_case_e2e import _answer, _post
 from tests.e2e.test_scripted_runtime import _analyse, _install_scripted_runtime, _new_session
@@ -20,11 +20,6 @@ from tests.support.predictor import StubPredictor
 pytestmark = pytest.mark.anyio
 
 H1 = "The compound blocks hERG at relevant exposure"
-
-
-@pytest.fixture
-def flags_on(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_REPORT_ORCHESTRATOR_V2", "1")
 
 
 async def _decision_turn(turn) -> None:
@@ -37,7 +32,7 @@ async def _decision_turn(turn) -> None:
     await turn.call_tool("submit_grounded_answer", _answer(None, "It depends on exposure."))
 
 
-async def test_the_chat_answer_and_the_report_read_the_runs_dossier(db, flags_on):
+async def test_the_chat_answer_and_the_report_read_the_runs_dossier(db):
     views: list[dict] = []
 
     async def synthesis(turn) -> None:
@@ -95,7 +90,7 @@ async def test_the_chat_answer_and_the_report_read_the_runs_dossier(db, flags_on
         assert output.model_view["case_dossier"]["run_id"] == run["run_id"]
 
 
-async def test_without_a_case_the_report_prompt_is_unchanged(db, flags_on):
+async def test_without_a_case_the_report_prompt_is_unchanged(db):
     views: list[dict] = []
 
     async def synthesis(turn) -> None:
@@ -113,7 +108,7 @@ async def test_without_a_case_the_report_prompt_is_unchanged(db, flags_on):
         assert "case_dossier" not in views[0]
 
 
-async def test_closing_a_restricted_case_does_not_lift_the_restriction(db, flags_on):
+async def test_closing_a_restricted_case_does_not_lift_the_restriction(db):
     """W9-07 follow-up: a confidential compound stays confidential in its next case."""
     async with api_client(db, StubPredictor()) as client:
         await _install_scripted_runtime(client, _decision_turn)
@@ -136,16 +131,16 @@ async def test_closing_a_restricted_case_does_not_lift_the_restriction(db, flags
         assert newest["external_search"] is False
 
 
-async def test_a_restricted_case_never_sends_its_structure_to_the_compound_database(db, flags_on):
+async def test_a_restricted_case_never_sends_its_structure_to_the_compound_database(db):
     """Live, 2026-09-26: a report build on a case restricted to internal data
     called resolve_compound_record, which sent the SMILES out unchecked."""
     from datetime import datetime, timedelta, timezone
 
     from toxagent.application.policy import Actor
+    from toxagent.domain.errors import ToolDenied
     from toxagent.tools.definitions import compound
     from toxagent.tools.definitions.compound import ResolveCompoundInput
     from toxagent.tools.registry import ToolContext
-    from toxagent.domain.errors import ToolDenied
 
     class CountingProvider:
         calls = 0

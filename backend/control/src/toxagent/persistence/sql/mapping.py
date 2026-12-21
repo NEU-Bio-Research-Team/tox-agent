@@ -17,8 +17,17 @@ from decimal import Decimal
 from typing import Any, Mapping
 
 from ...domain.analysis import AnalysisSnapshot, PredictorProvenance
-from ...domain.answer import Claim, ClaimKind, GroundedAnswer, Limitation, LimitationCode, RecommendedNextStep
+from ...domain.answer import (
+    Claim,
+    ClaimKind,
+    GroundedAnswer,
+    Limitation,
+    LimitationCode,
+    RecommendedNextStep,
+)
 from ...domain.attachment import Attachment, RetentionClass
+from ...domain.development_posture import DevelopmentPosture, DevelopmentScope, PostureValue
+from ...domain.events import Event, EventType
 from ...domain.evidence import (
     EvidenceRecord,
     EvidenceStatus,
@@ -26,7 +35,6 @@ from ...domain.evidence import (
     SourceQualityTier,
     SourceType,
 )
-from ...domain.events import Event, EventType
 from ...domain.evidence_relation import (
     Applicability,
     Directness,
@@ -37,14 +45,19 @@ from ...domain.evidence_relation import (
     SourceRef,
     Strength,
 )
-from ...domain.development_posture import DevelopmentPosture, DevelopmentScope, PostureValue
 from ...domain.message import Message, MessagePart, PartType, Role
 from ...domain.observation import Observation, ObservationKind, Producer
 from ...domain.report import BuildStage, ReportBuild, ReportBuildRequest
 from ...domain.run import Intent, Lane, Run, RunStatus
-from ...domain.runtime import AuthMode, BindingStatus, RuntimeBinding, RuntimeCapabilities, RuntimeKind
-from ...domain.usage import RuntimeUsageEvent
+from ...domain.runtime import (
+    AuthMode,
+    BindingStatus,
+    RuntimeBinding,
+    RuntimeCapabilities,
+    RuntimeKind,
+)
 from ...domain.session import Language, Session, SessionStatus, TitleSource
+from ...domain.usage import RuntimeUsageEvent
 
 
 def utc(value: datetime | None) -> datetime | None:

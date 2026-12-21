@@ -17,10 +17,6 @@ from __future__ import annotations
 import json
 
 import pytest
-
-from tests.e2e.test_full_text_through_the_product import ROW, _draft, _run, _Script
-from tests.support.api import AUTH
-from tests.support.research import POTENCY_JATS
 from toxagent.api.responses import EvidencePassagesView
 from toxagent.domain.provenance import content_sha256
 from toxagent.platform.config import ResearchSettings
@@ -28,6 +24,10 @@ from toxagent.research.fulltext import parse_jats
 from toxagent.research.fulltext_store import freeze_document, write_store
 from toxagent.research.interfaces import FullTextFetch
 from toxagent.research.providers import build_provider
+
+from tests.e2e.test_full_text_through_the_product import ROW, _draft, _run, _Script
+from tests.support.api import AUTH
+from tests.support.research import POTENCY_JATS
 
 pytestmark = pytest.mark.anyio
 

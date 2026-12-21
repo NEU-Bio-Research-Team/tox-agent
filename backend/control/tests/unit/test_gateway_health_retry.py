@@ -10,10 +10,9 @@ check for a runtime that is genuinely down.
 from __future__ import annotations
 
 import pytest
-
-from toxagent.platform.config import RuntimeSettings
 from toxagent.harness.gateway import AgentRuntimeGateway
 from toxagent.harness.provider import RuntimeHealth
+from toxagent.platform.config import RuntimeSettings
 
 pytestmark = pytest.mark.anyio
 

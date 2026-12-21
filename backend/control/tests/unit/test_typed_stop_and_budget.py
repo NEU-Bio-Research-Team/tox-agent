@@ -9,7 +9,6 @@ the researcher -- had no way to be said at all.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.domain import decision_state as ds
 from toxagent.validation.answer.draft_wire import (
     GroundedAnswerDraftV2,

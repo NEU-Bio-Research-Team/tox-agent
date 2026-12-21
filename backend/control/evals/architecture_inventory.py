@@ -33,11 +33,11 @@ HISTORICAL_INTENTS = ("attribution", "evidence_research", "report_qa")
 
 
 def build_inventory() -> dict[str, Any]:
-    from toxagent.platform import flags as rollout
     from toxagent.api import effective_product
     from toxagent.application.runs import budget as run_budget
     from toxagent.application.runs.queues import PRIORITY, QueueClass, queue_for_intent
     from toxagent.domain.run import Intent
+    from toxagent.platform import flags as rollout
     from toxagent.tools.registry import PROFILES, ToolRegistry
 
     from evals import manifest, task_packs, trace
@@ -90,12 +90,7 @@ def build_inventory() -> dict[str, Any]:
         "live_runtime_path": "AgentRuntimeGateway",
         "intents": {
             intent: {
-                "default_lane": effective_product.intent_lane(
-                    intent, report_orchestrator_v2=rollout.flag("report_orchestrator_v2").default
-                ),
-                "lane_with_report_orchestrator_v2": effective_product.intent_lane(
-                    intent, report_orchestrator_v2=True
-                ),
+                "lane": effective_product.intent_lane(intent),
                 "capability_profile": (
                     None if intent in effective_product._DETERMINISTIC_INTENTS
                     else registry.profile_for_intent(intent)

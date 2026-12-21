@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import httpx
 import pytest
-
 from toxagent.domain.errors import EvidenceUnavailable
 from toxagent.platform.config import CompoundSettings
 from toxagent.research.providers.pubchem_assays import PubChemAssayProvider

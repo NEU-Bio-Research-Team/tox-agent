@@ -9,10 +9,10 @@ import json
 import shutil
 
 import pytest
-
 from toxagent.application.investigation.skill_catalog import load_catalog
 from toxagent.application.investigation.skill_drafts import compose_package
 from toxagent.platform.config import PACKAGE_ROOT
+
 from tests.e2e.test_scientific_case_e2e import _answer, _post
 from tests.e2e.test_scripted_runtime import _analyse, _install_scripted_runtime, _new_session
 from tests.support.api import AUTH, EXPERT_AUTH, OTHER_AUTH, REVIEWER_AUTH, api_client
@@ -21,11 +21,6 @@ from tests.support.predictor import StubPredictor
 pytestmark = pytest.mark.anyio
 
 BODY = "# Weigh species differences\n\n" + "Check whether each source's species matches the question. " * 4
-
-
-@pytest.fixture
-def drafts_on(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_SKILL_DRAFTS_V1", "1")
 
 
 def _proposal(**overrides) -> dict:
@@ -42,7 +37,7 @@ def _proposal(**overrides) -> dict:
 
 
 async def test_a_person_proposes_an_expert_reviews_and_it_ships_only_by_promotion(
-    db, drafts_on, tmp_path
+    db, tmp_path
 ):
     async with api_client(db, StubPredictor()) as client:
         catalog_before = client.app.state.skill_catalog.catalog_sha256
@@ -96,7 +91,7 @@ async def test_a_person_proposes_an_expert_reviews_and_it_ships_only_by_promotio
         promote([str(path), "--profiles-dir", str(profiles), "--replace"])
 
 
-async def test_a_malformed_proposal_is_refused_with_the_catalogs_reason(db, drafts_on):
+async def test_a_malformed_proposal_is_refused_with_the_catalogs_reason(db):
     async with api_client(db, StubPredictor()) as client:
         bad = _proposal()
         bad["manifest"] = {**bad["manifest"], "required_capabilities": ["bash"]}
@@ -105,7 +100,7 @@ async def test_a_malformed_proposal_is_refused_with_the_catalogs_reason(db, draf
         assert "unknown tools" in refused.text
 
 
-async def test_a_run_can_propose_a_draft_that_it_is_never_offered(db, drafts_on, monkeypatch):
+async def test_a_run_can_propose_a_draft_that_it_is_never_offered(db, monkeypatch):
     seen: dict = {}
 
     async def script(turn) -> None:
@@ -138,9 +133,3 @@ async def test_a_run_can_propose_a_draft_that_it_is_never_offered(db, drafts_on,
         )
         assert reviewed.status_code == 200 and reviewed.json()["status"] == "rejected"
 
-
-async def test_with_the_flag_off_there_are_no_drafts(db, monkeypatch):
-    monkeypatch.delenv("TOXAGENT_FLAG_SKILL_DRAFTS_V1", raising=False)
-    async with api_client(db, StubPredictor()) as client:
-        assert (await client.post("/v1/skill-drafts", json=_proposal(), headers=AUTH)).status_code == 404
-        assert client.app.state.tool_registry.get("propose_skill_draft") is None

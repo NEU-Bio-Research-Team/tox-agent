@@ -4,8 +4,6 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import pytest
-
-from tests.support.research import ACCEPTED_HIT, POTENCY_JATS, FullTextStubProvider
 from toxagent.application.investigation import evidence_text
 from toxagent.domain.answer import Claim, ClaimKind, GroundedAnswer
 from toxagent.domain.events import EventType
@@ -15,6 +13,8 @@ from toxagent.domain.message import Message, Role
 from toxagent.domain.run import Intent, Lane, Run
 from toxagent.domain.session import Session
 from toxagent.research.text_access import TextAccess
+
+from tests.support.research import ACCEPTED_HIT, POTENCY_JATS, FullTextStubProvider
 
 pytestmark = pytest.mark.anyio
 

@@ -5,13 +5,12 @@ session machinery. The predictor is the stub with its ``httpx.MockTransport``.
 """
 from __future__ import annotations
 
-import pytest
-
 from dataclasses import replace
 
+import pytest
 from sqlalchemy import text
-
 from toxagent.platform.config import PolicySettings, PredictorSettings
+
 from tests.support.api import AUTH, EXPERT_AUTH, api_client, settings
 from tests.support.predictor import (
     ASPIRIN,

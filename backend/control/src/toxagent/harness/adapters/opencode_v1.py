@@ -32,10 +32,10 @@ from typing import Any
 
 import httpx
 
-from ...platform.config import RuntimeSettings
+from ...connections.runtime_install import HostCredential
 from ...domain.errors import RuntimeProtocolError, RuntimeUnavailable
 from ...domain.runtime import RuntimeCapabilities
-from ...connections.runtime_install import HostCredential
+from ...platform.config import RuntimeSettings
 from ..owner_hosts import OpenCodeHostPool, OwnerHost
 from ..provider import (
     CancelOutcome,

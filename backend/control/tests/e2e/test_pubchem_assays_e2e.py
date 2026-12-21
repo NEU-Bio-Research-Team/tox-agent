@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 import pytest
-
 from toxagent.research.providers.pubchem_assays import AssayLookup, PubChemAssayProvider
+
 from tests.e2e.test_scientific_case_e2e import _post
 from tests.e2e.test_scripted_runtime import _analyse, _install_scripted_runtime, _new_session
 from tests.support.api import AUTH, api_client

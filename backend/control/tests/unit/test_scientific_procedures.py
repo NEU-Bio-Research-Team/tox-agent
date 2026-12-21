@@ -5,7 +5,6 @@ the exclusions, name the missing fields, count the sub-operations -- because
 each of them is a way a result can be true and still mislead.
 """
 import pytest
-
 from toxagent.application.investigation import procedures
 from toxagent.domain import scientific_case as sc
 

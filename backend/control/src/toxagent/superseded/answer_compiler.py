@@ -6,7 +6,7 @@ canonical values, arithmetic and numeric rendering are server-owned.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Mapping
 
 from ..domain.ids import CLAIM, new_id

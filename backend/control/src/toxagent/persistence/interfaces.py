@@ -19,15 +19,15 @@ from typing import Any, Protocol, Sequence, runtime_checkable
 from ..domain.analysis import AnalysisSnapshot
 from ..domain.answer import Claim, GroundedAnswer
 from ..domain.attachment import Attachment
+from ..domain.events import Event, EventType
 from ..domain.evidence import EvidenceRecord, EvidenceStatus
 from ..domain.evidence_text import EvidenceFullText
-from ..domain.events import Event, EventType
 from ..domain.message import Message
 from ..domain.observation import Observation
 from ..domain.run import Run
 from ..domain.runtime import RuntimeBinding
-from ..domain.usage import RuntimeUsageEvent
 from ..domain.session import Session
+from ..domain.usage import RuntimeUsageEvent
 
 
 @runtime_checkable

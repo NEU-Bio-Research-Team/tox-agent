@@ -19,11 +19,11 @@ from urllib.parse import quote, urlparse
 
 import httpx
 
-from ...platform.config import CompoundSettings
 from ...domain.errors import EvidenceUnavailable, ProviderRateLimited
+from ...platform.config import CompoundSettings
 from ..circuit_breaker import CircuitBreaker, CircuitOpen
-from ..transport import rebuild_decoded_response, retry_transient
 from ..compound import CompoundProperty, CompoundRecord
+from ..transport import rebuild_decoded_response, retry_transient
 
 #: The PUG REST property table this provider asks for. A closed list: a report
 #: may only cite properties the product has agreed to show, exactly as an

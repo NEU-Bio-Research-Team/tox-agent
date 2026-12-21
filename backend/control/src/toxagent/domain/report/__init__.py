@@ -31,43 +31,43 @@ working.
 """
 from __future__ import annotations
 
-from .vocabulary import (  # noqa: F401
-    SCHEMA_VERSION,
-    SCHEMA_VERSIONS,
-    BUILD_REQUEST_SCHEMA_VERSION,
-    REQUIRED_SECTION_IDS,
-    SUPPORTED_REPORT_LANGUAGES,
-    ALLOWED_FIGURE_MEDIA_TYPES,
-    SourceClass,
-    EvidenceRelation,
-    GapReason,
-    ExplanationStatus,
-    SAFE_URL_SCHEMES,
-    is_safe_citation_url,
-)
-from .build import (  # noqa: F401
-    BuildStage,
-    TERMINAL_STAGES,
-    _FORWARD,
-    ALLOWED_STAGE_TRANSITIONS,
-    ReportBuildRequest,
-    BuildTransitionError,
-    ReportBuild,
-)
-from .parts import (  # noqa: F401
-    ReportFigure,
-    ExplanationHighlights,
-    ExplanationPackage,
-    SubstanceProfile,
-    EvidenceSynthesis,
-    ReportReference,
-    ReportTable,
-    ReportSection,
-    ReportGap,
-    ReportConclusion,
-    ReportRecommendation,
-    ReportRendering,
-)
 from .artifact import (  # noqa: F401
     ReportArtifact,
+)
+from .build import (  # noqa: F401
+    _FORWARD,
+    ALLOWED_STAGE_TRANSITIONS,
+    TERMINAL_STAGES,
+    BuildStage,
+    BuildTransitionError,
+    ReportBuild,
+    ReportBuildRequest,
+)
+from .parts import (  # noqa: F401
+    EvidenceSynthesis,
+    ExplanationHighlights,
+    ExplanationPackage,
+    ReportConclusion,
+    ReportFigure,
+    ReportGap,
+    ReportRecommendation,
+    ReportReference,
+    ReportRendering,
+    ReportSection,
+    ReportTable,
+    SubstanceProfile,
+)
+from .vocabulary import (  # noqa: F401
+    ALLOWED_FIGURE_MEDIA_TYPES,
+    BUILD_REQUEST_SCHEMA_VERSION,
+    REQUIRED_SECTION_IDS,
+    SAFE_URL_SCHEMES,
+    SCHEMA_VERSION,
+    SCHEMA_VERSIONS,
+    SUPPORTED_REPORT_LANGUAGES,
+    EvidenceRelation,
+    ExplanationStatus,
+    GapReason,
+    SourceClass,
+    is_safe_citation_url,
 )

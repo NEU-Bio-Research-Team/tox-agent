@@ -11,11 +11,11 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Mapping
 
-from ...platform.config import PolicySettings
 from ...domain.answer import GroundedAnswer
+from ...domain.development_posture import DevelopmentPosture, DevelopmentScope, PostureValue
 from ...domain.errors import AnswerValidationFailed, Conflict, SessionNotFound, Violation
-from ...domain.evidence import EvidenceRecord
 from ...domain.events import EventType
+from ...domain.evidence import EvidenceRecord
 from ...domain.evidence_relation import (
     Applicability,
     Directness,
@@ -28,18 +28,10 @@ from ...domain.evidence_relation import (
     new_proposition_id,
     scope_conflicts,
 )
-from ...domain.development_posture import DevelopmentPosture, DevelopmentScope, PostureValue
 from ...domain.observation import Observation
 from ...domain.subject import RunSubjectBinding, SubjectKind
+from ...platform.config import PolicySettings
 from ...research.measurement import is_measured_value
-from ..investigation import evidence_text
-from ...validation.answer.validator import (
-    AnswerValidationResult,
-    limitation_violations,
-    validate_candidate,
-)
-from ...validation.fallback import build_fallback_answer
-from ...validation.prohibited_claims import validate_posture_wording
 from ...validation.answer.candidate_wire import GroundedAnswerCandidate
 from ...validation.answer.claim_resolver import resolve_draft
 from ...validation.answer.coverage import passage_values
@@ -48,6 +40,14 @@ from ...validation.answer.draft_wire import (
     EvidenceRelationInputV2,
     GroundedAnswerDraftV2,
 )
+from ...validation.answer.validator import (
+    AnswerValidationResult,
+    limitation_violations,
+    validate_candidate,
+)
+from ...validation.fallback import build_fallback_answer
+from ...validation.prohibited_claims import validate_posture_wording
+from ..investigation import evidence_text
 
 SUBMIT_TOOL_NAME = "submit_grounded_answer"
 

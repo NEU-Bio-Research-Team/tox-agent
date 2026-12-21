@@ -9,12 +9,12 @@ from __future__ import annotations
 import base64
 
 import pytest
-
-from toxagent.platform.config import ResearchSettings
 from toxagent.domain.run import Intent
 from toxagent.harness.adapters.scripted import ScriptedRuntimeProvider
 from toxagent.harness.gateway import AgentRuntimeGateway
 from toxagent.persistence.object_store import InMemoryObjectStore, ObjectNotFound, ObjectRef
+from toxagent.platform.config import ResearchSettings
+
 from tests.support.api import AUTH, OTHER_AUTH, api_client, settings, wait_for_run
 from tests.support.ocr import stub_no_structure_detected, stub_success, stub_unavailable
 from tests.support.predictor import ASPIRIN, StubPredictor
@@ -540,7 +540,7 @@ async def test_evidence_research_searches_reads_and_cites_a_configured_provider(
 
         detail = await turn.call_tool("get_evidence_record", {"evidence_id": evidence_id})
         assert detail["status"] == "completed"
-        assert detail["model_view"]["untrusted_external_content"] is True
+        assert detail["model_view"]["trust_envelope"] == "trust-envelope-v1"
         assert detail["model_view"]["status"] == "accepted"
 
         submitted = await turn.call_tool(

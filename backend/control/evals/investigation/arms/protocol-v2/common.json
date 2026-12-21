@@ -7,10 +7,7 @@
   "required_flags": {
     "activity_replay_v1": true,
     "fixed_workflow_v1": false,
-    "subject_binding_v1": true,
-    "scientific_primitives_v1": false,
-    "scientific_procedures_v1": false,
-    "investigator_contract_v1": false
+    "subject_binding_v1": true
   },
   "required_product": {
     "contracts.release_policy": "strict-reviewed-v1"
@@ -46,9 +43,6 @@
     "hashes.static_policy_text"
   ],
   "treatment_fields": [
-    "flags.fixed_workflow_v1",
-    "flags.scientific_primitives_v1",
-    "flags.scientific_procedures_v1",
-    "flags.investigator_contract_v1"
+    "flags.fixed_workflow_v1"
   ]
 }

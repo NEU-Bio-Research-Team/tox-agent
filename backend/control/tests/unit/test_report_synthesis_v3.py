@@ -12,22 +12,22 @@ from __future__ import annotations
 
 import pytest
 from pydantic import ValidationError
-
-from tests.support.audit_fixtures import CCO_ATTRIBUTION, REPORT_CONTRADICTION, load
 from toxagent.application.explanation.service import extract_highlights
 from toxagent.domain.report import (
     ExplanationPackage,
     ExplanationStatus,
 )
+from toxagent.report.fact_bundle import assemble
 from toxagent.report.synthesis_compiler import (
     COMPILER_VERSION,
     compile_report,
     substitute_facts,
 )
-from toxagent.report.fact_bundle import assemble
-from toxagent.validation.report.semantics import EvidenceSituation
 from toxagent.report.synthesis_validator import validate_compiled_report
+from toxagent.validation.report.semantics import EvidenceSituation
 from toxagent.validation.report.synthesis_wire import ReportSynthesisV3
+
+from tests.support.audit_fixtures import CCO_ATTRIBUTION, REPORT_CONTRADICTION, load
 
 BUILD = "rpb_" + "a" * 32
 ANALYSIS = "ana_" + "b" * 32

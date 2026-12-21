@@ -16,18 +16,10 @@ from ..schemas import (
 from ._common import _services, actor, router
 
 
-def _drafts_enabled() -> None:
-    from ...platform.flags import is_enabled
-
-    if not is_enabled("skill_drafts_v1"):
-        raise NotFound("skill drafts are not enabled on this deployment")
-
-
 async def _visible_draft(request: Request, principal: Actor, draft_id: str):
     """An expert sees every draft; anyone else sees only their own."""
     from ...domain.skill_draft import REVIEWER_ROLE
 
-    _drafts_enabled()
     async with _services(request).database.unit_of_work() as uow:
         draft = await uow.skill_drafts.get(draft_id)
     if draft is None or (
@@ -46,7 +38,6 @@ async def propose_skill_draft(
     from ...application.investigation import skill_drafts
     from ...domain.skill_draft import DraftAuthor
 
-    _drafts_enabled()
     services = _services(request)
     async with services.database.unit_of_work() as uow:
         try:
@@ -68,7 +59,6 @@ async def list_skill_drafts(
 ):
     from ...domain.skill_draft import REVIEWER_ROLE
 
-    _drafts_enabled()
     async with _services(request).database.unit_of_work() as uow:
         drafts = await uow.skill_drafts.list(
             status=status,

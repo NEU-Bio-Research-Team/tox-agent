@@ -14,7 +14,6 @@ from typing import Any, Mapping
 
 from sqlalchemy.exc import DBAPIError
 
-from ...platform.config import PolicySettings
 from ...domain.attachment import Attachment, RetentionClass
 from ...domain.errors import (
     AdmissionBusy,
@@ -28,13 +27,14 @@ from ...domain.events import EventType
 from ...domain.message import Message, PartType, Role
 from ...domain.run import Intent, Lane, Run, RunStatus
 from ...domain.session import Session, TitleSource
+from ...domain.subject import SubjectKind
 from ...persistence.object_store import ObjectStore
+from ...platform.config import PolicySettings
 from ..capabilities import CapabilityResolver
 from ..policy import Actor
-from ...domain.subject import SubjectKind
+from ..runs.scheduler import RunContext, RunScheduler
 from .router import Clarification, RouteRequest, clarify_subject, route
 from .subject_resolution import SubjectRequest, bind_subject, choose_subject
-from ..runs.scheduler import RunContext, RunScheduler
 
 
 def _now() -> datetime:

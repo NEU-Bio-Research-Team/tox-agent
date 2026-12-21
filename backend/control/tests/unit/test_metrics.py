@@ -10,7 +10,6 @@ import re
 from pathlib import Path
 
 import pytest
-
 from toxagent.platform import metrics
 
 DOC = Path(__file__).resolve().parents[4] / "docs" / "reference" / "metrics.md"

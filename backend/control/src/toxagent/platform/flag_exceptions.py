@@ -169,80 +169,9 @@ def _exception(flag: str, reason: str, removal_condition: str) -> FlagException:
 #: turn a flag on or to change a study arm.
 EXCEPTIONS: tuple[FlagException, ...] = (
     _exception(
-        "evidence_pipeline_v2",
-        "Gates no behaviour since it was declared, but feeds the effective-product hash and "
-        "the study manifests; removing it unmigrated would change both.",
-        "A compatible migration preserves effective-product hashes and historical study "
-        "resumption; then prepare removal.",
-    ),
-    _exception(
-        "router_v2",
-        "Gates no behaviour since it was declared, but feeds the effective-product hash and "
-        "the study manifests; removing it unmigrated would change both.",
-        "A compatible migration preserves effective-product hashes and historical study "
-        "resumption; then prepare removal.",
-    ),
-    _exception(
-        "report_orchestrator_v2",
-        "A comparison arm of the study protocol.",
-        "The stated evidence and a compatible arm migration exist.",
-    ),
-    _exception(
-        "decision_state_plan_tool",
-        "A comparison arm of the study protocol.",
-        "The stated evidence and a compatible arm migration exist.",
-    ),
-    _exception(
-        "investigator_contract_v1",
-        "A comparison arm of the study protocol.",
-        "The stated evidence and a compatible arm migration exist.",
-    ),
-    _exception(
-        "scientific_procedures_v1",
-        "A comparison arm of the study protocol.",
-        "The stated evidence and a compatible arm migration exist.",
-    ),
-    _exception(
-        "decision_loop_v1",
-        "A comparison arm of the study protocol.",
-        "The stated evidence and a compatible arm migration exist.",
-    ),
-    _exception(
-        "trust_envelope_v1",
-        "A security control, kept in the rollout catalogue and not reclassified as an "
-        "experiment arm.",
-        "The stated security evaluation is obtained; then promote or remove.",
-    ),
-    _exception(
-        "runtime_profile_selector_v2",
-        "Deployment condition not yet verified; the missing-environment and OFF paths are "
-        "not covered by tests.",
-        "Deployment is verified and the missing-environment and OFF paths are covered; then "
-        "promote or remove.",
-    ),
-    _exception(
-        "normalized_usage_v2",
-        "Dashboard condition not yet verified; the missing-environment and OFF paths are not "
-        "covered by tests.",
-        "The dashboard condition is verified and the missing-environment and OFF paths are "
-        "covered; then promote or remove.",
-    ),
-    _exception(
         "external_worker_mode",
         "Kept off. Its checked-in overlay has never loaded, so it cannot be promoted as it is.",
         "That topology is brought back into scope and its overlay is repaired and tested; "
         "until then it stays off.",
-    ),
-    _exception(
-        "scientific_primitives_v1",
-        "The cases that need an exposure margin or measured potency have not been evaluated.",
-        "On those cases answers cite the computed or looked-up value with no rise in "
-        "unsupported claims; then promote or remove.",
-    ),
-    _exception(
-        "skill_drafts_v1",
-        "No reviewer has promoted a draft and the model-proposed drafts have not been judged.",
-        "A reviewer has promoted a draft through the flow and the reviewed drafts are judged "
-        "useful; then promote or remove.",
     ),
 )

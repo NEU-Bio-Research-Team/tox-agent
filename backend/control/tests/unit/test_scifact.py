@@ -5,7 +5,6 @@ import json
 from fractions import Fraction
 
 import pytest
-
 from evals.external.scifact import judges, retrieval
 from evals.external.scifact.data import Claim, Document, gold_of
 from evals.external.scifact.metrics import compute_metrics

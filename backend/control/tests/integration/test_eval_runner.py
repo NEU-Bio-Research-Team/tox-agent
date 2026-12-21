@@ -11,7 +11,6 @@ import json
 
 import httpx
 import pytest
-
 from evals.runner import (
     FIXTURE_MODES,
     SKIPPED_REASONS,
@@ -270,8 +269,8 @@ async def test_the_live_stack_reports_the_product_it_runs(tmp_path):
     """The scripted manifest describes settings in process; a live one reads
     this endpoint. Both come from describe_effective_product, and the endpoint
     additionally sees the registered tools of the running app."""
-    from evals.runner import ScriptedDriver
     from evals.frozen import load_fixture
+    from evals.runner import ScriptedDriver
 
     driver = ScriptedDriver()
     async with driver._app(load_fixture("herg-blocker"), tmp_path / "p.db") as client:

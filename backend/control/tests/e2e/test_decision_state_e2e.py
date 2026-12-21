@@ -21,11 +21,6 @@ BENZENE = "c1ccccc1"
 HERG_Q = "Does the compound block hERG?"
 
 
-@pytest.fixture
-def flags_on(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_DECISION_STATE_PLAN_TOOL", "1")
-
-
 def _draft(evidence_id: str, *, relations: list[dict]) -> dict:
     return {
         "schema_version": "grounded-answer-v2",
@@ -50,7 +45,7 @@ async def _post(client, session_id: str, text: str) -> dict:
     return await wait_for_run(client, session_id, submitted.json()["run_id"])
 
 
-async def test_a_decision_support_run_records_plan_resolution_and_stop(db, flags_on):
+async def test_a_decision_support_run_records_plan_resolution_and_stop(db):
     state: dict = {"analysis_id": "", "prompts": [], "results": []}
 
     async def script(turn) -> None:
@@ -119,7 +114,7 @@ async def test_a_decision_support_run_records_plan_resolution_and_stop(db, flags
         assert analysis_runs.status_code == 200
 
 
-async def test_synthesis_without_resolvable_lineage_is_refused(db, flags_on):
+async def test_synthesis_without_resolvable_lineage_is_refused(db):
     outcomes: list[dict] = []
     analysis: dict = {"id": ""}
 

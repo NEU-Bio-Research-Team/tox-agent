@@ -13,7 +13,6 @@ import shutil
 from pathlib import Path
 
 import pytest
-
 from evals.investigation import case_inputs as ci
 from toxagent.application.activity.replay import FrozenReplayStore
 

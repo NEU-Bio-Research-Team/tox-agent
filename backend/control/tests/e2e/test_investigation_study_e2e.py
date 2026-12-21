@@ -14,12 +14,12 @@ from pathlib import Path
 
 import httpx
 import pytest
-
 from evals.investigation import packet as packet_module
 from evals.investigation.adapters.predictor_template import PredictorTemplateAdapter
 from evals.investigation.adapters.toxagent import ToxAgentAdapter
 from evals.investigation.record import StudyStore
 from evals.investigation.run import run_study
+
 from tests.e2e.test_scripted_runtime import _install_scripted_runtime
 from tests.support.api import USER_TOKEN, api_client
 from tests.support.predictor import StubPredictor

@@ -13,14 +13,13 @@ from pathlib import Path
 
 import httpx
 import pytest
-
-from toxagent.platform.config import RuntimeSettings
 from toxagent.harness.adapters.opencode_v1 import (
     MCP_NAME,
     MCP_TOOL_PREFIXES,
     OpenCodeV1Provider,
 )
 from toxagent.harness.provider import RuntimeEventType, RuntimeSessionSpec, RuntimeTurn
+from toxagent.platform.config import RuntimeSettings
 
 pytestmark = pytest.mark.anyio
 

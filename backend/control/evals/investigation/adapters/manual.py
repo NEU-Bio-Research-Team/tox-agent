@@ -23,7 +23,13 @@ from typing import Any
 
 from evals.investigation import prompts
 from evals.investigation.adapters import AdapterResult
-from evals.investigation.record import STATUS_ERROR, STATUS_OK, STATUS_PENDING, StudyStore, TurnRecord
+from evals.investigation.record import (
+    STATUS_ERROR,
+    STATUS_OK,
+    STATUS_PENDING,
+    StudyStore,
+    TurnRecord,
+)
 from evals.investigation.systems import SystemSpec
 
 REQUIRED_META = ("model_id_resolved", "answered_at", "channel")

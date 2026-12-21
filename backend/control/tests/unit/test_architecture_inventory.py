@@ -22,7 +22,7 @@ def test_the_checked_in_inventory_is_current():
 def test_every_live_agentic_intent_names_a_real_profile():
     inventory = build_inventory()
     for intent, entry in inventory["intents"].items():
-        if entry["default_lane"] != "deterministic":
+        if entry["lane"] != "deterministic":
             assert entry["capability_profile"] in inventory["capability_profiles"], intent
 
 

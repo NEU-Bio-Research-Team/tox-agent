@@ -14,7 +14,6 @@ import zipfile
 from datetime import date, datetime, timezone
 
 import pytest
-
 from toxagent.domain.answer import Claim, ClaimKind, Limitation, LimitationCode
 from toxagent.domain.evidence import (
     EvidenceRecord,

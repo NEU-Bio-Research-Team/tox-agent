@@ -12,12 +12,12 @@ from dataclasses import replace
 from datetime import datetime, timezone
 
 import pytest
-
 from toxagent.connections.model import ConnectionStatus, ModelConnection
 from toxagent.connections.secrets import FilesystemSecretStore
 from toxagent.domain.runtime import AuthMode
 from toxagent.harness.gateway import AgentRuntimeGateway
 from toxagent.platform.config import RuntimeSettings
+
 from tests.support.api import AUTH, api_client, wait_for_run
 from tests.support.predictor import ASPIRIN, StubPredictor
 

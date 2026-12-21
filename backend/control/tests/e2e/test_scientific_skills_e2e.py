@@ -10,9 +10,9 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
-
-from toxagent.platform.config import PACKAGE_ROOT
 from toxagent.application.investigation.skill_catalog import load_catalog
+from toxagent.platform.config import PACKAGE_ROOT
+
 from tests.e2e.test_scripted_runtime import _analyse, _install_scripted_runtime, _new_session
 from tests.support.api import AUTH, api_client, wait_for_run
 from tests.support.predictor import StubPredictor
@@ -84,7 +84,7 @@ async def test_the_dynamic_arm_indexes_then_records_what_was_read(db, monkeypatc
     # never implies a capability.
     assert {item["skill_id"] for item in skills["offered"]} == {
         "assess-conflicting-evidence", "critique-case", "interpret-model-attribution",
-        "read-activity-screening", "update-case-across-turns"}
+        "estimate-exposure-margin", "read-activity-screening", "update-case-across-turns"}
     assert skills["loaded"] == [CONFLICT.pin()]
     assert skills["references_loaded"] == [
         {**CONFLICT.pin(), "reference": "scope-comparison-checklist.md"}

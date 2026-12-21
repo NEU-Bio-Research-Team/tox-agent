@@ -7,7 +7,6 @@ able to replay a routing decision and a contract without a runtime.
 import inspect
 
 import pytest
-
 from toxagent.application.investigation import case_view, goal_contract, router
 from toxagent.domain import decision_state as ds
 from toxagent.domain import scientific_case as sc
@@ -52,7 +51,7 @@ def test_a_lookup_phrase_alone_does_not_make_a_lookup():
     by printing a field."""
     decision = router.classify(question="What is the pIC50?", has_subject=False)
 
-    assert decision.route == router.UNDETERMINED
+    assert decision.route == router.INVESTIGATE  # no subject: never the cheap read
 
     decision = router.classify(question="What is the pIC50?", has_subject=True,
                                artifact_refs=[])
@@ -110,12 +109,15 @@ def test_several_candidates_route_to_compare_batch():
     assert decision.detail["candidates"] == 4
 
 
-def test_no_subject_and_no_artifact_asks_rather_than_guesses():
-    decision = router.classify(question="Does it block hERG?", has_subject=False)
+def test_no_subject_and_no_artifact_is_subjectless_research_that_can_search():
+    """The message router asks for a molecule when a question needs one, so a run that
+    reaches the contract with no subject is a literature question."""
+    decision = router.classify(question="Which macrolides block hERG?", has_subject=False)
 
-    assert decision.route == router.UNDETERMINED
-    assert "Which compound" in decision.clarification
-    assert decision.reason_codes == ("no_subject_bound",)
+    assert decision.route == router.INVESTIGATE
+    assert not decision.clarification
+    assert decision.reason_codes == ("subjectless_research",)
+    assert router.profile_for(decision.route) == router.FULL_PROFILE
 
 
 def test_the_light_routes_do_not_open_hypotheses():
@@ -531,4 +533,4 @@ def test_a_read_shape_that_asks_for_a_judgement_is_investigated(question):
 
 def test_a_read_shape_without_a_bound_subject_is_not_a_read():
     decision = router.classify(question="What does the predictor say?", has_subject=False)
-    assert decision.route == router.UNDETERMINED
+    assert decision.route != router.READ_EXPLAIN

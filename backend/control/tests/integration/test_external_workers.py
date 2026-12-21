@@ -12,14 +12,14 @@ import asyncio
 from datetime import datetime, timezone
 
 import pytest
-
 from toxagent.application.policy import Actor
 from toxagent.application.runs.scheduler import RunContext, RunScheduler
 from toxagent.application.runs.transitions import advance
-from toxagent.platform.config import WorkerSettings
 from toxagent.domain.message import Message, Role
 from toxagent.domain.run import Intent, Lane, Run, RunStatus
 from toxagent.domain.session import Session
+from toxagent.platform.config import WorkerSettings
+
 from tests.support.api import AUTH, api_client, settings, wait_for_run
 from tests.support.predictor import StubPredictor
 

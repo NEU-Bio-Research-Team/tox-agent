@@ -11,7 +11,6 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
-
 from toxagent.application.policy import Actor
 from toxagent.application.runs import envelope
 from toxagent.application.runs.envelope import UnreadableEnvelope, from_envelope, to_envelope

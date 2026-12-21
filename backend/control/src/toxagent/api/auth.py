@@ -25,8 +25,8 @@ import jwt
 from fastapi import Request
 
 from ..application.policy import Actor
-from ..platform.config import SecuritySettings
 from ..domain.errors import Unauthenticated
+from ..platform.config import SecuritySettings
 
 
 class AuthProvider(Protocol):

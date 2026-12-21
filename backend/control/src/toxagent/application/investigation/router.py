@@ -191,11 +191,11 @@ def classify(
         )
 
     if not has_subject and not artifact_refs:
-        # §4.2: the route has to exist. Guessing between two compounds is the
-        # error asking a question avoids.
+        # A run with no subject is a literature question: the message router asks
+        # for a molecule whenever the question needs one, so a run that reaches
+        # this point is subjectless research, and it has to be able to search.
         return RouteDecision(
-            UNDETERMINED, confidence="high", reason_codes=("no_subject_bound",),
-            clarification="Which compound, target and assay context is this about?",
+            INVESTIGATE, confidence="high", reason_codes=("subjectless_research",),
         )
 
     assessment = _has(text, _ASSESSMENT_MARKERS)

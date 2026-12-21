@@ -18,13 +18,13 @@ import json
 from pathlib import Path
 
 import pytest
+from toxagent.api.responses import CaseRunChanges
+from toxagent.platform.config import ActivitySettings
 
 from tests.e2e.test_scripted_runtime import _install_scripted_runtime, _new_session
 from tests.support.activity import frozen_screening, replay_file, screening_id
 from tests.support.api import AUTH, api_client, settings, wait_for_run
-from toxagent.api.responses import CaseRunChanges
 from tests.support.predictor import StubPredictor
-from toxagent.platform.config import ActivitySettings
 
 pytestmark = pytest.mark.anyio
 

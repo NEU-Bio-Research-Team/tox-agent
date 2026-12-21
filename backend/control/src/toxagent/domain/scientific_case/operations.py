@@ -5,11 +5,20 @@ from dataclasses import replace
 from enum import Enum
 from typing import Any, Iterable, Mapping, Sequence
 
+from ..investigation_gap import Gap
+from .dependencies import (
+    CLAIM_PROPOSED,
+    DerivedClaim,
+    Justification,
+    apply_change,
+    introduced_cycles,
+)
 from .model import (
     CONCLUSION_PROPOSED,
     CONCLUSION_RELEASED,
     MAX_ACTIONS,
     MAX_CONTEXT,
+    MAX_DERIVED_CLAIMS,
     MAX_EVIDENCE,
     MAX_HYPOTHESES,
     MAX_NEXT_TESTS,
@@ -38,17 +47,8 @@ from .model import (
     SourceClass,
     Stance,
     Uncertainty,
-    MAX_DERIVED_CLAIMS,
     UncertaintyKind,
     _values,
-)
-from ..investigation_gap import Gap
-from .dependencies import (
-    CLAIM_PROPOSED,
-    DerivedClaim,
-    Justification,
-    apply_change,
-    introduced_cycles,
 )
 from .values import VALUE_REF_SCHEME, VerificationStatus
 

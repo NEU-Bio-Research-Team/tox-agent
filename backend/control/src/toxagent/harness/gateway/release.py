@@ -39,9 +39,9 @@ from ...application.investigation import (
 from ...application.runs.scheduler import RunContext
 from ...domain import decision_state
 from ...domain.answer_release import AnswerRelease, ReleaseOutcome
-from ...domain.run_result import ReleasePolicy
 from ...domain.events import EventType
 from ...domain.provenance import content_sha256
+from ...domain.run_result import ReleasePolicy
 from ._common import _no_commit, _now, log
 
 #: A repair is one more turn of the answering agent; it is not started with

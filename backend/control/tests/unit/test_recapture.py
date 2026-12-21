@@ -5,7 +5,6 @@ import json
 
 import httpx
 import pytest
-
 from evals.investigation.recapture import recapture
 
 RUN = "run_" + "1" * 32

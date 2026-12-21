@@ -14,7 +14,6 @@ import json
 import logging
 
 import pytest
-
 from toxagent.platform import observability as obs
 
 

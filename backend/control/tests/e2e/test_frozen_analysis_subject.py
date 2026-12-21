@@ -16,12 +16,12 @@ names it by its origin id and the run is bound to a session-local copy:
 from __future__ import annotations
 
 import pytest
+from toxagent.platform.config import ActivitySettings
 
 from tests.e2e.test_scripted_runtime import _install_scripted_runtime, _new_session
 from tests.support.activity import frozen_analysis, replay_file
 from tests.support.api import AUTH, api_client, settings, wait_for_run
 from tests.support.predictor import StubPredictor
-from toxagent.platform.config import ActivitySettings
 
 pytestmark = pytest.mark.anyio
 

@@ -18,7 +18,6 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Mapping
 
-from ...platform.config import PolicySettings
 from ...domain.analysis import (
     AnalysisSnapshot,
     snapshot_from_prediction,
@@ -29,6 +28,7 @@ from ...domain.events import EventType
 from ...domain.observation import Observation, ObservationKind, Producer
 from ...domain.run import RunStatus
 from ...domain.session import Session
+from ...platform.config import PolicySettings
 from ...predictor.client import PredictorClient
 from ..conversation import projections
 from ..explanation.identity import (
@@ -37,7 +37,6 @@ from ..explanation.identity import (
 )
 from ..policy import Actor, authorise_threshold_overrides, policy_snapshot, resolve_endpoints
 from ..runs.transitions import advance
-
 
 log = logging.getLogger("toxagent.analysis")
 

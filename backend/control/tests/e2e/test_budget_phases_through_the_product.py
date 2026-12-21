@@ -13,6 +13,7 @@ import json
 import re
 
 import pytest
+from toxagent.platform import config
 
 from tests.e2e.test_release_gate import ACCEPTED_HIT, OVERREACH, REPAIR_MARKER, SUPPORTED, _draft
 from tests.e2e.test_scientific_case_e2e import _post
@@ -20,7 +21,6 @@ from tests.e2e.test_scripted_runtime import _analyse, _install_scripted_runtime,
 from tests.support.api import AUTH, api_client
 from tests.support.predictor import StubPredictor
 from tests.support.research import StubResearchProvider
-from toxagent.platform import config
 
 pytestmark = pytest.mark.anyio
 

@@ -10,16 +10,16 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import pytest
-
-from tests.support.research import POTENCY_JATS
 from toxagent.application.investigation import evidence_text
+from toxagent.domain.answer import LimitationCode
 from toxagent.domain.evidence import EvidenceRecord, SourceType
 from toxagent.domain.evidence_text import EvidenceFullText
 from toxagent.domain.ids import EVIDENCE, RUN, SESSION, new_id
 from toxagent.research.fulltext import parse_jats
 from toxagent.validation.answer.coverage import passage_values
 from toxagent.validation.limitations import required_for_answer, text_for
-from toxagent.domain.answer import LimitationCode
+
+from tests.support.research import POTENCY_JATS
 
 NOW = datetime(2026, 10, 21, tzinfo=timezone.utc)
 SESSION_ID, RUN_ID = new_id(SESSION), new_id(RUN)
@@ -188,8 +188,7 @@ def test_a_span_must_belong_to_a_cited_record():
 
 
 def test_the_prompt_explains_the_tool_where_it_is_offered():
-    from toxagent.harness.context import FULL_TEXT_POLICY, build_system_prompt
-    from toxagent.harness.context import SessionCheckpoint
+    from toxagent.harness.context import FULL_TEXT_POLICY, SessionCheckpoint, build_system_prompt
 
     def prompt(profile: str) -> str:
         return build_system_prompt(

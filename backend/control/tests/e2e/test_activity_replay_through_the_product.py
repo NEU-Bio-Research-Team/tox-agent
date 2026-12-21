@@ -17,12 +17,12 @@ from __future__ import annotations
 import json
 
 import pytest
+from toxagent.platform.config import ActivitySettings
 
 from tests.e2e.test_scripted_runtime import _install_scripted_runtime, _new_session
 from tests.support.activity import frozen_screening, replay_file, screening_id
 from tests.support.api import AUTH, OTHER_AUTH, api_client, settings, wait_for_run
 from tests.support.predictor import StubPredictor
-from toxagent.platform.config import ActivitySettings
 
 pytestmark = pytest.mark.anyio
 

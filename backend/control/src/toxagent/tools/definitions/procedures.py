@@ -23,8 +23,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ...application.investigation import procedures
-from ...application.investigation import scientific_case_service
+from ...application.investigation import procedures, scientific_case_service
 from ...domain import scientific_case as sc
 from ...domain.errors import InvalidRequest
 from ...domain.evidence import EvidenceStatus

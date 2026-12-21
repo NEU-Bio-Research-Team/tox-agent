@@ -13,7 +13,6 @@ from pathlib import Path
 
 import httpx
 import pytest
-
 from toxagent.connections.chatgpt import (
     ChatGPTEnrollment,
     ChatGPTUnavailable,

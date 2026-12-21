@@ -22,14 +22,14 @@ from urllib.parse import urlparse
 
 import httpx
 
-from ...platform.config import ResearchSettings
 from ...domain.errors import EvidenceUnavailable, ProviderRateLimited
 from ...domain.evidence import SourceIdentifier, SourceType
+from ...platform.config import ResearchSettings
 from ..circuit_breaker import CircuitBreaker, CircuitOpen
 from ..fulltext import PARSER_VERSION, parse_jats
-from ..transport import rebuild_decoded_response
 from ..interfaces import FullTextFetch, SearchHit
 from ..text_access import access_facts
+from ..transport import rebuild_decoded_response
 
 #: EuropePMC's own source codes for a peer-reviewed-journal record space
 #: (MED = MEDLINE, PMC = PubMed Central full text); everything else this API

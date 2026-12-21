@@ -132,12 +132,5 @@
       ]
     }
   },
-  "flag_gated_tools": {
-    "compute_exposure_margin": "scientific_primitives_v1",
-    "get_pubchem_bioassays": "scientific_primitives_v1",
-    "plan_next_action": "decision_loop_v1",
-    "propose_skill_draft": "skill_drafts_v1",
-    "record_decision_plan": "decision_state_plan_tool",
-    "run_scientific_procedure": "scientific_procedures_v1"
-  }
+  "flag_gated_tools": {}
 }

@@ -12,7 +12,6 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 import pytest
-
 from toxagent.application.policy import Actor
 from toxagent.application.prediction.create_analysis import CreateAnalysis
 from toxagent.domain.evidence import EvidenceRecord, EvidenceStatus, SourceType
@@ -23,6 +22,7 @@ from toxagent.domain.session import Session
 from toxagent.platform.config import PolicySettings
 from toxagent.tools.bootstrap import build_registry
 from toxagent.tools.registry import ToolContext
+
 from tests.support.predictor import StubPredictor
 
 pytestmark = pytest.mark.anyio
@@ -61,7 +61,6 @@ async def _seed(db) -> tuple[str, str, str]:
 
 
 async def _margin(db, session_id: str, run_id: str, payload: dict, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_PRIMITIVES_V1", "1")
     predictor = StubPredictor().client()
     registry = build_registry(db, predictor, CreateAnalysis(db, predictor, PolicySettings()),
                               PolicySettings())

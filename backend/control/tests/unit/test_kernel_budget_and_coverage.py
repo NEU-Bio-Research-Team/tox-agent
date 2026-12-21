@@ -21,16 +21,20 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import pytest
-
-from toxagent.superseded.budget import BudgetExhausted, BudgetLimits, StopReason
-from toxagent.superseded.kernel import KernelState, ScientificAgentKernel
-from toxagent.superseded.answer_compiler import AnswerCompiler, SemanticAnswerDraft
-from toxagent.superseded.capability_registry import default_capabilities
 from toxagent.domain.ids import RUN, SESSION, new_id
 from toxagent.domain.investigation import (
-    CaseState, Coverage, GoalType, InvestigationPlan, InvestigationStep, StepStatus,
+    CaseState,
+    Coverage,
+    GoalType,
+    InvestigationPlan,
+    InvestigationStep,
+    StepStatus,
 )
 from toxagent.domain.observation import Observation, ObservationKind, Producer
+from toxagent.superseded.answer_compiler import AnswerCompiler, SemanticAnswerDraft
+from toxagent.superseded.budget import BudgetExhausted, BudgetLimits, StopReason
+from toxagent.superseded.capability_registry import default_capabilities
+from toxagent.superseded.kernel import KernelState, ScientificAgentKernel
 
 pytestmark = pytest.mark.anyio
 

@@ -7,8 +7,7 @@ is not actionable; a breakdown that names the largest component is.
 from __future__ import annotations
 
 import pytest
-
-from toxagent.harness.context import build_system_prompt, SessionCheckpoint
+from toxagent.harness.context import SessionCheckpoint, build_system_prompt
 from toxagent.harness.prompt_budget import (
     CACHEABLE_PREFIX,
     COMPONENTS,

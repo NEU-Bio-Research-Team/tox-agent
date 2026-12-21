@@ -37,14 +37,14 @@ import sys
 from pathlib import Path
 from typing import Any, Mapping
 
+from evals.investigation import adjudication as adjudication_module
+from evals.investigation import claims as claims_module
 from evals.investigation import turn_actions
 from evals.investigation.case_inputs import load_case_set
 from evals.investigation.packet import RUBRIC_PATH, scrub
 from evals.investigation.record import STATUS_OK, StudyStore, now_iso
-from evals.investigation import adjudication as adjudication_module
-from evals.investigation import claims as claims_module
-from evals.investigation.task_groups import FORBIDDEN_INFERENCES, LIMITATION_GUIDE
 from evals.investigation.run import DEFAULT_ROOT
+from evals.investigation.task_groups import FORBIDDEN_INFERENCES, LIMITATION_GUIDE
 
 PACKET_SCHEMA = "investigation-packet-v2"
 KEY_SCHEMA = "investigation-unblinding-key-v2"

@@ -18,7 +18,6 @@ the tests.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.connections import network
 from toxagent.connections.network import (
     BlockedDestination,

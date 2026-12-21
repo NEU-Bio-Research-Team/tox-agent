@@ -13,14 +13,12 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-
-from tests.support.audit_fixtures import REPORT_CONTRADICTION, load
-from toxagent.domain.xai_coverage import compute_coverage
 from toxagent.domain.report import (
     ExplanationHighlights,
     ExplanationPackage,
     ExplanationStatus,
 )
+from toxagent.domain.xai_coverage import compute_coverage
 from toxagent.validation.report.semantics import (
     EVIDENCE_INSUFFICIENT,
     EVIDENCE_NOT_REQUESTED,
@@ -32,6 +30,8 @@ from toxagent.validation.report.semantics import (
     check_evidence_state_gap,
     check_explanation_consistency,
 )
+
+from tests.support.audit_fixtures import REPORT_CONTRADICTION, load
 
 FIXTURE = load(REPORT_CONTRADICTION)
 

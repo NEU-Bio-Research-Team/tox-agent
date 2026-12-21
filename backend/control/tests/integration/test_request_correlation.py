@@ -13,8 +13,8 @@ import json
 import logging
 
 import pytest
-
 from toxagent.platform import observability as obs
+
 from tests.support.api import AUTH, api_client
 from tests.support.predictor import StubPredictor
 

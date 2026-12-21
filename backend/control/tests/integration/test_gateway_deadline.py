@@ -13,16 +13,15 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 import pytest
-
 from toxagent.application.policy import Actor
 from toxagent.application.runs.scheduler import RunContext
-from toxagent.platform.config import RuntimeSettings
 from toxagent.domain.message import Message, Role
 from toxagent.domain.run import Intent, Lane, Run
 from toxagent.domain.runtime import RuntimeBinding, RuntimeCapabilities, RuntimeKind
 from toxagent.domain.session import Session
 from toxagent.harness.gateway import AgentRuntimeGateway
 from toxagent.harness.provider import RuntimeHealth, RuntimeSession
+from toxagent.platform.config import RuntimeSettings
 
 pytestmark = pytest.mark.anyio
 

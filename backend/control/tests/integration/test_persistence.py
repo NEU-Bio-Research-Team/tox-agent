@@ -8,7 +8,6 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import pytest
-
 from toxagent.domain.analysis import AnalysisSnapshot, PredictorProvenance
 from toxagent.domain.answer import Claim, ClaimKind, GroundedAnswer, Limitation, LimitationCode
 from toxagent.domain.errors import Conflict

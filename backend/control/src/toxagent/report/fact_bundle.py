@@ -36,8 +36,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Iterable, Mapping, Sequence
 
-from ..domain.xai_coverage import ExplanationCoverage, compute_coverage
 from ..domain.report import ExplanationPackage, ExplanationStatus, SourceClass
+from ..domain.xai_coverage import ExplanationCoverage, compute_coverage
 
 #: Bumped when the fact shape changes. A bundle assembled under one version is
 #: never merged with one assembled under another.

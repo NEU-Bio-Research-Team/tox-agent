@@ -23,6 +23,8 @@ from ...domain.runtime import RuntimeCapabilities
 from ...tools.registry import ToolContext, ToolRegistry
 from ...tools.runner import ToolRunner
 from ..provider import (
+    CancelOutcome,
+    CloseOutcome,
     RuntimeEvent,
     RuntimeEventType,
     RuntimeHealth,
@@ -30,8 +32,6 @@ from ..provider import (
     RuntimeSession,
     RuntimeSessionSpec,
     RuntimeTurn,
-    CancelOutcome,
-    CloseOutcome,
 )
 
 

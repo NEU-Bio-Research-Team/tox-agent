@@ -12,7 +12,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 import toxagent.predictor
 
 # Locate the snapshot through the package that owns it, not by counting
@@ -121,10 +120,9 @@ def test_batch_limit_is_documented(document):
 
 def test_snapshot_matches_the_predictor_source():
     """Regenerate and compare. A diff here is a contract change to review."""
+    import os
     import subprocess
     import sys
-
-    import os
 
     # CI's predictor-contract job sets this after installing both packages, so
     # there the check is mandatory and any failure to build the predictor app

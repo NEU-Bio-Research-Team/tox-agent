@@ -12,11 +12,11 @@ outcome must say so rather than default to "no".
 from __future__ import annotations
 
 import pytest
-
 from toxagent.domain.run import Intent
 from toxagent.harness.adapters.scripted import ScriptedRuntimeProvider
 from toxagent.harness.gateway import AgentRuntimeGateway
 from toxagent.harness.provider import RuntimeHealth
+
 from tests.support.api import AUTH, api_client, wait_for_run
 from tests.support.predictor import ASPIRIN, StubPredictor
 

@@ -16,7 +16,6 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-
 from toxagent.application.report.orchestrator import ReportOrchestrator
 from toxagent.application.report.stage_handlers import (
     DeterministicHandlers,

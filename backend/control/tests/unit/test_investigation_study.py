@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from evals.investigation import cases as case_module
 from evals.investigation import packet as packet_module
 from evals.investigation import prompts

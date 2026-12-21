@@ -12,16 +12,16 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
 import pytest
-
-from toxagent.application.policy import Actor
-from toxagent.application.runs.scheduler import RunContext
 from toxagent.application.conversation.sessions import SessionService
 from toxagent.application.conversation.submit_message import MessageSubmission, SubmitMessage
-from toxagent.platform.config import PolicySettings
+from toxagent.application.policy import Actor
+from toxagent.application.runs.scheduler import RunContext
 from toxagent.domain.errors import AdmissionBusy, Conflict
 from toxagent.domain.session import Session
 from toxagent.persistence.sql.database import Database
+from toxagent.platform.config import PolicySettings
 from toxagent.streaming.sse import event_stream
+
 from tests.conftest import _configured_postgres_url
 from tests.support.api import AUTH, api_client
 from tests.support.predictor import StubPredictor

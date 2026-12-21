@@ -11,8 +11,8 @@ from __future__ import annotations
 import logging
 from typing import Final
 
-from ...application.investigation import scientific_case_service
 from ...application.conversation.submit_answer import SubmitAnswer, release_gated
+from ...application.investigation import scientific_case_service
 from ...platform.config import PolicySettings
 from ...validation.answer.draft_wire import draft_model
 from ..registry import ToolContext, ToolDefinition, ToolOutput

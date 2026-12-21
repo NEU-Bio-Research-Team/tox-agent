@@ -33,7 +33,6 @@ from toxagent.domain.screening import (
     TargetRole,
 )
 
-
 NOW = datetime(2026, 10, 20, tzinfo=timezone.utc)
 CONTEXT = "IC50|wild_type"
 

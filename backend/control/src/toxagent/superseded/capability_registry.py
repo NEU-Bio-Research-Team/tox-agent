@@ -10,7 +10,6 @@ from typing import Mapping
 
 from ..domain.investigation import GoalType, InvestigationPlan
 
-
 #: Which observation kind each declared capability output arrives as.
 #:
 #: I31: a step's `success_condition` was free text that nothing evaluated, so

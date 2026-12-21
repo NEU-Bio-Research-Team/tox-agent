@@ -318,3 +318,30 @@ file is configured). Deleted: the unbound-search input schemas, the `research_su
 and `molecule_missing` answers for questions that are now subjectless research, the router's
 `allow_subjectless_research`, and the tests of the three off paths. The fixed-workflow arm's
 "lookup is answered without a search" test went too: that arm is deleted in step 4.
+
+**(3) Done in this step:** the twelve flags with few call sites: `runtime_profile_selector_v2`,
+`normalized_usage_v2`, `evidence_pipeline_v2`, `router_v2`, `report_orchestrator_v2`,
+`trust_envelope_v1`, `decision_state_plan_tool`, `decision_loop_v1`, `skill_drafts_v1`,
+`scientific_primitives_v1`, `scientific_procedures_v1`, `investigator_contract_v1`. Only
+`external_worker_mode` and `fixed_workflow_v1` are left in `FLAGS`. What it means: the report
+build is always the server-driven orchestrated one (the model-driven report builder is no longer
+registered); a runtime host must declare both agent profiles; usage events are always
+normalized; evidence the model reads is always enveloped as untrusted (provider text sits in
+`untrusted`, not beside the identifiers); every decision_support run goes through the
+investigator contract and its routes; the plan, decision-loop, procedure, exposure-margin and
+skill-draft tools exist for every deployment. Deleted: the flag-off paths, the
+`select_named_agents` option, the `report_orchestrator_v2` argument of `intent_lane` (the
+architecture inventory has one `lane` per intent now), protocol v2's arm E (it became the same
+deployment as D) and the retired flags' `required_flags`.
+
+**Found while doing it, decided here.** With both `subjectless_research_v1` and
+`investigator_contract_v1` on, as production had them, a literature question with no molecule
+reached the contract router with no subject, which answered "undetermined" and gave the run the
+read-only profile (no search tool): subjectless research could not search. The two flags were
+only ever tested one at a time. The contract router now routes a no-subject run to the full
+profile (`subjectless_research`): the message router already asks for a molecule whenever a
+question needs one, so a run that arrives without a subject is a literature question. Also
+visible now: with the contract on, the case section of the prompt is the contract's own view, which
+no longer prints the data-scope sentence; the restriction is still enforced by the search tool's
+denial. If either behaviour is not what the owner wants, it is a one-line change in
+`application/investigation/router.py` and `harness/gateway/context.py`.

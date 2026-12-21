@@ -24,8 +24,8 @@ import logging
 import signal
 from dataclasses import replace
 
-from .platform import metrics
 from .api.app import create_app
+from .platform import metrics
 from .platform.config import Settings
 from .platform.flags import is_enabled
 

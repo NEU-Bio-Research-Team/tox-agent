@@ -7,8 +7,6 @@ normalizer and assert what survives, and what the summary of it says.
 from __future__ import annotations
 
 import pytest
-
-from tests.support.audit_fixtures import DUPLICATE_USAGE_SSE, load
 from toxagent.harness.usage_normalizer import (
     RuntimeUsageNormalizer,
     UsageCounts,
@@ -16,6 +14,8 @@ from toxagent.harness.usage_normalizer import (
     derive_source_event_id,
     summarize,
 )
+
+from tests.support.audit_fixtures import DUPLICATE_USAGE_SSE, load
 
 FIXTURE = load(DUPLICATE_USAGE_SSE)
 SESSION = FIXTURE["runtime_session_id"]

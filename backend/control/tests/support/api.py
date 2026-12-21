@@ -10,21 +10,20 @@ from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
 import httpx
-
 from toxagent.api.app import create_app
+from toxagent.persistence.sql.database import Database
 from toxagent.platform.config import (
     CompoundSettings,
     OcrSettings,
     PolicySettings,
-    PredictSettings,
     PredictorSettings,
+    PredictSettings,
     ResearchSettings,
     RuntimeSettings,
     SecuritySettings,
     Settings,
     WorkerSettings,
 )
-from toxagent.persistence.sql.database import Database
 
 USER_TOKEN = "dev-user-token"
 EXPERT_TOKEN = "dev-expert-token"

@@ -15,13 +15,12 @@ narrow on purpose — readiness means load state, and nothing else is inferred.
 from __future__ import annotations
 
 import pytest
-
-from toxagent.application.explanation.service import ExplanationUnavailable
 from toxagent.application.explanation.readiness import (
     explainer_readiness,
     readiness_for_model,
     smoke_explanation,
 )
+from toxagent.application.explanation.service import ExplanationUnavailable
 from toxagent.predictor.schemas import ModelInfo
 
 pytestmark = pytest.mark.anyio

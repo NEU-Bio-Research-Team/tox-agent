@@ -138,7 +138,12 @@ def test_every_grader_has_a_version():
 import asyncio  # noqa: E402
 
 from evals.calibration import calibrate  # noqa: E402
-from evals.graders.semantic import RUBRICS, build_request, check_verdict, grade_semantic  # noqa: E402
+from evals.graders.semantic import (  # noqa: E402
+    RUBRICS,
+    build_request,
+    check_verdict,
+    grade_semantic,
+)
 
 
 class _Judge:

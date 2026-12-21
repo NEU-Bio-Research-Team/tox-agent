@@ -6,7 +6,6 @@ import re
 from pathlib import Path
 
 import pytest
-
 from toxagent.domain import explainer_validation as ev
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
