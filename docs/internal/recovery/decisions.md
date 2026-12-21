@@ -236,15 +236,16 @@ a new `decision` reference. Maintainer `MinhQuangQu`, granted 2026-12-21, **revi
 
 **Why not remove, and why not promote.**
 
-* Remove: the recovery freeze keeps flags in place (H7, and "do not delete flags" in the
-  working notes), and for the two flags that gate nothing (`evidence_pipeline_v2`,
+* Remove: the recovery freeze forbids deleting a flag in this effort ([flags.md](flags.md),
+  section 5, option A), and for the two flags that gate nothing (`evidence_pipeline_v2`,
   `router_v2`) removal needs a migration that keeps effective-product hashes and
   historical study resumption intact; that migration does not exist. Six more are
   comparison arms of the study protocol; removing one changes what a study can be resumed
   as.
 * Promote: every removal condition asks for evidence (lab grades, a paired run, a pilot,
-  a canary, a deployment fact). No such result has been added to the repository since the
-  inventory in [flags.md](flags.md); the three days since H6 changed nothing about that.
+  a canary, a deployment fact). I found no such result added to the repository since the
+  inventory in [flags.md](flags.md) (no commit since 2026-12-17 touches a study result,
+  pilot or lab grade); that is not proof that none exists elsewhere.
 * So the only choice that does not change a flag, a study arm or a default is the renewal.
   It is not approval to turn any of them on. `claim_reviewer_v1` and the other
   `user-ai.yaml` defaults stay as H4 left them.
