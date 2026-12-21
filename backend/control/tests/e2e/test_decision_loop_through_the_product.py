@@ -11,14 +11,7 @@ from tests.support.predictor import StubPredictor
 pytestmark = pytest.mark.anyio
 
 
-@pytest.fixture
-def flags_on(monkeypatch):
-    for flag in ("ANSWER_DRAFT_V2", "SCIENTIFIC_CASE_V1", "INVESTIGATOR_CONTRACT_V1",
-                 "DECISION_LOOP_V1", "TYPED_STOP_V1"):
-        monkeypatch.setenv(f"TOXAGENT_FLAG_{flag}", "1")
-
-
-async def test_a_run_chooses_by_gap_refuses_a_repeat_and_records_why(db, flags_on):
+async def test_a_run_chooses_by_gap_refuses_a_repeat_and_records_why(db):
     state: dict = {}
 
     async def script(turn) -> None:
@@ -61,7 +54,7 @@ async def test_a_run_chooses_by_gap_refuses_a_repeat_and_records_why(db, flags_o
     assert ledger["gaps"] and all(g["gap"] for g in ledger["gaps"] if g["status"] == "open")
 
 
-async def test_a_procedure_run_is_counted_and_the_contract_names_it(db, flags_on, monkeypatch):
+async def test_a_procedure_run_is_counted_and_the_contract_names_it(db, monkeypatch):
     state: dict = {}
 
     async def script(turn) -> None:

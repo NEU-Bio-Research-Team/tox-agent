@@ -25,8 +25,7 @@ from ..application.prediction.create_analysis import CreateAnalysis, CreateAnaly
 from ..application.prediction.quick_predict import QuickPredict
 from ..application.prediction.recognize_structure import RecognizeStructure
 from ..application.report.dispatch import OrchestratedReportBuild
-from ..application.runs.concurrency import SlotLeaser, limits_from_settings
-from ..application.runs.scheduler import LEASE_TTL_S, RunContext, RunScheduler
+from ..application.runs.scheduler import RunContext, RunScheduler
 from ..application.runs.startup_reconciliation import reconcile_orphaned_runs
 from ..connections import chatgpt as chatgpt_oauth
 from ..connections.models import ModelCatalog
@@ -41,7 +40,6 @@ from ..persistence.object_store import FilesystemObjectStore, ObjectStore
 from ..persistence.sql.database import Database
 from ..platform import observability
 from ..platform.config import Settings
-from ..platform.flags import is_enabled
 from ..predictor.client import PredictorClient
 from ..predictor.ocr_client import OcrClient
 from ..research.interfaces import ResearchProvider
@@ -227,25 +225,11 @@ def create_app(
         # Reports persist explanation figures and downloadable renderings even
         # when OCR is disabled, so byte storage is a core report dependency.
         objects = object_store or FilesystemObjectStore(settings.object_store_dir)
-        # WS08: with external workers on, an `api` process only writes jobs and
-        # a `worker` process only claims them. The composition below is the
-        # same for both — a worker needs every handler a run might reach, and
-        # building it twice would be two object graphs to keep in step.
-        external_workers = is_enabled("external_worker_mode")
-        executes_runs = not external_workers or settings.worker.role in ("worker", "all")
-        limits = limits_from_settings(settings.worker)
+        # Runs execute in this process: one topology. The scheduler still has
+        # the claim-and-lease code of the external-worker design, which nothing
+        # starts any more.
         scheduler = RunScheduler(
             db,
-            external=external_workers,
-            queues=settings.worker.queues if external_workers else None,
-            max_in_flight=settings.worker.max_in_flight if external_workers else None,
-            # Caps are taken on the claim path, which is every run's path only
-            # when workers are external. In-process mode keeps its admission
-            # cap and nothing else, rather than a cap half its runs bypass.
-            slots=(
-                SlotLeaser(db, limits, ttl_s=LEASE_TTL_S)
-                if external_workers and limits.enabled else None
-            ),
             max_attempts=settings.worker.max_run_attempts,
             quota_retry_s=settings.worker.quota_retry_s,
         )
@@ -456,17 +440,10 @@ def create_app(
         # before serving, so a restart resumes its own work; the loop then
         # keeps watching, because the replica that dies next may not be this
         # one and nobody restarts to notice (I18).
-        adoption = None
-        if executes_runs:
-            adopted = await scheduler.adopt()
-            if adopted:
-                log.warning("adopted %d run(s) from a worker that stopped renewing", adopted)
-            adoption = asyncio.create_task(
-                scheduler.serve(poll_interval_s=settings.worker.poll_interval_s)
-                if external_workers
-                else _adoption_sweep(scheduler),
-                name="run-claims" if external_workers else "run-adoption",
-            )
+        adopted = await scheduler.adopt()
+        if adopted:
+            log.warning("adopted %d run(s) from a worker that stopped renewing", adopted)
+        adoption = asyncio.create_task(_adoption_sweep(scheduler), name="run-adoption")
 
         reaper = (
             asyncio.create_task(_reap_owner_hosts(owner_hosts), name="owner-host-reaper")

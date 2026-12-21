@@ -103,11 +103,6 @@ MATRIX: dict[str, dict[str, dict[str, str]]] = {
             "covered_by": "test_subject_evidence_through_the_product.py::"
                           "test_a_target_outside_the_catalog_promotes_nothing",
         },
-        "the corpus holds no source for the question": {
-            "holds": "an empty result is said as such, apart from a provider failure",
-            "covered_by": "test_fixed_workflow_arm.py::"
-                          "test_a_provider_failure_is_reported_as_a_failure_not_as_no_evidence",
-        },
         "a real model chooses its own reads": {
             "holds": "a policy model reaches an acceptable conclusion by one of several "
                      "valid routes; graded on the outcome, not on a fixed tool sequence",
@@ -153,11 +148,11 @@ MATRIX: dict[str, dict[str, dict[str, str]]] = {
             "covered_by": "test_subject_binding_through_the_product.py::"
                           "test_two_targets_are_two_cases_and_returning_continues_the_first",
         },
-        "the same turn's context reaches every arm": {
-            "holds": "B, C and D are sent the same rendered text; only a case arm also "
-                     "files it into the case, typed",
-            "covered_by": "test_protocol_v2_four_arms.py::"
-                          "test_four_arms_share_inputs_and_the_study_holds_them_to_it",
+        "the case carries the investigation into the next turn": {
+            "holds": "the second turn's prompt carries the researcher's context, the case "
+                     "keeps one run per turn, and the first turn's hypotheses are weighed again",
+            "covered_by": "test_scientific_case_e2e.py::"
+                          "test_a_case_carries_an_investigation_across_turns",
         },
         "a queued run keeps the subject it was bound to": {
             "holds": "selecting another screening while a run is queued does not change "
@@ -215,13 +210,6 @@ def _config(tmp_path, *records):
     return settings(activity=ActivitySettings(replay_path=str(path), replay_sha256=sha))
 
 
-@pytest.fixture
-def flags_on(monkeypatch):
-    for name in ("ANSWER_DRAFT_V2", "ACTIVITY_REPLAY_V1", "SUBJECT_BINDING_V1",
-                 "SCIENTIFIC_CASE_V1"):
-        monkeypatch.setenv(f"TOXAGENT_FLAG_{name}", "1")
-
-
 def _reader(seen: dict):
     """Reads the bound screening's three artifacts and says nothing: these
     variants are about what the server states, not about model prose."""
@@ -262,7 +250,7 @@ async def _attach(client, session_id: str, record: dict) -> None:
 # ----------------------------------------------------------------- US1
 
 async def test_us1_a_failed_activity_stage_has_no_estimate_and_is_not_a_negative(
-    db, flags_on, tmp_path,
+    db, tmp_path,
 ):
     record = frozen_screening(target_id="ABL1", uniprot_id="P00519", activity_fails=True)
     seen: dict = {}
@@ -296,7 +284,7 @@ async def test_us1_a_failed_activity_stage_has_no_estimate_and_is_not_a_negative
 
 
 async def test_us1_an_interval_clear_of_the_threshold_is_decided_without_review(
-    db, flags_on, tmp_path,
+    db, tmp_path,
 ):
     record = frozen_screening(predicted=5.2, interval=(4.9, 5.5), threshold=7.0)
     seen: dict = {}
@@ -320,7 +308,7 @@ async def test_us1_an_interval_clear_of_the_threshold_is_decided_without_review(
 
 
 async def test_us1_an_unadmitted_model_is_stated_and_owed_as_a_limitation(
-    db, flags_on, tmp_path,
+    db, tmp_path,
 ):
     record = frozen_screening()
     seen: dict = {}
@@ -342,7 +330,7 @@ async def test_us1_an_unadmitted_model_is_stated_and_owed_as_a_limitation(
 # ----------------------------------------------------------------- US4
 
 async def test_us4_a_measured_value_changes_the_assessment_and_nothing_else(
-    db, flags_on, tmp_path,
+    db, tmp_path,
 ):
     record = frozen_screening()
     seen: dict = {}

@@ -207,7 +207,7 @@ def describe_effective_product(
             "auth_mode_default": "runtime_host",
         },
         "topology": {
-            "external_worker_mode": flags["external_worker_mode"]["enabled"],
+            "external_worker_mode": False,  # one topology: runs execute in the API process
             "process_role": worker.role,
             "queues": list(worker.queues),
             "max_in_flight": worker.max_in_flight,

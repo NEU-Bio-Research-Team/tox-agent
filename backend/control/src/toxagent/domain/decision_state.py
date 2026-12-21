@@ -514,14 +514,6 @@ def record_claim_review(
     })
 
 
-def record_workflow(
-    state: DecisionSupportStateV1, workflow: Mapping[str, Any],
-) -> DecisionSupportStateV1:
-    """#50 arm B: what the fixed workflow read and decided, and why."""
-    if state.stop_reason is not None:
-        return state
-    return _next(state, workflow=dict(workflow))
-
 
 def record_goal_contract(
     state: DecisionSupportStateV1, contract: Mapping[str, Any],

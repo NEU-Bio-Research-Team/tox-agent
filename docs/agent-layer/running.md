@@ -86,69 +86,23 @@ Useful starting points:
 
 ## Rollout flags
 
-Every capability in this layer is behind a flag in
-`src/toxagent/platform/flags.py`, each with an owner, an added-on date and the
-condition under which it should be removed. Set one with
-`TOXAGENT_FLAG_<NAME>=1`. The full list, with defaults, removal dates and the
-tools each flag gates, is generated and test-enforced:
-[`docs/reference/capability-matrix.md`](../reference/capability-matrix.md).
+There are none. Until 2026-12-21 every capability of this layer sat behind a rollout flag; the
+flags were retired in one reset (decision text: `docs/internal/recovery/decisions.md`, "One
+path"), and the whole workspace (product, benchmark, tests, development) runs the path
+production ran: the case, the skills on demand, subject binding, subjectless research, the
+activity screenings, the investigator contract, the answer draft v2 with typed stop and full
+text, the claim reviewer and release gate, the trust envelope, the orchestrated report build,
+and the plan, loop, procedure, primitive and skill-draft tools. Two paths that production did
+not run are gone with their code: the fixed-workflow study arm and the external-worker
+topology (runs execute in the API process).
 
-**What a flag defaults to depends on where it is read.** There are three
-profiles, and they disagree on purpose:
-
-| Where | Default |
-|---|---|
-| `flags.py`: a deployment that sets nothing, and the unit tests | **off**, except `runtime_profile_selector_v2` and `normalized_usage_v2`, which are on |
-| `devops/compose/user-ai.yaml`: the user-AI and the public stacks | **on** for the 20 flags it lists (`${TOXAGENT_FLAG_<NAME>:-1}`). It does not set `external_worker_mode`, `fixed_workflow_v1`, `normalized_usage_v2` or `runtime_profile_selector_v2` |
-| `devops/compose/benchmark.yaml`: the benchmark arms | **off** for the 12 flags it lists (`:-0`). The other flags keep their `flags.py` default; a study's arm manifest declares the flag values it requires and preflight rejects a deployment that differs (protocol v2: `backend/control/evals/investigation/arms/protocol-v2/common.json`) |
-
-One more overlay, `devops/compose/external-workers.yaml`, declares `external_worker_mode` on. **It does not load as checked in**: its `extends` path points at a root `compose.yaml` that moved to `devops/compose/` in `314261b` (2026-09-08), and `docker compose config` fails on it.
-
-A non-empty value in `.env` beats the compose default for a flag the overlay
-lists; an empty one falls back to the default. The effective value, not the
-table, is what a deployment does: read it from the endpoint below.
-
-The ones this layer is made of:
-
-| Flag | Turns on |
-|---|---|
-| `answer_draft_v2` | The v2 answer schema: local claim refs, server-resolved values, typed stop |
-| `scientific_case_v1` | The case, carried across turns per subject |
-| `subject_binding_v1` | One bound subject per message, frozen in the run envelope |
-| `investigator_contract_v1` | The goal contract, the four routes and the six-group case view |
-| `scientific_procedures_v1` | `run_scientific_procedure` |
-| `scientific_primitives_v1` | `compute_exposure_margin`, `get_pubchem_bioassays` |
-| `scientific_skills_v1` | The dynamic skill arm: an index in the prompt, bodies read on demand |
-| `evidence_full_text_v1` | `read_evidence_text` over captured full text |
-| `activity_replay_v1` | Activity screenings, replayed from the pinned frozen file |
-| `claim_reviewer_v1` | The independent reviewer turn (`submit_claim_review`) |
-| `release_gate_v1` | A candidate answer, reviewed before release. A `not_supported` claim gets at most one repair attempt per candidate (skipped when the remaining budget is too low); a repaired candidate is reviewed again when the budget allows. The release records how it was reached (`reviewed`, `repaired_and_reviewed`, `released_with_unresolved_review`, `ungated`). `partially_supported` is recorded and does not trigger a repair |
-| `typed_stop_v1` | A draft may declare why it stopped |
-| `fixed_workflow_v1` | Arm B of the study: a fixed pipeline, same tools and gates |
-
-The other eleven flags (`decision_loop_v1`, `decision_state_plan_tool`,
-`evidence_pipeline_v2`, `external_worker_mode`, `normalized_usage_v2`,
-`report_orchestrator_v2`, `router_v2`, `runtime_profile_selector_v2`,
-`skill_drafts_v1`, `subjectless_research_v1`, `trust_envelope_v1`) are in the
-generated table.
-
-`scientific_primitives_v1` also exposes a **live PubChem bioassay provider**
-(`get_pubchem_bioassays`, chosen by `TOXAGENT_COMPOUND_PROVIDER`, default
-`pubchem`; the compose files do not forward that variable from `.env`). While
-the flag is on and the provider is `pubchem`, the effective product reports
-`providers.activity_lookup: pubchem_bioassay`, so a benchmark preflight can
-refuse an arm that has it. There is no documented switch that turns the provider
-off while keeping the flag on: an empty value falls back to the default and any
-other value but `pubchem` fails at startup. A whitespace-only value is stripped
-to empty by the parser and does disable it, but that is an accident of parsing,
-not a supported setting. Turning `scientific_primitives_v1` off removes the
-bioassay tool; it does not make a run network-free, because evidence search
-(Europe PMC by default) and the PubChem compound-identity lookup are separate.
-
-A deployment answers for itself: `GET /v1/system/effective-product` returns
-every flag, the budget, the release policy and the pinned providers. That is
-what the benchmark compares arms on, and what to read first when a run behaves
-unexpectedly.
+`TOXAGENT_FLAG_*` variables are read by nothing. `platform/flags.py` keeps the mechanism, an
+empty catalogue and the `RETIRED` map (the 24 names and the value each ended on), because a
+study manifest or eval record from before the reset names them and the effective-product
+document still reports them with `retired: true`. The old tree, with every flag and its off
+path, is the git tag `legacy/pre-flag-reset-2026-12-21`. A new rollout flag starts as the
+rules in `flags.py` and `flag_exceptions.py` say: an owner, a removal condition, a date within
+two releases; `flag-lifecycle` in CI fails on one that is overdue without a recorded exception.
 
 ## A live local deployment
 
@@ -158,7 +112,6 @@ alembic -c alembic.ini upgrade head
 export TOXAGENT_STATIC_TOKENS="dev:dev-user:expert"
 export TOXAGENT_RUNTIME_KIND=opencode TOXAGENT_OPENCODE_URL=http://127.0.0.1:4096
 export TOXAGENT_PROVIDER_ID=... TOXAGENT_MODEL_ID=...
-export TOXAGENT_FLAG_SCIENTIFIC_CASE_V1=1 TOXAGENT_FLAG_INVESTIGATOR_CONTRACT_V1=1
 python -m uvicorn toxagent.api.app:create_app --factory --port 8001
 ```
 

@@ -18,10 +18,7 @@ from toxagent.application.runs.transitions import advance
 from toxagent.domain.message import Message, Role
 from toxagent.domain.run import Intent, Lane, Run, RunStatus
 from toxagent.domain.session import Session
-from toxagent.platform.config import WorkerSettings
 
-from tests.support.api import AUTH, api_client, settings, wait_for_run
-from tests.support.predictor import StubPredictor
 
 pytestmark = pytest.mark.anyio
 
@@ -250,53 +247,3 @@ async def test_cancelling_a_queued_job_settles_it_without_a_worker(db):
     assert await worker.adopt() == 0
     assert executed == []
 
-
-async def test_an_api_process_and_a_worker_process_over_one_database(db, monkeypatch):
-    """Two composition roots: the API never executes; the worker does."""
-    monkeypatch.setenv("TOXAGENT_FLAG_EXTERNAL_WORKER_MODE", "1")
-    from toxagent.api.app import create_app
-
-    async with api_client(
-        db, StubPredictor(), config=settings(worker=WorkerSettings(role="api"))
-    ) as client:
-        session = await client.post("/v1/sessions", json={}, headers=AUTH)
-        session_id = session.json()["session_id"]
-        submitted = await client.post(
-            f"/v1/sessions/{session_id}/messages",
-            json={"molecule": {"smiles": "CCO"}},
-            headers=AUTH,
-        )
-        assert submitted.status_code == 202, submitted.text
-        run_id = submitted.json()["run_id"]
-
-        await asyncio.sleep(0.3)
-        run = await client.get(f"/v1/sessions/{session_id}/runs/{run_id}", headers=AUTH)
-        assert run.json()["status"] == "queued", "an api process must not execute runs"
-
-        worker_app = create_app(
-            settings(worker=WorkerSettings(role="worker", poll_interval_s=0.05)),
-            database=db,
-            predictor=StubPredictor().client(),
-        )
-        queue = await client.get(
-            f"/v1/sessions/{session_id}/runs/{run_id}/queue", headers=AUTH
-        )
-        assert queue.status_code == 200, queue.text
-        assert queue.json() | {"attempts": 0} == {
-            "run_id": run_id,
-            "status": "queued",
-            "queue_name": "deterministic",
-            "state": "waiting",
-            "position_estimate": 0,
-            "retry_after_s": None,
-            "waiting_on": None,
-            "attempts": 0,
-        }
-
-        async with worker_app.router.lifespan_context(worker_app):
-            finished = await wait_for_run(client, session_id, run_id)
-        assert finished["status"] == "completed"
-        async with db.unit_of_work() as uow:
-            assert await uow.run_jobs.get(run_id) is None
-        after = await client.get(f"/v1/sessions/{session_id}/runs/{run_id}/queue", headers=AUTH)
-        assert after.json()["state"] == "not_queued"

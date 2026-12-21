@@ -168,10 +168,4 @@ def _exception(flag: str, reason: str, removal_condition: str) -> FlagException:
 #: for the flags as they are and their existing removal conditions; they are not approval to
 #: turn a flag on or to change a study arm.
 EXCEPTIONS: tuple[FlagException, ...] = (
-    _exception(
-        "external_worker_mode",
-        "Kept off. Its checked-in overlay has never loaded, so it cannot be promoted as it is.",
-        "That topology is brought back into scope and its overlay is repaired and tested; "
-        "until then it stays off.",
-    ),
 )

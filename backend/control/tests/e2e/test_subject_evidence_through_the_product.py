@@ -24,7 +24,6 @@ from toxagent.domain.provenance import content_sha256
 from toxagent.platform.config import ActivitySettings, ResearchSettings
 from toxagent.research.providers import build_provider
 
-from tests.e2e.test_fixed_workflow_arm import _decision_state, _synthesis
 from tests.e2e.test_scripted_runtime import _install_scripted_runtime, _new_session
 from tests.support.activity import frozen_screening, replay_file, screening_id
 from tests.support.api import AUTH, api_client, settings, wait_for_run
@@ -44,13 +43,6 @@ RECORDS = {
     "MED:2": "Zaltinib blocks the hERG potassium channel in patch clamp",
     "MED:3": "Gefitinib inhibits EGFR kinase in a biochemical IC50 assay",
 }
-
-
-@pytest.fixture
-def flags_on(monkeypatch):
-    for name in ("ANSWER_DRAFT_V2", "ACTIVITY_REPLAY_V1", "SUBJECT_BINDING_V1",
-                 "SCIENTIFIC_CASE_V1"):
-        monkeypatch.setenv(f"TOXAGENT_FLAG_{name}", "1")
 
 
 def _provider(tmp_path, *, index_key: str = "egfr"):
@@ -104,7 +96,7 @@ def _by_title(results: list[dict]) -> dict[str, dict]:
     return {plain(r)["title"]: r for r in results}
 
 
-async def test_a_screening_is_searched_on_its_ligand_and_target(db, flags_on, tmp_path):
+async def test_a_screening_is_searched_on_its_ligand_and_target(db, tmp_path):
     record = frozen_screening(ligand_names=("zaltinib",))
     seen: dict = {}
 
@@ -192,7 +184,7 @@ async def test_a_screening_is_searched_on_its_ligand_and_target(db, flags_on, tm
 
 
 async def test_a_search_cannot_change_the_subject_or_pass_the_data_scope(
-    db, flags_on, tmp_path,
+    db, tmp_path,
 ):
     egfr = frozen_screening(ligand_names=("zaltinib",))
     herg = frozen_screening(target_id="KCNH2", uniprot_id="Q12809", ligand_names=("zaltinib",))
@@ -229,7 +221,7 @@ async def test_a_search_cannot_change_the_subject_or_pass_the_data_scope(
     assert restricted["error"]["details"]["reason"] == "case_data_scope"
 
 
-async def test_a_target_outside_the_catalog_promotes_nothing(db, flags_on, tmp_path):
+async def test_a_target_outside_the_catalog_promotes_nothing(db, tmp_path):
     record = frozen_screening(target_id="BRAF", uniprot_id="P15056",
                               ligand_names=("zaltinib",))
     seen: dict = {}
@@ -250,38 +242,3 @@ async def test_a_target_outside_the_catalog_promotes_nothing(db, flags_on, tmp_p
     assert view["subject"]["target_capability"] == "not_in_catalog"
     assert view["results"] == [] and view["promoted"] == 0
 
-
-async def test_arm_b_searches_a_screening_from_its_binding(db, flags_on, tmp_path, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_FIXED_WORKFLOW_V1", "1")
-    record = frozen_screening(ligand_names=("zaltinib",))
-    state: dict = {}
-
-    def answer(material: dict) -> dict:
-        (screening,) = material["screenings"].values()
-        estimate = screening["estimate"]
-        return {
-            "schema_version": "grounded-answer-v2",
-            "answer_markdown": "The estimate is {{pic50}}.",
-            "claims": [{"local_ref": "pic50", "kind": "numeric", "text": "Estimated pIC50.",
-                        "observation_id": estimate["observation_id"],
-                        "field_path": "estimate.predicted_pic50", "transform": "round:1"}],
-            "limitations": [{"code": c, "text": ""} for c in estimate["required_limitations"]],
-        }
-
-    async with api_client(db, StubPredictor(), config=_config(tmp_path, record),
-                          research_provider=_provider(tmp_path)) as client:
-        await _install_scripted_runtime(client, _synthesis(state, answer=answer))
-        session_id = await _session(client, record)
-        run = await _ask(client, session_id, "Why was this sent to review?", record)
-        decision_state = await _decision_state(client, session_id, run["run_id"])
-
-    assert run["status"] == "completed", run
-    steps = decision_state["workflow"]["steps"]
-    assert decision_state["workflow"]["version"] == "fixed-workflow-b-v3"
-    searches = [s for s in steps if s.get("tool") == "search_toxicology_evidence"]
-    assert searches and all("EGFR" in s["reason"] for s in searches)
-    assert not any("hERG" in s["reason"] for s in searches)
-    decided = next(s for s in steps if s.get("decision") == "search")
-    assert "review" in decided["reason"]
-    (material,) = state["materials"]
-    assert [plain(e)["title"] for e in material["evidence"]][:1] == [RECORDS["MED:1"]]

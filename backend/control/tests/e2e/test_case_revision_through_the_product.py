@@ -26,13 +26,6 @@ from tests.support.predictor import StubPredictor
 pytestmark = pytest.mark.anyio
 
 
-@pytest.fixture
-def flags_on(monkeypatch):
-    for flag in ("ANSWER_DRAFT_V2", "SCIENTIFIC_CASE_V1", "SCIENTIFIC_PRIMITIVES_V1",
-                 "SCIENTIFIC_PROCEDURES_V1", "INVESTIGATOR_CONTRACT_V1"):
-        monkeypatch.setenv(f"TOXAGENT_FLAG_{flag}", "1")
-
-
 async def _case(client, session_id: str) -> dict:
     listed = (await client.get(f"/v1/sessions/{session_id}/cases", headers=AUTH)).json()
     return listed["cases"][0]
@@ -61,8 +54,7 @@ def _margin_answer(observation_id: str) -> dict:
 
 
 async def test_a_corrected_exposure_marks_the_margin_it_fed_and_the_next_turn_sees_it(
-    db, flags_on,
-):
+    db, ):
     state: dict = {}
 
     async def script(turn) -> None:
@@ -138,8 +130,6 @@ async def test_a_corrected_exposure_marks_the_margin_it_fed_and_the_next_turn_se
 async def test_with_no_case_a_margin_over_researcher_values_is_refused_by_name(db, monkeypatch):
     """With cases off there are no researcher values to read, so the refusal
     names the missing source rather than computing from a number nobody filed."""
-    for flag in ("ANSWER_DRAFT_V2", "SCIENTIFIC_PRIMITIVES_V1"):
-        monkeypatch.setenv(f"TOXAGENT_FLAG_{flag}", "1")
     state: dict = {}
 
     async def script(turn) -> None:
@@ -161,8 +151,7 @@ async def test_with_no_case_a_margin_over_researcher_values_is_refused_by_name(d
 
 
 async def test_an_answer_quotes_the_researchers_value_by_the_observation_it_was_given(
-    db, flags_on,
-):
+    db, ):
     """Live run 2026-10-22, T5 0/2 for every arm: a value the researcher filed
     into the case could not be cited, because a claim cites an observation and
     a context item was not one. The view now hands the turn the observation
@@ -206,7 +195,7 @@ async def test_an_answer_quotes_the_researchers_value_by_the_observation_it_was_
     assert answer["model_view"]["is_fallback"] is False
 
 
-async def test_a_margin_is_verified_by_recomputation_not_by_the_reviewer(db, flags_on):
+async def test_a_margin_is_verified_by_recomputation_not_by_the_reviewer(db):
     """Live (2026-10-29, arm E, T5): a correct margin of 30 was withheld twice,
     because the reviewer saw the IC50's record and nothing that said the free
     Cmax was the researcher's. The bundle now carries the formula and each

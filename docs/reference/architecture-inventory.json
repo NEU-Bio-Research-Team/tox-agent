@@ -93,9 +93,6 @@
     ],
     "report_synthesis": [
       "submit_report_synthesis"
-    ],
-    "workflow_synthesis": [
-      "submit_grounded_answer"
     ]
   },
   "eval_packs": {
@@ -269,18 +266,7 @@
     "interactive": 0,
     "report": 20
   },
-  "rollout_flags": {
-    "external_worker_mode": {
-      "default": false,
-      "owner": "platform",
-      "remove_by": "2026-12-12"
-    },
-    "fixed_workflow_v1": {
-      "default": false,
-      "owner": "backend-scientific",
-      "remove_by": "2027-01-18"
-    }
-  },
+  "rollout_flags": {},
   "runtime_kinds": [
     "dsh",
     "opencode",

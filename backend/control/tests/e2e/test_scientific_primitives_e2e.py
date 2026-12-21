@@ -11,17 +11,11 @@ from tests.support.predictor import StubPredictor
 pytestmark = pytest.mark.anyio
 
 
-@pytest.fixture
-def flags_on(monkeypatch):
-    for flag in ("ANSWER_DRAFT_V2", "SCIENTIFIC_CASE_V1", "SCIENTIFIC_PRIMITIVES_V1"):
-        monkeypatch.setenv(f"TOXAGENT_FLAG_{flag}", "1")
-
-
 async def _case_id(client, session_id: str) -> str:
     return (await client.get(f"/v1/sessions/{session_id}/cases", headers=AUTH)).json()["cases"][0]["case_id"]
 
 
-async def test_the_model_cites_a_margin_the_server_computed_from_the_researchers_data(db, flags_on):
+async def test_the_model_cites_a_margin_the_server_computed_from_the_researchers_data(db):
     state: dict = {}
 
     async def script(turn) -> None:

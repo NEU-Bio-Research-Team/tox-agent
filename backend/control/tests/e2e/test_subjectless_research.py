@@ -22,8 +22,6 @@ QUESTION = "Find literature on hERG channel blockade by macrolide antibiotics."
 
 
 async def test_a_literature_question_without_a_molecule_is_answered(db, monkeypatch):
-    for flag in ("SUBJECTLESS_RESEARCH_V1", "SCIENTIFIC_CASE_V1", "ANSWER_DRAFT_V2"):
-        monkeypatch.setenv(f"TOXAGENT_FLAG_{flag}", "1")
     state: dict = {}
 
     async def script(turn) -> None:

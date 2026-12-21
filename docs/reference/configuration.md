@@ -87,12 +87,8 @@ when a run used them.
 | `TOXAGENT_SEALED_TASKS_DIR` | empty | Where the eval runner reads the sealed pack; absent means `not_evaluated` |
 | `TOXAGENT_IMAGE_DIGEST` | empty | Recorded in the eval manifest's `source` |
 
-Rollout flags (`TOXAGENT_FLAG_<NAME>=1`) are listed with owner and removal date
-in `backend/control/src/toxagent/platform/flags.py` and in
-[`architecture-inventory.json`](architecture-inventory.json). Two added for the
-benchmark programme: `TRUST_ENVELOPE_V1` (provider text reaches the model inside
-trust envelopes) and `DECISION_STATE_PLAN_TOOL` (registers
-`record_decision_plan`).
+There are no rollout flags: they were retired on 2026-12-21 and `TOXAGENT_FLAG_*` variables are read by
+nothing (see [Rollout flags in the running guide](../agent-layer/running.md)).
 
 ## Logs
 
