@@ -6,7 +6,6 @@ margin, and then the researcher corrects the Cmax. What must be computed
 again, what must be left alone, and what must never be deleted.
 """
 import pytest
-
 from toxagent.domain import scientific_case as sc
 from toxagent.domain.scientific_case.dependencies import (
     CLAIM_NEEDS_REASSESSMENT,

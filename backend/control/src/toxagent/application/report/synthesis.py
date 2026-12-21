@@ -26,10 +26,10 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Any
 
-from ...platform import metrics
 from ...domain.errors import Conflict, Violation
 from ...domain.events import EventType
 from ...domain.report import BuildStage
+from ...platform import metrics
 from ...report.synthesis_compiler import CompiledReport, compile_report
 from ...report.synthesis_validator import validate_compiled_report
 from ...validation.report.synthesis_wire import ReportSynthesisV3

@@ -1,19 +1,17 @@
 from datetime import datetime, timezone
 
 import pytest
-
-from toxagent.platform.config import PACKAGE_ROOT
 from toxagent.domain.ids import new_id
 from toxagent.domain.report import (
+    REQUIRED_SECTION_IDS,
     BuildStage,
     BuildTransitionError,
     ReportBuild,
     ReportBuildRequest,
-    REQUIRED_SECTION_IDS,
 )
 from toxagent.harness.report_profile import compose_report_profile
+from toxagent.platform.config import PACKAGE_ROOT
 from toxagent.validation.report.draft_wire import ReportDraftCandidate
-
 
 NOW = datetime(2026, 9, 9, tzinfo=timezone.utc)
 

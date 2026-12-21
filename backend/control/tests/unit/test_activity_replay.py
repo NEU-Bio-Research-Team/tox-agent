@@ -10,12 +10,12 @@ from __future__ import annotations
 import json
 
 import pytest
-
-from tests.support.activity import NOW, frozen_screening, replay_file, screening_id
 from toxagent.application.activity import replay
 from toxagent.application.activity.projections import ACTIVITY_SCHEMA_VERSION
 from toxagent.domain.ids import RUN, SESSION, new_id
 from toxagent.domain.observation import ObservationKind, Producer
+
+from tests.support.activity import NOW, frozen_screening, replay_file, screening_id
 
 
 def _load(path, sha):

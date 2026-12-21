@@ -16,7 +16,6 @@ import ast
 from pathlib import Path
 
 import pytest
-
 import toxagent
 
 # Through the package, not by counting directories up from this file. The

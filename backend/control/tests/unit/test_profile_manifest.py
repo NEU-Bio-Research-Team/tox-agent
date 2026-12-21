@@ -6,9 +6,8 @@ import json
 from types import SimpleNamespace
 
 import pytest
-
-from toxagent.platform.flags import FLAGS
 from toxagent.application import tool_profiles as pm
+from toxagent.platform.flags import FLAGS
 from toxagent.tools.registry import FLAG_GATED_TOOLS, PROFILE_MANIFEST, PROFILES
 
 KNOWN_FLAGS = frozenset(flag.name for flag in FLAGS)

@@ -12,7 +12,6 @@ Every row here is a sentence a real answer would plausibly contain.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.validation.prohibited_claims import validate_answer_markdown
 
 # --- must pass: a limitation, a denial, a scoped statement ------------------
@@ -83,8 +82,8 @@ def test_endpoint_substitution_is_caught_on_the_claim_that_makes_it() -> None:
     """Scoped to a claim rather than to the prose, because the gate needs the
     field_path to know that an hERG number is being described as clinical
     toxicity. Markdown alone does not carry that."""
-    from toxagent.validation.prohibited_claims import validate_claim_wording
     from toxagent.validation.answer.candidate_wire import ClaimCandidate
+    from toxagent.validation.prohibited_claims import validate_claim_wording
 
     claim = ClaimCandidate(
         claim_id="clm_" + "0" * 32,

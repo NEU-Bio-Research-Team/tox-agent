@@ -18,13 +18,13 @@ import json
 from pathlib import Path
 
 import pytest
+from toxagent.api.responses import CaseRunChanges
+from toxagent.platform.config import ActivitySettings
 
 from tests.e2e.test_scripted_runtime import _install_scripted_runtime, _new_session
 from tests.support.activity import frozen_screening, replay_file, screening_id
 from tests.support.api import AUTH, api_client, settings, wait_for_run
-from toxagent.api.responses import CaseRunChanges
 from tests.support.predictor import StubPredictor
-from toxagent.platform.config import ActivitySettings
 
 pytestmark = pytest.mark.anyio
 
@@ -164,12 +164,6 @@ MATRIX: dict[str, dict[str, dict[str, str]]] = {
                      "what that run answers about",
             "covered_by": "test_subject_binding_queue.py::"
                           "test_the_claiming_worker_runs_the_subject_bound_at_admission",
-        },
-        "an exposure the researcher already gave is not asked for again": {
-            "holds": "the fixed workflow takes it from the conversation and asks for "
-                     "nothing it already has",
-            "covered_by": "test_fixed_workflow_arm.py::"
-                          "test_an_exposure_the_researcher_already_gave_is_used_not_asked_again",
         },
     },
 }

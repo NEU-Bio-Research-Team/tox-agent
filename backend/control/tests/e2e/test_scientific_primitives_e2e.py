@@ -72,17 +72,9 @@ async def test_the_model_cites_a_margin_the_server_computed_from_the_researchers
 
 
 
-async def test_with_the_flag_off_neither_primitive_exists(db, monkeypatch):
-    monkeypatch.delenv("TOXAGENT_FLAG_SCIENTIFIC_PRIMITIVES_V1", raising=False)
-    async with api_client(db, StubPredictor(), pubchem_assay_provider=object()) as client:
-        registry = client.app.state.tool_registry
-        assert registry.get("compute_exposure_margin") is None
-        assert registry.get("get_pubchem_bioassays") is None
-        assert registry.get("get_chembl_activities") is None
 
 
 async def test_retired_chembl_tool_cannot_be_reenabled_by_legacy_settings(db, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_PRIMITIVES_V1", "1")
     monkeypatch.setenv("TOXAGENT_CHEMBL_PROVIDER", "chembl")
     async with api_client(db, StubPredictor(), pubchem_assay_provider=object()) as client:
         registry = client.app.state.tool_registry

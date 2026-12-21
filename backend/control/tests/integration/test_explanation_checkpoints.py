@@ -17,13 +17,13 @@ import asyncio
 from datetime import datetime, timezone
 
 import pytest
-
-from toxagent.application.prediction.create_analysis import CreateAnalysis
 from toxagent.application.policy import Actor
-from toxagent.platform.config import PolicySettings
+from toxagent.application.prediction.create_analysis import CreateAnalysis
 from toxagent.domain.message import Message, Role
 from toxagent.domain.run import Intent, Lane, Run
 from toxagent.domain.session import Session
+from toxagent.platform.config import PolicySettings
+
 from tests.support.predictor import StubPredictor
 
 pytestmark = pytest.mark.anyio

@@ -219,31 +219,6 @@
     }
   ],
   "rollout_flags": {
-    "decision_loop_v1": {
-      "default": false,
-      "description": "Register plan_next_action in decision_support and evidence_research (#70/#71, §6.2-6.4): before each search, read or answer the investigator lists candidate actions with the requirement each serves and the gap or competing explanation it discriminates; the server refuses repeats, ranks in §6.4 order, asks for one counter-evidence search before a decisive answer, and keeps a typed gap ledger that an insufficient stop reports from. Off, the tool does not exist.",
-      "gates_tools": [
-        "plan_next_action"
-      ],
-      "owner": "backend-agent",
-      "remove_by": "2026-12-12"
-    },
-    "decision_state_plan_tool": {
-      "default": false,
-      "description": "Register record_decision_plan in the decision_support profile, so the model can propose the propositions its answer must resolve. Off, the DecisionSupportStateV1 is still kept (goal, usage, answer resolution, stop reason) but has no model-proposed plan and the tool surface is unchanged.",
-      "gates_tools": [
-        "record_decision_plan"
-      ],
-      "owner": "backend-scientific",
-      "remove_by": "2026-12-14"
-    },
-    "evidence_pipeline_v2": {
-      "default": false,
-      "description": "Search results become candidates with an explicit relevance assessment; only direct/contextual assessments become citable durable records. Off, an accepted provider payload is a record.",
-      "gates_tools": [],
-      "owner": "backend-scientific",
-      "remove_by": "2026-12-12"
-    },
     "external_worker_mode": {
       "default": false,
       "description": "The API only enqueues run jobs; separate worker processes claim them. Off, the API process schedules runs in-process.",
@@ -257,76 +232,6 @@
       "gates_tools": [],
       "owner": "backend-scientific",
       "remove_by": "2027-01-18"
-    },
-    "investigator_contract_v1": {
-      "default": false,
-      "description": "Send the investigator a goal contract and the six-group case view (#69/#63/#68 of the 2026-10-28 architecture proposal): the route, the subject, what must be answered, the actions available, the budget and the typed stop conditions, with the case's observations, evidence, counter-evidence, missing metadata, open gaps and prior searches as refs. Off, the turn gets the case checkpoint summary as before.",
-      "gates_tools": [],
-      "owner": "backend-agent",
-      "remove_by": "2026-12-12"
-    },
-    "normalized_usage_v2": {
-      "default": true,
-      "description": "Record provider usage reports as normalized facts with source identity and cumulative/delta semantics, and serve usage.summary from them. Off, usage rows are appended as the adapter emits them.",
-      "gates_tools": [],
-      "owner": "backend-runtime",
-      "remove_by": "2026-12-12"
-    },
-    "report_orchestrator_v2": {
-      "default": false,
-      "description": "Build reports through the server-owned stage machine, invoking the model only at the synthesis boundary. Off, the report intent goes to the generic runtime gateway and the model drives the workflow.",
-      "gates_tools": [],
-      "owner": "backend-report",
-      "remove_by": "2026-12-12"
-    },
-    "router_v2": {
-      "default": false,
-      "description": "Resolve intent from the backend IntentDecision contract (token boundaries, precedence, structured clarification). Off, the lexical substring router decides.",
-      "gates_tools": [],
-      "owner": "backend-platform",
-      "remove_by": "2026-12-12"
-    },
-    "runtime_profile_selector_v2": {
-      "default": true,
-      "description": "Dispatch each intent to its own named runtime agent (BUILD_REPORT to toxagent-report) instead of the single default agent. Off, the adapter keeps sending the configured default agent for every intent.",
-      "gates_tools": [],
-      "owner": "backend-runtime",
-      "remove_by": "2026-12-12"
-    },
-    "scientific_primitives_v1": {
-      "default": false,
-      "description": "Register scientific primitives in decision_support (RETHINK 4.7, 4.10): compute_exposure_margin (IC50 over free Cmax from concentrations written in the session's sources, stored as a citable observation), and get_pubchem_bioassays (PubChem hERG assay summaries) when PubChem is configured. External lookups honour the researcher's data scope. Off, these tools do not exist.",
-      "gates_tools": [
-        "compute_exposure_margin",
-        "get_pubchem_bioassays"
-      ],
-      "owner": "backend-scientific",
-      "remove_by": "2026-12-23"
-    },
-    "scientific_procedures_v1": {
-      "default": false,
-      "description": "Register run_scientific_procedure in decision_support and evidence_research (#66, §7.1/§7.2): normalise_measurements, deduplicate_by_origin, compare_measurements and check_dependencies, each returning the criteria it applied, the records it excluded with the reason, the fields the inputs did not state and its own sub-operation count. Off, the tool does not exist and the model does this arithmetic in prose.",
-      "gates_tools": [
-        "run_scientific_procedure"
-      ],
-      "owner": "backend-agent",
-      "remove_by": "2026-12-12"
-    },
-    "skill_drafts_v1": {
-      "default": false,
-      "description": "Skill drafts for expert review (RETHINK 4.8): register propose_skill_draft in decision_support and serve /v1/skill-drafts (propose, list, review by an expert who is not the author, withdraw, export an approved package). Drafts never reach the catalog a run is offered; promotion is a reviewed change to the shipped packages. Off, the tool is absent and the routes answer 404.",
-      "gates_tools": [
-        "propose_skill_draft"
-      ],
-      "owner": "backend-scientific",
-      "remove_by": "2026-12-23"
-    },
-    "trust_envelope_v1": {
-      "default": false,
-      "description": "Move provider free text (title, abstract, authors, provider metadata and errors) in evidence tool model views into trust envelopes (tools/trust.py) with provenance, instructions_allowed=false and audit signals. Off, those fields stay flat beside a single untrusted_external_content flag.",
-      "gates_tools": [],
-      "owner": "backend-platform",
-      "remove_by": "2026-12-14"
     }
   },
   "runtime_invariants": [
@@ -550,6 +455,7 @@
     },
     "decision_support": {
       "default": [
+        "compute_exposure_margin",
         "get_activity_snapshot",
         "get_analysis_bundle",
         "get_analysis_slice",
@@ -558,24 +464,22 @@
         "get_evidence_record",
         "get_explanation_slice",
         "get_prioritisation_decision",
+        "get_pubchem_bioassays",
         "get_report_summary",
         "get_scientific_case",
         "get_screening_state",
+        "plan_next_action",
+        "propose_skill_draft",
         "read_evidence_text",
         "read_scientific_skill",
         "read_skill_reference",
+        "record_decision_plan",
+        "run_scientific_procedure",
         "search_toxicology_evidence",
         "submit_grounded_answer",
         "update_scientific_case"
       ],
-      "flag_gated": {
-        "compute_exposure_margin": "scientific_primitives_v1",
-        "get_pubchem_bioassays": "scientific_primitives_v1",
-        "plan_next_action": "decision_loop_v1",
-        "propose_skill_draft": "skill_drafts_v1",
-        "record_decision_plan": "decision_state_plan_tool",
-        "run_scientific_procedure": "scientific_procedures_v1"
-      }
+      "flag_gated": {}
     },
     "decision_support_read": {
       "default": [
@@ -599,14 +503,13 @@
       "default": [
         "get_analysis_slice",
         "get_evidence_record",
+        "plan_next_action",
         "read_evidence_text",
+        "run_scientific_procedure",
         "search_toxicology_evidence",
         "submit_grounded_answer"
       ],
-      "flag_gated": {
-        "plan_next_action": "decision_loop_v1",
-        "run_scientific_procedure": "scientific_procedures_v1"
-      }
+      "flag_gated": {}
     },
     "report_build": {
       "default": [

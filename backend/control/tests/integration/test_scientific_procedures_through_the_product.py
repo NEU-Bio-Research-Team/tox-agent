@@ -11,15 +11,15 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 import pytest
-
-from toxagent.application.prediction.create_analysis import CreateAnalysis
 from toxagent.application.policy import Actor
+from toxagent.application.prediction.create_analysis import CreateAnalysis
 from toxagent.domain.errors import InvalidRequest
 from toxagent.domain.evidence import EvidenceRecord, EvidenceStatus, SourceType
 from toxagent.domain.ids import EVIDENCE, new_id
 from toxagent.platform.config import PolicySettings
 from toxagent.tools.bootstrap import build_registry
 from toxagent.tools.registry import ToolContext
+
 from tests.support.predictor import StubPredictor
 
 pytestmark = pytest.mark.anyio
@@ -53,8 +53,8 @@ def _registry(db):
 
 async def _seed_records(db, *facts):
     """Accepted evidence in a session, as a search would have left it."""
-    from toxagent.domain.session import Session
     from toxagent.application.policy import Actor
+    from toxagent.domain.session import Session
 
     session = Session.create(Actor(subject_id="user-1").subject_id, now=NOW)
     ids = []
@@ -74,13 +74,7 @@ async def _seed_records(db, *facts):
     return session.id, ids
 
 
-async def test_the_tool_exists_only_with_its_flag_on(db, monkeypatch):
-    monkeypatch.delenv("TOXAGENT_FLAG_SCIENTIFIC_PROCEDURES_V1", raising=False)
-    assert "run_scientific_procedure" not in {
-        tool.name for tool in _registry(db).visible_for("decision_support")
-    }
-
-    monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_PROCEDURES_V1", "1")
+async def test_the_tool_exists_for_the_reading_profiles(db):
     visible = {tool.name for tool in _registry(db).visible_for("decision_support")}
     assert "run_scientific_procedure" in visible
     assert "run_scientific_procedure" in {
@@ -89,7 +83,6 @@ async def test_the_tool_exists_only_with_its_flag_on(db, monkeypatch):
 
 
 async def test_it_is_not_offered_where_reading_is_not_allowed(db, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_PROCEDURES_V1", "1")
 
     for profile in ("analysis", "report_build", "audit_readonly", "report_synthesis"):
         assert "run_scientific_procedure" not in {
@@ -98,7 +91,6 @@ async def test_it_is_not_offered_where_reading_is_not_allowed(db, monkeypatch):
 
 
 async def _run(db, session_id, payload, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_PROCEDURES_V1", "1")
     registry = _registry(db)
     definition = next(t for t in registry.visible_for("decision_support")
                       if t.name == "run_scientific_procedure")

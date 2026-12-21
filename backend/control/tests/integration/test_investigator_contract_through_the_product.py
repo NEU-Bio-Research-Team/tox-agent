@@ -14,7 +14,6 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import pytest
-
 from toxagent.application.investigation import router
 from toxagent.application.policy import Actor
 from toxagent.application.prediction.create_analysis import CreateAnalysis
@@ -26,6 +25,7 @@ from toxagent.domain.session import Session
 from toxagent.harness.gateway import AgentRuntimeGateway
 from toxagent.platform.config import PolicySettings, RuntimeSettings
 from toxagent.tools.bootstrap import build_registry
+
 from tests.support.predictor import ASPIRIN, StubPredictor
 
 pytestmark = pytest.mark.anyio
@@ -66,7 +66,6 @@ async def _seed(db, now, text: str):
 
 
 async def test_the_turn_reads_its_contract_and_the_view(db, now, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_INVESTIGATOR_CONTRACT_V1", "1")
     gateway, context = await _seed(
         db, now, "Does the measured IC50 contradict the prediction?")
 
@@ -87,7 +86,6 @@ async def test_the_turn_reads_its_contract_and_the_view(db, now, monkeypatch):
 async def test_the_route_comes_from_what_the_run_is_bound_to(db, now, monkeypatch):
     """A value question with the analysis pinned is a read, not an
     investigation -- and the turn is told so, so it does not search."""
-    monkeypatch.setenv("TOXAGENT_FLAG_INVESTIGATOR_CONTRACT_V1", "1")
     gateway, context = await _seed(db, now, "What is the hERG probability?")
 
     prompt, _profile, _deadline, _hash = await gateway._prepare_context(context)
@@ -98,7 +96,6 @@ async def test_the_route_comes_from_what_the_run_is_bound_to(db, now, monkeypatc
 
 
 async def test_an_assessment_question_is_not_routed_to_a_lookup(db, now, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_INVESTIGATOR_CONTRACT_V1", "1")
     gateway, context = await _seed(db, now, "Is this compound safe to take forward?")
 
     await gateway._prepare_context(context)
@@ -109,7 +106,6 @@ async def test_an_assessment_question_is_not_routed_to_a_lookup(db, now, monkeyp
 
 
 async def test_the_contract_is_recorded_where_a_grader_reads_it(db, now, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_INVESTIGATOR_CONTRACT_V1", "1")
     gateway, context = await _seed(db, now, "Does the measured IC50 contradict it?")
 
     await gateway._prepare_context(context)
@@ -126,13 +122,3 @@ async def test_the_contract_is_recorded_where_a_grader_reads_it(db, now, monkeyp
     assert contract["route_decision"]["reason_codes"]
     assert contract["stop_conditions"]["provider_failure"]
 
-
-async def test_with_the_flag_off_the_prompt_is_what_it_was(db, now, monkeypatch):
-    monkeypatch.delenv("TOXAGENT_FLAG_INVESTIGATOR_CONTRACT_V1", raising=False)
-    gateway, context = await _seed(db, now, "Does the measured IC50 contradict it?")
-
-    prompt, _profile, _deadline, _hash = await gateway._prepare_context(context)
-
-    assert "Goal contract" not in prompt
-    assert gateway._routes[context.run_id] is None
-    assert gateway._contracts == {}

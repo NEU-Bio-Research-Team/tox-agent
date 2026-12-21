@@ -18,8 +18,10 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import pytest
-
-from toxagent.application.prediction.create_analysis import CreateAnalysis
+from toxagent.application.explanation.identity import (
+    explanation_cache_key,
+    model_artifact_fingerprint,
+)
 from toxagent.application.explanation.service import (
     EXPLANATION_SCHEMA_VERSION,
     ExplanationUnavailable,
@@ -29,17 +31,15 @@ from toxagent.application.explanation.service import (
     is_explanation_schema,
     package_from_observation,
 )
-from toxagent.application.explanation.identity import (
-    explanation_cache_key,
-    model_artifact_fingerprint,
-)
 from toxagent.application.policy import Actor
-from toxagent.platform.config import PolicySettings
+from toxagent.application.prediction.create_analysis import CreateAnalysis
 from toxagent.domain.message import Message, Role
 from toxagent.domain.observation import ObservationKind
 from toxagent.domain.run import Intent, Lane, Run
 from toxagent.domain.session import Session
 from toxagent.persistence.object_store import InMemoryObjectStore
+from toxagent.platform.config import PolicySettings
+
 from tests.support.predictor import StubPredictor
 
 pytestmark = pytest.mark.anyio

@@ -8,7 +8,6 @@ reported, and still takes unrelated updates.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.domain import scientific_case as sc
 from toxagent.domain.scientific_case.dependencies import (
     DerivedClaim,

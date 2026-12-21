@@ -11,7 +11,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from evals.benchmark_comparative.metrics import (
     SystemScorecard,
     build_comparative_report,

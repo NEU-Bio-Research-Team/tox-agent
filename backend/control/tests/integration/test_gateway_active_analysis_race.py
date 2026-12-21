@@ -15,17 +15,17 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import pytest
-
-from toxagent.application.prediction.create_analysis import CreateAnalysis
 from toxagent.application.policy import Actor
+from toxagent.application.prediction.create_analysis import CreateAnalysis
 from toxagent.application.runs.scheduler import RunContext
-from toxagent.platform.config import PolicySettings, RuntimeSettings
 from toxagent.domain.events import EventType
 from toxagent.domain.message import Message, Role
 from toxagent.domain.run import Intent, Lane, Run
 from toxagent.domain.session import Session
 from toxagent.harness.gateway import AgentRuntimeGateway
+from toxagent.platform.config import PolicySettings, RuntimeSettings
 from toxagent.tools.registry import ToolRegistry
+
 from tests.support.predictor import ASPIRIN, StubPredictor
 
 BENZENE = "c1ccccc1"

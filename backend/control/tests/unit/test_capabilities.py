@@ -14,7 +14,6 @@ registered" — an orphaned run for work the deployment could have refused.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.application.capabilities import (
     CONVERSATIONAL,
     CapabilityResolver,

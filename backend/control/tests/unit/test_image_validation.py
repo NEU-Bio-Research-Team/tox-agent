@@ -4,7 +4,6 @@ from __future__ import annotations
 import base64
 
 import pytest
-
 from toxagent.api.routes import _decode_image
 from toxagent.api.schemas import ImageInput
 from toxagent.domain.errors import InvalidRequest

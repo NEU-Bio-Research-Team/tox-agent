@@ -8,8 +8,6 @@ sentence came from.
 from __future__ import annotations
 
 import pytest
-
-from tests.support.audit_fixtures import CCO_ATTRIBUTION, load
 from toxagent.application.explanation.service import extract_highlights
 from toxagent.domain.report import (
     ExplanationPackage,
@@ -23,6 +21,8 @@ from toxagent.report.fact_bundle import (
     fact_id,
     render_value,
 )
+
+from tests.support.audit_fixtures import CCO_ATTRIBUTION, load
 
 BUILD = "rpb_" + "a" * 32
 ANALYSIS = "ana_" + "b" * 32

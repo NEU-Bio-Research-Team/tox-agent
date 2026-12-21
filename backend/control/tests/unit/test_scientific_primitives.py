@@ -1,9 +1,7 @@
 """W9-13: scientific primitives a skill cannot supply (RETHINK §4.7, §4.10)."""
 from __future__ import annotations
 
-
 import pytest
-
 from toxagent.domain import exposure_margin as em
 
 pytestmark = pytest.mark.anyio

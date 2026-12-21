@@ -6,7 +6,6 @@ and the text exists and we could not open it.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.domain.evidence_relation import EvidenceScope, RelationLabel
 from toxagent.research.fulltext import (
     MAX_PARAGRAPHS,
@@ -31,7 +30,6 @@ from toxagent.research.text_access import (
     after_successful_fetch,
     full_text_was_read,
 )
-
 
 # ── access state ──────────────────────────────────────────────────────────
 

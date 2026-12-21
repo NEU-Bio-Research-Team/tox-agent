@@ -19,5 +19,11 @@ points and the dispatch.
 """
 from __future__ import annotations
 
-from ._common import _now, _no_commit, ResolvedProfile, log, _DIAGNOSTIC_DELTA_PREVIEW_CHARS  # noqa: F401
+from ._common import (  # noqa: F401
+    _DIAGNOSTIC_DELTA_PREVIEW_CHARS,
+    ResolvedProfile,
+    _no_commit,
+    _now,
+    log,
+)
 from .runtime_gateway import AgentRuntimeGateway  # noqa: F401

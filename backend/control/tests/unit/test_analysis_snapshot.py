@@ -15,6 +15,7 @@ from toxagent.domain.analysis import (
     snapshot_from_prediction,
 )
 from toxagent.domain.ids import new_id
+
 from tests.support.predictor import ASPIRIN, prediction
 
 NOW = datetime(2026, 9, 4, tzinfo=timezone.utc)

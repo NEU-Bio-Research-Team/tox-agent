@@ -5,10 +5,9 @@ from datetime import datetime, timedelta, timezone
 
 import jwt
 import pytest
-
-from toxagent.platform.config import SecuritySettings
 from toxagent.domain.errors import Unauthenticated
 from toxagent.domain.ids import new_id
+from toxagent.platform.config import SecuritySettings
 from toxagent.tools.capability import ALGORITHM, AUDIENCE, ISSUER, CapabilityTokenService
 
 pytestmark = pytest.mark.anyio

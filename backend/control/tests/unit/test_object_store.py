@@ -9,7 +9,6 @@ OpenCode adapter.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.persistence.object_store import (
     FilesystemObjectStore,
     InMemoryObjectStore,

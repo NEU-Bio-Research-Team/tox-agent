@@ -28,11 +28,11 @@ from pathlib import Path
 import httpx
 import pytest
 from cryptography.fernet import Fernet
+from toxagent.platform.config import PACKAGE_ROOT, RuntimeSettings, SecuritySettings
 
 from tests.contract.test_owner_hosts_live import BINARY, _binary_ok
 from tests.support.api import AUTH, USER_TOKEN, settings
 from tests.support.predictor import ASPIRIN, StubPredictor
-from toxagent.platform.config import PACKAGE_ROOT, RuntimeSettings, SecuritySettings
 
 pytestmark = [
     pytest.mark.anyio,
@@ -119,7 +119,6 @@ def shared_host(tmp_path: Path):
 
 async def test_a_users_key_runs_the_agent_on_the_users_endpoint(db, tmp_path, model_server, shared_host):
     import uvicorn
-
     from toxagent.api.app import create_app
 
     base_url, seen = model_server

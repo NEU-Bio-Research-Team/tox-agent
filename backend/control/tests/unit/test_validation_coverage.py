@@ -3,12 +3,12 @@ no claim actually backs must not pass silently."""
 from __future__ import annotations
 
 from toxagent.domain.ids import new_id
+from toxagent.validation.answer.candidate_wire import ClaimCandidate
 from toxagent.validation.answer.coverage import (
     cited_fact_values,
     validate_markdown_numeric_coverage,
     validate_no_uncited_links,
 )
-from toxagent.validation.answer.candidate_wire import ClaimCandidate
 
 
 def claim(**overrides) -> ClaimCandidate:

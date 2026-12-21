@@ -10,7 +10,6 @@ The corpus is the gate. A term list may grow, but not by breaking a row here.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.application.conversation.intent_matching import (
     contains_phrase,
     matched_terms,

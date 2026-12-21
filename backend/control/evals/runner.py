@@ -41,8 +41,8 @@ import httpx
 from evals import task_packs
 from evals.frozen import FrozenPredictor, load_fixture
 from evals.graders import GradeResult, TaskOutcome, TaskReport, grade_task, grader_versions
-from evals.graders.semantic import CommandJudge, RecordedJudge, grade_semantic
 from evals.graders.outcome_split import breakdown as outcome_breakdown
+from evals.graders.semantic import CommandJudge, RecordedJudge, grade_semantic
 from evals.manifest import build_manifest
 from evals.trace import project as project_trace
 
@@ -210,8 +210,15 @@ class ScriptedDriver:
         """The deployment the scripted driver composes. Also what its
         manifest's effective_product describes, so the two cannot differ."""
         from toxagent.platform.config import (
-            CompoundSettings, OcrSettings, PolicySettings, PredictorSettings, PredictSettings,
-            ResearchSettings, RuntimeSettings, SecuritySettings, Settings,
+            CompoundSettings,
+            OcrSettings,
+            PolicySettings,
+            PredictorSettings,
+            PredictSettings,
+            ResearchSettings,
+            RuntimeSettings,
+            SecuritySettings,
+            Settings,
         )
 
         return Settings(

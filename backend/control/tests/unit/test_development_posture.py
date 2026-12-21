@@ -3,7 +3,6 @@ shape (ADS plan section 10.1, ADR 0010)."""
 from __future__ import annotations
 
 import pytest
-
 from toxagent.domain.development_posture import (
     DevelopmentPosture,
     DevelopmentScope,

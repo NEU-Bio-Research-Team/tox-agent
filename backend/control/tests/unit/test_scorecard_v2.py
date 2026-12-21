@@ -11,7 +11,6 @@ the scientific table from being called final.
 from __future__ import annotations
 
 import pytest
-
 from evals.investigation.scorecard_v2 import (
     agreement,
     build_scorecard_v2,

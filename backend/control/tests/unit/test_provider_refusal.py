@@ -8,7 +8,6 @@ broken. These pin the sentences providers really send to the code they map to.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.connections.refusal import MAX_MESSAGE, classify
 
 

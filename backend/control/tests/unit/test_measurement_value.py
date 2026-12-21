@@ -7,7 +7,6 @@ censored bound read as a point, or two numbers read as a contradiction.
 from decimal import Decimal
 
 import pytest
-
 from toxagent.domain.measurement_value import (
     CONCENTRATION,
     Agreement,

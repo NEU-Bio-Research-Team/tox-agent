@@ -11,7 +11,6 @@ from ...application.investigation import scientific_case_service
 from ...domain.errors import AnalysisNotFound, ToolDenied
 from ...domain.events import EventType
 from ...domain.evidence import EvidenceStatus
-from ...platform.flags import is_enabled
 from ...research.normalization import hit_to_evidence
 from ...research.policy import decide_acceptance
 from ...research.relevance import RELEVANCE_POLICY_VERSION
@@ -70,8 +69,7 @@ def build(database, provider) -> list[ToolDefinition]:
                     ids.append(final.id)
                     view = final.model_view()
                     records.append(trust.wrap_evidence_view(view, provider=provider.name,
-                                                            record_id=final.provider_record_id)
-                                   if is_enabled("trust_envelope_v1") else view)
+                                                            record_id=final.provider_record_id))
             await uow.commit()
         view = {
             "pubchem_cid": found.cid, "target": payload.target, "total_matching_assays": found.total_matches,

@@ -1,6 +1,7 @@
 """Compute original v2 regex flags for the same 10-case experiment."""
 
 from __future__ import annotations
+
 import json
 import os
 import sys

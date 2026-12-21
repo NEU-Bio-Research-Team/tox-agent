@@ -8,8 +8,6 @@ must never happen: renormalizing the special tokens away.
 from __future__ import annotations
 
 import pytest
-
-from tests.support.audit_fixtures import CCO_ATTRIBUTION, load
 from toxagent.application.explanation.service import extract_highlights
 from toxagent.domain.xai_coverage import (
     COVERAGE_POLICY_VERSION,
@@ -20,6 +18,8 @@ from toxagent.domain.xai_coverage import (
     mapped_only_relative_importance,
     rank_atoms_by_absolute_total,
 )
+
+from tests.support.audit_fixtures import CCO_ATTRIBUTION, load
 
 FIXTURE = load(CCO_ATTRIBUTION)
 PAYLOAD = FIXTURE["payload"]

@@ -1,7 +1,6 @@
 from datetime import datetime, timezone
 
 import pytest
-
 from toxagent.domain.investigation import CaseState, GoalType
 from toxagent.domain.session import Session
 from toxagent.persistence.investigations import DurableInvestigationRepository

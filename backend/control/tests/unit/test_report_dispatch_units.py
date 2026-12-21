@@ -11,8 +11,6 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import pytest
-
-from tests.support.audit_fixtures import CCO_ATTRIBUTION, load
 from toxagent.application.explanation.service import extract_highlights
 from toxagent.application.report.dispatch import (
     OrchestratedReportBuild,
@@ -20,7 +18,6 @@ from toxagent.application.report.dispatch import (
     ReportSynthesisRefused,
 )
 from toxagent.application.report.stages import StageCheckpoint, StageStatus
-from toxagent.platform.config import Settings
 from toxagent.domain.errors import RuntimeUnavailable
 from toxagent.domain.report import (
     BuildStage,
@@ -31,10 +28,13 @@ from toxagent.domain.report import (
 from toxagent.harness.prompt_budget import estimate_tokens
 from toxagent.harness.report_profile import compose_report_profile
 from toxagent.harness.synthesis_profile import compose_synthesis_profile
+from toxagent.platform.config import Settings
+from toxagent.report.fact_bundle import assemble
 from toxagent.report.synthesis_artifact import SCHEMA_VERSION_V3, to_artifact
 from toxagent.report.synthesis_compiler import compile_report
-from toxagent.report.fact_bundle import assemble
 from toxagent.validation.report.synthesis_wire import ReportSynthesisV3
+
+from tests.support.audit_fixtures import CCO_ATTRIBUTION, load
 
 BUILD = "rpb_" + "a" * 32
 ANALYSIS = "ana_" + "b" * 32

@@ -26,8 +26,8 @@ from ..validation.report.semantics import (
     check_evidence_state_gap,
     check_explanation_consistency,
 )
-from .synthesis_compiler import CompiledReport
 from .fact_bundle import ReportFactBundle
+from .synthesis_compiler import CompiledReport
 
 #: A number that looks like a measurement: a decimal, a Vietnamese decimal
 #: comma, or a percentage. Bare integers are excluded — "three atoms", "two

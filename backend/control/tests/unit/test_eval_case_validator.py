@@ -7,7 +7,6 @@ a free 100% on limitation recall, one rate covering two opposite failures, or
 from __future__ import annotations
 
 import pytest
-
 from evals.investigation.case_validator import (
     coverage,
     validate_case,
@@ -319,7 +318,6 @@ def test_a_v2_case_passes_both_the_schema_and_the_semantic_rules():
     import json
 
     import jsonschema
-
     from evals.investigation.cases import SCHEMA_PATHS, SCHEMA_VERSION_V2
 
     schema = json.loads(SCHEMA_PATHS[SCHEMA_VERSION_V2].read_text())
@@ -334,7 +332,6 @@ def test_the_schema_and_the_validator_accept_every_locator_the_parser_mints():
     import json
 
     import jsonschema
-
     from evals.investigation.cases import SCHEMA_PATHS, SCHEMA_VERSION_V2
     from toxagent.research.fulltext import parse_jats
 
@@ -361,7 +358,6 @@ def test_the_schema_refuses_a_locator_the_validator_also_refuses():
     import json
 
     import jsonschema
-
     from evals.investigation.cases import SCHEMA_PATHS, SCHEMA_VERSION_V2
 
     schema = json.loads(SCHEMA_PATHS[SCHEMA_VERSION_V2].read_text())
@@ -421,7 +417,6 @@ def test_a_case_pair_on_an_h1_axis_validates():
     import json
 
     import jsonschema
-
     from evals.investigation.cases import SCHEMA_PATHS, SCHEMA_VERSION_V2
 
     schema = json.loads(SCHEMA_PATHS[SCHEMA_VERSION_V2].read_text())

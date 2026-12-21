@@ -9,10 +9,9 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import pytest
-
-from toxagent.platform.config import SecuritySettings
 from toxagent.domain.evidence import EvidenceRecord, EvidenceStatus, SourceIdentifier, SourceType
 from toxagent.domain.observation import Observation, ObservationKind, Producer
+from toxagent.platform.config import SecuritySettings
 
 from tests.support.api import (
     AUTH,

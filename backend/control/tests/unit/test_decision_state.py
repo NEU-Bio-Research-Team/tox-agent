@@ -7,7 +7,6 @@ reason rather than inferring them from a tool list.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.domain import decision_state as ds
 from toxagent.domain import evidence_ontology as onto
 from toxagent.domain.evidence_relation import RelationLabel

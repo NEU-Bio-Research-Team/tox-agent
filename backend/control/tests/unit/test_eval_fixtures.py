@@ -1,9 +1,7 @@
 """Frozen fixtures load, hash-check, and serve the pinned ToxPred shape."""
 from __future__ import annotations
 
-
 import pytest
-
 from evals.build_fixtures import main as build_fixtures_main
 from evals.frozen import ASPIRIN, FIXTURES_DIR, FrozenPredictor, fixture_digest, load_fixture
 

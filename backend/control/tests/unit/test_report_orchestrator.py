@@ -15,7 +15,6 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import pytest
-
 from toxagent.application.report.orchestrator import (
     ReportOrchestrator,
     StageContext,

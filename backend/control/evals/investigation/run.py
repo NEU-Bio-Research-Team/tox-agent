@@ -30,15 +30,26 @@ from evals.investigation import cases as case_module
 from evals.investigation import prompts
 from evals.investigation.adapters import AdapterResult
 from evals.investigation.adapters.manual import ManualAdapter
-from evals.investigation.adapters.platform_cli import ClaudeCLIAdapter, CodexCLIAdapter, GeminiMCPAdapter
+from evals.investigation.adapters.platform_cli import (
+    ClaudeCLIAdapter,
+    CodexCLIAdapter,
+    GeminiMCPAdapter,
+)
 from evals.investigation.adapters.predictor_template import PredictorTemplateAdapter
 from evals.investigation.adapters.toxagent import ToxAgentAdapter
 from evals.investigation.adapters.toxagent_api import ToxAgentAPI, snapshot_from_analysis
 from evals.investigation.record import (
-    STATUS_ERROR, STATUS_OK, STATUS_PENDING, MANIFEST_SCHEMA, RunRecord, StudyStore, environment,
-    now_iso, summarise,
+    MANIFEST_SCHEMA,
+    STATUS_ERROR,
+    STATUS_OK,
+    STATUS_PENDING,
+    RunRecord,
+    StudyStore,
+    environment,
+    now_iso,
+    summarise,
 )
-from evals.investigation.systems import fairness_problems, SYSTEMS, SystemSpec, resolve
+from evals.investigation.systems import SYSTEMS, SystemSpec, fairness_problems, resolve
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_ROOT = HERE / "runs"

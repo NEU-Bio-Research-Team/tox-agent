@@ -10,7 +10,6 @@ import hashlib
 import json
 
 import pytest
-
 from evals.external.scifact.data import Document
 from evals.external.scifact.product import (
     abstract_label_only,
@@ -106,8 +105,14 @@ async def test_ties_are_broken_by_record_id_so_a_rerun_ranks_the_same(tmp_path):
 def test_the_factory_and_the_effective_product_name_the_corpus(tmp_path):
     from toxagent.api.effective_product import describe_effective_product
     from toxagent.platform.config import (
-        CompoundSettings, OcrSettings, PolicySettings, PredictorSettings, PredictSettings,
-        RuntimeSettings, SecuritySettings, Settings,
+        CompoundSettings,
+        OcrSettings,
+        PolicySettings,
+        PredictorSettings,
+        PredictSettings,
+        RuntimeSettings,
+        SecuritySettings,
+        Settings,
     )
 
     path, digest = _corpus(tmp_path)

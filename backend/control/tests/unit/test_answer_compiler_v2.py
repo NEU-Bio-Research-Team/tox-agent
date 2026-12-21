@@ -1,8 +1,8 @@
 from datetime import datetime, timezone
 
-from toxagent.superseded.answer_compiler import AnswerCompiler, SemanticAnswerDraft, SemanticClaim
 from toxagent.domain.ids import RUN, SESSION, new_id
 from toxagent.domain.observation import Observation, ObservationKind, Producer
+from toxagent.superseded.answer_compiler import AnswerCompiler, SemanticAnswerDraft, SemanticClaim
 
 
 def test_compiler_owns_ids_values_rounding_and_percentages():

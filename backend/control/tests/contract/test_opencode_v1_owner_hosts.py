@@ -15,7 +15,6 @@ from pathlib import Path
 
 import httpx
 import pytest
-
 from toxagent.connections import providers
 from toxagent.domain.errors import RuntimeUnavailable
 from toxagent.harness.adapters.opencode_v1 import MCP_NAME, OpenCodeV1Provider

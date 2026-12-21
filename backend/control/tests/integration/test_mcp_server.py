@@ -11,19 +11,19 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 import pytest
-
-from tests.support.mcp import connected_session, http_session
-from tests.support.predictor import ASPIRIN, StubPredictor
 from toxagent.application.prediction.create_analysis import CreateAnalysis
-from toxagent.platform.config import PolicySettings, SecuritySettings
 from toxagent.domain.events import EventType
 from toxagent.domain.message import Message, Role
 from toxagent.domain.run import Intent, Lane, Run
 from toxagent.domain.session import Session
+from toxagent.platform.config import PolicySettings, SecuritySettings
 from toxagent.tools.bootstrap import build_registry
 from toxagent.tools.capability import CapabilityTokenService
 from toxagent.tools.mcp_server import build_server, mcp_asgi_app
 from toxagent.tools.runner import ToolRunner
+
+from tests.support.mcp import connected_session, http_session
+from tests.support.predictor import ASPIRIN, StubPredictor
 
 pytestmark = pytest.mark.anyio
 

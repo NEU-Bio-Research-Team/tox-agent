@@ -7,15 +7,15 @@ from __future__ import annotations
 
 import httpx
 import pytest
-
-from toxagent.platform.config import PredictorSettings
 from toxagent.domain.errors import (
     EndpointUnavailable,
     InvalidSmiles,
     PredictorNotReady,
     PredictorProtocolError,
 )
+from toxagent.platform.config import PredictorSettings
 from toxagent.predictor.client import PredictorClient
+
 from tests.support.predictor import ASPIRIN, StubPredictor
 
 pytestmark = pytest.mark.anyio

@@ -18,9 +18,9 @@ from typing import Any
 
 import jwt
 
-from ..platform.config import SecuritySettings
 from ..domain.errors import Forbidden, Unauthenticated
 from ..domain.ids import CAPABILITY, new_id
+from ..platform.config import SecuritySettings
 from .registry import PROFILES
 
 ALGORITHM = "HS256"

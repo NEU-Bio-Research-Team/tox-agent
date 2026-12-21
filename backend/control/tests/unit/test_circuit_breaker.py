@@ -3,7 +3,6 @@ never a real sleep, so these run in milliseconds."""
 from __future__ import annotations
 
 import pytest
-
 from toxagent.research.circuit_breaker import CircuitBreaker, CircuitOpen, CircuitState
 
 

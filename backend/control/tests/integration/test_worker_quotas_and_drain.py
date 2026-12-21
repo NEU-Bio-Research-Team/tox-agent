@@ -18,9 +18,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 from sqlalchemy import update
-
-from toxagent.application.runs.concurrency import ConcurrencyLimits, SlotLeaser
 from toxagent.application.policy import Actor
+from toxagent.application.runs.concurrency import ConcurrencyLimits, SlotLeaser
 from toxagent.application.runs.envelope import to_envelope
 from toxagent.application.runs.scheduler import LEASE_TTL_S, RunContext, RunScheduler
 from toxagent.application.runs.transitions import advance

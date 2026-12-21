@@ -27,7 +27,6 @@ from pathlib import Path
 
 import httpx
 import pytest
-
 from toxagent.connections.chatgpt import ChatGPTEnrollment, availability
 from toxagent.connections.runtime_install import HostCredential
 from toxagent.harness.owner_hosts import OpenCodeHostPool

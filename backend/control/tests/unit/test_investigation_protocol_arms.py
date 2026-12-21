@@ -26,24 +26,12 @@ def test_b_differs_from_d_only_in_running_a_fixed_workflow():
     assert arm_diff(_arm("B"), _arm("D")) == {"required_flags.fixed_workflow_v1": (True, False)}
 
 
-def test_e_differs_from_d_only_in_the_architecture_of_2026_10_28():
-    assert arm_diff(_arm("D"), _arm("E")) == {
-        "required_flags.investigator_contract_v1": (False, True),
-        "required_flags.scientific_primitives_v1": (False, True),
-        "required_flags.scientific_procedures_v1": (False, True),
-    }
 
 
-def test_every_flag_e_turns_on_is_a_declared_treatment():
-    """Otherwise preflight would refuse E beside D as an undeclared confound."""
-    treatments = set(_arm("E")["treatment_fields"])
-    for flag, value in _arm("E")["required_flags"].items():
-        if value != _arm("D")["required_flags"].get(flag):
-            assert f"flags.{flag}" in treatments, flag
 
 
 def test_the_agent_arms_share_the_gates_the_budget_and_the_sources():
-    for letter in "BDE":
+    for letter in "BD":
         arm = _arm(letter)
         flags = arm["required_flags"]
         assert flags["activity_replay_v1"] and flags["subject_binding_v1"]
@@ -55,8 +43,7 @@ def test_the_agent_arms_share_the_gates_the_budget_and_the_sources():
 
 def test_the_v2_arms_are_registered_beside_the_historical_ones():
     v2 = protocol_arms()
-    assert set(v2) == {"A2_template", "B2_fixed_workflow", "D2_investigator",
-                       "E2_contract_investigator"}
+    assert set(v2) == {"A2_template", "B2_fixed_workflow", "D2_investigator"}
     assert set(v2) <= set(SYSTEMS)
     assert SYSTEMS["A2_template"].adapter == "template_v2"
 
@@ -134,9 +121,9 @@ def test_a_flag_that_differs_and_is_not_a_treatment_is_refused():
 def test_an_arm_that_reaches_a_live_activity_lookup_is_refused_beside_one_that_does_not():
     """2026-10-29: ChEMBL has no frozen form, so an arm that has it is not on
     the protocol's frozen inputs."""
-    specs = [SYSTEMS["D2_investigator"], SYSTEMS["E2_contract_investigator"]]
+    specs = [SYSTEMS["B2_fixed_workflow"], SYSTEMS["D2_investigator"]]
     live = _product()
     live["providers"]["activity_lookup"] = "chembl"
     problems = fairness_problems(specs, {"D2_investigator": _product(),
-                                         "E2_contract_investigator": live})
+                                         "B2_fixed_workflow": live})
     assert any("providers.activity_lookup" in p for p in problems), problems

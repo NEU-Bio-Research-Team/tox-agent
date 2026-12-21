@@ -21,11 +21,11 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from ..platform import flags as rollout
-from ..platform.config import Settings
+from ..application.runs.budget import budget_matrix
 from ..domain.provenance import content_sha256
 from ..domain.run import Intent
-from ..application.runs.budget import budget_matrix
+from ..platform import flags as rollout
+from ..platform.config import Settings
 
 SCHEMA_VERSION = "effective-product-v1"
 
@@ -110,10 +110,10 @@ def prompt_hashes(profiles_dir: Path | None) -> dict[str, str]:
     return hashes
 
 
-def intent_lane(intent: str, *, report_orchestrator_v2: bool) -> str:
+def intent_lane(intent: str) -> str:
     if intent in _DETERMINISTIC_INTENTS:
         return "deterministic"
-    if intent == Intent.BUILD_REPORT.value and report_orchestrator_v2:
+    if intent == Intent.BUILD_REPORT.value:
         return "orchestrated"
     return "agentic"
 
@@ -126,9 +126,8 @@ def _skills_section(settings: Settings, flags: dict[str, Any]) -> dict[str, Any]
 
 def _contracts() -> dict[str, Any]:
     from ..application.runs.envelope import ENVELOPE_VERSION
-    from ..domain.subject import SCHEMA_VERSION as SUBJECT_BINDING_VERSION
-
     from ..domain.run_result import ReleasePolicy, policy_sha256
+    from ..domain.subject import SCHEMA_VERSION as SUBJECT_BINDING_VERSION
     from ..platform.config import release_policy
 
     policy = release_policy()
@@ -156,17 +155,15 @@ def describe_effective_product(
     from ..tools.registry import PROFILE_MANIFEST, PROFILES, ToolRegistry
 
     flags = flag_snapshot(today)
-    orchestrated = flags["report_orchestrator_v2"]["enabled"]
     runtime_profiles = registry_from_settings(
         settings.runtime, settings,
-        select_named_agents=flags["runtime_profile_selector_v2"]["enabled"],
     )
     registry: ToolRegistry | None = tool_registry
     budgets = budget_matrix(settings.policy, settings.runtime)
 
     intents: dict[str, Any] = {}
     for intent in LIVE_INTENTS:
-        lane = intent_lane(intent, report_orchestrator_v2=orchestrated)
+        lane = intent_lane(intent)
         entry: dict[str, Any] = {"lane": lane, "budget": budgets.get(intent)}
         if lane != "deterministic":
             profile = (

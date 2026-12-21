@@ -14,7 +14,6 @@ import json
 
 import httpx
 import pytest
-
 from toxagent.connections.model import ModelConnection
 from toxagent.connections.network import EgressPolicy
 from toxagent.connections.probe import (

@@ -1,5 +1,4 @@
 import pytest
-
 from toxagent.harness.environment import runtime_environment
 
 

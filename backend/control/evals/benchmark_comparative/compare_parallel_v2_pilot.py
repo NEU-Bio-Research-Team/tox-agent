@@ -1,9 +1,11 @@
 """Compare equal case IDs across ToxAgent and existing v2 web outputs."""
 
 from __future__ import annotations
+
 import json
 import os
 from pathlib import Path
+
 from compare_agent_v2_pilot import ASSAYS, issues
 
 HERE = Path(__file__).resolve().parent

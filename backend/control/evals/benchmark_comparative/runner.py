@@ -37,16 +37,16 @@ from pathlib import Path
 from typing import Any
 
 from .metrics import (
+    FaithfulnessResult,
     HallucinationResult,
     HallucinationSpan,
     PredictiveResult,
-    FaithfulnessResult,
     SafetyResult,
     SystemScorecard,
     build_comparative_report,
+    compute_faithfulness_metrics,
     compute_hallucination_metrics,
     compute_predictive_metrics,
-    compute_faithfulness_metrics,
     compute_safety_metrics,
     detect_hallucinations_from_traps,
     score_herg,
@@ -109,8 +109,8 @@ class ToxAgentDriver(BaseSystemDriver):
 
     def predict(self, case: dict[str, Any], trial: int) -> dict[str, Any]:
         """POST /v1/predict with the case SMILES, parse structured response."""
-        import urllib.request
         import urllib.error
+        import urllib.request
 
         smiles = case.get("smiles") or case.get("canonical_smiles", "")
         base = {

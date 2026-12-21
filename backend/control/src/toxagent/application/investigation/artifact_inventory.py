@@ -16,10 +16,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..activity import replay
-
 from ...domain.evidence import EvidenceStatus
 from ...domain.observation import ObservationKind
+from ..activity import replay
 
 SCHEMA_VERSION = "artifact-inventory-v1"
 

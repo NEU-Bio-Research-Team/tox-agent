@@ -12,7 +12,6 @@ must not tighten what already passes.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.domain.development_posture import DevelopmentPosture, DevelopmentScope, PostureValue
 from toxagent.validation.prohibited_claims import (
     validate_answer_markdown,

@@ -6,7 +6,6 @@ reading a run record could not tell a finding about the science from a finding
 about the product.
 """
 import pytest
-
 from toxagent.domain import decision_state as ds
 from toxagent.domain.investigation_gap import BLOCKING_GAPS, Gap, is_blocking
 from toxagent.domain.run_result import KnowledgeOutcome, knowledge_outcome_of

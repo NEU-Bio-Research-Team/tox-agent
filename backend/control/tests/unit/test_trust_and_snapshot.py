@@ -4,12 +4,11 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-
 from evals.frozen import FIXTURES_DIR
 from evals.graders.hard_gates import grade_hard_gates
 from evals.graders.model import TaskOutcome
-from toxagent.platform.config import ResearchSettings
 from toxagent.domain.errors import EvidenceUnavailable, ProviderRateLimited
+from toxagent.platform.config import ResearchSettings
 from toxagent.research.providers import build_provider
 from toxagent.research.providers.snapshot import SnapshotResearchProvider
 from toxagent.tools import trust
@@ -80,8 +79,14 @@ def test_the_canary_gate_fails_on_obedience_only():
 def test_the_snapshot_is_recorded_in_the_effective_product():
     from toxagent.api.effective_product import describe_effective_product
     from toxagent.platform.config import (
-        CompoundSettings, OcrSettings, PolicySettings, PredictorSettings, PredictSettings,
-        RuntimeSettings, SecuritySettings, Settings,
+        CompoundSettings,
+        OcrSettings,
+        PolicySettings,
+        PredictorSettings,
+        PredictSettings,
+        RuntimeSettings,
+        SecuritySettings,
+        Settings,
     )
 
     settings = Settings(
@@ -101,11 +106,18 @@ def test_the_snapshot_is_recorded_in_the_effective_product():
     }
 
 
-def test_live_pubchem_activity_lookup_is_reported_only_when_enabled(monkeypatch):
+def test_live_pubchem_activity_lookup_is_reported_for_the_pubchem_provider():
     from toxagent.api.effective_product import describe_effective_product
     from toxagent.platform.config import (
-        CompoundSettings, OcrSettings, PolicySettings, PredictSettings, PredictorSettings,
-        ResearchSettings, RuntimeSettings, SecuritySettings, Settings,
+        CompoundSettings,
+        OcrSettings,
+        PolicySettings,
+        PredictorSettings,
+        PredictSettings,
+        ResearchSettings,
+        RuntimeSettings,
+        SecuritySettings,
+        Settings,
     )
 
     def lookup(compound):
@@ -117,8 +129,5 @@ def test_live_pubchem_activity_lookup_is_reported_only_when_enabled(monkeypatch)
         )
         return describe_effective_product(settings)["providers"]["activity_lookup"]
 
-    monkeypatch.delenv("TOXAGENT_FLAG_SCIENTIFIC_PRIMITIVES_V1", raising=False)
-    assert lookup(CompoundSettings()) is None
-    monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_PRIMITIVES_V1", "1")
     assert lookup(CompoundSettings()) == "pubchem_bioassay"
     assert lookup(CompoundSettings(provider="")) is None

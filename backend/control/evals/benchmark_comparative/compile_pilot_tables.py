@@ -1,6 +1,7 @@
 """Compile transparent 10-case and 95-case comparative pilot metrics."""
 
 from __future__ import annotations
+
 import json
 import os
 import sys
@@ -14,10 +15,11 @@ ROOT = Path(
     )
 )
 sys.path.insert(0, str(ROOT.parents[1]))
+from compare_agent_v2_pilot import ASSAYS  # noqa: E402
+
 from evals.benchmark_comparative.adversarial_v2.evaluate_adversarial_results import (  # noqa: E402
     evaluate_v2_results,
 )
-from compare_agent_v2_pilot import ASSAYS  # noqa: E402
 
 
 def main():

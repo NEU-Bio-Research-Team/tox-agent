@@ -10,8 +10,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
-from pathlib import Path
 from contextlib import asynccontextmanager, suppress
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
@@ -19,23 +19,29 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .. import __version__
 from ..application.capabilities import CapabilityResolver
+from ..application.conversation.sessions import SessionService
+from ..application.conversation.submit_message import SubmitMessage
 from ..application.prediction.create_analysis import CreateAnalysis, CreateAnalysisBatch
 from ..application.prediction.quick_predict import QuickPredict
 from ..application.prediction.recognize_structure import RecognizeStructure
 from ..application.report.dispatch import OrchestratedReportBuild
 from ..application.runs.concurrency import SlotLeaser, limits_from_settings
 from ..application.runs.scheduler import LEASE_TTL_S, RunContext, RunScheduler
-from ..application.conversation.sessions import SessionService
 from ..application.runs.startup_reconciliation import reconcile_orphaned_runs
-from ..application.conversation.submit_message import SubmitMessage
-from ..platform import observability
-from ..platform.config import Settings
+from ..connections import chatgpt as chatgpt_oauth
+from ..connections.models import ModelCatalog
+from ..connections.network import EgressPolicy
+from ..connections.probe import ProtocolProbe
+from ..connections.secrets import build_secret_store
+from ..connections.service import ModelConnectionService
 from ..domain.run import Intent
-from ..platform.flags import is_enabled
 from ..harness.gateway import AgentRuntimeGateway
 from ..harness.provider import AgentRuntimeProvider
 from ..persistence.object_store import FilesystemObjectStore, ObjectStore
 from ..persistence.sql.database import Database
+from ..platform import observability
+from ..platform.config import Settings
+from ..platform.flags import is_enabled
 from ..predictor.client import PredictorClient
 from ..predictor.ocr_client import OcrClient
 from ..research.interfaces import ResearchProvider
@@ -45,16 +51,10 @@ from ..tools.bootstrap import build_registry
 from ..tools.capability import CapabilityTokenService
 from ..tools.mcp_server import mcp_asgi_app
 from ..tools.runner import ToolRunner
-from ..connections.secrets import build_secret_store
-from ..connections.network import EgressPolicy
-from ..connections.models import ModelCatalog
-from ..connections.probe import ProtocolProbe
-from ..connections.service import ModelConnectionService
-from ..connections import chatgpt as chatgpt_oauth
 from . import errors
 from .auth import build_auth
-from .predict_limits import PredictLimiter
 from .metrics_routes import router as metrics_router
+from .predict_limits import PredictLimiter
 from .queue_routes import router as queue_router
 from .routes import health, router
 
@@ -295,8 +295,7 @@ def create_app(
 
         skill_catalog = load_catalog(settings.profiles_dir)
         pubchem_assays = pubchem_assay_provider
-        if (pubchem_assays is None and settings.compound.provider == "pubchem"
-                and is_enabled("scientific_primitives_v1")):
+        if pubchem_assays is None and settings.compound.provider == "pubchem":
             from ..research.providers.pubchem_assays import PubChemAssayProvider
 
             pubchem_assays = PubChemAssayProvider(settings.compound)
@@ -443,18 +442,14 @@ def create_app(
             async def run_agentic(context: RunContext) -> None:
                 await gateway.execute(context)
 
-            for intent in (Intent.DECISION_SUPPORT, Intent.BUILD_REPORT):
-                scheduler.register(intent, run_agentic)
-            if is_enabled("report_orchestrator_v2"):
-                # WS05: the server drives the build and the runtime is invoked
-                # once, at synthesis. Replaces the registration above for this
-                # one intent; in-flight builds keep the handler they started
-                # under, because a build's envelope does not change path.
-                orchestrated = OrchestratedReportBuild(
-                    db, gateway=gateway, runner=runner, registry=registry,
-                    predictor=client, object_store=objects,
-                )
-                scheduler.register(Intent.BUILD_REPORT, orchestrated.execute)
+            scheduler.register(Intent.DECISION_SUPPORT, run_agentic)
+            # WS05: the server drives the build and the runtime is invoked once, at
+            # synthesis; a build's envelope does not change path.
+            orchestrated = OrchestratedReportBuild(
+                db, gateway=gateway, runner=runner, registry=registry,
+                predictor=client, object_store=objects,
+            )
+            scheduler.register(Intent.BUILD_REPORT, orchestrated.execute)
             app.state.runtime_gateway = gateway
 
         # Runs accepted by a process that has since died. The first pass runs

@@ -6,9 +6,7 @@ the schema or the counts.
 """
 from __future__ import annotations
 
-
 import pytest
-
 from evals.build_tasks import main as build_tasks_main
 from evals.frozen import FIXTURES_DIR
 from evals.graders.hard_gates import _CHECKS

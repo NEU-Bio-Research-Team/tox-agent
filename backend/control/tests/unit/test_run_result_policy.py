@@ -10,7 +10,6 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import pytest
-
 from toxagent.domain import scientific_case as sc
 from toxagent.domain.ids import ANSWER, RUN, SESSION, new_id
 from toxagent.domain.run_result import (

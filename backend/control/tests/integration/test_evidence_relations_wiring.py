@@ -9,22 +9,22 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import pytest
-
-from toxagent.application.prediction.create_analysis import CreateAnalysis
-from toxagent.application.policy import Actor
 from toxagent.application.conversation.submit_answer import SubmitAnswer
-from toxagent.platform.config import PolicySettings
+from toxagent.application.policy import Actor
+from toxagent.application.prediction.create_analysis import CreateAnalysis
 from toxagent.domain.errors import AnswerValidationFailed
 from toxagent.domain.events import EventType
 from toxagent.domain.message import Message, Role
 from toxagent.domain.run import Intent, Lane, Run
 from toxagent.domain.session import Session
+from toxagent.platform.config import PolicySettings
+from toxagent.validation.answer.candidate_wire import LimitationCandidate
 from toxagent.validation.answer.draft_wire import (
     ClaimCandidateV2,
     EvidenceRelationInputV2,
     GroundedAnswerDraftV2,
 )
-from toxagent.validation.answer.candidate_wire import LimitationCandidate
+
 from tests.support.predictor import ASPIRIN, StubPredictor
 
 pytestmark = pytest.mark.anyio

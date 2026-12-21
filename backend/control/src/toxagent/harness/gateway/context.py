@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Any, Mapping, Sequence
 
+from ...application.conversation.subject_resolution import binding_of, subject_summary
 from ...application.investigation import case_view, goal_contract, router, scientific_case_service
 from ...application.investigation.skill_catalog import render_index
 from ...application.runs.scheduler import RunContext
@@ -19,8 +20,6 @@ from ...domain.evidence import EvidenceStatus
 from ...domain.observation import ObservationKind
 from ...domain.run import Intent
 from ...domain.runtime import AuthMode
-from ...platform.flags import is_enabled
-from ...application.conversation.subject_resolution import binding_of, subject_summary
 from ...domain.subject import SubjectKind
 from ..context import PinnedReference, SessionCheckpoint, build_system_prompt
 from ..report_profile import compose_report_profile
@@ -516,7 +515,7 @@ class ContextMixin:
 
         profile = self._registry.profile_for_intent(context.intent.value)
         route_decision = None
-        if context.intent is Intent.DECISION_SUPPORT and is_enabled("investigator_contract_v1"):
+        if context.intent is Intent.DECISION_SUPPORT:
             researcher_observations = await self._researcher_observations(context, run_case)
             case_summary, route_decision, profile = self._contract_and_view(
                 context, case=run_case, profile=profile, pinned=pinned,

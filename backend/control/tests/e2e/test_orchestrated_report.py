@@ -22,13 +22,13 @@ import json
 import re
 
 import pytest
-
 from toxagent.application.report.dispatch import DatabaseBuildStore, OrchestratedReportBuild
 from toxagent.application.report.synthesis import SYNTHESIS_KEY
 from toxagent.domain.run import Intent
 from toxagent.harness.adapters.scripted import ScriptedRuntimeProvider
 from toxagent.harness.gateway import AgentRuntimeGateway
 from toxagent.persistence.object_store import InMemoryObjectStore
+
 from tests.support.api import AUTH, api_client, settings, wait_for_run
 from tests.support.predictor import StubPredictor
 
@@ -162,7 +162,6 @@ async def _events(client, session_id: str) -> list[dict]:
 async def test_an_orchestrated_build_publishes_a_v3_report_from_one_runtime_turn(
     db, monkeypatch
 ):
-    monkeypatch.setenv("TOXAGENT_FLAG_REPORT_ORCHESTRATOR_V2", "1")
     turns: list[dict] = []
 
     async def script(turn):
@@ -251,7 +250,6 @@ async def test_an_orchestrated_build_publishes_a_v3_report_from_one_runtime_turn
 async def test_a_synthesis_that_types_a_number_is_refused_and_no_report_is_published(
     db, monkeypatch
 ):
-    monkeypatch.setenv("TOXAGENT_FLAG_REPORT_ORCHESTRATOR_V2", "1")
     refusals: list[dict] = []
 
     async def script(turn):
@@ -292,6 +290,7 @@ async def test_the_orchestrator_store_never_erases_an_accepted_synthesis(db):
     from toxagent.domain.run import Lane, Run
     from toxagent.domain.session import Session
     from toxagent.platform.config import PolicySettings
+
     from tests.support.reports import seed_report_build
 
     now = datetime.now(timezone.utc)

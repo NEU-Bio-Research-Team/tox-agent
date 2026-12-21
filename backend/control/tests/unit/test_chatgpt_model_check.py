@@ -19,7 +19,6 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
-
 from toxagent.connections.chatgpt import (
     CHECK_TIMEOUT_S,
     ModelCheck,

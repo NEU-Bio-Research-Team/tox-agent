@@ -17,13 +17,12 @@ from dataclasses import replace
 from datetime import datetime, timezone
 
 import pytest
-
-from toxagent.platform.config import RuntimeSettings
 from toxagent.connections.model import ConnectionStatus, ModelConnection
 from toxagent.connections.secrets import FilesystemSecretStore
 from toxagent.domain.errors import RuntimeUnavailable
 from toxagent.domain.runtime import AuthMode
 from toxagent.harness.gateway import AgentRuntimeGateway
+from toxagent.platform.config import RuntimeSettings
 
 pytestmark = pytest.mark.anyio
 
@@ -211,7 +210,6 @@ async def test_a_resolved_profile_carries_its_owner_and_credential_reference(db,
 async def test_an_encrypted_credential_is_read_only_for_its_owner(db, tmp_path):
     """A secret file copied under another owner's row decrypts to nothing usable."""
     from cryptography.fernet import Fernet
-
     from toxagent.connections.secrets import EncryptedSecretStore
 
     secrets = EncryptedSecretStore(tmp_path / "secrets", Fernet.generate_key().decode())

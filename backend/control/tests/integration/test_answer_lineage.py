@@ -12,8 +12,6 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import pytest
-
-from tests.support.research import POTENCY_JATS
 from toxagent.application.conversation.submit_answer import SubmitAnswer
 from toxagent.application.investigation import claim_review, evidence_text
 from toxagent.domain.errors import AnswerValidationFailed
@@ -28,7 +26,9 @@ from toxagent.validation.answer.draft_wire import (
     EvidenceRelationInputV2,
     GroundedAnswerDraftV2Spans,
 )
+
 from tests.integration.test_evidence_relations_wiring import rig
+from tests.support.research import POTENCY_JATS
 
 pytestmark = pytest.mark.anyio
 

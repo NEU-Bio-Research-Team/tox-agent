@@ -22,11 +22,9 @@ draft's job is to say *which* fact goes where, not what the number is.
 """
 from __future__ import annotations
 
-import re
-from typing import Literal
-
 import hashlib
-from typing import Any
+import re
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 

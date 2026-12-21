@@ -2,11 +2,10 @@
 from __future__ import annotations
 
 import pytest
-
 from toxagent.application.investigation import skill_drafts
 from toxagent.application.investigation.skill_catalog import load_catalog
-from toxagent.platform.config import PACKAGE_ROOT
 from toxagent.domain import skill_draft as sd
+from toxagent.platform.config import PACKAGE_ROOT
 
 CATALOG = load_catalog(PACKAGE_ROOT / "agent_profiles")
 BODY = "# Weigh species differences\n\n" + "Check whether the species of each source matches the question. " * 4

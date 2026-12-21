@@ -8,13 +8,11 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 import pytest
-
-from toxagent.application.prediction.create_analysis import CreateAnalysis
 from toxagent.application.policy import Actor
-from toxagent.platform.config import PolicySettings
+from toxagent.application.prediction.create_analysis import CreateAnalysis
 from toxagent.domain.events import EventType
-from toxagent.domain.message import Message, Role
 from toxagent.domain.ids import CLAIM, GAP, new_id
+from toxagent.domain.message import Message, Role
 from toxagent.domain.report import (
     REQUIRED_SECTION_IDS,
     BuildStage,
@@ -27,9 +25,11 @@ from toxagent.domain.report import (
 )
 from toxagent.domain.run import Intent, Lane, Run
 from toxagent.domain.session import Session
+from toxagent.platform.config import PolicySettings
 from toxagent.tools.bootstrap import build_registry
 from toxagent.tools.registry import ToolContext
 from toxagent.tools.runner import ToolRunner
+
 from tests.support.predictor import ASPIRIN, StubPredictor
 from tests.support.reports import seed_report_build
 

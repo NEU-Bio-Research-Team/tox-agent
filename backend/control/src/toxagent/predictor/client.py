@@ -16,7 +16,6 @@ from typing import Any, Mapping
 
 import httpx
 
-from ..platform.config import PredictorSettings
 from ..domain.analysis import PredictorProvenance
 from ..domain.errors import (
     EndpointUnavailable,
@@ -24,6 +23,7 @@ from ..domain.errors import (
     PredictorNotReady,
     PredictorProtocolError,
 )
+from ..platform.config import PredictorSettings
 from .schemas import (
     AttributionResponse,
     BatchPredictionResponse,

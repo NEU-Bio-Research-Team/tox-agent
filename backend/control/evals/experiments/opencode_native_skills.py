@@ -50,8 +50,8 @@ REPO = ROOT.parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from toxagent.application.investigation.skill_catalog import load_catalog  # noqa: E402
-from toxagent.platform.config import PACKAGE_ROOT  # noqa: E402
 from toxagent.domain.provenance import content_sha256  # noqa: E402
+from toxagent.platform.config import PACKAGE_ROOT  # noqa: E402
 
 PIN = "1.17.11"
 AGENT = "skill-probe"

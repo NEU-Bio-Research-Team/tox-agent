@@ -2,12 +2,12 @@
 from __future__ import annotations
 
 from toxagent.domain.ids import new_id
+from toxagent.validation.answer.candidate_wire import ClaimCandidate
 from toxagent.validation.prohibited_claims import (
     validate_answer_markdown,
     validate_claim_wording,
     validate_no_hitcount_severity,
 )
-from toxagent.validation.answer.candidate_wire import ClaimCandidate
 
 
 def claim(text: str, **overrides) -> ClaimCandidate:

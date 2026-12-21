@@ -17,7 +17,7 @@ from ..domain.runtime import AuthMode
 from . import providers
 from .model import ConnectionStatus, ModelConnection
 from .models import ModelCatalog, ModelOption
-from .probe import ProbeError, ProbeFailure, ProtocolProbe, ProbeResult, Support
+from .probe import ProbeError, ProbeFailure, ProbeResult, ProtocolProbe, Support
 from .secrets import SecretStore, read_for_owner
 
 

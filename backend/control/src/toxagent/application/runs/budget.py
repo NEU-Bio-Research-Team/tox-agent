@@ -17,8 +17,8 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from ...platform.config import PolicySettings, RuntimeSettings
 from ...domain.run import Intent
+from ...platform.config import PolicySettings, RuntimeSettings
 
 #: Identical arguments to the same tool this many times in one run is a loop,
 #: not a retry (plan section 14.5). Enforced by ``tools/runner.py``.

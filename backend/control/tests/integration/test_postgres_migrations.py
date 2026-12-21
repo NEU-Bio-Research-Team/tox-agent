@@ -17,7 +17,6 @@ import pytest
 from alembic.config import Config
 from alembic.script import ScriptDirectory
 from sqlalchemy import inspect, text
-
 from toxagent.domain.events import EventType
 from toxagent.domain.session import Session
 from toxagent.persistence.schema import metadata

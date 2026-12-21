@@ -4,11 +4,11 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import pytest
-
 from toxagent.application.conversation import projections
 from toxagent.domain.analysis import AnalysisSnapshot, PredictorProvenance
 from toxagent.domain.errors import InvalidRequest
 from toxagent.domain.ids import new_id
+
 from tests.support.predictor import ASPIRIN, prediction
 
 NOW = datetime(2026, 9, 4, tzinfo=timezone.utc)

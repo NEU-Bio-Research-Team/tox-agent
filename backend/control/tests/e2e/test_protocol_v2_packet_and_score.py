@@ -23,11 +23,11 @@ from pathlib import Path
 
 import httpx
 import pytest
-
 from evals.investigation.packet_v2 import build_packet_v2
 from evals.investigation.record import StudyStore
 from evals.investigation.scorecard_v2 import score_study
-from tests.e2e.test_protocol_v2_four_arms import CASES, SET, _config, _script, _arm_env
+
+from tests.e2e.test_protocol_v2_four_arms import CASES, SET, _arm_env, _config, _script
 from tests.e2e.test_scripted_runtime import _install_scripted_runtime
 from tests.support.api import USER_TOKEN, api_client
 from tests.support.predictor import StubPredictor

@@ -8,7 +8,6 @@ as a measurement this product made.
 from datetime import datetime, timezone
 
 import pytest
-
 from toxagent.application.investigation.researcher_values import (
     USER_ASSERTED_LIMITATION,
     project_value,

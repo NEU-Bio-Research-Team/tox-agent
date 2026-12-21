@@ -9,7 +9,6 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import pytest
-
 from toxagent.application.runs.startup_reconciliation import reconcile_orphaned_runs
 from toxagent.domain.events import EventType
 from toxagent.domain.message import Message, Role

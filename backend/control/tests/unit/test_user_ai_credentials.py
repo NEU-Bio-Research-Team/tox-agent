@@ -16,7 +16,6 @@ import json
 
 import pytest
 from cryptography.fernet import Fernet
-
 from toxagent.connections import providers
 from toxagent.connections.runtime_install import (
     PROVIDER_KEY_ENV,

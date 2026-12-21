@@ -8,10 +8,10 @@ two policies are pinned against each other rather than against a description.
 from __future__ import annotations
 
 import pytest
+from toxagent.domain.run_result import ReleasePolicy, policy_sha256
 
 from tests.e2e.test_release_gate import NARROWED, OVERREACH, SUPPORTED, _script
 from tests.e2e.test_strict_release import _part, _run, _text
-from toxagent.domain.run_result import ReleasePolicy, policy_sha256
 
 pytestmark = pytest.mark.anyio
 

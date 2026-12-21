@@ -7,7 +7,6 @@ artifacts each run was given.
 from __future__ import annotations
 
 import pytest
-
 from toxagent.domain import scientific_case as sc
 
 SESSION = "ses_" + "1" * 32

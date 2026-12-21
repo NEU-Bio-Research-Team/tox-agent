@@ -9,21 +9,27 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 import pytest
-
-from toxagent.application.prediction.create_analysis import CreateAnalysis
 from toxagent.application.policy import Actor
-from toxagent.platform.config import PolicySettings, ResearchSettings
-from toxagent.domain.evidence import SourceType
+from toxagent.application.prediction.create_analysis import CreateAnalysis
 from toxagent.domain.events import EventType
+from toxagent.domain.evidence import SourceType
 from toxagent.domain.message import Message, Role
 from toxagent.domain.run import Intent, Lane, Run
 from toxagent.domain.session import Session
+from toxagent.platform.config import PolicySettings, ResearchSettings
 from toxagent.research.interfaces import SearchHit
 from toxagent.tools.bootstrap import build_registry
 from toxagent.tools.registry import ToolContext
 from toxagent.tools.runner import ToolRunner
+
+from tests.support.evidence_views import plain
 from tests.support.predictor import ASPIRIN, StubPredictor
-from tests.support.research import ACCEPTED_HIT, OFF_ALLOWLIST_HIT, TITLELESS_HIT, StubResearchProvider
+from tests.support.research import (
+    ACCEPTED_HIT,
+    OFF_ALLOWLIST_HIT,
+    TITLELESS_HIT,
+    StubResearchProvider,
+)
 
 pytestmark = pytest.mark.anyio
 
@@ -74,9 +80,9 @@ async def test_a_search_returns_compact_metadata_for_an_accepted_hit(db):
     view = result["model_view"]
     assert view["returned"] == 1
     assert view["rejected"] == 0
-    hit_view = view["results"][0]
+    hit_view = plain(view["results"][0])
     assert hit_view["title"] == ACCEPTED_HIT.title
-    assert hit_view["untrusted_external_content"] is True
+    assert view["results"][0]["trust_envelope"] == "trust-envelope-v1"
     # Compact: no abstract in the search result itself (plan section 8.4).
     assert "abstract_or_excerpt" not in hit_view
     assert provider.calls[0]["query"] == "hERG blockade"
@@ -92,7 +98,7 @@ async def test_a_rejected_hit_is_stored_but_not_returned_to_the_model(db):
     assert view["returned"] == 1
     assert view["rejected"] == 1
     assert len(view["results"]) == 1
-    assert view["results"][0]["title"] == ACCEPTED_HIT.title
+    assert plain(view["results"][0])["title"] == ACCEPTED_HIT.title
 
 
 async def test_a_hit_off_the_host_allowlist_is_rejected(db):
@@ -136,8 +142,8 @@ async def test_get_evidence_record_returns_the_abstract_and_is_marked_untrusted(
     detail = await runner.call(context, "get_evidence_record", {"evidence_id": evidence_id})
     assert detail["status"] == "completed"
     view = detail["model_view"]
-    assert view["abstract_or_excerpt"] == ACCEPTED_HIT.abstract_or_excerpt
-    assert view["untrusted_external_content"] is True
+    assert plain(view)["abstract_or_excerpt"] == ACCEPTED_HIT.abstract_or_excerpt
+    assert view["trust_envelope"] == "trust-envelope-v1"
     assert view["status"] == "accepted"
 
 
@@ -152,7 +158,8 @@ async def test_get_evidence_record_honours_a_field_selection(db):
         context, "get_evidence_record", {"evidence_id": evidence_id, "fields": ["title"]}
     )
     view = detail["model_view"]
-    assert set(view) == {"title", "evidence_id", "status", "untrusted_external_content"}
+    assert set(view) == {"untrusted", "trust_envelope", "evidence_id", "status"}
+    assert [item["field"] for item in view["untrusted"]] == ["title"]
 
 
 async def test_get_evidence_record_for_an_unknown_id_is_a_typed_not_found(db):
@@ -214,8 +221,9 @@ def _audit_hits():
     """The five the audit persisted, plus the one it should have found."""
     from datetime import date as _date
 
-    from tests.support.audit_fixtures import ETHANOL_HERG_FALSE_MATCHES, load
     from toxagent.domain.evidence import SourceIdentifier
+
+    from tests.support.audit_fixtures import ETHANOL_HERG_FALSE_MATCHES, load
 
     fixture = load(ETHANOL_HERG_FALSE_MATCHES)
 

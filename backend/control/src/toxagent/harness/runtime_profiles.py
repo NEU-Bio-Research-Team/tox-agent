@@ -143,7 +143,6 @@ class RuntimeProfileRegistry:
         max_steps_research: int,
         max_steps_report: int,
         runtime_kind: str = "opencode",
-        select_named_agents: bool = True,
     ) -> None:
         self._profiles_dir = profiles_dir
         self._agent_name = agent_name
@@ -160,11 +159,6 @@ class RuntimeProfileRegistry:
         }
         self._default_cap = max_steps_qa
         self._runtime_kind = runtime_kind
-        #: Off, every intent is dispatched to ``agent_name`` — the behaviour
-        #: that shipped before this module. The flag exists so a deployment
-        #: whose runtime host has not been given the report profile yet can
-        #: roll back without a code change.
-        self._select_named_agents = select_named_agents
 
     def _path(self, relative: str) -> Path | None:
         if self._profiles_dir is None:
@@ -181,8 +175,6 @@ class RuntimeProfileRegistry:
         return None, relative
 
     def agent_name_for_intent(self, intent: str) -> str:
-        if not self._select_named_agents:
-            return self._agent_name
         return self._report_agent_name if intent == "build_report" else self._agent_name
 
     def resolve(self, intent: str, *, capability_profile: str) -> RuntimeProfileSpec:
@@ -203,8 +195,6 @@ class RuntimeProfileRegistry:
 
     def required_agent_names(self) -> tuple[str, ...]:
         """Every agent a healthy deployment of this configuration must expose."""
-        if not self._select_named_agents:
-            return (self._agent_name,)
         return (self._agent_name, self._report_agent_name)
 
     def agent_for_capability(self, capability: str) -> str | None:
@@ -218,8 +208,6 @@ class RuntimeProfileRegistry:
 def registry_from_settings(
     runtime_settings,
     profile_settings,
-    *,
-    select_named_agents: bool = True,
 ) -> RuntimeProfileRegistry:
     """The one construction path, so no caller invents its own defaults."""
     profiles_dir = getattr(profile_settings, "profiles_dir", None)
@@ -232,7 +220,6 @@ def registry_from_settings(
         max_steps_research=runtime_settings.max_steps_research,
         max_steps_report=runtime_settings.max_steps_report,
         runtime_kind=runtime_settings.kind,
-        select_named_agents=select_named_agents,
     )
 
 

@@ -37,12 +37,12 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any, Awaitable, Callable, Mapping, Sequence
 
-from ...platform import metrics
 from ...domain.errors import ToxAgentError
-from ...domain.message import Message, PartType, Role
 from ...domain.events import EventType
-from ...domain.run import Intent, Lane, Run, RunStatus
+from ...domain.message import Message, PartType, Role
 from ...domain.report import BuildStage
+from ...domain.run import Intent, Lane, Run, RunStatus
+from ...platform import metrics
 from ..policy import Actor
 from .queues import PRIORITY, queue_for_intent, queue_of_job
 from .transitions import advance

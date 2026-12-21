@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import json
 
-from toxagent.platform.config import PACKAGE_ROOT
 from toxagent.harness.runtime_profiles import QA_PROFILE_PATH, REPORT_PROFILE_PATH
+from toxagent.platform.config import PACKAGE_ROOT
 
 PROFILES = PACKAGE_ROOT / "agent_profiles"
 

@@ -23,7 +23,6 @@ from ...domain.run import Intent
 from ...domain.run_result import ReleasePolicy
 from ...domain.runtime import BindingStatus, RuntimeBinding
 from ...platform.config import RuntimeSettings
-from ...platform.flags import is_enabled
 from ...tools.capability import CapabilityTokenService
 from ...tools.registry import ToolContext, ToolRegistry
 from ..prompt_budget import measure as measure_prompt
@@ -37,11 +36,11 @@ from ..provider import (
 from ..runtime_profiles import RuntimeProfileRegistry
 from ._common import _now, log
 from .case import ScientificCaseMixin
-from .fixed_workflow import FixedWorkflowMixin, fixed_workflow_on
-from .release import ReleaseGateMixin, declared_policy
 from .completion import CompletionMixin
 from .context import ContextMixin
+from .fixed_workflow import FixedWorkflowMixin, fixed_workflow_on
 from .health import HealthMixin
+from .release import ReleaseGateMixin, declared_policy
 from .reports import ReportsMixin
 
 
@@ -114,7 +113,6 @@ class AgentRuntimeGateway(
             max_steps_research=settings.max_steps_research,
             max_steps_report=settings.max_steps_report,
             runtime_kind=settings.kind,
-            select_named_agents=is_enabled("runtime_profile_selector_v2"),
         )
 
     async def execute(self, context: RunContext) -> None:

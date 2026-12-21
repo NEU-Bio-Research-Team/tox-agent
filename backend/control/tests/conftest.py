@@ -26,10 +26,10 @@ from datetime import datetime, timezone
 
 import pytest
 from sqlalchemy import text
-
-from tests.support import response_contract
 from toxagent.persistence.schema import metadata
 from toxagent.persistence.sql.database import Database
+
+from tests.support import response_contract
 
 # Before any app is built: every route handler created from here on checks its
 # responses against the model its route declares.

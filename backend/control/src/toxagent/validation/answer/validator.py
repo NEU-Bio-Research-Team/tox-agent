@@ -24,6 +24,13 @@ from ...domain.answer import (
 from ...domain.errors import Violation
 from ...domain.evidence import EvidenceRecord
 from ...domain.observation import Observation, ObservationKind
+from ..limitations import required_for_answer, text_for
+from ..prohibited_claims import (
+    validate_answer_markdown,
+    validate_claim_wording,
+    validate_no_hitcount_severity,
+)
+from .candidate_wire import GroundedAnswerCandidate
 from .citations import (
     validate_basis,
     validate_citations,
@@ -36,14 +43,7 @@ from .coverage import (
     validate_markdown_numeric_coverage,
     validate_no_uncited_links,
 )
-from ..limitations import required_for_answer, text_for
 from .numeric import validate_derived_numeric, validate_field_backed_numeric
-from ..prohibited_claims import (
-    validate_answer_markdown,
-    validate_claim_wording,
-    validate_no_hitcount_severity,
-)
-from .candidate_wire import GroundedAnswerCandidate
 
 _KNOWN_LIMITATION_CODES = frozenset(c.value for c in LimitationCode)
 _DERIVED_TRANSFORMS = frozenset({"difference", "ratio"})

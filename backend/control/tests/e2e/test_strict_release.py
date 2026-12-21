@@ -9,6 +9,7 @@ on the scripted runtime, plus the declared no-review ablation.
 from __future__ import annotations
 
 import pytest
+from toxagent.api.responses import RunStageLineage
 
 from tests.e2e.test_release_gate import (
     OVERREACH,
@@ -22,7 +23,6 @@ from tests.e2e.test_scripted_runtime import _analyse, _install_scripted_runtime,
 from tests.support.api import AUTH, api_client, wait_for_run
 from tests.support.predictor import StubPredictor
 from tests.support.research import ACCEPTED_HIT, StubResearchProvider
-from toxagent.api.responses import RunStageLineage
 
 pytestmark = pytest.mark.anyio
 

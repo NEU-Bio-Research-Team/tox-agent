@@ -20,15 +20,16 @@ from __future__ import annotations
 import json
 
 import pytest
+from toxagent.domain.provenance import content_sha256
+from toxagent.platform.config import ActivitySettings, ResearchSettings
+from toxagent.research.providers import build_provider
 
 from tests.e2e.test_fixed_workflow_arm import _decision_state, _synthesis
 from tests.e2e.test_scripted_runtime import _install_scripted_runtime, _new_session
 from tests.support.activity import frozen_screening, replay_file, screening_id
 from tests.support.api import AUTH, api_client, settings, wait_for_run
+from tests.support.evidence_views import plain
 from tests.support.predictor import StubPredictor
-from toxagent.domain.provenance import content_sha256
-from toxagent.platform.config import ActivitySettings, ResearchSettings
-from toxagent.research.providers import build_provider
 
 pytestmark = pytest.mark.anyio
 
@@ -100,7 +101,7 @@ async def _ask(client, session_id, text, record) -> dict:
 
 
 def _by_title(results: list[dict]) -> dict[str, dict]:
-    return {r["title"]: r for r in results}
+    return {plain(r)["title"]: r for r in results}
 
 
 async def test_a_screening_is_searched_on_its_ligand_and_target(db, flags_on, tmp_path):
@@ -113,7 +114,7 @@ async def test_a_screening_is_searched_on_its_ligand_and_target(db, flags_on, tm
         found = await turn.call_tool("search_toxicology_evidence",
                                      {"query": "zaltinib EGFR", "limit": 5})
         seen["found"] = found
-        ids = {r["title"]: r["evidence_id"] for r in found["model_view"]["results"]}
+        ids = {plain(r)["title"]: r["evidence_id"] for r in found["model_view"]["results"]}
         for evidence_id in ids.values():
             await turn.call_tool("get_evidence_record", {"evidence_id": evidence_id})
         estimate = await turn.call_tool("get_activity_snapshot",
@@ -283,4 +284,4 @@ async def test_arm_b_searches_a_screening_from_its_binding(db, flags_on, tmp_pat
     decided = next(s for s in steps if s.get("decision") == "search")
     assert "review" in decided["reason"]
     (material,) = state["materials"]
-    assert [e["title"] for e in material["evidence"]][:1] == [RECORDS["MED:1"]]
+    assert [plain(e)["title"] for e in material["evidence"]][:1] == [RECORDS["MED:1"]]

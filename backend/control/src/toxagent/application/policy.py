@@ -9,9 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Mapping
 
-from ..platform.config import PolicySettings
 from ..domain.errors import Forbidden, InvalidRequest
 from ..domain.screening import ContinuationAuthorisation
+from ..platform.config import PolicySettings
 from ..predictor.contract import ENDPOINTS, TOX21_TASKS
 
 

@@ -218,44 +218,37 @@
   "intents": {
     "analysis": {
       "capability_profile": null,
-      "default_lane": "deterministic",
-      "lane_with_report_orchestrator_v2": "deterministic",
+      "lane": "deterministic",
       "queue": "deterministic"
     },
     "analysis_batch": {
       "capability_profile": null,
-      "default_lane": "deterministic",
-      "lane_with_report_orchestrator_v2": "deterministic",
+      "lane": "deterministic",
       "queue": "deterministic"
     },
     "build_report": {
       "capability_profile": "report_build",
-      "default_lane": "agentic",
-      "lane_with_report_orchestrator_v2": "orchestrated",
+      "lane": "orchestrated",
       "queue": "report"
     },
     "clarification_required": {
       "capability_profile": null,
-      "default_lane": "deterministic",
-      "lane_with_report_orchestrator_v2": "deterministic",
+      "lane": "deterministic",
       "queue": "interactive"
     },
     "decision_support": {
       "capability_profile": "decision_support",
-      "default_lane": "agentic",
-      "lane_with_report_orchestrator_v2": "agentic",
+      "lane": "agentic",
       "queue": "interactive"
     },
     "out_of_scope": {
       "capability_profile": null,
-      "default_lane": "deterministic",
-      "lane_with_report_orchestrator_v2": "deterministic",
+      "lane": "deterministic",
       "queue": "interactive"
     },
     "structure_recognition": {
       "capability_profile": null,
-      "default_lane": "deterministic",
-      "lane_with_report_orchestrator_v2": "deterministic",
+      "lane": "deterministic",
       "queue": "deterministic"
     }
   },
@@ -277,21 +270,6 @@
     "report": 20
   },
   "rollout_flags": {
-    "decision_loop_v1": {
-      "default": false,
-      "owner": "backend-agent",
-      "remove_by": "2026-12-12"
-    },
-    "decision_state_plan_tool": {
-      "default": false,
-      "owner": "backend-scientific",
-      "remove_by": "2026-12-14"
-    },
-    "evidence_pipeline_v2": {
-      "default": false,
-      "owner": "backend-scientific",
-      "remove_by": "2026-12-12"
-    },
     "external_worker_mode": {
       "default": false,
       "owner": "platform",
@@ -301,51 +279,6 @@
       "default": false,
       "owner": "backend-scientific",
       "remove_by": "2027-01-18"
-    },
-    "investigator_contract_v1": {
-      "default": false,
-      "owner": "backend-agent",
-      "remove_by": "2026-12-12"
-    },
-    "normalized_usage_v2": {
-      "default": true,
-      "owner": "backend-runtime",
-      "remove_by": "2026-12-12"
-    },
-    "report_orchestrator_v2": {
-      "default": false,
-      "owner": "backend-report",
-      "remove_by": "2026-12-12"
-    },
-    "router_v2": {
-      "default": false,
-      "owner": "backend-platform",
-      "remove_by": "2026-12-12"
-    },
-    "runtime_profile_selector_v2": {
-      "default": true,
-      "owner": "backend-runtime",
-      "remove_by": "2026-12-12"
-    },
-    "scientific_primitives_v1": {
-      "default": false,
-      "owner": "backend-scientific",
-      "remove_by": "2026-12-23"
-    },
-    "scientific_procedures_v1": {
-      "default": false,
-      "owner": "backend-agent",
-      "remove_by": "2026-12-12"
-    },
-    "skill_drafts_v1": {
-      "default": false,
-      "owner": "backend-scientific",
-      "remove_by": "2026-12-23"
-    },
-    "trust_envelope_v1": {
-      "default": false,
-      "owner": "backend-platform",
-      "remove_by": "2026-12-14"
     }
   },
   "runtime_kinds": [

@@ -9,7 +9,11 @@ from __future__ import annotations
 
 import pytest
 
-from tests.e2e.test_scripted_runtime import _analyse_aspirin, _install_scripted_runtime, _new_session
+from tests.e2e.test_scripted_runtime import (
+    _analyse_aspirin,
+    _install_scripted_runtime,
+    _new_session,
+)
 from tests.support.api import AUTH, api_client, wait_for_run
 from tests.support.predictor import StubPredictor
 

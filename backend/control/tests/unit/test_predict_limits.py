@@ -4,7 +4,6 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-
 from toxagent.api.predict_limits import PredictBatchTooLarge, PredictLimiter
 from toxagent.domain.errors import InvalidRequest, ProviderRateLimited
 

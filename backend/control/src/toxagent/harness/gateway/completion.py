@@ -8,8 +8,8 @@ from typing import Awaitable, Callable
 from ...application.investigation import decision_state_service
 from ...application.runs.scheduler import RunContext
 from ...application.runs.transitions import advance
-from ...domain import decision_state
 from ...connections.refusal import classify as classify_refusal
+from ...domain import decision_state
 from ...domain.errors import (
     AiCredentialRejected,
     Conflict,
@@ -23,7 +23,6 @@ from ...domain.message import Message, PartType, Role
 from ...domain.run import Intent, RunStatus
 from ...domain.runtime import BindingStatus, RuntimeBinding
 from ...domain.usage import RuntimeUsageEvent
-from ...platform.flags import is_enabled
 from ..provider import (
     RuntimeEvent,
     RuntimeEventType,
@@ -116,12 +115,8 @@ class CompletionMixin:
         # partial unique index on (runtime_binding_id, source_event_id) is what
         # holds when a worker is replaced mid-run and the replacement re-reads
         # the stream from the beginning.
-        normalizer = (
-            RuntimeUsageNormalizer(
-                runtime_session.runtime_session_id, provider=self._provider.kind
-            )
-            if is_enabled("normalized_usage_v2")
-            else None
+        normalizer = RuntimeUsageNormalizer(
+            runtime_session.runtime_session_id, provider=self._provider.kind
         )
         lost = False
         delta_tail = ""

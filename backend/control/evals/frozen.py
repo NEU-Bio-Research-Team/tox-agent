@@ -18,7 +18,6 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-
 from toxagent.domain.provenance import content_sha256
 
 FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"

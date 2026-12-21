@@ -11,7 +11,6 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
-
 from evals import task_packs
 from evals.graders.model import TaskOutcome
 from evals.manifest import release_blockers
@@ -229,8 +228,15 @@ def test_an_unexpected_infra_failure_is_not_a_product_failure():
 
 def _settings(**policy):
     from toxagent.platform.config import (
-        CompoundSettings, OcrSettings, PolicySettings, PredictorSettings, PredictSettings,
-        ResearchSettings, RuntimeSettings, SecuritySettings, Settings,
+        CompoundSettings,
+        OcrSettings,
+        PolicySettings,
+        PredictorSettings,
+        PredictSettings,
+        ResearchSettings,
+        RuntimeSettings,
+        SecuritySettings,
+        Settings,
     )
 
     return Settings(
@@ -251,17 +257,14 @@ def test_the_effective_product_carries_no_secret():
     assert "predictor.internal" in document
 
 
-def test_a_flag_changes_the_lane_and_the_product_hash(monkeypatch):
+def test_the_report_lane_is_orchestrated_and_a_setting_changes_the_product_hash():
     from toxagent.api.effective_product import describe_effective_product
 
-    off = describe_effective_product(_settings())
-    monkeypatch.setenv("TOXAGENT_FLAG_REPORT_ORCHESTRATOR_V2", "1")
-    on = describe_effective_product(_settings())
-    assert off["intents"]["build_report"]["lane"] == "agentic"
-    assert on["intents"]["build_report"]["lane"] == "orchestrated"
-    assert on["intents"]["build_report"]["capability_profile"] == "report_synthesis"
-    assert on["flags"]["report_orchestrator_v2"]["overridden"] is True
-    assert off["effective_product_hash"] != on["effective_product_hash"]
+    document = describe_effective_product(_settings())
+    assert document["intents"]["build_report"]["lane"] == "orchestrated"
+    assert document["intents"]["build_report"]["capability_profile"] == "report_synthesis"
+    other = describe_effective_product(_settings(max_tool_calls_per_run=17))
+    assert document["effective_product_hash"] != other["effective_product_hash"]
 
 
 def test_the_budget_in_the_product_is_the_enforced_one():

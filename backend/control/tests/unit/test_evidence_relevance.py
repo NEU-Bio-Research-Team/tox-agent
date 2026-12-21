@@ -15,8 +15,6 @@ from datetime import date
 from types import SimpleNamespace
 
 import pytest
-
-from tests.support.audit_fixtures import ETHANOL_HERG_FALSE_MATCHES, load
 from toxagent.research.relevance import (
     RELEVANCE_POLICY_VERSION,
     CompoundIdentity,
@@ -26,6 +24,8 @@ from toxagent.research.relevance import (
     assess,
     select_for_promotion,
 )
+
+from tests.support.audit_fixtures import ETHANOL_HERG_FALSE_MATCHES, load
 
 FIXTURE = load(ETHANOL_HERG_FALSE_MATCHES)
 

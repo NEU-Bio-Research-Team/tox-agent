@@ -13,7 +13,6 @@ import contextlib
 from datetime import datetime, timezone
 
 import pytest
-
 from toxagent.domain.events import EventType
 from toxagent.domain.session import Session
 from toxagent.streaming.events import EventNotifier

@@ -5,7 +5,6 @@ from datetime import datetime, timezone
 
 import pytest
 from pydantic import ValidationError
-
 from toxagent.application.policy import Actor, authorise_toxicity_continuation
 from toxagent.domain.errors import Forbidden, InvalidRequest
 from toxagent.domain.ids import ANALYSIS, RUN, SESSION, new_id
@@ -32,7 +31,6 @@ from toxagent.predictor.activity_schemas import (
     ActivityPredictionRequest,
     ActivityPredictionResponse,
 )
-
 
 NOW = datetime(2026, 10, 20, tzinfo=timezone.utc)
 CONTEXT = "IC50|wild_type"

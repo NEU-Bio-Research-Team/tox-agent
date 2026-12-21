@@ -13,8 +13,6 @@ import json
 
 import httpx
 import pytest
-
-from tests.support.research import POTENCY_JATS
 from toxagent.platform.config import ResearchSettings
 from toxagent.research.fulltext import PARSER_VERSION, parse_jats
 from toxagent.research.fulltext_store import (
@@ -28,6 +26,8 @@ from toxagent.research.fulltext_store import (
 from toxagent.research.interfaces import FullTextCapableProvider, FullTextFetch
 from toxagent.research.providers import build_provider
 from toxagent.research.providers.europepmc import EuropePmcProvider
+
+from tests.support.research import POTENCY_JATS
 
 pytestmark = pytest.mark.anyio
 
@@ -193,6 +193,7 @@ async def test_one_document_is_fetched_once_and_an_outage_is_not_cached():
 
 async def test_a_capture_freezes_definitive_answers_and_skips_outages():
     from evals.investigation.capture_full_text import capture
+
     from tests.support.research import FullTextStubProvider
 
     provider = FullTextStubProvider(documents={RECORD: POTENCY_JATS})

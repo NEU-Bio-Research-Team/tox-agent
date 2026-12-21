@@ -11,7 +11,6 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
-
 from toxagent.connections.models import ModelCatalog, ModelListError
 from toxagent.connections.network import EgressPolicy
 from toxagent.connections.probe import (

@@ -34,7 +34,6 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from typing import Any, Mapping, Sequence
 
-from ...platform import metrics
 from ...domain.errors import (
     Conflict,
     RuntimeProtocolError,
@@ -45,13 +44,17 @@ from ...domain.events import EventType
 from ...domain.message import Message, PartType, Role
 from ...domain.report import BuildStage, ReportBuild
 from ...domain.run import RunStatus
-from ...report.synthesis_artifact import to_artifact
+from ...platform import metrics
 from ...report.draft_compiler import evidence_links
+from ...report.synthesis_artifact import to_artifact
 from ..explanation.service import GetOrCreateExplanation
+from ..runs.transitions import advance
+from ..tool_context import ToolContext
 from .inputs import load_report_inputs
 from .orchestrator import ReportOrchestrator, StageContext
 from .stage_handlers import DeterministicHandlers
 from .stages import StageStatus, read_checkpoints
+from .submit_draft import SubmitReportDraft
 from .synthesis import (
     MAX_SYNTHESIS_SUBMISSIONS,
     SYNTHESIS_ATTEMPTS_KEY,
@@ -60,9 +63,6 @@ from .synthesis import (
     judge,
     stored_synthesis,
 )
-from ..runs.transitions import advance
-from .submit_draft import SubmitReportDraft
-from ..tool_context import ToolContext
 
 log = logging.getLogger("toxagent.report.dispatch")
 

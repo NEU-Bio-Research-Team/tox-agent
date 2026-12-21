@@ -116,7 +116,7 @@ async def test_a_case_carries_an_investigation_across_turns(db):
         assert first["status"] == "completed", first
         assert all(r["status"] == "completed" for r in state["results"]), state["results"]
         assert "scientific case that persists" in state["prompts"][0]
-        assert "Decision question: Should hERG stop us" in state["prompts"][0]
+        assert "q1 Should hERG stop us" in state["prompts"][0]  # the contract's own question
 
         cases = (await client.get(f"/v1/sessions/{session_id}/cases", headers=AUTH)).json()["cases"]
         assert len(cases) == 1
@@ -151,8 +151,7 @@ async def test_a_case_carries_an_investigation_across_turns(db):
 
         second = await _post(client, session_id, "Here is our in-house patch clamp result.")
         assert second["status"] == "completed", second
-        assert "context c1 (user): patch_clamp_ic50 = 30 µM" in state["prompts"][-1]
-        assert f"Open scientific case {case_id}" in state["prompts"][-1]
+        assert "context:c1 patch_clamp_ic50 = 30 µM" in state["prompts"][-1]
         case = (await client.get(f"/v1/sessions/{session_id}/cases/{case_id}", headers=AUTH)).json()
         assert case["hypotheses"][0]["status"] == "weakened"
         assert [r["run_id"] for r in case["runs"]] == [first["run_id"], second["run_id"]]
@@ -216,7 +215,6 @@ async def test_a_case_restricted_to_internal_data_cannot_search_outside(db):
         assert second["status"] == "completed", second
         assert state["searches"][1]["error"]["code"] == "tool_denied"
         assert "unpublished structure" in state["searches"][1]["error"]["message"]
-        assert "does not allow external literature search" in state["prompts"][1]
         dossier = (await client.get(
             f"/v1/sessions/{session_id}/runs/{second['run_id']}/dossier", headers=AUTH
         )).json()

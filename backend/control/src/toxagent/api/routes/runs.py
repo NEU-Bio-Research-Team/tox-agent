@@ -5,6 +5,7 @@ from fastapi import Depends, Request
 
 from ...application.conversation.sessions import run_projection
 from ...application.policy import Actor
+from ...application.runs.phase_usage import phase_usage
 from ...domain.errors import (
     NotFound,
 )
@@ -19,7 +20,6 @@ from ..responses import (
 from ..schemas import (
     CancelResponse,
 )
-from ...application.runs.phase_usage import phase_usage
 from ._common import _isoformat, _services, actor, router
 
 

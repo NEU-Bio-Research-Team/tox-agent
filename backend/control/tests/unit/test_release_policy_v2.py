@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import pytest
 from evals.reviewer_agreement import agreement
-
 from toxagent.application.investigation import release_gate
 from toxagent.domain.provenance import content_sha256
 from toxagent.domain.run_result import (

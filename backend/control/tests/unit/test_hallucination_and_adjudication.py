@@ -5,7 +5,6 @@ from __future__ import annotations
 import csv
 
 import pytest
-
 from evals.investigation.adjudication import adjudication
 from evals.investigation.claims import hallucination, read_claim_sheets
 from evals.investigation.scorecard import GradeError

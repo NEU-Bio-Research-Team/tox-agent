@@ -16,8 +16,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ...application.conversation import projections
 from ...application.prediction.create_analysis import CreateAnalysis
-from ...domain.analysis import AnalysisSnapshot
 from ...domain import explainer_validation
+from ...domain.analysis import AnalysisSnapshot
 from ...domain.errors import AnalysisNotFound, InvalidRequest, ToolDenied
 from ...domain.events import EventType
 from ...domain.observation import Observation, ObservationKind, Producer

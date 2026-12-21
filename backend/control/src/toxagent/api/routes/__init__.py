@@ -92,7 +92,6 @@ from .screenings import (  # noqa: F401
     list_screenings,
 )
 from .skill_drafts import (  # noqa: F401
-    _drafts_enabled,
     _visible_draft,
     propose_skill_draft,
     list_skill_drafts,

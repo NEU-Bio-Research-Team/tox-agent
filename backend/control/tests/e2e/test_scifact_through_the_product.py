@@ -14,19 +14,20 @@ import hashlib
 import json
 
 import pytest
-
+from evals.external.scifact.data import Document
 from evals.external.scifact.product import (
     corpus_doc_ids,
     predictions_for_claim,
     question_for,
     write_corpus,
 )
-from evals.external.scifact.data import Document
-from tests.e2e.test_scripted_runtime import _install_scripted_runtime, _new_session
-from tests.support.api import AUTH, api_client, settings, wait_for_run
-from tests.support.predictor import StubPredictor
 from toxagent.platform.config import ResearchSettings
 from toxagent.research.providers.corpus import CorpusResearchProvider
+
+from tests.e2e.test_scripted_runtime import _install_scripted_runtime, _new_session
+from tests.support.api import AUTH, api_client, settings, wait_for_run
+from tests.support.evidence_views import plain
+from tests.support.predictor import StubPredictor
 
 pytestmark = pytest.mark.anyio
 
@@ -101,7 +102,7 @@ def _script(seen: dict, attempts: list[tuple[dict, dict]]):
         for result in results:
             record = await turn.call_tool("get_evidence_record",
                                           {"evidence_id": result["evidence_id"]})
-            by_record[record["model_view"]["normalized_facts"]["corpus_record_id"]] = (
+            by_record[plain(record["model_view"])["normalized_facts"]["corpus_record_id"]] = (
                 result["evidence_id"]
             )
         seen["by_record"] = by_record
