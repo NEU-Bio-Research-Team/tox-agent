@@ -56,7 +56,7 @@ provider credentials. Each states its own limits; this repeats them.
 | ClinTox | Its tokenizer (`smilesgnn_model/tokenizer.pkl`) is missing; the 2026-09-03 baseline already recorded the `FileNotFoundError`. Restore it or retrain. |
 | Chemistry-lab grading | The packets `lab-1` (`backend/control/evals/investigation/runs/pilot-2026-09-25/packets/`) and `lab-pe-1` (`.../predictor-error-2026-09-30-budget900/packets/`) exist in Git (114 and 53 files) and have not been sent. |
 | The reviewer's real error rates | Human gold (above). `evals/reviewer_agreement.py` took `partially_supported` as blocking whatever the deployed policy; since the H3 follow-up it takes the policy as an argument ([followups.md](followups.md)). |
-| Calibration, conformal uncertainty, applicability domain | No admitted artifact (artifact card). |
+| Calibration, conformal uncertainty, applicability domain | No admitted artifact (artifact card), and no code: the unwired prototypes were deleted 2026-12-21 ([decisions](decisions.md)). |
 
 ## D. Corrected along the way
 

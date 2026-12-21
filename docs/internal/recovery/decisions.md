@@ -411,17 +411,6 @@ coverage guess, and deleted with its tests; the old tree is the tag
 
 **Kept on purpose, and why**
 
-* Tables: `cases`, `case_revisions`, `investigation_plans`, `investigation_steps`,
-  `kernel_transitions` (the kernel) and `concurrency_slots` (the caps) have no code. Dropping
-  them destroys whatever a deployment stored there, so that is a migration for whoever owns the
-  data; `persistence/schema.py` says so above them.
-* `validation/report/draft_wire.py` and `report/draft_compiler.py` (the model-driven report draft's
-  wire model and compiler): no product code calls them any more, but the renderer tests build
-  their artifacts with them. Rewrite those fixtures on the synthesis compiler, then delete both.
-* Predictor-side scientific modules that nothing wires (`uncertainty.fit_binary_conformal` and
-  `prediction_set`, `EmbeddingDomain`, `EcfpSimilarityDomain`, `RawPrediction`,
-  `load_calibration_artifact`, `validate_count`): unwired is not the same as dead for a model
-  service, so they are the owner's call.
 * A handful of control helpers only their own tests call (the three activity `*_observation`
   wrappers, `contains_phrase`, `opens_hypotheses`, `query_signature`, `equivalent_to`,
   `comparable_with`, `rank_atoms_by_absolute_total`, `report_usage`, `runtime_environment`,
@@ -430,3 +419,45 @@ coverage guess, and deleted with its tests; the old tree is the tag
 * `GroundedAnswerCandidate` and the validators in `validation/answer/` are not v1 leftovers: the
   v2 draft is resolved into that model before validation. Only the v1 *tool input* was removed
   (step 1).
+
+### The four owner calls, decided (2026-12-21)
+
+The owner answered "delete all four" to the items the pass above left open. Same method: read who
+references each thing outside the tests, move what is still used, delete the rest with its tests.
+The tree before it is `main` at `71acd6f`; the tag `legacy/pre-flag-reset-2026-12-21` has the
+older code.
+
+* **Tables.** Migration `0031_drop_unused_kernel_tables` drops `cases`, `case_revisions`,
+  `investigation_plans`, `investigation_steps`, `kernel_transitions` and `concurrency_slots`, and
+  `persistence/schema.py` no longer declares them (nor lists three of them as immutable). It
+  destroys the rows a deployment stored there. `downgrade` recreates the empty tables only so that
+  `0004`'s and `0015`'s own downgrades, which drop them unconditionally, keep running. Applying it
+  is the deploy step: take `./bin/toxagent backup --public` first
+  ([operations](../../how-to/operations.md)). `run_jobs.queue_name`, `priority` and `available_at`
+  stay: the queue API still reads them.
+* **Three operations scripts.** `devops/agent-runtime/opencode_memory_watchdog.sh` (a loop that
+  restarted OpenCode during TAB-Suite lanes; it exited unless `tab_lane.sh` was running),
+  `devops/agent-runtime/run_opencode_docker_bridge.sh` (served OpenCode straight on the Docker
+  bridge address; `bin/toxagent` drives `opencode_local_runtime.sh` instead, which keeps OpenCode on
+  loopback behind `opencode_docker_bridge.py`) and `devops/cloud/cloudbuild.tox-agent.yaml` (a
+  Cloud Build target `deploy.yml` does not use). Nothing referenced the first two or the third. The
+  `devops/cloud/**` rule in `handoff_allowlist.json` went with the directory.
+* **The model-driven report draft.** `validation/report/draft_wire.py` and
+  `report/draft_compiler.py` are gone. The earlier note said no product code called them; that was
+  wrong for one function: `dispatch.py` called `evidence_links` to write `report_evidence_links`.
+  It now lives in `report/synthesis_artifact.py` next to `to_artifact`. The five tests that pinned
+  the draft compiler's numbering rule (reading order, one number per source, unresolvable and
+  rejected records) described a rule no live path implements; the orchestrated build numbers
+  references in the bundle's order. In their place `test_report_dispatch_units.py` pins what the
+  live path does: a cited source is frozen into the artifact with its metadata, a reference with no
+  record to fill it says `unknown` instead of inventing a provider, and `evidence_links` records
+  each source once. The wire-model test for "every stable section id" is covered by
+  `test_report_synthesis_v3.py`, where the compiler owns the sections.
+* **Predictor modules nothing wired.** `scientific/uncertainty.py` (split-conformal fit and
+  prediction set), `scientific/embedding_domain.py`, `scientific/similarity_domain.py`,
+  `scientific/calibration.py` (the calibrators and `load_calibration_artifact`; the other five
+  names in it had no importer outside the one test either, so the module went whole),
+  `RawPrediction` (an empty Protocol) and `ProviderBatchResult.validate_count`. The API payload
+  still carries `uncertainty: null` and `applicability.similarity_domain: null` unchanged: those
+  are contract fields, and nothing was ever behind them. Reintroducing any of this means writing it
+  against an admitted artifact, which `docs/reference/artifacts/` says does not exist yet.
