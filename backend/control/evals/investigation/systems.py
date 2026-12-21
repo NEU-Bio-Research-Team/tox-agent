@@ -125,21 +125,6 @@ def protocol_arms(directory: Path = PROTOCOL_V2_DIR) -> dict[str, SystemSpec]:
     return arms
 
 
-def arm_diff(left: dict[str, Any], right: dict[str, Any]) -> dict[str, tuple[Any, Any]]:
-    """What differs between two merged arm configs, flags compared one by one.
-    Prose fields (about, label, role) and the arm's own name are not variables."""
-    skip = {"about", "label", "role", "arm", "system_id"}
-    out: dict[str, tuple[Any, Any]] = {}
-    for key in sorted((set(left) | set(right)) - skip - {"required_flags"}):
-        if left.get(key) != right.get(key):
-            out[key] = (left.get(key), right.get(key))
-    flags_l, flags_r = left.get("required_flags", {}), right.get("required_flags", {})
-    for flag in sorted(set(flags_l) | set(flags_r)):
-        if flags_l.get(flag) != flags_r.get(flag):
-            out[f"required_flags.{flag}"] = (flags_l.get(flag), flags_r.get(flag))
-    return out
-
-
 def _field(product: Mapping[str, Any], path: str) -> Any:
     if path == "budget.preset":
         return (((product.get("intents") or {}).get("decision_support") or {})

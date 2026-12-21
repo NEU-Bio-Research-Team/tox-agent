@@ -286,13 +286,6 @@ export function checkConnectionModel(connectionId: string, modelId: string): Pro
   });
 }
 
-/** Switch a saved connection to another model of the same account (needs a new Test). */
-export function changeConnectionModel(
-  connectionId: string, input: { model_id: string; display_name?: string },
-): Promise<ModelConnection> {
-  return apiRequest(`/v1/model-connections/${connectionId}`, { method: 'PATCH', body: input });
-}
-
 /** A ChatGPT Plus/Pro sign-in in progress, for the signed-in user. */
 export type ChatGPTEnrollment = Schemas['ChatGPTEnrollment'];
 

@@ -217,13 +217,8 @@ def observe(name: str, value: float, **labels: object) -> None:
 
 REGISTRY.declare(
     "toxagent_run_claims_total",
-    "Claim decisions a worker made on a job: claimed, deferred, cancelled_before_execution, recovery_exhausted.",
+    "Claim decisions a replica made on a job: claimed, cancelled_before_execution, recovery_exhausted.",
     kind="counter", labels=("queue", "result"),
-)
-REGISTRY.declare(
-    "toxagent_concurrency_refusals_total",
-    "Claims refused a concurrency slot, by the scope whose cap was full.",
-    kind="counter", labels=("scope",),
 )
 REGISTRY.declare(
     "toxagent_runs_finished_total",

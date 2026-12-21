@@ -40,7 +40,6 @@ from .evidence_text import SqlEvidenceTextStore  # noqa: F401
 from .investigation import (  # noqa: F401
     SqlDecisionStateStore,
     SqlDevelopmentPostureStore,
-    SqlInvestigationStore,
     SqlScientificCaseStore,
     SqlSkillDraftStore,
 )
@@ -50,7 +49,6 @@ from .reports import (  # noqa: F401
 from .run_results import SqlRunResultStore  # noqa: F401
 from .runs import (  # noqa: F401
     SqlCapabilityTokenStore,
-    SqlConcurrencySlotStore,
     SqlRunConfigurationSnapshotStore,
     SqlRunJobStore,
     SqlRunStore,

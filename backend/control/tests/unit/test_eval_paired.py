@@ -1,8 +1,6 @@
 """Paired cutover comparison (Wave 4) and the single-control-plane guard."""
 from __future__ import annotations
 
-import ast
-from pathlib import Path
 
 from evals.paired import compare, mcnemar_exact
 
@@ -61,26 +59,6 @@ def test_mcnemar_is_exact_and_symmetric():
     assert mcnemar_exact(3, 3) == 1.0
 
 
-def test_no_live_module_imports_the_superseded_kernel():
-    """ADR 0011: AgentRuntimeGateway + DecisionSupportStateV1 is the one live
-    control plane. The dormant kernel may be read by its own persistence
-    adapters until its tables are retired, and by nothing that runs a turn."""
-    root = Path(__file__).resolve().parents[2] / "src" / "toxagent"
-    allowed = {
-        "persistence/investigations.py", "persistence/interfaces.py",
-        "persistence/sql/repositories/investigation.py",
-    }
-    offenders = []
-    for path in root.rglob("*.py"):
-        rel = path.relative_to(root).as_posix()
-        if rel in allowed or rel.startswith("superseded/"):
-            continue
-        for node in ast.walk(ast.parse(path.read_text())):
-            if isinstance(node, ast.ImportFrom) and node.module and (
-                "superseded" in node.module.split(".")
-            ):
-                offenders.append(rel)
-    assert not offenders, offenders
 
 
 def test_every_conformance_drill_names_tests_that_exist():

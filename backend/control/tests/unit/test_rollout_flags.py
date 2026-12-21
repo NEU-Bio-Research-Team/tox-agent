@@ -18,7 +18,6 @@ from toxagent.platform.flags import (
     RolloutFlag,
     flag,
     is_enabled,
-    rollout_matrix,
 )
 
 
@@ -69,8 +68,3 @@ def test_unknown_flag_is_a_typed_error_and_a_retired_flag_is_unknown() -> None:
         flag("no_such_flag")
     with pytest.raises(KeyError, match="unknown rollout flag"):
         flag("answer_draft_v2")  # retired: nothing reads it
-
-
-def test_rollout_matrix_reports_every_flag(registered) -> None:
-    assert rollout_matrix() == {}
-    flags_module._BY_NAME.pop(registered.name)  # the fixture's monkeypatch restores nothing else

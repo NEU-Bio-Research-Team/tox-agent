@@ -15,8 +15,7 @@ aggregation is the scraper's job.
 
 | Metric | Type | Labels | Meaning |
 |---|---|---|---|
-| `toxagent_run_claims_total` | counter | `queue`, `result` | A worker's decision on a claimable job: `claimed`, `deferred` (a concurrency cap was full), `cancelled_before_execution`, `recovery_exhausted`. |
-| `toxagent_concurrency_refusals_total` | counter | `scope` | Claims refused a slot, by the scope whose cap was full: `global`, `queue`, `provider`, `tenant`. |
+| `toxagent_run_claims_total` | counter | `queue`, `result` | A replica's decision on a claimable job: `claimed`, `cancelled_before_execution`, `recovery_exhausted`. |
 | `toxagent_runs_finished_total` | counter | `intent`, `queue`, `outcome` | Executions that ended on this worker. `outcome` is `completed`, `failed`, `cancelled`, `handed_off` or `taken_over`. |
 | `toxagent_run_duration_seconds` | histogram | `queue`, `outcome` | Wall time a worker spent executing a run. Excludes queue wait. |
 | `toxagent_run_queue_wait_seconds` | histogram | `queue` | Time from a job being written to its first claim. Adoptions are excluded: their wait includes the previous execution. |

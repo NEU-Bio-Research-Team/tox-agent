@@ -5,12 +5,9 @@ from datetime import datetime, timedelta
 from typing import Awaitable, Callable
 
 from ...application.runs.scheduler import RunContext
-from ...application.runs.transitions import advance
 from ...domain.errors import DeadlineExceeded, RuntimeProtocolError
 from ...domain.events import EventType
-from ...domain.message import Message, PartType, Role
-from ...domain.report import BuildStage, ReportBuild, ReportBuildRequest
-from ...domain.run import RunStatus
+from ...domain.report import ReportBuild, ReportBuildRequest
 from ..synthesis_profile import PROFILE_NAME as SYNTHESIS_PROFILE
 from ..synthesis_profile import compose_synthesis_profile
 from ._common import _no_commit, _now
@@ -26,7 +23,7 @@ class ReportsMixin:
         old path's walk through five stages at one timestamp is exactly what it
         replaces, so it must not happen on the way in either.
         """
-        return await self._ensure_report_build(context, walk_stages=False)
+        return await self._ensure_report_build(context)
 
     async def run_report_synthesis(
         self,
@@ -88,11 +85,11 @@ class ReportsMixin:
             commit=_no_commit,
         )
 
-    async def _ensure_report_build(self, context: RunContext, *, walk_stages: bool = True) -> str:
+    async def _ensure_report_build(self, context: RunContext) -> str:
         """Create the durable build manifest after an optional new snapshot exists.
 
-        ``walk_stages`` is the old path's behaviour and stays its default: the
-        model-driven build expects to find the pointer at synthesizing.
+        No stage is walked here: the orchestrator emits a stage event when a stage actually
+        starts.
         """
         now = _now()
         async with self._db.unit_of_work() as uow:
@@ -144,92 +141,5 @@ class ReportsMixin:
                 entity_type="report_build", entity_id=build.id, run_id=context.run_id,
                 payload={"analysis_id": snapshot.id, "selected_endpoints": list(selected)},
             )
-            if not walk_stages:
-                await uow.commit()
-                return build.id
-            stages = [
-                BuildStage.PREPARING_ANALYSIS, BuildStage.ASSEMBLING_SUBSTANCE,
-                BuildStage.ASSEMBLING_PREDICTIONS,
-            ]
-            if request.include_explanations:
-                stages.append(BuildStage.GENERATING_EXPLANATIONS)
-            if request.include_external_evidence:
-                stages.append(BuildStage.RESEARCHING_EVIDENCE)
-            stages.append(BuildStage.SYNTHESIZING)
-            for stage in stages:
-                build = build.advance(stage, now=now)
-            await uow.reports.save_build(build)
-            uow.emit(
-                session_id=context.session_id, type=EventType.REPORT_STAGE_CHANGED,
-                entity_type="report_build", entity_id=build.id, run_id=context.run_id,
-                payload={"stage": build.stage.value},
-            )
             await uow.commit()
             return build.id
-
-    async def _commit_report_and_complete(self, context: RunContext) -> None:
-        async with self._db.unit_of_work() as uow:
-            run = await uow.runs.get(context.run_id)
-            builds = await uow.reports.list_builds_for_session(context.session_id, limit=50)
-            build = next((item for item in builds if item.id == context.report_build_id), None)
-            if run is None or build is None or not build.report_id:
-                # Say which of the three it was. "without submit_report_draft"
-                # was emitted for all of them, including the common case where
-                # the tool *was* called and the draft was refused — which sent
-                # whoever read the failure looking for a runtime that skipped a
-                # tool call, when the actual record showed two calls and two
-                # rejections.
-                raise RuntimeProtocolError(self._report_failure_detail(run, build))
-            artifact = await uow.reports.get_artifact(
-                build.report_id, session_id=context.session_id
-            )
-            if artifact is None:
-                raise RuntimeProtocolError("the accepted report artifact cannot be reconstructed")
-            if run.status is not RunStatus.RUNNING:
-                raise RuntimeProtocolError(
-                    "the run changed before its accepted report could be committed",
-                    status=run.status.value,
-                )
-            sequence = await uow.messages.next_sequence(context.session_id)
-            reply = Message.create(
-                context.session_id, Role.ASSISTANT, sequence, now=_now(),
-                parts=(
-                    (PartType.TEXT, {
-                        "text": f"Report completed: {artifact['title']}",
-                    }),
-                    (PartType.REPORT_REF, {
-                        "report_id": artifact["report_id"],
-                        "report_build_id": build.id,
-                        "status": artifact["status"],
-                    }),
-                ),
-            )
-            await uow.messages.add(reply)
-            uow.emit(
-                session_id=context.session_id, type=EventType.MESSAGE_CREATED,
-                entity_type="message", entity_id=reply.id, run_id=context.run_id,
-                payload={"role": "assistant", "report_id": artifact["report_id"]},
-            )
-            await advance(
-                uow, run, RunStatus.COMPLETED,
-                payload={"report_id": artifact["report_id"], "report_build_id": build.id},
-            )
-            await uow.commit()
-
-    @staticmethod
-    def _report_failure_detail(run, build) -> str:
-        """Why no report exists, in the terms the record actually supports."""
-        if run is None:
-            return "the runtime run disappeared before completion"
-        if build is None:
-            return "the report build this run was started for no longer resolves"
-        if build.stage is BuildStage.FAILED:
-            reason = build.failure_detail or build.failure_code or "no reason recorded"
-            return (
-                "submit_report_draft was called and the draft did not pass validation, so "
-                f"the build failed and no report was produced: {reason}"
-            )
-        return (
-            "the runtime reached a terminal event without a report: the build is "
-            f"{build.stage.value} and submit_report_draft never produced an artifact"
-        )

@@ -23,7 +23,7 @@ it ran yesterday.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import date
 from typing import Mapping
 
@@ -127,22 +127,3 @@ def is_enabled(name: str, overrides: Mapping[str, bool] | None = None) -> bool:
     return flag(name).enabled(overrides)
 
 
-def rollout_matrix() -> dict[str, dict[str, object]]:
-    """The audit view: what each flag defaults to and when it must be gone."""
-    return {
-        item.name: {
-            "env_var": item.env_var,
-            "default": item.default,
-            "owner": item.owner,
-            "added_on": item.added_on.isoformat(),
-            "remove_by": item.remove_by.isoformat(),
-            "removal_condition": item.removal_condition,
-        }
-        for item in FLAGS
-    }
-
-
-def with_default(name: str, default: bool) -> RolloutFlag:
-    """A copy of a flag with a different default — for tests and for a staged
-    rollout where staging leads production."""
-    return replace(flag(name), default=default)

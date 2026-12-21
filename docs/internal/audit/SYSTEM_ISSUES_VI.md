@@ -462,7 +462,7 @@ Danh sách lỗi tìm được bằng cách **chạy thật thay vì đọc code
 
 ## I31 — Kernel budget/coverage chưa đủ điều kiện cutover
 
-**P2 · Nguồn; đường thử nghiệm · K09.** Nguồn: [backend/control/src/toxagent/agent/kernel.py](../../../backend/control/src/toxagent/superseded/kernel.py).
+**P2 · Nguồn; đường thử nghiệm · K09.** Nguồn: `backend/control/src/toxagent/superseded/kernel.py` (đã xoá ngày 2026-12-21; còn trong tag `legacy/pre-flag-reset-2026-12-21`).
 
 **Bằng chứng và điều kiện:** plan được gọi trước budget check; compose luôn gọi và cộng model_turns. Step hoàn tất đánh dấu question answered ngay cả observations rỗng, chưa kiểm success_condition. Stop reason có thể bị tính lại sau không đủ budget cho step.
 

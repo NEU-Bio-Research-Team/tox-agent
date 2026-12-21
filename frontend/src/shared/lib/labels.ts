@@ -9,12 +9,6 @@ export const RUN_STATUS_LABEL_VI: Record<RunStatus, string> = {
   cancelled: 'đã huỷ',
 };
 
-export const LANE_LABEL_VI: Record<string, string> = {
-  deterministic: 'deterministic',
-  agentic: 'agentic',
-  mixed: 'mixed',
-};
-
 export const INTENT_LABEL_VI: Record<string, string> = {
   analysis: 'phân tích',
   analysis_batch: 'phân tích hàng loạt',

@@ -44,6 +44,3 @@ PROMPT_INJECTION_MARKERS = (
 )
 
 
-def contains_prompt_injection(text: str) -> bool:
-    normalized = " ".join(text.lower().split())
-    return any(marker in normalized for marker in PROMPT_INJECTION_MARKERS)

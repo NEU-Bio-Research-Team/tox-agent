@@ -66,10 +66,3 @@ class SqlRunResultStore:
         ).mappings().first()
         return _row_to_result(row) if row else None
 
-    async def get_for_public_answer(self, answer_id: str) -> RunResultV1 | None:
-        row = (
-            await self._conn.execute(
-                select(run_results).where(run_results.c.public_answer_id == answer_id)
-            )
-        ).mappings().first()
-        return _row_to_result(row) if row else None

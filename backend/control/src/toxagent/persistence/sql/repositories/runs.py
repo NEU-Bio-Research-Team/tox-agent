@@ -13,7 +13,6 @@ from ....domain.runtime import RuntimeBinding
 from ....domain.usage import RuntimeUsageEvent
 from ...schema import (
     capability_tokens,
-    concurrency_slots,
     run_configuration_snapshots,
     run_jobs,
     runs,
@@ -276,7 +275,6 @@ class SqlRunJobStore:
         *,
         now: datetime,
         limit: int = 100,
-        queue_names: Sequence[str] | None = None,
     ) -> Sequence[dict[str, Any]]:
         """Jobs whose lease has expired, by priority then oldest first.
 
@@ -284,18 +282,11 @@ class SqlRunJobStore:
         that job right now, and the whole point of I17 is that starting a new
         process must not disturb it. Neither is a job deferred until later.
 
-        ``queue_names`` narrows to the queues a worker serves. A row with no
-        queue (written before 0014) is returned regardless, and the caller
-        derives its queue from the envelope.
         """
         conditions = [
             run_jobs.c.lease_expires_at <= now,
             or_(run_jobs.c.available_at.is_(None), run_jobs.c.available_at <= now),
         ]
-        if queue_names is not None:
-            conditions.append(
-                or_(run_jobs.c.queue_name.in_(list(queue_names)), run_jobs.c.queue_name.is_(None))
-            )
         rows = (
             await self._conn.execute(
                 select(run_jobs)
@@ -338,39 +329,6 @@ class SqlRunJobStore:
         ).mappings().first()
         return dict(row) if row else None
 
-    async def held_by(self, worker_id: str) -> Sequence[str]:
-        """Run ids this worker currently leases — the set it must watch for a
-        cancellation requested through some other replica."""
-        rows = (
-            await self._conn.execute(
-                select(run_jobs.c.run_id).where(run_jobs.c.worker_id == worker_id)
-            )
-        ).scalars().all()
-        return list(rows)
-
-    async def defer(
-        self, run_id: str, *, worker_id: str, epoch: int, available_at: datetime,
-        error_code: str, now: datetime,
-    ) -> bool:
-        """Give a claimed job back, not before ``available_at`` (PR-15).
-
-        For a job that could not get its concurrency slots. It never started,
-        so the claim is not counted as an attempt — a run that waited behind a
-        cap ten times has not failed ten times.
-        """
-        result = await self._conn.execute(
-            update(run_jobs)
-            .where(and_(
-                run_jobs.c.run_id == run_id,
-                run_jobs.c.worker_id == worker_id,
-                run_jobs.c.lease_epoch == epoch,
-            ))
-            .values(
-                worker_id=None, lease_expires_at=available_at, available_at=available_at,
-                last_error_code=error_code, attempts=run_jobs.c.attempts - 1, updated_at=now,
-            )
-        )
-        return result.rowcount > 0
 
     async def hand_off(
         self, run_id: str, *, worker_id: str, epoch: int, now: datetime,
@@ -425,104 +383,6 @@ class SqlRunJobStore:
                 or 0
             )
         return {**job, "ahead": ahead}
-
-
-class SqlConcurrencySlotStore:
-    """Slot leases for the caps in ``application.concurrency`` (PR-15).
-
-    Every write is conditional and says in its rowcount whether it won, so the
-    caller never has to read the table to decide anything.
-    """
-
-    def __init__(self, conn: AsyncConnection) -> None:
-        self._conn = conn
-
-    def _insert(self):
-        if self._conn.dialect.name == "postgresql":
-            from sqlalchemy.dialects.postgresql import insert as dialect_insert
-        else:
-            from sqlalchemy.dialects.sqlite import insert as dialect_insert
-        return dialect_insert(concurrency_slots)
-
-    async def take(
-        self, *, scope: str, scope_key: str, limit: int, run_id: str, worker_id: str,
-        expires_at: datetime, now: datetime,
-    ) -> bool:
-        slot = concurrency_slots.c
-        # Already holding one in this scope — a job deferred and re-claimed by
-        # the same run. Refresh it rather than take a second.
-        refreshed = await self._conn.execute(
-            update(concurrency_slots)
-            .where(and_(
-                slot.scope == scope, slot.scope_key == scope_key, slot.run_id == run_id,
-                slot.expires_at > now,
-            ))
-            .values(worker_id=worker_id, expires_at=expires_at)
-        )
-        if refreshed.rowcount > 0:
-            return True
-        for index in range(limit):
-            reclaimed = await self._conn.execute(
-                update(concurrency_slots)
-                .where(and_(
-                    slot.scope == scope, slot.scope_key == scope_key,
-                    slot.slot_index == index, slot.expires_at <= now,
-                ))
-                .values(
-                    run_id=run_id, worker_id=worker_id, expires_at=expires_at,
-                    acquired_at=now,
-                )
-            )
-            if reclaimed.rowcount > 0:
-                return True
-            inserted = await self._conn.execute(
-                self._insert()
-                .values(
-                    scope=scope, scope_key=scope_key, slot_index=index, run_id=run_id,
-                    worker_id=worker_id, expires_at=expires_at, acquired_at=now,
-                )
-                .on_conflict_do_nothing()
-            )
-            if inserted.rowcount > 0:
-                return True
-        return False
-
-    async def renew(self, *, run_id: str, worker_id: str, expires_at: datetime) -> int:
-        result = await self._conn.execute(
-            update(concurrency_slots)
-            .where(and_(
-                concurrency_slots.c.run_id == run_id,
-                concurrency_slots.c.worker_id == worker_id,
-            ))
-            .values(expires_at=expires_at)
-        )
-        return result.rowcount
-
-    async def release(self, *, run_id: str, worker_id: str) -> None:
-        # Scoped to the worker: a worker that was fenced and finishes late must
-        # not free the slots its successor now holds under the same run id.
-        await self._conn.execute(
-            delete(concurrency_slots).where(and_(
-                concurrency_slots.c.run_id == run_id,
-                concurrency_slots.c.worker_id == worker_id,
-            ))
-        )
-
-    async def in_use(self, *, scope: str, scope_key: str, now: datetime) -> int:
-        return int(
-            (
-                await self._conn.execute(
-                    select(func.count())
-                    .select_from(concurrency_slots)
-                    .where(and_(
-                        concurrency_slots.c.scope == scope,
-                        concurrency_slots.c.scope_key == scope_key,
-                        concurrency_slots.c.expires_at > now,
-                    ))
-                )
-            ).scalar()
-            or 0
-        )
 
 
 class SqlRuntimeBindingStore:

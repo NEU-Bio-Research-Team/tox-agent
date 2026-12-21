@@ -137,17 +137,3 @@ class SqlEvidenceRelationStore:
         ).mappings().all()
         return [m.row_to_evidence_relation(r) for r in rows]
 
-    async def list_for_proposition(
-        self, session_id: str, proposition_id: str
-    ) -> Sequence[EvidenceRelationAssessment]:
-        rows = (
-            await self._conn.execute(
-                select(evidence_relation_assessments).where(
-                    and_(
-                        evidence_relation_assessments.c.session_id == session_id,
-                        evidence_relation_assessments.c.proposition_id == proposition_id,
-                    )
-                ).order_by(evidence_relation_assessments.c.created_at)
-            )
-        ).mappings().all()
-        return [m.row_to_evidence_relation(r) for r in rows]

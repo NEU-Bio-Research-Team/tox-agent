@@ -98,10 +98,6 @@ class InMemoryObjectStore:
         # sees something realistic.
         return f"memory://{ref.key}?ttl={ttl_s}"
 
-    def object_count(self) -> int:
-        """Test-only introspection — not part of the ObjectStore protocol."""
-        return len(self._objects)
-
 
 class FilesystemObjectStore:
     """For local/dev runs and integration tests: bytes survive a process

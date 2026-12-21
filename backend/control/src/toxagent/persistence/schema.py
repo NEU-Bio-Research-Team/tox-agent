@@ -169,6 +169,12 @@ runtime_bindings = Table(
     Column("closed_at", _TS),
 )
 
+# The five tables below (cases, case_revisions, investigation_plans, investigation_steps,
+# kernel_transitions) belonged to the scientific agent kernel that ADR 0011 superseded. The
+# kernel, its repository and its domain model were deleted on 2026-12-21; nothing reads or
+# writes these tables. They stay only because dropping them destroys whatever a deployment
+# stored there: a migration that drops them is a decision for whoever owns that data.
+#
 # Product-owned investigation state.  The current row is the fast read model;
 # every accepted update is also appended to case_revisions for audit/recovery.
 cases = Table(

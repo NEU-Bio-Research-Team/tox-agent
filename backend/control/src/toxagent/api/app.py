@@ -231,7 +231,6 @@ def create_app(
         scheduler = RunScheduler(
             db,
             max_attempts=settings.worker.max_run_attempts,
-            quota_retry_s=settings.worker.quota_retry_s,
         )
 
         analysis = CreateAnalysis(db, client, settings.policy)

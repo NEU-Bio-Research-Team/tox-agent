@@ -21,12 +21,15 @@ import asyncio
 from datetime import datetime, timedelta, timezone
 
 import pytest
+from sqlalchemy import update
 from toxagent.application.policy import Actor
 from toxagent.application.runs.scheduler import LEASE_TTL_S, RunContext, RunScheduler
 from toxagent.application.runs.startup_reconciliation import reconcile_orphaned_runs
+from toxagent.application.runs.transitions import advance
 from toxagent.domain.message import Message, Role
 from toxagent.domain.run import Intent, Lane, Run, RunStatus
 from toxagent.domain.session import Session
+from toxagent.persistence.schema import run_jobs
 
 pytestmark = pytest.mark.anyio
 
@@ -308,3 +311,68 @@ async def test_a_fenced_worker_stops_executing_the_run_it_lost(db):
         job = await uow.run_jobs.get(run_id)
     assert not run.is_terminal
     assert job["worker_id"] == "worker-b"
+
+
+# --- a shutdown hands a run on; recovery is bounded to one generation --------
+
+async def test_a_draining_replica_hands_its_run_on_instead_of_cancelling_it(db):
+    session_id, run_id = await _seed_run(db)
+    context = _context(session_id, run_id)
+    started: list[str] = []
+    gate = asyncio.Event()
+
+    async def handler(ctx: RunContext) -> None:
+        started.append(ctx.run_id)
+        await gate.wait()
+        async with db.unit_of_work() as uow:
+            run = await uow.runs.get(ctx.run_id)
+            await advance(uow, run, RunStatus.COMPLETED)
+            await uow.commit()
+
+    draining = RunScheduler(db, max_attempts=2)
+    draining.register(Intent.REPORT_QA, handler)
+    draining.submit(context, epoch=await _enqueue(db, draining, context))
+    await asyncio.sleep(0.05)
+
+    await draining.shutdown(grace_s=0.05)
+
+    async with db.unit_of_work() as uow:
+        run = await uow.runs.get(run_id)
+        job = await uow.run_jobs.get(run_id)
+    assert run.status is not RunStatus.CANCELLED, "shutdown must not end the user's run"
+    assert job is not None and job["worker_id"] is None
+    assert job["last_error_code"] == "worker_draining"
+    assert await draining.adopt() == 0, "a draining replica takes nothing new"
+
+    gate.set()
+    successor = RunScheduler(db, max_attempts=2)
+    successor.register(Intent.REPORT_QA, handler)
+    assert await successor.adopt() == 1
+    await _await_status(db, run_id, RunStatus.COMPLETED, timeout=5)
+    assert started.count(run_id) == 2
+    async with db.unit_of_work() as uow:
+        assert await uow.run_jobs.get(run_id) is None
+
+
+async def test_recovery_is_bounded_to_one_generation(db):
+    session_id, run_id = await _seed_run(db)
+    context = _context(session_id, run_id)
+    await _enqueue(db, RunScheduler(db), context, now=_long_ago())
+    # Two executions already ended with their replica gone.
+    async with db.engine.begin() as conn:
+        await conn.execute(update(run_jobs).where(run_jobs.c.run_id == run_id).values(attempts=2))
+    started: list[str] = []
+
+    async def handler(ctx: RunContext) -> None:
+        started.append(ctx.run_id)
+
+    worker = RunScheduler(db, max_attempts=2)
+    worker.register(Intent.REPORT_QA, handler)
+    assert await worker.adopt() == 0
+
+    async with db.unit_of_work() as uow:
+        run = await uow.runs.get(run_id)
+        assert await uow.run_jobs.get(run_id) is None
+    assert run.status is RunStatus.FAILED
+    assert run.failure_code == "recovery_exhausted"
+    assert started == []

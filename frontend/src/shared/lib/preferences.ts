@@ -125,10 +125,6 @@ export function getDefaultAiProfileId(): string | null | undefined {
   }
 }
 
-export function setDefaultAiProfileId(profileId: string | null): void {
-  try { localStorage.setItem(DEFAULT_AI_PROFILE_KEY, profileId ?? ''); } catch { /* best effort */ }
-}
-
 const LAST_AI_CHOICE_KEY = 'toxagent.ai.last_choice';
 
 /** The connection and model last picked in the chat's model picker; a new

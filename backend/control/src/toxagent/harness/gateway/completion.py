@@ -280,17 +280,7 @@ class CompletionMixin:
 
     async def _has_answer(self, context: RunContext) -> bool:
         async with self._db.unit_of_work() as uow:
-            if context.intent is Intent.BUILD_REPORT:
-                builds = await uow.reports.list_builds_for_session(context.session_id, limit=50)
-                build = next((item for item in builds if item.id == context.report_build_id), None)
-                return bool(build and build.report_id)
             return await uow.answers.get_for_run(context.run_id) is not None
-
-    async def _commit_product_and_complete(self, context: RunContext) -> None:
-        if context.intent is Intent.BUILD_REPORT:
-            await self._commit_report_and_complete(context)
-            return
-        await self._commit_answer_and_complete(context)
 
     async def _commit_answer_and_complete(self, context: RunContext) -> None:
         async with self._db.unit_of_work() as uow:

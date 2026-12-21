@@ -29,14 +29,12 @@ from .repositories import (
     SqlAnswerStore,
     SqlAttachmentStore,
     SqlCapabilityTokenStore,
-    SqlConcurrencySlotStore,
     SqlDecisionStateStore,
     SqlDevelopmentPostureStore,
     SqlEvidenceRelationStore,
     SqlEvidenceStore,
     SqlEvidenceTextStore,
     SqlExplanationCheckpointStore,
-    SqlInvestigationStore,
     SqlMessageStore,
     SqlModelConnectionStore,
     SqlObservationStore,
@@ -112,7 +110,6 @@ class SqlUnitOfWork:
         self.messages = SqlMessageStore(conn)
         self.runs = SqlRunStore(conn)
         self.run_jobs = SqlRunJobStore(conn)
-        self.concurrency_slots = SqlConcurrencySlotStore(conn)
         self.analyses = SqlAnalysisStore(conn)
         self.observations = SqlObservationStore(conn)
         self.evidence = SqlEvidenceStore(conn)
@@ -124,7 +121,6 @@ class SqlUnitOfWork:
         self.scientific_cases = SqlScientificCaseStore(conn)
         self.skill_drafts = SqlSkillDraftStore(conn)
         self.explanation_checkpoints = SqlExplanationCheckpointStore(conn)
-        self.investigations = SqlInvestigationStore(conn)
         self.model_connections = SqlModelConnectionStore(conn)
         self.answers = SqlAnswerStore(conn)
         self.answer_drafts = SqlAnswerDraftStore(conn)

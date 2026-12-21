@@ -25,8 +25,6 @@ class QueueClass(str, Enum):
     DETERMINISTIC = "deterministic"
 
 
-ALL_QUEUES: tuple[str, ...] = tuple(queue.value for queue in QueueClass)
-
 _BY_INTENT: Mapping[Intent, QueueClass] = {
     Intent.BUILD_REPORT: QueueClass.REPORT,
     Intent.ANALYSIS: QueueClass.DETERMINISTIC,
@@ -58,12 +56,3 @@ def queue_of_job(job: Mapping[str, Any]) -> str:
         return str(stored)
     envelope = job.get("envelope") or {}
     return queue_for_intent(str(envelope.get("intent") or "")).value
-
-
-def parse_queues(names: tuple[str, ...]) -> tuple[str, ...]:
-    unknown = sorted(set(names) - set(ALL_QUEUES))
-    if unknown:
-        raise ValueError(f"unknown worker queue(s) {unknown}; known: {list(ALL_QUEUES)}")
-    if not names:
-        raise ValueError("a worker must serve at least one queue")
-    return names

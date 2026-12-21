@@ -148,24 +148,9 @@ def due_soon(now: datetime, flags: Iterable[RolloutFlag] | None = None,
     ]
 
 
-_DECISION = "docs/internal/recovery/decisions.md, the eighteen flags renewed (2026-12-21)"
-_GRANTED = date(2026, 12, 21)
-_REVIEW_BY = date(2027, 1, 13)
-_EXPIRES = datetime(2027, 1, 20, 23, 59, tzinfo=UTC)  # the 30-day cap, from _GRANTED
-_MAINTAINER = "MinhQuangQu"
-
-
-def _exception(flag: str, reason: str, removal_condition: str) -> FlagException:
-    return FlagException(
-        flag=flag, maintainer=_MAINTAINER, reason=reason, removal_condition=removal_condition,
-        granted_on=_GRANTED, review_by=_REVIEW_BY, expires_at=_EXPIRES, decision=_DECISION,
-    )
-
-
-#: The temporary exceptions for the eighteen flags past their ``remove_by`` (twelve on
-#: 2026-12-17, six more from 2026-12-24): first granted under H6 on 2026-12-17 (twelve) and 2026-12-20 (six), renewed
-#: as one decision on 2026-12-21. All end at the same instant, so they are one review. They are
-#: for the flags as they are and their existing removal conditions; they are not approval to
-#: turn a flag on or to change a study arm.
+#: The recorded, time-limited exceptions. Empty: every flag was retired on 2026-12-21 (decisions.md,
+#: "One path"). To grant one, add a ``FlagException`` for a flag that is past its ``remove_by``, with
+#: a named maintainer, the reason, the condition that ends it, a review date before it expires, an
+#: expiry at most ``MAX_EXCEPTION_DAYS`` after it was granted, and the decision it was granted under.
 EXCEPTIONS: tuple[FlagException, ...] = (
 )
