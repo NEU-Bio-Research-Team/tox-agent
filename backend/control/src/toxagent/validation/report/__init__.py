@@ -1,1 +1,1 @@
-"""Validators for a report draft and a report synthesis."""
+"""Validators for a report synthesis."""

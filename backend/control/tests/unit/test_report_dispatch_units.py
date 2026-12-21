@@ -28,7 +28,7 @@ from toxagent.domain.report import (
 from toxagent.harness.synthesis_profile import compose_synthesis_profile
 from toxagent.platform.config import Settings
 from toxagent.report.fact_bundle import assemble
-from toxagent.report.synthesis_artifact import SCHEMA_VERSION_V3, to_artifact
+from toxagent.report.synthesis_artifact import SCHEMA_VERSION_V3, evidence_links, to_artifact
 from toxagent.report.synthesis_compiler import compile_report
 from toxagent.validation.report.synthesis_wire import ReportSynthesisV3
 
@@ -164,6 +164,129 @@ def test_a_gap_the_schema_cannot_count_refuses_translation_rather_than_vanishing
             subject=SubstanceProfile(canonical_smiles="CCO"),
             now=NOW,
         )
+
+
+# --- citations: a stored evidence id becomes a numbered, resolvable source -------
+
+
+def _evidence(number: int, **overrides) -> dict:
+    """A promoted record as ``inputs.evidence_view`` hands it to the bundle."""
+    record = {
+        "evidence_id": "evd_" + str(number) * 32,
+        "title": f"Study {number}",
+        "canonical_url": f"https://europepmc.org/article/MED/{number}",
+        "provider": "europepmc",
+        "authors": ["Nguyen, T.", "Tran, H."],
+        "published_at": "2024-05-01",
+        "identifier": {"doi": f"10.1000/example.{number}", "pmid": str(number)},
+        "source_type": "article",
+        "source_quality_tier": "primary",
+        "retrieved_at": NOW.isoformat(),
+        "relevance": "relevant",
+        "relevance_reason_codes": [],
+        "untrusted_external_content": True,
+    }
+    record.update(overrides)
+    return record
+
+
+def _cited_report(records):
+    bundle = _bundle(evidence=records, policy={"include_external_evidence": True})
+    probability = bundle.by_path()["predictions.herg.probability_blocker"].id
+    synthesis = ReportSynthesisV3.model_validate(
+        {
+            "report_build_id": BUILD,
+            "title": "hERG screening report for ethanol",
+            "sections": [
+                {
+                    "section_id": sid,
+                    "heading": sid.replace("_", " ").title(),
+                    "prose_markdown": "Narrative.",
+                    "basis_fact_ids": [probability] if sid == "executive_summary" else [],
+                }
+                for sid in NARRATIVE
+            ],
+            "evidence_interpretations": [
+                {
+                    "evidence_id": record["evidence_id"],
+                    "endpoint": "herg",
+                    "relation": "supports" if index == 0 else "contextualizes",
+                    "summary": f"What study {index + 1} says about hERG.",
+                }
+                for index, record in enumerate(records)
+            ],
+        }
+    )
+    result = compile_report(bundle=bundle, synthesis=synthesis, search_performed=True)
+    assert result.ok, result.violations
+    return bundle, result.report
+
+
+def _artifact(records):
+    bundle, report = _cited_report(records)
+    return to_artifact(
+        report,
+        session_id=SESSION,
+        subject=SubstanceProfile(canonical_smiles="CCO"),
+        evidence=bundle.evidence,
+        now=NOW,
+    )
+
+
+def test_a_cited_source_is_frozen_into_the_artifact_rather_than_left_as_an_id():
+    records = [_evidence(1), _evidence(2)]
+    artifact = _artifact(records)
+
+    assert [r.number for r in artifact.references] == [1, 2]
+    first = artifact.references[0]
+    assert first.evidence_id == records[0]["evidence_id"]
+    assert first.title == "Study 1"
+    assert first.provider == "europepmc"
+    assert first.authors == ("Nguyen, T.", "Tran, H.")
+    assert first.published_at == "2024-05-01"
+    assert first.identifier == {"doi": "10.1000/example.1", "pmid": "1"}
+    assert first.retrieved_at == NOW.isoformat()
+    assert first.link_url == "https://europepmc.org/article/MED/1"
+    assert artifact.references[1].title == "Study 2"
+
+
+def test_a_reference_with_no_record_to_fill_it_from_says_so_instead_of_inventing_one():
+    records = [_evidence(1)]
+    _, report = _cited_report(records)
+    artifact = to_artifact(
+        report,
+        session_id=SESSION,
+        subject=SubstanceProfile(canonical_smiles="CCO"),
+        evidence=[],
+        now=NOW,
+    )
+    # Numbering comes from the compiled report; the evidence list only fills
+    # metadata. With none to fill from, the reference stays and its provider
+    # reads "unknown" rather than a guess.
+    assert [r.evidence_id for r in artifact.references] == [records[0]["evidence_id"]]
+    assert artifact.references[0].provider == "unknown"
+
+
+def test_each_cited_source_is_recorded_once_with_its_relation_to_the_proposition():
+    records = [_evidence(1), _evidence(2)]
+    artifact = _artifact(records)
+
+    assert evidence_links(artifact) == [
+        {
+            "evidence_id": records[0]["evidence_id"],
+            "relation": "supports",
+            "section_id": "external_evidence",
+        },
+        {
+            "evidence_id": records[1]["evidence_id"],
+            "relation": "contextualizes",
+            "section_id": "external_evidence",
+        },
+    ]
+
+
+def test_a_report_with_no_evidence_records_no_links():
+    assert evidence_links(_artifact([])) == []
 
 
 # --- PR-16's second half: the synthesis turn is not sent the builder's manual --

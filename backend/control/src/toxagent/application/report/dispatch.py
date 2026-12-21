@@ -45,8 +45,7 @@ from ...domain.message import Message, PartType, Role
 from ...domain.report import BuildStage, ReportBuild
 from ...domain.run import RunStatus
 from ...platform import metrics
-from ...report.draft_compiler import evidence_links
-from ...report.synthesis_artifact import to_artifact
+from ...report.synthesis_artifact import evidence_links, to_artifact
 from ..explanation.service import GetOrCreateExplanation
 from ..runs.transitions import advance
 from ..tool_context import ToolContext
