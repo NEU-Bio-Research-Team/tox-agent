@@ -22,13 +22,10 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 SECRETS = ("sk-do-not-print-me", "hunter2", "super-secret-token")
 
 
-def _rendered(*, reviewer="1", gate="1", draft="1", policy="strict-reviewed-v2",
+def _rendered(*, policy="strict-reviewed-v2",
               frontend_host=None, frontend=False):
     services = {
         "toxagent-control": {"environment": {
-            "TOXAGENT_FLAG_ANSWER_DRAFT_V2": draft,
-            "TOXAGENT_FLAG_CLAIM_REVIEWER_V1": reviewer,
-            "TOXAGENT_FLAG_RELEASE_GATE_V1": gate,
             "TOXAGENT_RELEASE_POLICY": policy,
             "TOXAGENT_SECRET_ENCRYPTION_KEY": SECRETS[0],
             "POSTGRES_PASSWORD": SECRETS[1],
@@ -121,9 +118,6 @@ def _no_secrets(result):
 
 
 @pytest.mark.parametrize("override, expect", [
-    ({"reviewer": "0"}, "CLAIM_REVIEWER_V1 is off"),
-    ({"gate": "0"}, "RELEASE_GATE_V1 is off"),
-    ({"draft": "0"}, "ANSWER_DRAFT_V2 is off"),
     ({"policy": "strict-reviewed-v1"}, "strict-reviewed-v2"),
     ({"policy": "legacy"}, "strict-reviewed-v2"),
     ({"frontend": True, "frontend_host": None}, "frontend publishes host port 8088 on 0.0.0.0"),

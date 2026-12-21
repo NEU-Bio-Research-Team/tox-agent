@@ -19,7 +19,7 @@ from toxagent.domain.run_result import (
     ReleasePolicy,
     policy_sha256,
 )
-from toxagent.harness.gateway.release import ReleaseGateMixin, declared_policy
+from toxagent.harness.gateway.release import ReleaseGateMixin
 from toxagent.platform.config import RELEASE_POLICIES, release_policy
 
 #: v1's and hard-only's identities as recorded before v2 existed. A recorded run
@@ -67,21 +67,6 @@ def test_an_unknown_policy_is_still_refused(monkeypatch):
     monkeypatch.setenv("TOXAGENT_RELEASE_POLICY", "strict-reviewed-v3")
     with pytest.raises(ValueError):
         release_policy()
-
-
-@pytest.mark.parametrize("policy", ["strict-reviewed-v1", V2])
-def test_a_strict_policy_refuses_to_run_without_the_reviewer_or_the_draft(monkeypatch, policy):
-    monkeypatch.setenv("TOXAGENT_RELEASE_POLICY", policy)
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
-    monkeypatch.setenv("TOXAGENT_FLAG_CLAIM_REVIEWER_V1", "0")
-    with pytest.raises(RuntimeError, match=policy):
-        declared_policy()
-    monkeypatch.setenv("TOXAGENT_FLAG_CLAIM_REVIEWER_V1", "1")
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "0")
-    with pytest.raises(RuntimeError, match=policy):
-        declared_policy()
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
-    assert declared_policy().value == policy
 
 
 def test_the_blocking_set_is_the_policys_and_defaults_to_the_legacy_one():

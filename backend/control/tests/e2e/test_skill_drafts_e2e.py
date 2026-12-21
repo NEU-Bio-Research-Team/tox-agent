@@ -106,7 +106,6 @@ async def test_a_malformed_proposal_is_refused_with_the_catalogs_reason(db, draf
 
 
 async def test_a_run_can_propose_a_draft_that_it_is_never_offered(db, drafts_on, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
     seen: dict = {}
 
     async def script(turn) -> None:

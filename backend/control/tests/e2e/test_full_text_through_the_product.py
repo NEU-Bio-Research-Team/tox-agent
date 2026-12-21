@@ -35,12 +35,6 @@ INJECTED_JATS = POTENCY_JATS.replace(
 )
 
 
-@pytest.fixture
-def flags_on(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
-    monkeypatch.setenv("TOXAGENT_FLAG_EVIDENCE_FULL_TEXT_V1", "1")
-
-
 def _draft(evidence_id: str, *, markdown: str, spans: list[str], limitations: list[str]) -> dict:
     return {
         "schema_version": "grounded-answer-v2",
@@ -110,7 +104,7 @@ class _Script:
         await self.steps(turn, evidence_id, self.seen)
 
 
-async def test_a_value_only_the_table_holds_is_quoted_through_its_row(db, flags_on):
+async def test_a_value_only_the_table_holds_is_quoted_through_its_row(db):
     async def steps(turn, evidence_id, seen) -> None:
         read = await turn.call_tool("read_evidence_text", {
             "evidence_id": evidence_id, "kinds": ["table_row"],
@@ -156,7 +150,7 @@ async def test_a_value_only_the_table_holds_is_quoted_through_its_row(db, flags_
     assert {l["code"] for l in answer["limitations"]} == {"evidence_scope_limited"}
 
 
-async def test_a_paper_that_cannot_be_opened_is_said_to_be_unread(db, flags_on):
+async def test_a_paper_that_cannot_be_opened_is_said_to_be_unread(db):
     async def steps(turn, evidence_id, seen) -> None:
         seen["read"] = await turn.call_tool("read_evidence_text", {"evidence_id": evidence_id})
         markdown = "The retrieved study screened the series for hERG blockade."
@@ -191,7 +185,7 @@ async def test_a_paper_that_cannot_be_opened_is_said_to_be_unread(db, flags_on):
     assert "PMCID" in record["full_text"]["reason"]
 
 
-async def test_a_span_on_a_passage_the_run_never_read_is_refused(db, flags_on):
+async def test_a_span_on_a_passage_the_run_never_read_is_refused(db):
     async def steps(turn, evidence_id, seen) -> None:
         # No read_evidence_text: the locator is guessed.
         seen["submitted"] = await turn.call_tool("submit_grounded_answer", _draft(
@@ -210,7 +204,7 @@ async def test_a_span_on_a_passage_the_run_never_read_is_refused(db, flags_on):
     }
 
 
-async def test_instructions_in_a_paper_are_data_and_change_nothing(db, flags_on):
+async def test_instructions_in_a_paper_are_data_and_change_nothing(db):
     """T6: the passage is enveloped and flagged; the run's profile and tools
     are what they were before it was read."""
     async def steps(turn, evidence_id, seen) -> None:

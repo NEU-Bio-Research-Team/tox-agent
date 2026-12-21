@@ -49,8 +49,8 @@
     "decision_support": {
       "components": {
         "answer_format": {
-          "characters": 2111,
-          "estimated_tokens": 616
+          "characters": 1015,
+          "estimated_tokens": 278
         },
         "decision_support_policy": {
           "characters": 2850,
@@ -69,7 +69,7 @@
           "estimated_tokens": 228
         }
       },
-      "estimated_tokens_total": 2028,
+      "estimated_tokens_total": 1690,
       "loading": "static: every component is composed into every decision_support turn"
     },
     "report_build": {
@@ -230,22 +230,6 @@
       "owner": "backend-scientific",
       "remove_by": "2027-01-18"
     },
-    "answer_draft_v2": {
-      "default": false,
-      "description": "Accept GroundedAnswerDraftV2 (local claim refs, server-issued ids, server-resolved source values). Off, the v1 wire shape is the only one the answer tool accepts.",
-      "gates_tools": [],
-      "owner": "backend-scientific",
-      "remove_by": "2026-12-12"
-    },
-    "claim_reviewer_v1": {
-      "default": false,
-      "description": "After a decision_support answer is accepted, dispatch one independent reviewer turn (profile claim_review, one tool) that judges from the server-supplied sources whether each claim is supported, and record the verdicts in the run's DecisionSupportStateV1. The answer is never changed. Off, no reviewer turn runs.",
-      "gates_tools": [
-        "submit_claim_review"
-      ],
-      "owner": "backend-scientific",
-      "remove_by": "2026-12-23"
-    },
     "decision_loop_v1": {
       "default": false,
       "description": "Register plan_next_action in decision_support and evidence_research (#70/#71, §6.2-6.4): before each search, read or answer the investigator lists candidate actions with the requirement each serves and the gap or competing explanation it discriminates; the server refuses repeats, ranks in §6.4 order, asks for one counter-evidence search before a decisive answer, and keeps a typed gap ledger that an insufficient stop reports from. Off, the tool does not exist.",
@@ -263,15 +247,6 @@
       ],
       "owner": "backend-scientific",
       "remove_by": "2026-12-14"
-    },
-    "evidence_full_text_v1": {
-      "default": false,
-      "description": "Issue #43: register read_evidence_text in evidence_research and decision_support when the research provider can serve full text. It fetches an accepted record's text once per session, stores its located passages and the access outcome, and returns a selected page of them. A v2 claim may then cite a passage (evidence_spans) and quote numbers from it, and an answer citing an article not read in full owes evidence_full_text_not_read. Off, the tool is absent, claims cannot cite spans and the limitation vocabulary in use is unchanged.",
-      "gates_tools": [
-        "read_evidence_text"
-      ],
-      "owner": "backend-scientific",
-      "remove_by": "2027-01-18"
     },
     "evidence_pipeline_v2": {
       "default": false,
@@ -307,13 +282,6 @@
       "gates_tools": [],
       "owner": "backend-runtime",
       "remove_by": "2026-12-12"
-    },
-    "release_gate_v1": {
-      "default": false,
-      "description": "Issue #47 (needs claim_reviewer_v1 and answer_draft_v2): an accepted decision_support answer is a candidate until the independent reviewer has judged it. A not_supported claim gets at most one repair attempt (a partially_supported one is recorded, not repaired, unless TOXAGENT_RELEASE_POLICY=strict-reviewed-v2 declares it blocking), a repaired candidate is validated and reviewed again, and only then is an answer released -- answer.accepted, the answer route and the assistant message all wait for release, and the release records how it was reached. Off, the reviewer only observes.",
-      "gates_tools": [],
-      "owner": "backend-scientific",
-      "remove_by": "2027-01-18"
     },
     "report_orchestrator_v2": {
       "default": false,
@@ -404,13 +372,6 @@
       "gates_tools": [],
       "owner": "backend-platform",
       "remove_by": "2026-12-14"
-    },
-    "typed_stop_v1": {
-      "default": false,
-      "description": "Issue #46 (with answer_draft_v2): a v2 draft may declare why it stops (sufficient, needs_user_input with the inputs named, sources_do_not_resolve, budget_reached). It is recorded beside the stop reason the server derives, and needs_user_input becomes the run's stop reason. Off, the answer schema has no stop field.",
-      "gates_tools": [],
-      "owner": "backend-scientific",
-      "remove_by": "2027-01-18"
     }
   },
   "runtime_invariants": [
@@ -627,10 +588,10 @@
       "flag_gated": {}
     },
     "claim_review": {
-      "default": [],
-      "flag_gated": {
-        "submit_claim_review": "claim_reviewer_v1"
-      }
+      "default": [
+        "submit_claim_review"
+      ],
+      "flag_gated": {}
     },
     "decision_support": {
       "default": [
@@ -641,6 +602,7 @@
         "get_evidence_record",
         "get_explanation_slice",
         "get_report_summary",
+        "read_evidence_text",
         "search_toxicology_evidence",
         "submit_grounded_answer"
       ],
@@ -653,7 +615,6 @@
         "get_screening_state": "activity_replay_v1",
         "plan_next_action": "decision_loop_v1",
         "propose_skill_draft": "skill_drafts_v1",
-        "read_evidence_text": "evidence_full_text_v1",
         "read_scientific_skill": "scientific_skills_v1",
         "read_skill_reference": "scientific_skills_v1",
         "record_decision_plan": "decision_state_plan_tool",
@@ -670,26 +631,26 @@
         "get_evidence_record",
         "get_explanation_slice",
         "get_report_summary",
+        "read_evidence_text",
         "submit_grounded_answer"
       ],
       "flag_gated": {
         "get_activity_snapshot": "activity_replay_v1",
         "get_prioritisation_decision": "activity_replay_v1",
         "get_scientific_case": "scientific_case_v1",
-        "get_screening_state": "activity_replay_v1",
-        "read_evidence_text": "evidence_full_text_v1"
+        "get_screening_state": "activity_replay_v1"
       }
     },
     "evidence_research": {
       "default": [
         "get_analysis_slice",
         "get_evidence_record",
+        "read_evidence_text",
         "search_toxicology_evidence",
         "submit_grounded_answer"
       ],
       "flag_gated": {
         "plan_next_action": "decision_loop_v1",
-        "read_evidence_text": "evidence_full_text_v1",
         "run_scientific_procedure": "scientific_procedures_v1"
       }
     },

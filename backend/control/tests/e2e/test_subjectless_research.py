@@ -27,6 +27,8 @@ async def test_a_literature_question_without_a_molecule_is_answered(db, monkeypa
     state: dict = {}
 
     async def script(turn) -> None:
+        if turn.tool_context.profile == "claim_review":
+            return  # the reviewer turn is not what this test scripts
         state["prompt"] = turn.system_prompt
         found = await turn.call_tool("search_toxicology_evidence", {
             "query": "hERG blockade macrolide", "endpoint": "herg", "limit": 3,

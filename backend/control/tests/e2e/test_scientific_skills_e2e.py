@@ -56,7 +56,6 @@ async def _run(db, script, *, static: bool = False) -> dict:
 
 @pytest.fixture
 def base_flags(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
     monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_CASE_V1", "1")
 
 
@@ -127,7 +126,6 @@ async def test_the_dynamic_arm_indexes_then_records_what_was_read(db, base_flags
 async def test_without_the_case_tools_no_skill_is_offered_even_when_dynamic(db, monkeypatch):
     """Every shipped skill writes to the case; with the case off it cannot be used,
     so it is not offered and cannot be read."""
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
     monkeypatch.setenv("TOXAGENT_FLAG_SCIENTIFIC_SKILLS_V1", "1")
     seen: dict = {}
 

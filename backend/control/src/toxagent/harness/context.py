@@ -53,47 +53,6 @@ call it, and call it before you run out of turns rather than after your last \
 tool read.
 """
 
-#: Plan sections 5.7 and 9.1.5 (ADR 0005). A numeric claim's ``rendered_value``
-#: is the single number a declared transform produced, so the validator can
-#: check it against the source. Stated to every turn because a compound render
-#: is the first thing the validator rejects and it costs the run a correction
-#: attempt.
-ANSWER_FORMAT = """\
-When you submit a claim in submit_grounded_answer, rendered_value is a single \
-number: "0.731", or "0,731" with a Vietnamese decimal comma, optionally with a \
-trailing "%". It is never a phrase like "0,0315 (3,15%)" — that wording goes in \
-the claim's text. Every numeric or classification claim also needs the \
-observation_id and field_path the tool handed you. If you declare \
-transform: "percent:n", rendered_value must actually be the source multiplied \
-by 100, not the raw probability.
-
-The default transform, "identity", means rendered_value must equal the \
-source value exactly, to full precision — never a shortened or rounded \
-version of it. If you want to show fewer digits than the tool gave you \
-(e.g. render "0.731" for a source of 0.73058...), declare transform: \
-"round:3" (matching the digit count you actually rendered), not "identity". \
-This applies to a comparison claim's own rendered_value too: it must match \
-its declared difference/ratio to the same precision it declares. Write for a \
-reader: a model probability to three decimals ("round:3", e.g. 0.680) and a \
-computed ratio such as a margin to at most three significant figures \
-("round:1", e.g. 18.7) — never the tool's full-precision float.
-
-A measured value from an evidence record a claim cites (an IC50 from a \
-ChEMBL record, say) may be written in the prose as the record states it, \
-with its units; it is grounded by that citation, not by a numeric claim. \
-Never write an evidence id (evd_...), an observation id, or any citation \
-marker or note about citations ("[citation]", "[1]", "citations appear on each \
-claim") in answer_markdown: the product numbers and lists each claim's \
-citations itself.
-
-Never write a URL or a markdown link in answer_markdown, including when the \
-user explicitly asks for a link, a PubMed link, or "the source" by name. \
-There is no way for you to cite one directly in prose — every citation is a \
-claim's citation_ids pointing at a resolved evidence record, rendered as a \
-chip by the product, never text you write yourself. If asked for a link, \
-say the citation appears as a chip on the cited claim and cite normally.
-"""
-
 #: Plan section 9.1/11 (ADR 0010, W4). decision_support is the one profile
 #: where the model, not a keyword, decides whether to read a pinned reference,
 #: reuse an existing observation, or search — this is the only place that
@@ -240,12 +199,11 @@ every code in the required_limitations its read returned. An interval is a \
 list: cite estimate.prediction_interval.0 and .1, not the list.
 """
 
-#: The grounded-answer v2 counterpart of ANSWER_FORMAT (flag answer_draft_v2).
-#: v2 has no source_value or rendered_value: the server reads and renders each
+#: The answer-format section (grounded-answer v2, the only schema). It has no source_value or rendered_value: the server reads and renders each
 #: value. Stating v1's rules under v2 told the model to write numbers it could
 #: not know the rendering of, and W8-02's most frequent first-draft refusal
 #: under v2 was exactly an unclaimed number in the prose (W9-02).
-ANSWER_FORMAT_V2 = """\
+ANSWER_FORMAT = """\
 In submit_grounded_answer, a numeric or classification claim names the \
 observation_id and field_path a tool handed you; the server reads and renders \
 the value, so you never send one. To show a numeric, classification or \
@@ -372,7 +330,6 @@ def build_system_prompt(
     recent_messages: Sequence[Message],
     scientific_case: str = "",
     scientific_skills: str = "",
-    answer_schema: str = "grounded-answer-v1",
     subjectless: bool = False,
 ) -> str:
     """Plan section 10.4: product/system role, invariants, profile, checkpoint,
@@ -382,22 +339,17 @@ def build_system_prompt(
     run is attached to one, and then the case policy is stated with it.
     ``scientific_skills`` is the skill catalog section of the run's arm: an
     index in the dynamic arm, composed skills in the static arm, else empty.
-    ``answer_schema`` selects the answer-format section that matches the
-    submit_grounded_answer schema this deployment registered."""
+    """
     sections = [
         PRODUCT_ROLE,
         SCIENTIFIC_INVARIANTS,
         f"Capability profile for this turn: {capability_profile}. Only the tools "
         "listed by the MCP server for this connection exist; do not assume any other "
         "tool is available.",
-        ANSWER_FORMAT_V2 if answer_schema == "grounded-answer-v2" else ANSWER_FORMAT,
+        ANSWER_FORMAT,
         REQUIRED_LIMITATIONS_GUIDE,
     ]
-    if (
-        capability_profile in ("decision_support", "evidence_research")
-        and answer_schema == "grounded-answer-v2"
-        and is_enabled("evidence_full_text_v1")
-    ):
+    if capability_profile in ("decision_support", "evidence_research"):
         sections.append(FULL_TEXT_POLICY)
     if capability_profile == "decision_support":
         sections.append(DECISION_SUPPORT_POLICY)

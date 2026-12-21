@@ -24,12 +24,6 @@ _BUNDLE = re.compile(r"```json\n(.*?)\n```", re.DOTALL)
 TEXT = "A retrieved study reports hERG channel blockade in a screened series."
 
 
-@pytest.fixture
-def reviewer_on(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
-    monkeypatch.setenv("TOXAGENT_FLAG_CLAIM_REVIEWER_V1", "1")
-
-
 def _script(state: dict, *, cite: bool = True):
     async def script(turn) -> None:
         if turn.tool_context.profile == "claim_review":
@@ -64,8 +58,7 @@ async def _state(client, session_id: str, run_id: str) -> dict:
 
 
 async def test_the_reviewer_judges_each_claim_from_the_sources_the_server_hands_it(
-    db, reviewer_on
-):
+    db):
     state: dict = {}
     provider = StubResearchProvider(hits=[ACCEPTED_HIT])
     async with api_client(db, StubPredictor(), research_provider=provider) as client:
@@ -93,30 +86,3 @@ async def test_the_reviewer_judges_each_claim_from_the_sources_the_server_hands_
         messages = (await client.get(f"/v1/sessions/{session_id}/messages", headers=AUTH)).json()
         assert TEXT in json.dumps(messages["messages"][-1])
 
-
-async def test_an_answer_without_claims_is_not_reviewed(db, reviewer_on):
-    state: dict = {}
-    async with api_client(db, StubPredictor()) as client:
-        await _install_scripted_runtime(client, _script(state, cite=False))
-        session_id = await _new_session(client)
-        state["analysis_id"] = await _analyse(client, session_id)
-        run = await _post(client, session_id, "Anything to note?")
-        assert run["status"] == "completed", run
-        assert "review_prompt" not in state
-        review = (await _state(client, session_id, run["run_id"]))["claim_review"]
-        assert review["status"] == "skipped"
-
-
-async def test_with_the_flag_off_no_reviewer_turn_runs(db, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
-    monkeypatch.delenv("TOXAGENT_FLAG_CLAIM_REVIEWER_V1", raising=False)
-    state: dict = {}
-    provider = StubResearchProvider(hits=[ACCEPTED_HIT])
-    async with api_client(db, StubPredictor(), research_provider=provider) as client:
-        await _install_scripted_runtime(client, _script(state))
-        session_id = await _new_session(client)
-        state["analysis_id"] = await _analyse(client, session_id)
-        run = await _post(client, session_id, "Should hERG stop us?")
-        assert run["status"] == "completed", run
-        assert "review_prompt" not in state
-        assert (await _state(client, session_id, run["run_id"]))["claim_review"] == {}

@@ -11,7 +11,6 @@ from __future__ import annotations
 from typing import Any, Final, Iterable, Mapping
 
 from ..domain.answer import ClaimKind, LimitationCode
-from ..platform.flags import is_enabled
 
 CODE = LimitationCode
 
@@ -57,14 +56,16 @@ TEXT: Final[Mapping[LimitationCode, Mapping[str, str]]] = {
             "Không có endpoint nào được dùng thay thế."
         ),
     },
+    #: Whether a cited paper's full text was read is evidence_full_text_not_read's
+    #: statement, owed exactly when it is true (#43); this one says nothing about it.
     CODE.EVIDENCE_SCOPE_LIMITED: {
         "en": (
-            "The literature search covered one provider and the records it returned; "
-            "full texts were not read. Absence of evidence here is not evidence of absence."
+            "The literature search covered one provider and the records it returned. "
+            "Absence of evidence here is not evidence of absence."
         ),
         "vi": (
-            "Tìm kiếm tài liệu chỉ qua một provider và các bản ghi provider trả về; "
-            "không đọc toàn văn. Việc không tìm thấy bằng chứng không phải bằng chứng phủ định."
+            "Tìm kiếm tài liệu chỉ qua một provider và các bản ghi provider trả về. Việc không "
+            "tìm thấy bằng chứng không phải bằng chứng phủ định."
         ),
     },
     CODE.EVIDENCE_FULL_TEXT_NOT_READ: {
@@ -152,27 +153,8 @@ TEXT: Final[Mapping[LimitationCode, Mapping[str, str]]] = {
 }
 
 
-#: evidence_scope_limited's wording where full text can be read (#43). The
-#: default wording says full texts were not read, which is true of every answer
-#: when no tool can read one and false of an answer that read one; with the
-#: tool, that half of the statement is evidence_full_text_not_read's, owed
-#: exactly when it is true.
-_SCOPE_WITH_FULL_TEXT: Final[Mapping[str, str]] = {
-    "en": (
-        "The literature search covered one provider and the records it returned. "
-        "Absence of evidence here is not evidence of absence."
-    ),
-    "vi": (
-        "Tìm kiếm tài liệu chỉ qua một provider và các bản ghi provider trả về. Việc không "
-        "tìm thấy bằng chứng không phải bằng chứng phủ định."
-    ),
-}
-
-
 def text_for(code: LimitationCode, language: str = "en") -> str:
     entry = TEXT[code]
-    if code is CODE.EVIDENCE_SCOPE_LIMITED and is_enabled("evidence_full_text_v1"):
-        entry = _SCOPE_WITH_FULL_TEXT
     return entry.get(language, entry["en"])
 
 

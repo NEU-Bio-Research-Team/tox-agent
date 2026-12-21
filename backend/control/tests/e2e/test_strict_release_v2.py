@@ -20,8 +20,6 @@ PARTLY = {"lit": "supported", "overreach": "partially_supported"}
 
 @pytest.fixture
 def strict_v2(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
-    monkeypatch.setenv("TOXAGENT_FLAG_CLAIM_REVIEWER_V1", "1")
     monkeypatch.setenv("TOXAGENT_RELEASE_POLICY", "strict-reviewed-v2")
 
 
@@ -99,8 +97,6 @@ async def test_a_fully_supported_answer_is_published_without_a_repair(db, strict
 
 async def test_the_same_verdict_is_published_under_v1_which_study_arms_still_use(db,
                                                                                  monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
-    monkeypatch.setenv("TOXAGENT_FLAG_CLAIM_REVIEWER_V1", "1")
     monkeypatch.setenv("TOXAGENT_RELEASE_POLICY", "strict-reviewed-v1")
     state: dict = {}
     out = await _run(db, state, _script(state, rounds=[PARTLY], repair=None))

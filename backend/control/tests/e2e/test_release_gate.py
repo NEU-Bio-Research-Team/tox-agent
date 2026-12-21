@@ -30,13 +30,6 @@ NARROWED = "A retrieved study reports hERG blockade in a series this compound ma
 REPAIR_MARKER = "Repair it once"
 
 
-@pytest.fixture
-def gate_on(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
-    monkeypatch.setenv("TOXAGENT_FLAG_CLAIM_REVIEWER_V1", "1")
-    monkeypatch.setenv("TOXAGENT_FLAG_RELEASE_GATE_V1", "1")
-
-
 def _draft(evidence_id: str, claims: dict[str, str]) -> dict:
     return {
         "schema_version": "grounded-answer-v2",
@@ -45,7 +38,7 @@ def _draft(evidence_id: str, claims: dict[str, str]) -> dict:
             {"local_ref": ref, "kind": "scientific", "text": text, "citation_ids": [evidence_id]}
             for ref, text in claims.items()
         ],
-        "limitations": [{"code": "evidence_scope_limited", "text": ""}],
+        "limitations": [{"code": "evidence_scope_limited", "text": ""}, {"code": "evidence_full_text_not_read", "text": ""}],
     }
 
 
@@ -134,7 +127,7 @@ def _released(result) -> dict:
     return answer
 
 
-async def test_a_supported_answer_is_released_as_reviewed(db, gate_on):
+async def test_a_supported_answer_is_released_as_reviewed(db):
     state: dict = {}
     supported = {"lit": "supported", "overreach": "supported"}
     result = await _run(db, state, _script(state, rounds=[supported], repair=None))
@@ -154,7 +147,7 @@ async def test_a_supported_answer_is_released_as_reviewed(db, gate_on):
     assert candidate < reviewed < accepted
 
 
-async def test_an_unsupported_claim_is_repaired_once_and_reviewed_again(db, gate_on):
+async def test_an_unsupported_claim_is_repaired_once_and_reviewed_again(db):
     state: dict = {}
     result = await _run(db, state, _script(
         state,
@@ -194,7 +187,7 @@ async def test_an_unsupported_claim_is_repaired_once_and_reviewed_again(db, gate
     assert [d["outcome"] for d in result["drafts"]] == ["candidate", "candidate"]
 
 
-async def test_a_partially_supported_claim_is_released_without_a_repair(db, gate_on):
+async def test_a_partially_supported_claim_is_released_without_a_repair(db):
     state: dict = {}
     result = await _run(db, state, _script(
         state, rounds=[{"lit": "supported", "overreach": "partially_supported"}], repair=None,
@@ -205,7 +198,7 @@ async def test_a_partially_supported_claim_is_released_without_a_repair(db, gate
     assert release["reviews"][0]["counts"] == {"supported": 1, "partially_supported": 1}
 
 
-async def test_a_narrowing_repair_is_a_rewording_not_a_deletion(db, gate_on):
+async def test_a_narrowing_repair_is_a_rewording_not_a_deletion(db):
     state: dict = {}
     result = await _run(db, state, _script(
         state,
@@ -219,7 +212,7 @@ async def test_a_narrowing_repair_is_a_rewording_not_a_deletion(db, gate_on):
     assert release["repair"]["removal_only"] is False
 
 
-async def test_a_claim_still_unsupported_after_the_repair_is_released_and_named(db, gate_on):
+async def test_a_claim_still_unsupported_after_the_repair_is_released_and_named(db):
     state: dict = {}
     result = await _run(db, state, _script(
         state,
@@ -239,7 +232,7 @@ async def test_a_claim_still_unsupported_after_the_repair_is_released_and_named(
     assert legacy["unresolved_claim_count"] == 1
 
 
-async def test_a_repair_that_submits_nothing_releases_the_candidate_unresolved(db, gate_on):
+async def test_a_repair_that_submits_nothing_releases_the_candidate_unresolved(db):
     state: dict = {}
     result = await _run(db, state, _script(
         state, rounds=[{"lit": "supported", "overreach": "not_supported"}], repair=None,
@@ -250,7 +243,7 @@ async def test_a_repair_that_submits_nothing_releases_the_candidate_unresolved(d
     assert len(release["unresolved_claim_ids"]) == 1
 
 
-async def test_cannot_judge_is_not_a_pass(db, gate_on):
+async def test_cannot_judge_is_not_a_pass(db):
     state: dict = {}
     result = await _run(db, state, _script(
         state, rounds=[{"lit": "supported", "overreach": "cannot_judge"}], repair=None,
@@ -262,7 +255,7 @@ async def test_cannot_judge_is_not_a_pass(db, gate_on):
     assert "repair_prompt" not in state
 
 
-async def test_a_reviewer_that_submits_nothing_leaves_the_answer_ungated(db, gate_on):
+async def test_a_reviewer_that_submits_nothing_leaves_the_answer_ungated(db):
     state: dict = {}
     result = await _run(db, state, _script(state, rounds=[None], repair=None))
     release = _released(result)["release"]
@@ -274,7 +267,7 @@ async def test_a_reviewer_that_submits_nothing_leaves_the_answer_ungated(db, gat
     assert "did not complete" in legacy["ungated_reason"]
 
 
-async def test_outside_a_repair_a_second_answer_is_still_refused(db, gate_on):
+async def test_outside_a_repair_a_second_answer_is_still_refused(db):
     state: dict = {}
     supported = {"lit": "supported", "overreach": "supported"}
     await _run(db, state, _script(state, rounds=[supported], repair=None, submit_twice=True))
@@ -282,21 +275,3 @@ async def test_outside_a_repair_a_second_answer_is_still_refused(db, gate_on):
     assert second["status"] == "error"
     assert second["error"]["code"] == "conflict"
 
-
-async def test_without_the_gate_the_reviewer_only_observes(db, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
-    monkeypatch.setenv("TOXAGENT_FLAG_CLAIM_REVIEWER_V1", "1")
-    state: dict = {}
-    result = await _run(db, state, _script(
-        state, rounds=[{"lit": "supported", "overreach": "not_supported"}], repair=None,
-    ))
-    answer = _released(result)
-    assert "release" not in answer
-    assert "repair_prompt" not in state
-    assert [c["text"] for c in answer["claims"]] == [SUPPORTED, OVERREACH]
-    assert not [e for e in result["events"] if e["type"] == "answer.candidate"]
-    # No release record, so the result route says the answer was not gated,
-    # rather than "unknown": the review did not decide this answer's release.
-    legacy = result["run_result"]["legacy_release"]
-    assert legacy["outcome"] == "ungated"
-    assert legacy["semantically_passed"] is False

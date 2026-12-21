@@ -81,7 +81,6 @@ def _draft(observation, record, *, limitations, spans=True) -> GroundedAnswerDra
 
 
 async def test_every_draft_is_kept_with_what_the_server_made_of_it(db, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_EVIDENCE_FULL_TEXT_V1", "1")
     session, run, observation = await rig(db)
     record = await _article(db, session, run, read=True)
     submit = SubmitAnswer(db, PolicySettings(max_answer_candidates_per_run=2))
@@ -103,7 +102,6 @@ async def test_every_draft_is_kept_with_what_the_server_made_of_it(db, monkeypat
 async def test_a_claim_keeps_its_draft_label_and_the_reviewer_sees_what_it_quotes(
     db, monkeypatch,
 ):
-    monkeypatch.setenv("TOXAGENT_FLAG_EVIDENCE_FULL_TEXT_V1", "1")
     session, run, observation = await rig(db)
     record = await _article(db, session, run, read=True)
     outcome = await _submit_reading(db, session, run, observation, record)

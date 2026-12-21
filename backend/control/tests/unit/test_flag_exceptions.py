@@ -20,20 +20,19 @@ from toxagent.platform.flags import FLAGS, MAX_FLAG_LIFETIME_DAYS, RolloutFlag
 
 UTC = timezone.utc
 TODAY = datetime(2026, 12, 20, 12, 0, tzinfo=UTC)
-RENEWED = datetime(2026, 12, 21, 12, 0, tzinfo=UTC)  # the day the eighteen were renewed
+RENEWED = datetime(2026, 12, 21, 12, 0, tzinfo=UTC)  # the day the exceptions were renewed
 RENEWED_EXPIRY = datetime(2027, 1, 20, 23, 59, tzinfo=UTC)  # 30 days from the 2026-12-21 grant
 #: The twelve flags past their remove_by on 2026-12-17, as decisions.md H6 lists them.
 DECIDED = {
-    "evidence_pipeline_v2", "router_v2", "answer_draft_v2", "report_orchestrator_v2",
+    "evidence_pipeline_v2", "router_v2", "report_orchestrator_v2",
     "decision_state_plan_tool", "investigator_contract_v1", "scientific_procedures_v1",
     "decision_loop_v1", "trust_envelope_v1", "runtime_profile_selector_v2",
     "normalized_usage_v2", "external_worker_mode",
 }
-DUE_1223 = {"claim_reviewer_v1", "scientific_case_v1", "scientific_primitives_v1",
+DUE_1223 = {"scientific_case_v1", "scientific_primitives_v1",
             "scientific_skills_v1", "skill_drafts_v1", "subjectless_research_v1"}
 #: Not overdue yet, so no exception: they need a decision at the 2027-01-13 review.
-DUE_0118 = {"evidence_full_text_v1", "activity_replay_v1", "release_gate_v1", "typed_stop_v1",
-            "subject_binding_v1", "fixed_workflow_v1"}
+DUE_0118 = {"activity_replay_v1", "subject_binding_v1", "fixed_workflow_v1"}
 
 
 def _flag(name="f", remove_by=date(2026, 12, 1)) -> RolloutFlag:
@@ -49,7 +48,7 @@ def _exc(flag="f", **over) -> fx.FlagException:
     return fx.FlagException(**{**base, **over})
 
 
-def test_the_committed_registry_covers_exactly_the_eighteen_decided_flags():
+def test_the_committed_registry_covers_exactly_the_flags_still_decided():
     assert {e.flag for e in fx.EXCEPTIONS} == DECIDED | DUE_1223
     assert len(fx.EXCEPTIONS) == len(DECIDED) + len(DUE_1223)
     assert {f.name for f in FLAGS if f.remove_by < RENEWED.date()} == DECIDED
@@ -66,7 +65,7 @@ def test_every_committed_exception_is_well_formed_and_ends_at_the_decided_instan
         assert item.maintainer == "MinhQuangQu" and "decisions.md" in item.decision
 
 
-def test_once_all_eighteen_are_decided_nothing_needs_attention():
+def test_once_all_remaining_are_decided_nothing_needs_attention():
     assert fx.violations(RENEWED) == []
     assert fx.due_soon(RENEWED) == []
 
@@ -77,15 +76,15 @@ def test_the_six_flags_due_on_the_23rd_stay_covered_the_day_after():
 
 def test_every_exception_expires_at_the_decided_minute_and_the_gate_goes_red():
     just_before = fx.violations(datetime(2027, 1, 20, 23, 58, tzinfo=UTC))
-    assert {v.split(":")[0] for v in just_before} <= DUE_0118  # the eighteen are still covered
+    assert {v.split(":")[0] for v in just_before} <= DUE_0118  # the remaining are still covered
     at = fx.violations(datetime(2027, 1, 20, 23, 59, tzinfo=UTC))
     assert {v.split(":")[0] for v in at if "exception expired" in v} == DECIDED | DUE_1223
-    # The six due on 2027-01-18 are overdue by then too, and no exception covers them.
+    # The ones due on 2027-01-18 are overdue by then too, and no exception covers them.
     assert {v.split(":")[0] for v in at if "past its remove_by" in v} == (
         DECIDED | DUE_1223 | DUE_0118)
 
 
-def test_the_six_flags_due_on_2027_01_18_are_warned_ahead_and_go_red_the_day_after():
+def test_the_flags_due_on_2027_01_18_are_warned_ahead_and_go_red_the_day_after():
     """They are not covered by the renewal: the 2027-01-13 review has to decide them."""
     assert {w.split(":")[0] for w in fx.due_soon(datetime(2027, 1, 4, tzinfo=UTC))} == DUE_0118
     assert fx.violations(datetime(2027, 1, 18, 23, 59, tzinfo=UTC)) == []
@@ -172,9 +171,9 @@ def test_the_check_command_exits_1_on_a_violation_and_0_otherwise(capsys):
     assert "flag lifecycle OK" in capsys.readouterr().out
     assert report.main(["--check", "--now", "2027-01-21T00:00:00+00:00"]) == 1
     out = capsys.readouterr().out
-    # Eighteen exceptions expired, the eighteen flags they covered are overdue, and so are
-    # the six that fell due on 2027-01-18 and were never covered.
-    assert out.count("::error") == 42 and "42 flag lifecycle violation(s)" in out
+    # Sixteen exceptions expired, the sixteen flags they covered are overdue, and so are
+    # the three that fell due on 2027-01-18 and were never covered.
+    assert out.count("::error") == 35 and "35 flag lifecycle violation(s)" in out
 
 
 def test_the_report_without_check_still_exits_0_whatever_it_finds(capsys):

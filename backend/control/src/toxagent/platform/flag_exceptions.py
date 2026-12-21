@@ -183,11 +183,6 @@ EXCEPTIONS: tuple[FlagException, ...] = (
         "resumption; then prepare removal.",
     ),
     _exception(
-        "answer_draft_v2",
-        "A comparison arm of the study protocol.",
-        "The stated evidence and a compatible arm migration exist.",
-    ),
-    _exception(
         "report_orchestrator_v2",
         "A comparison arm of the study protocol.",
         "The stated evidence and a compatible arm migration exist.",
@@ -237,13 +232,6 @@ EXCEPTIONS: tuple[FlagException, ...] = (
         "Kept off. Its checked-in overlay has never loaded, so it cannot be promoted as it is.",
         "That topology is brought back into scope and its overlay is repaired and tested; "
         "until then it stays off.",
-    ),
-    _exception(
-        "claim_reviewer_v1",
-        "Its removal condition needs the lab's unsupported-claim grades, which do not exist. "
-        "The public stack sets it on (H4), which is not a promotion.",
-        "The reviewer's not_supported verdicts are compared with the lab's grades, without a "
-        "rise in deadline failures; then promote or remove.",
     ),
     _exception(
         "scientific_case_v1",

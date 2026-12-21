@@ -29,8 +29,6 @@ pytestmark = pytest.mark.anyio
 
 @pytest.fixture
 def strict(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
-    monkeypatch.setenv("TOXAGENT_FLAG_CLAIM_REVIEWER_V1", "1")
     monkeypatch.setenv("TOXAGENT_RELEASE_POLICY", "strict-reviewed-v1")
 
 
@@ -188,7 +186,6 @@ async def test_an_exception_in_the_turn_withholds_with_a_typed_cause(db, strict)
 
 
 async def test_hard_only_publishes_without_a_review_by_design(db, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
     monkeypatch.setenv("TOXAGENT_RELEASE_POLICY", "hard-only-v1")
     state: dict = {}
     out = await _run(db, state, _script(state, rounds=[], repair=None))

@@ -34,12 +34,6 @@ pytestmark = pytest.mark.anyio
 RECORD = "MED:11111111"
 
 
-@pytest.fixture
-def flags_on(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
-    monkeypatch.setenv("TOXAGENT_FLAG_EVIDENCE_FULL_TEXT_V1", "1")
-
-
 def _frozen(tmp_path, *, readable: bool):
     evidence = {
         "search": {"herg": [RECORD]},
@@ -76,7 +70,7 @@ def _frozen(tmp_path, *, readable: bool):
     ))
 
 
-async def test_a_table_value_is_read_and_quoted_offline(db, flags_on, tmp_path):
+async def test_a_table_value_is_read_and_quoted_offline(db, tmp_path):
     async def steps(turn, evidence_id, seen) -> None:
         seen["read"] = await turn.call_tool("read_evidence_text", {
             "evidence_id": evidence_id, "kinds": ["table_row"],
@@ -112,7 +106,7 @@ async def test_a_table_value_is_read_and_quoted_offline(db, flags_on, tmp_path):
     assert claim["evidence_spans"][0]["locator"] == ROW
 
 
-async def test_a_captured_access_failure_reaches_the_answer(db, flags_on, tmp_path):
+async def test_a_captured_access_failure_reaches_the_answer(db, tmp_path):
     async def steps(turn, evidence_id, seen) -> None:
         seen["read"] = await turn.call_tool("read_evidence_text", {"evidence_id": evidence_id})
         seen["answer"] = await turn.call_tool("submit_grounded_answer", _draft(
@@ -133,7 +127,7 @@ async def test_a_captured_access_failure_reaches_the_answer(db, flags_on, tmp_pa
     assert record["full_text"]["state"] == "access_failed"
 
 
-async def test_the_passage_viewer_shows_the_cited_row_under_its_header(db, flags_on, tmp_path):
+async def test_the_passage_viewer_shows_the_cited_row_under_its_header(db, tmp_path):
     """AG-UI: what a reader checks a table quote against -- the table's
     caption, the header the row sits under, the row's cells as written and the
     cell a claim names -- from the frozen store, with the capture it replays."""
@@ -201,7 +195,7 @@ async def test_the_passage_viewer_shows_the_cited_row_under_its_header(db, flags
     assert views["unknown"].status_code == 404
 
 
-async def test_the_passage_viewer_says_why_nothing_was_read(db, flags_on, tmp_path):
+async def test_the_passage_viewer_says_why_nothing_was_read(db, tmp_path):
     async def steps(turn, evidence_id, seen) -> None:
         await turn.call_tool("read_evidence_text", {"evidence_id": evidence_id})
         await turn.call_tool("submit_grounded_answer", _draft(

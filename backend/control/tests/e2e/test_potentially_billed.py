@@ -155,17 +155,15 @@ async def test_a_completed_run_with_a_committed_answer_is_not_potentially_billed
         await turn.call_tool(
             "submit_grounded_answer",
             {
-                "schema_version": "grounded-answer-v1",
+                "schema_version": "grounded-answer-v2",
                 "answer_markdown": "The predicted hERG blocker probability is 0.731.",
                 "claims": [
                     {
-                        "claim_id": "clm_" + "9" * 32,
+                        "local_ref": "claim_9",
                         "kind": "numeric",
                         "text": "The predicted hERG blocker probability is 0.731.",
                         "observation_id": value["observation_id"],
                         "field_path": value["field_path"],
-                        "source_value": value["value"],
-                        "rendered_value": "0.731",
                         "transform": "round:3",
                     }
                 ],

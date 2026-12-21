@@ -142,13 +142,7 @@ REPAIR_SUBMISSIONS = 2
 
 async def release_gated(uow, run_id: str) -> bool:
     """Whether this run's answer is held as a candidate until the server
-    decides what is published (#47): release_gate_v1 with its reviewer, or a
-    declared strict / hard-only release policy, on a decision_support run."""
-    from ...platform.config import release_policy
-
-    declared = release_policy() != "legacy"
-    if not declared and not (is_enabled("release_gate_v1") and is_enabled("claim_reviewer_v1")):
-        return False
+    decides what is published (#47): every decision_support run's is."""
     run = await uow.runs.get(run_id)
     return run is not None and getattr(run.intent, "value", run.intent) == "decision_support"
 
@@ -518,11 +512,7 @@ class SubmitAnswer:
     async def _unread_articles(
         self, uow, *, session_id: str, evidence_by_id: Mapping[str, EvidenceRecord],
     ) -> frozenset[str]:
-        """#43: cited articles whose full text was not read. Only where it can
-        be read at all (evidence_full_text_v1); otherwise the default
-        evidence_scope_limited wording already says no full text was read."""
-        if not is_enabled("evidence_full_text_v1"):
-            return frozenset()
+        """#43: cited articles whose full text was not read."""
         unread: set[str] = set()
         for evidence_id, record in evidence_by_id.items():
             full_text = await uow.evidence_text.get(evidence_id, session_id=session_id)

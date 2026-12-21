@@ -76,6 +76,10 @@ def flag_snapshot(today: date | None = None) -> dict[str, dict[str, Any]]:
             "expired": today > item.remove_by,
         }
         for item in rollout.FLAGS
+    } | {
+        name: {"enabled": value, "default": value, "overridden": False, "remove_by": None,
+               "expired": False, "retired": True}
+        for name, value in rollout.RETIRED.items()
     }
 
 

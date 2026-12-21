@@ -263,3 +263,38 @@ their migration. Both are policy and code changes, so they are the owner's.
 overdue to any use (it would expire before the review). `flag-lifecycle` warns from
 2027-01-04 and fails from 2027-01-19. The 2027-01-13 review decides them together with the
 eighteen, so it covers twenty-four flags.
+
+## One path: the rollout flags are retired (decided 2026-12-21)
+
+The owner's decision, replacing the 30-day renewals above: every rollout flag goes, and the
+whole workspace (product, benchmark, tests, development) runs one path. That path is the one
+production runs: the flags `devops/compose/user-ai.yaml` turns on become unconditional and
+their old paths are deleted. `fixed_workflow_v1` (a study arm) and `external_worker_mode`
+(its overlay never loaded) are off in production, so their code goes instead. New flags come
+later, each with a benchmark plan; none exists now. The old tree is the tag
+`legacy/pre-flag-reset-2026-12-21`.
+
+**How a flag is retired.** It leaves `FLAGS`, its exception leaves `EXCEPTIONS`, and it is
+listed in `platform/flags.py` `RETIRED` with the value every deployment has now. Study
+manifests and eval records name retired flags, so the effective-product document still reports
+them (`retired: true`) and an old record can be read against today's product; nothing reads
+one. Studies recorded before the reset do not resume (the effective-product hash changed).
+
+**Order**, one green pull request each: (1) the release chain, (2) the case and skills flags,
+(3) the remaining small ones, (4) the code of the two flags that were off, (5) the study arms,
+the flag machinery's leftovers, compose, readiness checks and documents.
+
+**(1) Done in this step:** `answer_draft_v2`, `claim_reviewer_v1`, `release_gate_v1`,
+`typed_stop_v1`, `evidence_full_text_v1`. What went with them: the `grounded-answer-v1` tool
+definition and its prompt section (the tool accepts only the v2 draft, with spans and typed
+stop), the observe-only claim review (the reviewer now always runs inside the release gate), the
+`TOXAGENT_RELEASE_POLICY` checks that refused to start without the reviewer, the three flag
+requirements of `public_readiness.py`, the study arm `Dr_toxagent_investigator_reviewer` (the
+reviewer that never changed the answer no longer exists) and the `claim_reviewer_v1` requirement
+of the other predictor-error study arms. Two consequences for answers: a cited article whose
+full text was not read now always owes the `evidence_full_text_not_read` limitation, and
+`evidence_scope_limited` no longer says "full texts were not read".
+
+Not removed here: the v1 candidate models and validators in `validation/answer/` and
+`SubmitAnswer` (nothing reaches them through the tool now; a dead-code pass will take them), and
+`TOXAGENT_RELEASE_POLICY` itself, which is a setting with four values, not a rollout flag.

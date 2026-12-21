@@ -129,7 +129,6 @@ async def test_a_posture_that_conflates_safety_with_proceeding_is_rejected(db):
 
 
 async def test_the_submit_tool_renders_posture_as_its_own_labeled_block(db, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
     session, run, observation = await rig(db)
     predictor = StubPredictor().client()
     analysis_service = CreateAnalysis(db, predictor, PolicySettings())

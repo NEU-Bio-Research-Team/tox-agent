@@ -35,7 +35,6 @@ REQUIRED = [
 
 @pytest.fixture
 def flags_on(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
     monkeypatch.setenv("TOXAGENT_FLAG_ACTIVITY_REPLAY_V1", "1")
 
 
@@ -151,7 +150,6 @@ async def test_why_a_screening_went_to_review_and_whether_toxicity_ran(db, flags
 
 async def test_an_answer_waiting_on_the_researcher_stops_on_that(db, flags_on, tmp_path,
                                                                  monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_TYPED_STOP_V1", "1")
     record = frozen_screening()
 
     async def script(turn) -> None:
@@ -283,7 +281,6 @@ async def test_a_screening_is_named_never_supplied_and_stays_in_its_session(
 
 
 async def test_without_the_flag_there_are_no_screenings(db, tmp_path, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ANSWER_DRAFT_V2", "1")
     record = frozen_screening()
     async with api_client(db, StubPredictor(), config=_config(tmp_path, record)) as client:
         session_id = await _new_session(client)
