@@ -134,10 +134,7 @@
   },
   "flag_gated_tools": {
     "compute_exposure_margin": "scientific_primitives_v1",
-    "get_activity_snapshot": "activity_replay_v1",
     "get_pubchem_bioassays": "scientific_primitives_v1",
-    "get_prioritisation_decision": "activity_replay_v1",
-    "get_screening_state": "activity_replay_v1",
     "plan_next_action": "decision_loop_v1",
     "propose_skill_draft": "skill_drafts_v1",
     "record_decision_plan": "decision_state_plan_tool",

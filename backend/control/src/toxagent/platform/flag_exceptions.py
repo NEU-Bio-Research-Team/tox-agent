@@ -234,12 +234,6 @@ EXCEPTIONS: tuple[FlagException, ...] = (
         "until then it stays off.",
     ),
     _exception(
-        "subjectless_research_v1",
-        "The paired run on literature-only questions has not been made.",
-        "That run shows no rise in uncited or off-topic claims against the clarification "
-        "baseline; then promote or remove.",
-    ),
-    _exception(
         "scientific_primitives_v1",
         "The cases that need an exposure margin or measured potency have not been evaluated.",
         "On those cases answers cite the computed or looked-up value with no rise in "

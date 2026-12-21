@@ -33,11 +33,6 @@ REQUIRED = [
 ]
 
 
-@pytest.fixture
-def flags_on(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ACTIVITY_REPLAY_V1", "1")
-
-
 def _config(tmp_path, *records):
     path, sha = replay_file(tmp_path, *records)
     return settings(activity=ActivitySettings(replay_path=str(path), replay_sha256=sha))
@@ -50,12 +45,11 @@ async def _attach(client, session_id: str, record: dict):
     )
 
 
-async def _ask(client, session_id: str, text: str) -> dict:
-    submitted = await client.post(
-        f"/v1/sessions/{session_id}/messages",
-        json={"intent_hint": "auto", "content": [{"type": "text", "text": text}]},
-        headers=AUTH,
-    )
+async def _ask(client, session_id: str, text: str, subject_ref: dict | None = None) -> dict:
+    body = {"intent_hint": "auto", "content": [{"type": "text", "text": text}]}
+    if subject_ref is not None:
+        body["subject_ref"] = subject_ref
+    submitted = await client.post(f"/v1/sessions/{session_id}/messages", json=body, headers=AUTH)
     assert submitted.status_code == 202, submitted.text
     return await wait_for_run(client, session_id, submitted.json()["run_id"])
 
@@ -79,7 +73,7 @@ def _claims(state_id: str, estimate_id: str, decision_id: str) -> list[dict]:
     ]
 
 
-async def test_why_a_screening_went_to_review_and_whether_toxicity_ran(db, flags_on, tmp_path):
+async def test_why_a_screening_went_to_review_and_whether_toxicity_ran(db, tmp_path):
     record = frozen_screening()
     seen: dict = {}
 
@@ -148,7 +142,7 @@ async def test_why_a_screening_went_to_review_and_whether_toxicity_ran(db, flags
     assert run_state["answer_basis"] == {"observations": 5, "evidence": 0}
 
 
-async def test_an_answer_waiting_on_the_researcher_stops_on_that(db, flags_on, tmp_path,
+async def test_an_answer_waiting_on_the_researcher_stops_on_that(db, tmp_path,
                                                                  monkeypatch):
     record = frozen_screening()
 
@@ -181,17 +175,17 @@ async def test_an_answer_waiting_on_the_researcher_stops_on_that(db, flags_on, t
     assert state["declared_stop"]["needed_inputs"] == ["the intended free plasma Cmax"]
 
 
-async def test_one_ligand_on_two_targets_is_two_screenings(db, flags_on, tmp_path):
+async def test_one_ligand_on_two_targets_is_two_screenings(db, tmp_path):
     egfr = frozen_screening(target_id="EGFR", uniprot_id="P00533", predicted=7.1)
     herg = frozen_screening(target_id="KCNH2", uniprot_id="Q12809", predicted=5.2,
                             interval=(4.9, 5.5))
     seen: dict = {}
 
     async def script(turn) -> None:
-        for name, record in (("egfr", egfr), ("herg", herg)):
-            seen[name] = await turn.call_tool(
-                "get_activity_snapshot", {"screening_id": screening_id(record)}
-            )
+        # The run is about the one screening the researcher selected.
+        inventory = await turn.call_tool("get_artifact_inventory", {})
+        sid = inventory["model_view"]["subject"]["subject_ref"]["screening_id"]
+        seen[sid] = await turn.call_tool("get_activity_snapshot", {"screening_id": sid})
         turn.say("done")
 
     async with api_client(db, StubPredictor(), config=_config(tmp_path, egfr, herg)) as client:
@@ -201,18 +195,22 @@ async def test_one_ligand_on_two_targets_is_two_screenings(db, flags_on, tmp_pat
             assert (await _attach(client, session_id, record)).status_code == 201
         listed = (await client.get(f"/v1/sessions/{session_id}/screenings",
                                    headers=AUTH)).json()
-        await _ask(client, session_id, "What are the estimates for each target?")
+        for record in (egfr, herg):
+            await _ask(client, session_id, "What is the estimate for this target?",
+                       subject_ref={"kind": "activity_screening",
+                                    "screening_id": screening_id(record)})
 
     assert sorted(s["target"]["target_id"] for s in listed["screenings"]) == ["EGFR", "KCNH2"]
-    egfr_view, herg_view = seen["egfr"]["model_view"], seen["herg"]["model_view"]
+    egfr_seen, herg_seen = seen[screening_id(egfr)], seen[screening_id(herg)]
+    egfr_view, herg_view = egfr_seen["model_view"], herg_seen["model_view"]
     assert egfr_view["subject"]["target"]["target_id"] == "EGFR"
     assert herg_view["subject"]["target"]["target_id"] == "KCNH2"
     assert egfr_view["estimate"]["predicted_pic50"] == pytest.approx(7.1)
     assert herg_view["estimate"]["predicted_pic50"] == pytest.approx(5.2)
-    assert seen["egfr"]["observation_ids"] != seen["herg"]["observation_ids"]
+    assert egfr_seen["observation_ids"] != herg_seen["observation_ids"]
 
 
-async def test_a_stage_that_did_not_run_is_reported_as_not_run(db, flags_on, tmp_path):
+async def test_a_stage_that_did_not_run_is_reported_as_not_run(db, tmp_path):
     failed = frozen_screening(activity_fails=True)
     seen: dict = {}
 
@@ -238,7 +236,7 @@ async def test_a_stage_that_did_not_run_is_reported_as_not_run(db, flags_on, tmp
 
 
 async def test_a_screening_is_named_never_supplied_and_stays_in_its_session(
-    db, flags_on, tmp_path,
+    db, tmp_path,
 ):
     record = frozen_screening()
     second = frozen_screening(target_id="KCNH2", uniprot_id="Q12809")
@@ -280,19 +278,10 @@ async def test_a_screening_is_named_never_supplied_and_stays_in_its_session(
     assert seen["read"]["error"]["code"] == "screening_not_found"
 
 
-async def test_without_the_flag_there_are_no_screenings(db, tmp_path, monkeypatch):
-    record = frozen_screening()
-    async with api_client(db, StubPredictor(), config=_config(tmp_path, record)) as client:
-        session_id = await _new_session(client)
-        response = await _attach(client, session_id, record)
-        names = set(client.app.state.tool_registry.names())
-    assert response.status_code == 404
-    assert not names & {"get_screening_state", "get_activity_snapshot",
-                        "get_prioritisation_decision"}
 
 
 async def test_a_draft_refused_for_a_field_path_is_told_its_limitations_too(
-    db, flags_on, tmp_path,
+    db, tmp_path,
 ):
     """Live run 2026-10-21: the first draft cited the interval list, the second
     fixed it and was refused for two missing limitations, and the run fell

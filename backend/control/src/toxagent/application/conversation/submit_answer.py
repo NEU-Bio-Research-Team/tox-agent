@@ -31,7 +31,6 @@ from ...domain.evidence_relation import (
 from ...domain.development_posture import DevelopmentPosture, DevelopmentScope, PostureValue
 from ...domain.observation import Observation
 from ...domain.subject import RunSubjectBinding, SubjectKind
-from ...platform.flags import is_enabled
 from ...research.measurement import is_measured_value
 from ..investigation import evidence_text
 from ...validation.answer.validator import (
@@ -855,9 +854,7 @@ class SubmitAnswer:
             has_other_subject = binding.kind is SubjectKind.ACTIVITY_SCREENING
         else:
             analysis_id = session.active_analysis_id
-            has_other_subject = is_enabled("activity_replay_v1") and bool(
-                await uow.screenings.list_for_session(session_id)
-            )
+            has_other_subject = bool(await uow.screenings.list_for_session(session_id))
         observations: list[Observation] = []
         if analysis_id:
             observations = list(await uow.observations.list_for_analysis(analysis_id))

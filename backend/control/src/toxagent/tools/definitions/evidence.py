@@ -286,11 +286,6 @@ def build(
     async def search_evidence(context: ToolContext, payload: SearchEvidenceInput) -> ToolOutput:
         binding = binding_of(context)
         subject = await _search_subject(database, context, payload, binding)
-        if subject.analysis_id is None and subject.screening is None \
-                and not is_enabled("subjectless_research_v1"):
-            from ...domain.errors import InvalidRequest
-
-            raise InvalidRequest("a search names the analysis or screening it is about")
         async with database.unit_of_work() as uow:
             snapshot = (
                 await uow.analyses.get(subject.analysis_id, session_id=context.session_id)
@@ -674,11 +669,7 @@ def build(
                 "on a result's evidence_id to read its abstract before citing it; a search "
                 "result alone is not enough detail to support a claim."
             ),
-            input_model=(
-                SubjectSearchEvidenceInput if is_enabled("subject_binding_v1")
-                else SubjectlessSearchEvidenceInput if is_enabled("subjectless_research_v1")
-                else SearchEvidenceInput
-            ),
+            input_model=SubjectSearchEvidenceInput,
             handler=search_evidence,
             profiles=frozenset({"evidence_research", "decision_support", "report_build"}),
             soft_timeout_s=settings.timeout_s,

@@ -43,11 +43,6 @@ CORPUS = {
 }
 
 
-@pytest.fixture
-def flags_on(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_SUBJECTLESS_RESEARCH_V1", "1")
-
-
 def _corpus_provider(tmp_path):
     digest = write_corpus(CORPUS, tmp_path / "corpus.jsonl")
     return CorpusResearchProvider(tmp_path / "corpus.jsonl", sha256=digest), digest
@@ -140,7 +135,7 @@ def _config(tmp_path, digest):
     ))
 
 
-async def test_a_claim_becomes_abstract_labels_the_study_can_score(db, flags_on, tmp_path):
+async def test_a_claim_becomes_abstract_labels_the_study_can_score(db, tmp_path):
     provider, digest = _corpus_provider(tmp_path)
     seen: dict = {"prompt": "", "results": []}
     script = _script(seen, [(SUPPORTING_SCOPE, CONTRADICTING_SCOPE)])
@@ -186,7 +181,7 @@ async def test_a_claim_becomes_abstract_labels_the_study_can_score(db, flags_on,
 
 
 async def test_a_contradiction_with_no_scope_is_refused_until_the_sources_scope_is_stated(
-    db, flags_on, tmp_path,
+    db, tmp_path,
 ):
     """The scope guard through the product: a supports and a contradicts with
     nothing stated about either source is not yet a disagreement, so it is a

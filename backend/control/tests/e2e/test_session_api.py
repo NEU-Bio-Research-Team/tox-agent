@@ -270,18 +270,19 @@ async def test_a_predictor_outage_is_retryable_and_loses_no_session(db):
         assert (await client.get(f"/v1/sessions/{session_id}", headers=AUTH)).status_code == 200
 
 
-async def test_a_question_with_no_molecule_is_answered_with_a_clarification(db):
+async def test_an_analysis_request_with_no_molecule_is_answered_with_a_clarification(db):
     async with api_client(db, StubPredictor()) as client:
         session_id = await new_session(client)
         response = await client.post(
             f"/v1/sessions/{session_id}/messages",
-            json={"content": [{"type": "text", "text": "Chất này có an toàn không?"}]},
+            json={"intent_hint": "analyze",
+                  "content": [{"type": "text", "text": "Phân tích chất này giúp tôi"}]},
             headers=AUTH,
         )
         body = response.json()
         assert body["selected_intent"] == "clarification_required"
         assert body["run_status"] == "completed"
-        assert body["clarification"]["code"] == "molecule_missing"
+        assert body["clarification"]["code"] == "smiles_missing"
 
 
 async def test_an_out_of_scope_request_never_starts_a_run(db):

@@ -54,8 +54,8 @@ Any other target, or any other method, is `not_measured`.
 | `analysis` | `create_analysis_snapshot`, `get_analysis_slice`, `submit_grounded_answer` | — |
 | `audit_readonly` | `get_analysis_slice`, `get_evidence_record`, `get_explanation_slice` | — |
 | `claim_review` | `submit_claim_review` | — |
-| `decision_support` | `get_analysis_bundle`, `get_analysis_slice`, `get_artifact_inventory`, `get_attribution`, `get_evidence_record`, `get_explanation_slice`, `get_report_summary`, `get_scientific_case`, `read_evidence_text`, `read_scientific_skill`, `read_skill_reference`, `search_toxicology_evidence`, `submit_grounded_answer`, `update_scientific_case` | `compute_exposure_margin` (scientific_primitives_v1), `get_activity_snapshot` (activity_replay_v1), `get_prioritisation_decision` (activity_replay_v1), `get_pubchem_bioassays` (scientific_primitives_v1), `get_screening_state` (activity_replay_v1), `plan_next_action` (decision_loop_v1), `propose_skill_draft` (skill_drafts_v1), `record_decision_plan` (decision_state_plan_tool), `run_scientific_procedure` (scientific_procedures_v1) |
-| `decision_support_read` | `get_analysis_bundle`, `get_analysis_slice`, `get_artifact_inventory`, `get_attribution`, `get_evidence_record`, `get_explanation_slice`, `get_report_summary`, `get_scientific_case`, `read_evidence_text`, `submit_grounded_answer` | `get_activity_snapshot` (activity_replay_v1), `get_prioritisation_decision` (activity_replay_v1), `get_screening_state` (activity_replay_v1) |
+| `decision_support` | `get_activity_snapshot`, `get_analysis_bundle`, `get_analysis_slice`, `get_artifact_inventory`, `get_attribution`, `get_evidence_record`, `get_explanation_slice`, `get_prioritisation_decision`, `get_report_summary`, `get_scientific_case`, `get_screening_state`, `read_evidence_text`, `read_scientific_skill`, `read_skill_reference`, `search_toxicology_evidence`, `submit_grounded_answer`, `update_scientific_case` | `compute_exposure_margin` (scientific_primitives_v1), `get_pubchem_bioassays` (scientific_primitives_v1), `plan_next_action` (decision_loop_v1), `propose_skill_draft` (skill_drafts_v1), `record_decision_plan` (decision_state_plan_tool), `run_scientific_procedure` (scientific_procedures_v1) |
+| `decision_support_read` | `get_activity_snapshot`, `get_analysis_bundle`, `get_analysis_slice`, `get_artifact_inventory`, `get_attribution`, `get_evidence_record`, `get_explanation_slice`, `get_prioritisation_decision`, `get_report_summary`, `get_scientific_case`, `get_screening_state`, `read_evidence_text`, `submit_grounded_answer` | — |
 | `evidence_research` | `get_analysis_slice`, `get_evidence_record`, `read_evidence_text`, `search_toxicology_evidence`, `submit_grounded_answer` | `plan_next_action` (decision_loop_v1), `run_scientific_procedure` (scientific_procedures_v1) |
 | `report_build` | `check_report_draft`, `check_saved_report_draft`, `get_analysis_bundle`, `get_analysis_slice`, `get_evidence_record`, `get_explanation_package`, `get_or_create_explanation`, `get_report_context`, `patch_saved_report_draft`, `resolve_compound_record`, `save_report_draft`, `search_toxicology_evidence`, `submit_report_draft`, `submit_saved_report_draft` | — |
 | `report_qa` | `get_analysis_slice`, `get_attribution`, `submit_grounded_answer` | — |
@@ -66,7 +66,6 @@ Any other target, or any other method, is `not_measured`.
 
 | Flag | Default | Owner | Remove by | Gates tools |
 |---|---|---|---|---|
-| `activity_replay_v1` | no | backend-scientific | 2027-01-18 | `get_activity_snapshot`, `get_prioritisation_decision`, `get_screening_state` |
 | `decision_loop_v1` | no | backend-agent | 2026-12-12 | `plan_next_action` |
 | `decision_state_plan_tool` | no | backend-scientific | 2026-12-14 | `record_decision_plan` |
 | `evidence_pipeline_v2` | no | backend-scientific | 2026-12-12 | — |
@@ -80,8 +79,6 @@ Any other target, or any other method, is `not_measured`.
 | `scientific_primitives_v1` | no | backend-scientific | 2026-12-23 | `compute_exposure_margin`, `get_pubchem_bioassays` |
 | `scientific_procedures_v1` | no | backend-agent | 2026-12-12 | `run_scientific_procedure` |
 | `skill_drafts_v1` | no | backend-scientific | 2026-12-23 | `propose_skill_draft` |
-| `subject_binding_v1` | no | backend-scientific | 2027-01-18 | — |
-| `subjectless_research_v1` | no | backend-scientific | 2026-12-23 | — |
 | `trust_envelope_v1` | no | backend-platform | 2026-12-14 | — |
 
 ## Instruction surfaces

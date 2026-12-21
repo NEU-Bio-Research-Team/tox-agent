@@ -308,3 +308,13 @@ the study arms that existed to be the no-case and no-skills controls (`C_toxagen
 researcher's context into the case for every ToxAgent arm. The tool-count guardrail in
 `test_tool_registry.py` no longer separates default from flag-gated tools: with no flags the
 whole roster ships, so each profile has a ceiling equal to its roster (decision_support 23).
+
+**(2b) Done in this step:** `subject_binding_v1`, `subjectless_research_v1`, `activity_replay_v1`.
+Every message chooses and freezes its subject at admission (`subject_ref` is always accepted, and
+several candidate subjects make the run ask which one); a literature question with no molecule
+runs as subjectless research instead of asking for a SMILES; activity screenings, the frozen
+replay file and the three activity read tools are always present (an empty replay store when no
+file is configured). Deleted: the unbound-search input schemas, the `research_subject_missing`
+and `molecule_missing` answers for questions that are now subjectless research, the router's
+`allow_subjectless_research`, and the tests of the three off paths. The fixed-workflow arm's
+"lookup is answered without a search" test went too: that arm is deleted in step 4.

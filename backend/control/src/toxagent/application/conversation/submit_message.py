@@ -15,7 +15,6 @@ from typing import Any, Mapping
 from sqlalchemy.exc import DBAPIError
 
 from ...platform.config import PolicySettings
-from ...platform.flags import is_enabled
 from ...domain.attachment import Attachment, RetentionClass
 from ...domain.errors import (
     AdmissionBusy,
@@ -34,7 +33,7 @@ from ..capabilities import CapabilityResolver
 from ..policy import Actor
 from ...domain.subject import SubjectKind
 from .router import Clarification, RouteRequest, clarify_subject, route
-from .subject_resolution import NO_SUBJECT, SubjectRequest, bind_subject, choose_subject
+from .subject_resolution import SubjectRequest, bind_subject, choose_subject
 from ..runs.scheduler import RunContext, RunScheduler
 
 
@@ -247,11 +246,6 @@ class SubmitMessage:
                 if existing is not None:
                     return await self._replay(uow, session, existing)
 
-            binding_on = is_enabled("subject_binding_v1")
-            if submission.subject_ref and not binding_on:
-                raise InvalidRequest(
-                    "subject_ref is not accepted by this deployment (subject binding is off)"
-                )
             if submission.analysis_id:
                 target = await uow.analyses.get(submission.analysis_id, session_id=session_id)
                 if target is None:
@@ -261,23 +255,18 @@ class SubmitMessage:
 
             await self._enforce_concurrency(uow, session_id)
 
-            has_screening = is_enabled("activity_replay_v1") and bool(
-                await uow.screenings.list_for_session(session_id)
-            )
+            has_screening = bool(await uow.screenings.list_for_session(session_id))
             # #44: the subject is chosen now, from what the session holds, and
             # frozen into the run -- never re-read from the session at dispatch.
-            choice = (
-                await choose_subject(
-                    uow, session=session,
-                    requested=SubjectRequest.from_wire(submission.subject_ref),
-                    analysis_id=submission.analysis_id,
-                    new_molecule_smiles=(
-                        submission.smiles if submission.smiles and not submission.batch_smiles
-                        else None
-                    ),
-                    replay_store=self._activity_replay_getter(),
-                )
-                if binding_on else NO_SUBJECT
+            choice = await choose_subject(
+                uow, session=session,
+                requested=SubjectRequest.from_wire(submission.subject_ref),
+                analysis_id=submission.analysis_id,
+                new_molecule_smiles=(
+                    submission.smiles if submission.smiles and not submission.batch_smiles
+                    else None
+                ),
+                replay_store=self._activity_replay_getter(),
             )
             route_request = RouteRequest(
                 text=submission.text,
@@ -289,7 +278,6 @@ class SubmitMessage:
                 analysis_id=submission.analysis_id,
                 requested_endpoints=submission.endpoints or (),
                 include_attribution=submission.include_attribution,
-                allow_subjectless_research=is_enabled("subjectless_research_v1"),
                 has_attached_screening=has_screening,
             )
             if choice.is_screening:
@@ -384,7 +372,7 @@ class SubmitMessage:
             # screening's toxicity snapshot gets its session-local copy here.
             binding = (
                 await bind_subject(uow, choice, session_id=session_id, run_id=run.id, now=_now())
-                if binding_on and decision.intent is Intent.DECISION_SUPPORT
+                if decision.intent is Intent.DECISION_SUPPORT
                 and not capability_unavailable else None
             )
             await uow.run_configuration_snapshots.add(

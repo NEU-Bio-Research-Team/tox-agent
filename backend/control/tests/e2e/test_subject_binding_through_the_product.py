@@ -210,14 +210,6 @@ async def test_a_screening_of_another_session_cannot_be_named(db, flags_on, tmp_
     assert malformed.status_code == 400
 
 
-async def test_subject_ref_is_refused_when_binding_is_off(db, tmp_path, monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ACTIVITY_REPLAY_V1", "1")
-    record = frozen_screening()
-    async with api_client(db, StubPredictor(), config=_config(tmp_path, record)) as client:
-        session_id = await _new_session(client)
-        await _attach(client, session_id, record)
-        response = await _send(client, session_id, "Why review?", _ref(record))
-    assert response.status_code == 400
 
 
 async def test_a_replayed_toxicity_analysis_is_read_without_the_predictor(db, flags_on, tmp_path):

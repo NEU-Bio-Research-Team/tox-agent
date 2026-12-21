@@ -134,9 +134,6 @@ class RouteRequest:
     analysis_id: str | None = None
     requested_endpoints: tuple[str, ...] = ()
     include_attribution: bool = False
-    #: Flag subjectless_research_v1, passed in so routing stays pure: a
-    #: literature question without a molecule runs instead of asking for one.
-    allow_subjectless_research: bool = False
     #: #44 (flag activity_replay_v1): the session holds an attached screening,
     #: which is a subject -- a ligand on a target -- even with no analysis.
     has_attached_screening: bool = False
@@ -393,7 +390,7 @@ def route(request: RouteRequest) -> Route:
     )
     if wants_research:
         missing = _subject_context(request)
-        if missing and request.allow_subjectless_research:
+        if missing:
             return Route(
                 Intent.DECISION_SUPPORT,
                 Lane.AGENTIC,
@@ -529,7 +526,7 @@ def route(request: RouteRequest) -> Route:
             ),
         )
 
-    if request.allow_subjectless_research and _is_general_question(request.text):
+    if _is_general_question(request.text):
         # Live e2e, 2026-09-26: "Những yếu tố nào làm một chất ức chế hERG in
         # vitro không gây kéo dài QT trên lâm sàng?" was asked for a SMILES
         # because it names no literature term. A real question with no

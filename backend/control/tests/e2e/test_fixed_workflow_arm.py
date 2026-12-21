@@ -33,7 +33,6 @@ _MATERIAL = re.compile(r"Material:\n```json\n(.*?)\n```", re.DOTALL)
 
 @pytest.fixture
 def arm_b(monkeypatch):
-    monkeypatch.setenv("TOXAGENT_FLAG_ACTIVITY_REPLAY_V1", "1")
     monkeypatch.setenv("TOXAGENT_FLAG_FIXED_WORKFLOW_V1", "1")
 
 
@@ -77,29 +76,6 @@ async def _decision_state(client, session_id, run_id) -> dict:
                              headers=AUTH)).json()
 
 
-async def test_a_lookup_is_answered_from_the_artifacts_without_a_search(db, arm_b, tmp_path):
-    record = frozen_screening()
-    state: dict = {}
-    async with api_client(db, StubPredictor(), config=_config(tmp_path, record)) as client:
-        await _install_scripted_runtime(client, _synthesis(state, answer=_screening_answer))
-        session_id = await _new_session(client)
-        await _attach(client, session_id, record)
-        run = await _post(client, session_id, "What is the estimated pIC50 here?")
-        decision = await _decision_state(client, session_id, run["run_id"])
-
-    assert run["status"] == "completed", {k: v for k, v in run.items() if "fail" in k or "error" in k}
-    # The model got one turn, under the one-tool synthesis profile.
-    assert state["profiles"] == ["workflow_synthesis"]
-    assert state["submitted"]["status"] == "completed", state["submitted"]
-    steps = decision["workflow"]["steps"]
-    tools = [s["tool"] for s in steps if s["tool"]]
-    assert tools == ["get_artifact_inventory", "get_screening_state", "get_activity_snapshot",
-                     "get_prioritisation_decision"]
-    (route,) = [s for s in steps if s.get("decision") in ("search", "no_search")]
-    assert route["decision"] == "no_search" and "lookup" in route["reason"]
-    assert all(s.get("reason") for s in steps)
-    # the reads went through the runner like any tool call, and are counted
-    assert decision["usage"]["tool_calls"] >= 4
 
 
 #: A record about the analysed compound itself: B searches with the endpoint,
@@ -187,7 +163,6 @@ async def test_an_exposure_the_researcher_already_gave_is_used_not_asked_again(
 async def test_b_reads_only_the_bound_subject_not_the_same_ligand_on_another_target(
     db, arm_b, tmp_path, monkeypatch,
 ):
-    monkeypatch.setenv("TOXAGENT_FLAG_SUBJECT_BINDING_V1", "1")
     egfr = frozen_screening()
     herg = frozen_screening(target_id="KCNH2", uniprot_id="Q12809", predicted=5.2,
                             interval=(4.9, 5.5))

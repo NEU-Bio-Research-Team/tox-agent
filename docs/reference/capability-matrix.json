@@ -219,17 +219,6 @@
     }
   ],
   "rollout_flags": {
-    "activity_replay_v1": {
-      "default": false,
-      "description": "Issue #44: activity screenings in decision_support, replayed from the pinned file of frozen screenings (TOXAGENT_ACTIVITY_REPLAY_PATH and _SHA256). /v1/sessions/{id}/screenings attaches one to a session; get_screening_state, get_activity_snapshot and get_prioritisation_decision read it as citable observations. No activity model is served: the effective product says replay. Off, the tools and routes are absent.",
-      "gates_tools": [
-        "get_activity_snapshot",
-        "get_prioritisation_decision",
-        "get_screening_state"
-      ],
-      "owner": "backend-scientific",
-      "remove_by": "2027-01-18"
-    },
     "decision_loop_v1": {
       "default": false,
       "description": "Register plan_next_action in decision_support and evidence_research (#70/#71, §6.2-6.4): before each search, read or answer the investigator lists candidate actions with the requirement each serves and the gap or competing explanation it discriminates; the server refuses repeats, ranks in §6.4 order, asks for one counter-evidence search before a decisive answer, and keeps a typed gap ledger that an insufficient stop reports from. Off, the tool does not exist.",
@@ -329,20 +318,6 @@
       "gates_tools": [
         "propose_skill_draft"
       ],
-      "owner": "backend-scientific",
-      "remove_by": "2026-12-23"
-    },
-    "subject_binding_v1": {
-      "default": false,
-      "description": "Issue #44: a decision_support message is bound to one subject when it is accepted -- the analysis or activity screening the request names (subject_ref), or the session's only one -- and the binding travels frozen in a v2 run envelope to the gateway, the scientific case (keyed by the subject's identity), the decision state and the dossier. Two subjects and no selection is a subject_ambiguous clarification, never the first one. Off, the gateway reads the session's active analysis at dispatch and a screening-only case is keyed 'none'.",
-      "gates_tools": [],
-      "owner": "backend-scientific",
-      "remove_by": "2027-01-18"
-    },
-    "subjectless_research_v1": {
-      "default": false,
-      "description": "A literature question with no molecule in the session runs as a decision_support turn on a subjectless case, and search_toxicology_evidence accepts a search without an analysis (results are then assessed against the endpoint only). Off, the router asks for a molecule (research_subject_missing) and the search tool's schema is unchanged.",
-      "gates_tools": [],
       "owner": "backend-scientific",
       "remove_by": "2026-12-23"
     },
@@ -575,14 +550,17 @@
     },
     "decision_support": {
       "default": [
+        "get_activity_snapshot",
         "get_analysis_bundle",
         "get_analysis_slice",
         "get_artifact_inventory",
         "get_attribution",
         "get_evidence_record",
         "get_explanation_slice",
+        "get_prioritisation_decision",
         "get_report_summary",
         "get_scientific_case",
+        "get_screening_state",
         "read_evidence_text",
         "read_scientific_skill",
         "read_skill_reference",
@@ -592,10 +570,7 @@
       ],
       "flag_gated": {
         "compute_exposure_margin": "scientific_primitives_v1",
-        "get_activity_snapshot": "activity_replay_v1",
-        "get_prioritisation_decision": "activity_replay_v1",
         "get_pubchem_bioassays": "scientific_primitives_v1",
-        "get_screening_state": "activity_replay_v1",
         "plan_next_action": "decision_loop_v1",
         "propose_skill_draft": "skill_drafts_v1",
         "record_decision_plan": "decision_state_plan_tool",
@@ -604,22 +579,21 @@
     },
     "decision_support_read": {
       "default": [
+        "get_activity_snapshot",
         "get_analysis_bundle",
         "get_analysis_slice",
         "get_artifact_inventory",
         "get_attribution",
         "get_evidence_record",
         "get_explanation_slice",
+        "get_prioritisation_decision",
         "get_report_summary",
         "get_scientific_case",
+        "get_screening_state",
         "read_evidence_text",
         "submit_grounded_answer"
       ],
-      "flag_gated": {
-        "get_activity_snapshot": "activity_replay_v1",
-        "get_prioritisation_decision": "activity_replay_v1",
-        "get_screening_state": "activity_replay_v1"
-      }
+      "flag_gated": {}
     },
     "evidence_research": {
       "default": [

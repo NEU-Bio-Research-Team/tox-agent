@@ -153,20 +153,6 @@ FLAGS: tuple[RolloutFlag, ...] = (
                           "and coverage/stop grading improves over flag-off",
     ),
     _flag(
-        "subjectless_research_v1",
-        "A literature question with no molecule in the session runs as a "
-        "decision_support turn on a subjectless case, and "
-        "search_toxicology_evidence accepts a search without an analysis "
-        "(results are then assessed against the endpoint only). Off, the "
-        "router asks for a molecule (research_subject_missing) and the search "
-        "tool's schema is unchanged.",
-        owner="backend-scientific",
-        added_on=date(2026, 9, 26),
-        remove_by=date(2026, 12, 23),
-        removal_condition="a paired run on literature-only questions shows no rise in "
-                          "uncited or off-topic claims against the clarification baseline",
-    ),
-    _flag(
         "scientific_primitives_v1",
         "Register scientific primitives in decision_support (RETHINK 4.7, "
         "4.10): compute_exposure_margin (IC50 over free Cmax from concentrations "
@@ -193,37 +179,6 @@ FLAGS: tuple[RolloutFlag, ...] = (
         remove_by=date(2026, 12, 23),
         removal_condition="a reviewer has promoted at least one draft through the flow and the "
                           "model-proposed drafts reviewed so far are judged useful, not noise",
-    ),
-    _flag(
-        "activity_replay_v1",
-        "Issue #44: activity screenings in decision_support, replayed from the "
-        "pinned file of frozen screenings (TOXAGENT_ACTIVITY_REPLAY_PATH and "
-        "_SHA256). /v1/sessions/{id}/screenings attaches one to a session; "
-        "get_screening_state, get_activity_snapshot and "
-        "get_prioritisation_decision read it as citable observations. No "
-        "activity model is served: the effective product says replay. Off, "
-        "the tools and routes are absent.",
-        owner="backend-scientific",
-        added_on=date(2026, 10, 21),
-        remove_by=date(2027, 1, 18),
-        removal_condition="the four #46 user stories run on replay with typed stop reasons, "
-                          "and activity serving (#54) replaces replay behind an admitted model",
-    ),
-    _flag(
-        "subject_binding_v1",
-        "Issue #44: a decision_support message is bound to one subject when it is "
-        "accepted -- the analysis or activity screening the request names "
-        "(subject_ref), or the session's only one -- and the binding travels "
-        "frozen in a v2 run envelope to the gateway, the scientific case (keyed by "
-        "the subject's identity), the decision state and the dossier. Two subjects "
-        "and no selection is a subject_ambiguous clarification, never the first "
-        "one. Off, the gateway reads the session's active analysis at dispatch and "
-        "a screening-only case is keyed 'none'.",
-        owner="backend-scientific",
-        added_on=date(2026, 10, 21),
-        remove_by=date(2027, 1, 18),
-        removal_condition="every worker reads run envelope v2 and the four user stories "
-                          "pass through the product with the flag on",
     ),
     _flag(
         "scientific_procedures_v1",
@@ -293,6 +248,9 @@ RETIRED: Mapping[str, bool] = {
     "evidence_full_text_v1": True,
     "scientific_case_v1": True,
     "scientific_skills_v1": True,
+    "subject_binding_v1": True,
+    "subjectless_research_v1": True,
+    "activity_replay_v1": True,
 }
 
 _BY_NAME: dict[str, RolloutFlag] = {flag.name: flag for flag in FLAGS}

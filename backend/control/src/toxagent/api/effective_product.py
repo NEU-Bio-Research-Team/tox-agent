@@ -260,7 +260,7 @@ def describe_effective_product(
             "activity_replay": (
                 {"path_name": Path(settings.activity.replay_path).name,
                  "sha256": settings.activity.replay_sha256 or None, "serving": False}
-                if flags["activity_replay_v1"]["enabled"] and settings.activity.replay_path
+                if settings.activity.replay_path
                 else None
             ),
             "compound_provider": getattr(settings.compound, "provider", None) or None,
