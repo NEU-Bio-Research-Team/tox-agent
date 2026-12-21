@@ -43,7 +43,6 @@ _TOOL_NAME = re.compile(r"^[a-z][a-z0-9_]{2,63}$")
 #: Tools that end a run, by family. A profile may hold one family at most.
 FINISHING_FAMILIES: Mapping[str, frozenset[str]] = {
     "grounded_answer": frozenset({"submit_grounded_answer"}),
-    "report_draft": frozenset({"submit_report_draft", "submit_saved_report_draft"}),
     "report_synthesis": frozenset({"submit_report_synthesis"}),
     "claim_review": frozenset({"submit_claim_review"}),
 }
@@ -51,7 +50,7 @@ FINISHING_FAMILIES: Mapping[str, frozenset[str]] = {
 #: Tools that change product state without finishing a run.
 STATE_WRITERS = frozenset({
     "create_analysis_snapshot", "update_scientific_case", "record_decision_plan",
-    "save_report_draft", "patch_saved_report_draft", "get_or_create_explanation",
+    "get_or_create_explanation",
 })
 
 

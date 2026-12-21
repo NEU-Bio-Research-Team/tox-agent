@@ -55,7 +55,6 @@ def test_the_audit_profile_cannot_author_an_answer():
 #: drift in this one a failing test rather than a quiet expansion.
 REPORT_BUILD_TOOLS = frozenset(
     {
-        "get_report_context",
         "get_analysis_bundle",
         "get_analysis_slice",
         "resolve_compound_record",
@@ -63,12 +62,6 @@ REPORT_BUILD_TOOLS = frozenset(
         "get_explanation_package",
         "search_toxicology_evidence",
         "get_evidence_record",
-        "save_report_draft",
-        "check_saved_report_draft",
-        "patch_saved_report_draft",
-        "submit_saved_report_draft",
-        "check_report_draft",
-        "submit_report_draft",
     }
 )
 

@@ -40,11 +40,9 @@ from ...domain.provenance import content_sha256
 SCHEMA_VERSION = "scientific-skill-catalog-v1"
 MANIFEST_SCHEMA = "scientific-skill-manifest-v1"
 CATALOG_DIR = "scientific_skills"
-#: Every directory the catalog loads, relative to ``agent_profiles``. The
-#: report builder's skills joined in W9-10: they stay where the report profile
-#: composes them from, and are now validated, versioned and pinned like the
-#: scientific ones. ``allowed_profiles`` keeps each set to its own profile.
-CATALOG_DIRS = (CATALOG_DIR, "report_build/skills")
+#: Every directory the catalog loads, relative to ``agent_profiles``. (The report builder's
+#: skills were a second one until the model-driven builder was deleted, 2026-12-21.)
+CATALOG_DIRS = (CATALOG_DIR,)
 
 MODES = ("off", "static", "dynamic")
 

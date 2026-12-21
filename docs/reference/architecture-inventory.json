@@ -71,20 +71,13 @@
       "submit_grounded_answer"
     ],
     "report_build": [
-      "check_report_draft",
-      "check_saved_report_draft",
       "get_analysis_bundle",
       "get_analysis_slice",
       "get_evidence_record",
       "get_explanation_package",
       "get_or_create_explanation",
-      "get_report_context",
-      "patch_saved_report_draft",
       "resolve_compound_record",
-      "save_report_draft",
-      "search_toxicology_evidence",
-      "submit_report_draft",
-      "submit_saved_report_draft"
+      "search_toxicology_evidence"
     ],
     "report_qa": [
       "get_analysis_slice",
