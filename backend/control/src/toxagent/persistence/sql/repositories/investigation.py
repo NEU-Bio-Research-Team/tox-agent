@@ -41,20 +41,6 @@ class SqlDecisionStateStore:
         ).mappings().first()
         return DecisionSupportStateV1.from_dict(row["state"]) if row is not None else None
 
-    async def latest_for_session(self, session_id: str, *, exclude_run_id: str | None = None):
-        from ....domain.decision_state import DecisionSupportStateV1
-
-        query = (
-            select(decision_support_states)
-            .where(decision_support_states.c.session_id == session_id)
-            .where(decision_support_states.c.stop_reason.is_not(None))
-            .order_by(decision_support_states.c.updated_at.desc())
-            .limit(1)
-        )
-        if exclude_run_id is not None:
-            query = query.where(decision_support_states.c.run_id != exclude_run_id)
-        row = (await self._conn.execute(query)).mappings().first()
-        return DecisionSupportStateV1.from_dict(row["state"]) if row is not None else None
 
     async def list_for_session(self, session_id: str, *, limit: int = 20):
         from ....domain.decision_state import DecisionSupportStateV1

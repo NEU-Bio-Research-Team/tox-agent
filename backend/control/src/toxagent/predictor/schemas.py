@@ -155,11 +155,6 @@ class BatchPredictionResponse(_Base):
     count: int
 
 
-class AttributionTokenScore(_Base):
-    token: str
-    score: float
-
-
 class AttributionResponse(_Base):
     """Attribution is an explanation of one endpoint/task, never a mechanism.
 

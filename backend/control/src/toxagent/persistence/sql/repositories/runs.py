@@ -329,15 +329,6 @@ class SqlRunJobStore:
         ).mappings().first()
         return dict(row) if row else None
 
-    async def held_by(self, worker_id: str) -> Sequence[str]:
-        """Run ids this worker currently leases — the set it must watch for a
-        cancellation requested through some other replica."""
-        rows = (
-            await self._conn.execute(
-                select(run_jobs.c.run_id).where(run_jobs.c.worker_id == worker_id)
-            )
-        ).scalars().all()
-        return list(rows)
 
     async def hand_off(
         self, run_id: str, *, worker_id: str, epoch: int, now: datetime,

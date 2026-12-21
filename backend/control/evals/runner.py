@@ -964,11 +964,6 @@ def _summarise(
     }
 
 
-def _suite_hash() -> str:
-    """The default PR selection's hash (kept for older callers)."""
-    return task_packs.suite_hash(task_packs.discover(task_packs.DEFAULT_PACKS))
-
-
 def _git(ref: str) -> str:
     try:
         return subprocess.run(

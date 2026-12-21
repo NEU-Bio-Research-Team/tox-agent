@@ -86,13 +86,6 @@ def new_id(prefix: str) -> str:
     return f"{prefix}_{uuid4().hex}"
 
 
-def prefix_of(value: str) -> str:
-    match = _PATTERN.match(value)
-    if match is None:
-        raise ValueError(f"not a ToxAgent identifier: {value!r}")
-    return match.group(1)
-
-
 def is_id(value: object, prefix: str | None = None) -> bool:
     if not isinstance(value, str):
         return False

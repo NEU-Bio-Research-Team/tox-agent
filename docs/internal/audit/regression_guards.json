@@ -309,9 +309,9 @@
     ],
     "I31": [
       {
-        "kind": "pytest",
-        "path": "backend/control/tests/unit/test_kernel_budget_and_coverage.py",
-        "anchor": "def test_"
+        "kind": "config",
+        "path": "docs/internal/recovery/decisions.md",
+        "anchor": "`toxagent/superseded/` (the ADR 0011 agent kernel"
       },
       {
         "kind": "pytest",

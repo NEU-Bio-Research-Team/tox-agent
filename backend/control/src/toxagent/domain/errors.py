@@ -205,10 +205,6 @@ class ToolDenied(ToxAgentError):
     code, http_status = "tool_denied", 403
 
 
-class ToolTimeout(ToxAgentError):
-    code, http_status, retryable = "tool_timeout", 504, True
-
-
 # --- evidence --------------------------------------------------------------
 
 class ProviderRateLimited(ToxAgentError):

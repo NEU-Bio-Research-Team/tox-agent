@@ -4,7 +4,6 @@ from __future__ import annotations
 import asyncio
 
 from ...domain.errors import RuntimeUnavailable
-from ...domain.run import Intent
 from ...domain.runtime import RuntimeKind
 from ..provider import (
     RuntimeHealth,
@@ -97,11 +96,3 @@ class HealthMixin:
             return self._settings.dsh_version
         return "in-process-scripted-v1"
 
-    def _max_steps(self, intent: Intent) -> int:
-        if intent is Intent.BUILD_REPORT:
-            return self._settings.max_steps_report
-        return (
-            self._settings.max_steps_research
-            if intent is Intent.DECISION_SUPPORT
-            else self._settings.max_steps_qa
-        )
