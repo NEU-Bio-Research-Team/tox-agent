@@ -86,11 +86,10 @@ def verifier(client: httpx.AsyncClient, **kwargs) -> JwksAuth:
 # --------------------------------------------------------- the original hole
 
 
-async def test_a_token_signed_with_the_capability_secret_is_no_longer_a_user():
-    """The reproduction. `capability_secret` is now no key for user auth,
-    because the only user verifier a production deployment may have takes
-    public keys from a provider and never a secret this server holds."""
-    settings = SecuritySettings(capability_secret="a-capability-signing-secret" * 2)
+async def test_no_secret_this_server_holds_verifies_a_user():
+    """The only user verifier a production deployment may have takes public
+    keys from a provider. With nothing configured there is no verifier."""
+    settings = SecuritySettings()
     with pytest.raises(ValueError) as excinfo:
         build_auth(settings)
     assert "TOXAGENT_OIDC_ISSUER" in str(excinfo.value)

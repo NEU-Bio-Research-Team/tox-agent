@@ -3,7 +3,7 @@ import quickAnalysis from './content/quick-analysis.md?raw';
 import readingResults from './content/reading-results.md?raw';
 import limitations from './content/limitations.md?raw';
 import sessionsAgent from './content/sessions-agent.md?raw';
-import aiConnections from './content/ai-connections.md?raw';
+import aiModel from './content/ai-model.md?raw';
 import principles from './content/principles.md?raw';
 
 export const DOC_GROUPS = ['Bắt đầu', 'Hiểu kết quả', 'Làm việc với agent', 'Nguyên tắc'] as const;
@@ -35,7 +35,7 @@ const SEEDS: ReadonlyArray<ArticleSeed> = [
   { slug: 'reading-results', group: 'Hiểu kết quả', title: 'Đọc kết quả', source: readingResults },
   { slug: 'limitations', group: 'Hiểu kết quả', title: 'Giới hạn của hệ thống', source: limitations },
   { slug: 'sessions-agent', group: 'Làm việc với agent', title: 'Session và agent', source: sessionsAgent },
-  { slug: 'ai-connections', group: 'Làm việc với agent', title: 'Kết nối AI', source: aiConnections },
+  { slug: 'ai-model', group: 'Làm việc với agent', title: 'Model AI và dữ liệu', source: aiModel },
   { slug: 'principles', group: 'Nguyên tắc', title: 'Bốn ràng buộc của ToxAgent', source: principles },
 ];
 

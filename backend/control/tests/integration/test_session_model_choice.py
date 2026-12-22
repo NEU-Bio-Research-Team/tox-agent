@@ -1,42 +1,23 @@
-"""The model a session runs on is picked in the chat, per session.
+"""The model a session runs on is picked in the chat, per session (ADR 0015).
 
-A connection is a credential for one provider; the composer's model picker
-chooses which of that account's models the session uses. The choice is saved
-with the session, copied into each run's snapshot at admission, and is what
-the gateway hands the runtime — while the provider, endpoint and credential
-still come only from the connection.
+The workspace names the models; a session picks one. The choice is saved with
+the session, copied into each run's snapshot at admission, and is what the
+gateway hands the runtime. Nothing here carries a credential or an endpoint.
 """
 from __future__ import annotations
 
-from dataclasses import replace
-from datetime import datetime, timezone
-
 import pytest
-from toxagent.connections.model import ConnectionStatus, ModelConnection
-from toxagent.connections.secrets import FilesystemSecretStore
-from toxagent.domain.runtime import AuthMode
-from toxagent.harness.gateway import AgentRuntimeGateway
 from toxagent.platform.config import RuntimeSettings
 
-from tests.support.api import AUTH, api_client, wait_for_run
+from tests.support.api import AUTH, api_client, settings, wait_for_run
 from tests.support.predictor import ASPIRIN, StubPredictor
 
 pytestmark = pytest.mark.anyio
 
-NOW = datetime(2026, 11, 7, tzinfo=timezone.utc)
-
-
-async def _ready_connection(db, owner_id: str, *, credential_ref: str | None = None) -> ModelConnection:
-    connection = ModelConnection.create(
-        owner_id=owner_id, provider_id="openai_compatible", model_id="model-tested",
-        auth_mode=AuthMode.API_KEY if credential_ref else AuthMode.NONE,
-        credential_ref=credential_ref, base_url="https://a.example.com/v1", now=NOW,
-    )
-    connection = replace(connection, status=ConnectionStatus.READY)
-    async with db.unit_of_work() as uow:
-        await uow.model_connections.add(connection)
-        await uow.commit()
-    return connection
+WORKSPACE = RuntimeSettings(
+    kind="scripted", provider_id="openrouter", model_id="vendor/default",
+    llm_allowed_models=("vendor/other", "vendor/default"),
+)
 
 
 async def _new_session(client) -> str:
@@ -45,20 +26,19 @@ async def _new_session(client) -> str:
     return response.json()["session_id"]
 
 
+async def _choose(client, session_id: str, model: str | None):
+    return await client.patch(
+        f"/v1/sessions/{session_id}/settings", json={"ai_model_id": model}, headers=AUTH
+    )
+
+
 async def test_the_chosen_model_is_saved_and_pinned_into_the_run(db):
-    connection = await _ready_connection(db, "user-1")
-    predictor = StubPredictor()
-    async with api_client(db, predictor) as client:
+    async with api_client(db, StubPredictor(), config=settings(runtime=WORKSPACE)) as client:
         session_id = await _new_session(client)
-        saved = await client.patch(
-            f"/v1/sessions/{session_id}/settings",
-            json={"ai_profile_id": connection.id, "ai_model_id": "model-picked-in-chat"},
-            headers=AUTH,
-        )
+        saved = await _choose(client, session_id, "vendor/other")
         assert saved.status_code == 200, saved.text
-        assert saved.json()["ai_model_id"] == "model-picked-in-chat"
         read = (await client.get(f"/v1/sessions/{session_id}/settings", headers=AUTH)).json()
-        assert read == {**read, "ai_profile_id": connection.id, "ai_model_id": "model-picked-in-chat"}
+        assert read["ai_model_id"] == "vendor/other"
 
         submitted = await client.post(
             f"/v1/sessions/{session_id}/messages",
@@ -69,59 +49,47 @@ async def test_the_chosen_model_is_saved_and_pinned_into_the_run(db):
         await wait_for_run(client, session_id, run_id)
 
         # A later pick changes the session, not a run already admitted.
-        await client.patch(
-            f"/v1/sessions/{session_id}/settings",
-            json={"ai_profile_id": connection.id, "ai_model_id": "another-model"},
-            headers=AUTH,
-        )
+        await _choose(client, session_id, None)
         run = (await client.get(f"/v1/sessions/{session_id}/runs/{run_id}", headers=AUTH)).json()
-        assert run["configuration_snapshot"]["ai_model_id"] == "model-picked-in-chat", run
+        assert run["configuration_snapshot"]["ai_model_id"] == "vendor/other", run
 
 
-async def test_a_model_without_a_connection_is_refused(db):
-    async with api_client(db, StubPredictor()) as client:
+async def test_a_model_the_workspace_does_not_offer_is_refused(db):
+    async with api_client(db, StubPredictor(), config=settings(runtime=WORKSPACE)) as client:
         session_id = await _new_session(client)
-        response = await client.patch(
-            f"/v1/sessions/{session_id}/settings",
-            json={"ai_profile_id": None, "ai_model_id": "gpt-x"},
-            headers=AUTH,
-        )
+        response = await _choose(client, session_id, "vendor/unlisted")
         assert response.status_code == 400, response.text
 
 
 async def test_a_model_id_is_an_identifier_not_free_text(db):
-    connection = await _ready_connection(db, "user-1")
-    async with api_client(db, StubPredictor()) as client:
+    async with api_client(db, StubPredictor(), config=settings(runtime=WORKSPACE)) as client:
+        session_id = await _new_session(client)
+        response = await _choose(client, session_id, "gpt x; rm -rf /")
+        assert response.status_code in {400, 422}, response.text
+
+
+@pytest.mark.parametrize("field", ["provider_id", "base_url", "api_key", "ai_profile_id"])
+async def test_a_request_cannot_name_a_provider_an_endpoint_or_a_key(db, field):
+    async with api_client(db, StubPredictor(), config=settings(runtime=WORKSPACE)) as client:
         session_id = await _new_session(client)
         response = await client.patch(
             f"/v1/sessions/{session_id}/settings",
-            json={"ai_profile_id": connection.id, "ai_model_id": "gpt x; rm -rf /"},
-            headers=AUTH,
+            json={field: "http://elsewhere.invalid"}, headers=AUTH,
         )
         assert response.status_code in {400, 422}, response.text
 
 
-class _Context:
-    def __init__(self, owner_id, ai_profile_id, ai_model_id=None):
-        self.actor = type("Actor", (), {"subject_id": owner_id})()
-        self.ai_profile_id = ai_profile_id
-        self.ai_model_id = ai_model_id
+async def test_without_a_runtime_there_is_nothing_to_choose(db):
+    async with api_client(db, StubPredictor()) as client:
+        listed = (await client.get("/v1/models", headers=AUTH)).json()
+        assert listed == {
+            "available": False, "provider_id": None, "default_model_id": None, "models": [],
+        }
+        assert (await client.get("/v1/models")).status_code == 401
 
 
-async def test_the_gateway_runs_the_chosen_model_on_the_connections_own_account(db, tmp_path):
-    secrets = FilesystemSecretStore(tmp_path / "secrets")
-    ref = secrets.put("user-1", "sk-user-1")
-    connection = await _ready_connection(db, "user-1", credential_ref=ref)
-    gateway = AgentRuntimeGateway(
-        db, registry=None, capability_tokens=None, provider=object(),
-        settings=RuntimeSettings(kind="scripted"), secrets=secrets,
-    )
-
-    picked = await gateway._resolve_ai_profile(_Context("user-1", connection.id, "model-picked"))
-    assert picked.model_id == "model-picked"
-    assert (picked.provider_id, picked.base_url, picked.credential) == (
-        "openai_compatible", "https://a.example.com/v1", "sk-user-1",
-    )
-
-    default = await gateway._resolve_ai_profile(_Context("user-1", connection.id))
-    assert default.model_id == "model-tested"
+def test_a_choice_the_workspace_withdrew_falls_back_to_the_default():
+    assert WORKSPACE.allowed_models() == ("vendor/default", "vendor/other")
+    assert WORKSPACE.resolve_model_id("vendor/other") == "vendor/other"
+    assert WORKSPACE.resolve_model_id("vendor/withdrawn") == "vendor/default"
+    assert WORKSPACE.resolve_model_id(None) == "vendor/default"

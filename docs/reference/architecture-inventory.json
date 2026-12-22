@@ -261,8 +261,7 @@
   },
   "rollout_flags": {},
   "runtime_kinds": [
-    "dsh",
-    "opencode",
+    "in_process",
     "scripted"
   ],
   "schema_version": "architecture-inventory-v1",

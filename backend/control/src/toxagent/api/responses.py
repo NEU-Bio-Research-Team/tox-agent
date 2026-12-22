@@ -67,7 +67,6 @@ class SessionListResponse(_Response):
 
 
 class ConfigurationSnapshot(_Open):
-    ai_profile_id: str | None
     ai_model_id: str | None = None
     predictor_bindings: dict[str, str]
     created_at: str
@@ -91,7 +90,6 @@ class RunProjection(_Response):
 
 
 class SessionSettings(_Response):
-    ai_profile_id: str | None
     ai_model_id: str | None = None
     predictor_bindings: dict[str, str]
 
@@ -1039,89 +1037,20 @@ class ReportArtifact(_Open):
     created_at: str
 
 
-# -- model connections -----------------------------------------------------------
+# -- workspace models ------------------------------------------------------------
 
 
-class ModelConnectionCapabilities(_Open):
-    streaming: bool
-    tool_calls: bool
-    structured_output: bool
-    context_size: int | None
+class WorkspaceModels(_Response):
+    """What the deployment's model key can be asked to run (ADR 0015).
 
-
-class ModelConnection(_Open):
-    connection_id: str
-    provider_id: str
-    model_id: str
-    display_name: str
-    auth_mode: str
-    base_url: str | None
-    has_credential: bool
-    capabilities: ModelConnectionCapabilities
-    status: Literal["untested", "ready", "failed"]
-
-
-class ModelConnectionList(_Response):
-    connections: list[ModelConnection]
-
-
-class ChatGPTAvailability(_Response):
-    available: bool
-    reason: str
-    documentation_url: str | None = None
-
-
-class SupportedProvider(_Response):
-    provider_id: str
-    display_name: str
-    protocol: str
-    default_base_url: str | None
-    base_url_required: bool
-    auth_modes: list[str]
-    note: str
-    lists_models: bool
-    chatgpt_oauth: ChatGPTAvailability | None
-
-
-class ModelOption(_Response):
-    id: str
-    name: str
-    #: ChatGPT sign-ins only: ``runtime`` = the runtime offers it to this
-    #: sign-in; ``catalogue`` = only its catalogue knows it. Neither is a
-    #: promise; see ``ModelCheckResult``.
-    availability: Literal["runtime", "catalogue"] | None = None
-
-
-class ModelCheckResult(_Response):
-    """Whether a model answered a real turn on a ChatGPT sign-in.
-
-    Only ``usable`` lets a pick stand. ``unsupported``: this account cannot use
-    the model. ``signin_rejected``: reconnect. ``busy`` / ``unavailable``: the
-    check said nothing about the model, try again.
+    ``available`` is false on a deployment with no agent runtime; then there is
+    nothing to choose.
     """
 
-    model_id: str
-    status: Literal["usable", "unsupported", "signin_rejected", "busy", "unavailable"]
-    message: str
-
-
-class ModelOptionList(_Response):
-    models: list[ModelOption]
-
-
-class ChatGPTEnrollment(_Response):
-    """One owner's ChatGPT sign-in. The URL and code appear only while pending."""
-
-    state: Literal["none", "pending", "connected", "failed", "expired", "cancelled"]
-    expires_in_s: int | None = None
-    verification_url: str | None = None
-    instructions: str | None = None
-    models: list[ModelOption] | None = None
-    error: str | None = None
-
-
-class SupportedProviderList(_Response):
-    providers: list[SupportedProvider]
+    available: bool
+    provider_id: str | None
+    default_model_id: str | None
+    models: list[str]
 
 
 # -- scientific cases (ADR 0012) -------------------------------------------------

@@ -1,5 +1,5 @@
 {
-  "$comment": "W1-12: every fix names the check that would fail without it. Prose saying an issue is closed is not checkable; this is. Each guard is a real file plus an anchor that must appear inside it, so renaming or deleting the check that guards an issue turns the registry red instead of quietly leaving the issue unguarded. `kind` says what sort of check it is: `pytest` and `vitest` are tests, `ci` is a workflow job, `config` is a setting whose absence reopens the issue.",
+  "$comment": "W1-12: every fix names the check that would fail without it. Prose saying an issue is closed is not checkable; this is. Each guard is a real file plus an anchor that must appear inside it, so renaming or deleting the check that guards an issue turns the registry red instead of quietly leaving the issue unguarded. `kind` says what sort of check it is: `pytest` and `vitest` are tests, `ci` is a workflow job, `config` is a setting whose absence reopens the issue. I12-I15 guarded per-user AI connections, removed by ADR 0015; they now name the check for the same risk on the one workspace key.",
   "schema_version": "regression-guards-v1",
   "issues": {
     "I01": [
@@ -55,8 +55,8 @@
     "I06": [
       {
         "kind": "vitest",
-        "path": "frontend/src/shared/lib/aiProfile.test.ts",
-        "anchor": "does not name a default runtime"
+        "path": "frontend/src/shared/lib/modelChoice.test.ts",
+        "anchor": "falls back to the last pick, then to the default"
       }
     ],
     "I07": [
@@ -122,46 +122,41 @@
     "I12": [
       {
         "kind": "pytest",
-        "path": "backend/control/tests/integration/test_profile_credential_isolation.py",
-        "anchor": "def test_each_owner_gets_their_own_endpoint_and_key"
-      },
-      {
-        "kind": "pytest",
-        "path": "backend/control/tests/integration/test_profile_credential_isolation.py",
-        "anchor": "def test_a_gateway_with_no_secret_store_refuses_rather_than_using_ambient_auth"
+        "path": "backend/control/tests/contract/test_in_process_adapter.py",
+        "anchor": "def test_a_provider_error_is_a_typed_failure_without_the_key"
       }
     ],
     "I13": [
       {
         "kind": "pytest",
-        "path": "backend/control/tests/unit/test_supported_providers.py",
-        "anchor": "def test_every_offered_provider_can_be_reached_without_the_user_guessing"
+        "path": "backend/control/tests/contract/test_in_process_adapter.py",
+        "anchor": "def test_every_provider_the_deployment_may_name_builds_a_model"
       },
       {
         "kind": "pytest",
-        "path": "backend/control/tests/unit/test_supported_providers.py",
-        "anchor": "def test_nothing_is_offered_that_this_control_plane_cannot_speak"
+        "path": "backend/control/tests/contract/test_in_process_adapter.py",
+        "anchor": "def test_a_provider_that_is_not_one_of_them_is_named_as_the_problem"
       }
     ],
     "I14": [
       {
         "kind": "pytest",
-        "path": "backend/control/tests/unit/test_connection_probe.py",
-        "anchor": "I14"
+        "path": "backend/control/tests/unit/test_model_errors.py",
+        "anchor": "def test_a_refused_model_is_a_model_refusal"
       }
     ],
     "I15": [
       {
         "kind": "pytest",
-        "path": "backend/control/tests/unit/test_connection_network_policy.py",
-        "anchor": "def test_"
+        "path": "backend/control/tests/integration/test_session_model_choice.py",
+        "anchor": "def test_a_request_cannot_name_a_provider_an_endpoint_or_a_key"
       }
     ],
     "I16": [
       {
         "kind": "pytest",
         "path": "backend/control/tests/unit/test_durable_state_locations.py",
-        "anchor": "def test_the_compose_stack_mounts_a_volume_over_both_directories"
+        "anchor": "def test_the_compose_stack_mounts_a_volume_over_the_object_store"
       }
     ],
     "I17": [
@@ -304,7 +299,7 @@
       {
         "kind": "pytest",
         "path": "backend/control/tests/unit/test_oidc_auth.py",
-        "anchor": "def test_a_token_signed_with_the_capability_secret_is_no_longer_a_user"
+        "anchor": "def test_no_secret_this_server_holds_verifies_a_user"
       }
     ],
     "I31": [

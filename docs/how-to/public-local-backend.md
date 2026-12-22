@@ -31,6 +31,19 @@ TOXAGENT_OIDC_JWKS_URL=https://www.googleapis.com/service_accounts/v1/jwk/secure
 TOXAGENT_CORS_ALLOW_ORIGINS=https://tox-agent.web.app,https://tox-agent.firebaseapp.com
 ```
 
+Then give the agent a model. Every signed-in user's runs spend this key:
+
+```
+./bin/toxagent setup --agent --provider openrouter --model <model-id>
+```
+
+It asks for the key without showing it. Before opening the stack to other
+people, set a spending limit on that key at the provider, and check the daily
+caps ([configuration](../reference/configuration.md#the-agent)): anyone who can
+register can use up to the per-user cap, and many accounts together up to the
+workspace cap. Users' structures and questions are sent to the provider under
+your account's data terms.
+
 The static token `setup` generated stays in `.env` for local development. The
 public stack ignores it: it runs as production, which refuses static tokens.
 
@@ -40,9 +53,9 @@ public stack ignores it: it runs as production, which refuses static tokens.
 ./bin/toxagent up --public
 ```
 
-This starts the user-AI stack as production and an API gateway on
+This starts the agent stack as production and an API gateway on
 `127.0.0.1:18080`. The command fails unless `/health/ready` reports agent mode
-and `/metrics`, `/internal/mcp`, `/docs` and `/openapi.json` answer 404 through
+and `/metrics`, `/docs` and `/openapi.json` answer 404 through
 the gateway. `down`, `status` and `logs` take `--public` too.
 
 The gateway forwards `/v1/` and the two health probes, nothing else. Point the
@@ -119,8 +132,10 @@ workflow: the address is fixed at build time.
   dumps the development stack's database) and copy the
   `toxagent-public_toxagent-state` volume with it. The database refers to files in that volume; one without the other
   restores dangling references.
-- Losing `TOXAGENT_SECRET_ENCRYPTION_KEY` makes every stored AI credential
-  unreadable. Keep a copy of `.env` somewhere other than this disk.
+- Keep a copy of `.env` somewhere other than this disk.
+- A deployment that ran before ADR 0015 has users' encrypted AI keys and ChatGPT
+  sign-ins under `model-secrets/` in that volume. Nothing reads them any more;
+  delete the directory once you are sure you will not go back.
 
 ## Signing in with Google
 
@@ -142,15 +157,3 @@ person to Firebase by default, so signing in either way reaches the same data.
 - Roles. A Firebase account has no `roles` claim unless one is set with the
   Admin SDK, so everyone signs in as an ordinary user and expert threshold
   overrides are refused.
-- ChatGPT Plus/Pro sign-in is off unless the operator turns it on. Set
-  `TOXAGENT_PUBLIC_CHATGPT_OAUTH=hosted` in `.env` and run
-  `./bin/toxagent up --public` again; each user then signs in with their own
-  account (a device code entered on OpenAI's page) and their credential is
-  kept encrypted for them alone. OpenAI asks hosted services that offer this
-  to register with it first
-  ([token sharing](https://developers.openai.com/siwc/token-sharing-open-source)),
-  and whether to do so is the operator's call. Each signed-in user holds a
-  private OpenCode process of about 300 MB while they chat, capped by
-  `TOXAGENT_OWNER_HOSTS_MAX` (2 by default); a third user's run is refused
-  until one goes idle, so raise it only as far as the machine's memory allows.
-  Without the setting, users connect an API key or an OpenAI-compatible server.

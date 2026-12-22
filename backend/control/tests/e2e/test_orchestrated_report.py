@@ -104,7 +104,6 @@ async def _install(client, script) -> OrchestratedReportBuild:
     gateway = AgentRuntimeGateway(
         app.state.database,
         app.state.tool_registry,
-        app.state.capability_tokens,
         provider,
         app.state.settings.runtime,
         create_analysis=app.state.create_analysis,

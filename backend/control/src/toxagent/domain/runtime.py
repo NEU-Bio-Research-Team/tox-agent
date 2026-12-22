@@ -17,12 +17,16 @@ from .ids import RUNTIME_BINDING, SESSION, new_id, require_id
 
 
 class RuntimeKind(str, Enum):
+    IN_PROCESS = "in_process"
+    SCRIPTED = "scripted"
+    #: Read back from stored bindings only; no adapter constructs them
+    #: (ADR 0015). Removing a value would make old runs unreadable.
     OPENCODE = "opencode"
     DSH = "dsh"
-    SCRIPTED = "scripted"
 
 
 class AuthMode(str, Enum):
+    #: Stored bindings only, like ``local``: runs now use the workspace's key.
     CHATGPT_SUBSCRIPTION = "chatgpt_subscription"
     API_KEY = "api_key"
     LOCAL = "local"

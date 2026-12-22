@@ -28,7 +28,6 @@ FULL = RunContext(
     batch_smiles=("CCO", "c1ccccc1"),
     endpoints=("herg", "tox21"),
     model_selection={"herg": "herg-tox21-chemberta-v1"},
-    ai_profile_id="conn_9",
     ai_model_id="gpt-5.1-mini",
     threshold_overrides={"herg": 0.7},
     explanation_mode="required",
@@ -53,7 +52,7 @@ def test_a_credential_is_never_written_into_the_envelope():
     and in anything that reads the job table for operational reasons.
     """
     envelope = to_envelope(FULL)
-    assert envelope["ai_profile_id"] == "conn_9"
+    assert envelope["ai_model_id"] == "gpt-5.1-mini"
     flattened = repr(envelope)
     assert "credential" not in flattened
     assert "api_key" not in flattened

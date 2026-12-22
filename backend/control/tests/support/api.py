@@ -58,7 +58,6 @@ def settings(**overrides) -> Settings:
         worker=overrides.pop("worker", None) or WorkerSettings(drain_grace_s=0),
         security=overrides.pop("security", None)
         or SecuritySettings(
-            capability_secret="test-secret-not-for-production",
             static_tokens=(
                 f"{USER_TOKEN}:user-1",
                 f"{EXPERT_TOKEN}:user-1:expert",

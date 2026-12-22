@@ -215,7 +215,7 @@ async def test_changing_the_session_setting_does_not_change_a_run_already_accept
 
         saved = await client.patch(
             f"/v1/sessions/{session_id}/settings",
-            json={"ai_profile_id": None, "predictor_bindings": {"herg": MODEL_B}},
+            json={"ai_model_id": None, "predictor_bindings": {"herg": MODEL_B}},
             headers=AUTH,
         )
         assert saved.status_code == 200, saved.text
@@ -231,7 +231,7 @@ async def test_changing_the_session_setting_does_not_change_a_run_already_accept
         # Change the session after the run is done, as a later message would.
         await client.patch(
             f"/v1/sessions/{session_id}/settings",
-            json={"ai_profile_id": None, "predictor_bindings": {"herg": "some-other-model"}},
+            json={"ai_model_id": None, "predictor_bindings": {"herg": "some-other-model"}},
             headers=AUTH,
         )
 
@@ -248,7 +248,7 @@ async def test_a_per_message_selection_overrides_the_session_for_that_run_only(d
         session_id = await _new_session(client)
         await client.patch(
             f"/v1/sessions/{session_id}/settings",
-            json={"ai_profile_id": None, "predictor_bindings": {"herg": "session-model"}},
+            json={"ai_model_id": None, "predictor_bindings": {"herg": "session-model"}},
             headers=AUTH,
         )
         submitted = await client.post(

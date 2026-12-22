@@ -9,7 +9,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 label="$1"; packs="$2"; trials="$3"; shift 3
 cd "$ROOT"
 env "$@" docker compose --project-directory "$ROOT" -f devops/compose/compose.yaml \
-  -f devops/compose/local-opencode-host.yaml -f devops/compose/benchmark.yaml \
+  -f devops/compose/agent.yaml -f devops/compose/benchmark.yaml \
   up -d --no-deps toxagent-control >/dev/null
 for _ in $(seq 1 90); do
   curl -fsS --max-time 2 http://127.0.0.1:8000/health/ready >/dev/null 2>&1 && break
@@ -21,7 +21,7 @@ mkdir -p "$out"
 printf '%s\n' "$@" > "$out/config.env"
 cd backend/control
 set +e
-.venv-test/bin/python -m evals.runner --runtime opencode --packs "$packs" --trials "$trials" \
+.venv-test/bin/python -m evals.runner --runtime in_process --packs "$packs" --trials "$trials" \
   --base-url http://127.0.0.1:8000 --token "$token" --out "evals/manifests/$label" \
   >"evals/manifests/$label/stdout.json" 2>"evals/manifests/$label/stderr.log"
 echo "batch $label exit=$?"

@@ -39,13 +39,8 @@ from .predict import (  # noqa: F401
     quick_recognize,
     quick_explain,
 )
-from .connections import (  # noqa: F401
-    list_supported_providers,
-    create_model_connection,
-    list_model_connections,
-    get_model_connection,
-    test_model_connection,
-    delete_model_connection,
+from .models import (  # noqa: F401
+    list_workspace_models,
 )
 from .sessions import (  # noqa: F401
     list_sessions,

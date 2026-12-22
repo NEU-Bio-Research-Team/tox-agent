@@ -165,38 +165,39 @@ class RuntimeUnavailable(ToxAgentError):
     code, http_status, retryable = "runtime_unavailable", 503, True
 
 
-class AiConnectionRequired(ToxAgentError):
-    """The deployment has no AI of its own and the session names none.
-
-    Not a runtime fault and not retryable as is: the user connects an AI in
-    Settings (an API key or a ChatGPT sign-in) and picks it.
-    """
-
-    code, http_status = "ai_connection_required", 409
-
-
 class RuntimeProtocolError(ToxAgentError):
     code, http_status = "runtime_protocol_error", 502
 
 
 class ModelNotSupported(ToxAgentError):
-    """The provider refused the model this run was given for this account.
+    """The provider refused the model this run was given for the workspace's
+    account.
 
     Not a runtime fault and not retryable as is: the same model fails the same
-    way. The user picks another model (the picker checks a model before it is
-    kept), so the message names it instead of reporting a broken runtime.
+    way. The user picks another allowed model, or the operator fixes the list.
     """
 
     code, http_status = "model_not_supported", 409
 
 
 class AiCredentialRejected(ToxAgentError):
-    """The provider refused the connection's credential or ChatGPT sign-in.
-
-    Distinct from a refused model: the fix is to reconnect, not to re-pick.
-    """
+    """The provider refused the workspace's key or account (bad, revoked, out of
+    credit). Nothing a user can fix; the operator has to."""
 
     code, http_status = "ai_credential_rejected", 409
+
+
+class RunBudgetExhausted(ToxAgentError):
+    """A turn reached its step or token limit before producing an accepted
+    answer."""
+
+    code, http_status = "run_budget_exhausted", 409
+
+
+class SpendCapReached(ToxAgentError):
+    """The user's or the workspace's daily limit on the model key is used up."""
+
+    code, http_status = "spend_cap_reached", 429
 
 
 class ToolDenied(ToxAgentError):
@@ -298,7 +299,7 @@ PUBLIC_ERROR_CODES: Final[frozenset[str]] = frozenset(
         "capability_unavailable", "structure_recognition_unavailable", "smiles_not_detected",
         "endpoint_unavailable", "predictor_not_ready", "predictor_protocol_error",
         "runtime_unavailable", "runtime_protocol_error", "model_not_supported",
-        "ai_credential_rejected", "tool_denied",
+        "ai_credential_rejected", "run_budget_exhausted", "spend_cap_reached", "tool_denied",
         "tool_timeout", "provider_rate_limited", "evidence_unavailable",
         "answer_validation_failed", "deadline_exceeded", "phase_budget_exhausted",
         "case_unavailable",

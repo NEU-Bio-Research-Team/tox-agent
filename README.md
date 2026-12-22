@@ -75,7 +75,7 @@ To keep the weights somewhere other than `.data/models`, set
 ```
 
 It creates `.env` from `.env.example` if you have not already, generates the
-PostgreSQL password, the capability secret and a local access token, downloads
+PostgreSQL password and a local access token, downloads
 the pinned MolScribe OCR checkpoint (about 1.1 GB, once) into `.artifacts/` and
 verifies its SHA-256, then verifies the predictor artifacts from step 2.
 
@@ -142,7 +142,7 @@ endpoints. ClinTox is deliberately shown as unavailable — see [model
 admission](#model-admission) below.
 
 There is no external LLM dependency and nothing calls a paid API. The agent
-runtime, which does, is opt-in and covered under [Agent runtime](#agent-runtime-local-byoc)
+does, is opt-in and covered under [The agent](#the-agent)
 below; you do not need it for prediction, batch prediction or OCR.
 
 ## Daily operation
@@ -154,13 +154,13 @@ below; you do not need it for prediction, batch prediction or OCR.
 ```
 
 Run `./bin/toxagent doctor` before a long build if a machine has changed. The
-default stack deliberately has no external LLM dependency. An approved
-OpenCode runtime is optional and documented in [configuration](docs/reference/configuration.md).
+default stack deliberately has no external LLM dependency. The agent is opt-in
+and documented in [configuration](docs/reference/configuration.md#the-agent).
 
 ### Local ports
 
 Use the launcher rather than killing processes by port: it preserves the
-PostgreSQL volume and also stops the private OpenCode bridge when applicable.
+PostgreSQL volume.
 
 ```bash
 # Start / stop the standard local stack (frontend at http://localhost:8088).
@@ -174,60 +174,42 @@ PostgreSQL volume and also stops the private OpenCode bridge when applicable.
 # Inspect ports and service state.
 ./bin/toxagent status
 ./bin/toxagent status --agent
-ss -ltnp | rg ':(8088|8000|4096)\b'
+ss -ltnp | rg ':8088\b'
 ```
 
-`FRONTEND_PORT` in `.env` controls the browser port (default `8088`). The
-control-plane port `8000` and OpenCode port `4096` are loopback-only; OpenCode
-is additionally reachable from the Docker bridge only through the local
-agent launcher, never from the LAN.
+`FRONTEND_PORT` in `.env` controls the browser port (default `8088`).
 
-## Agent runtime (local BYOC)
+## The agent
 
-Each local user connects their own provider. Credentials are stored only in
-the ignored, mode-0700 `.data/opencode-auth/` directory; the ToxAgent database,
-events, logs, and `.env` receive only the non-secret provider/model IDs.
+The control plane runs the agent loop itself, on one model key that you set and
+that every user's run spends ([ADR 0015](docs/adr/0015-in-process-agent-runtime.md)).
 
 ```bash
-# Opens the provider login in an isolated ToxAgent auth store.
-./bin/toxagent setup --agent --auth login --provider openai --model gpt-5.6-luna
+# Asks for the key without showing it. openrouter, openai, anthropic, google
+# or openai_compatible (with --base-url).
+./bin/toxagent setup --agent --provider openrouter --model <model-id>
 
-# Or import an auth file that you own, once.
-./bin/toxagent setup --agent --auth existing --auth-file /path/to/auth.json \
-  --provider openai --model gpt-5.6-luna
-
-# Starts OpenCode, its Docker-private bridge, and the agent-enabled stack.
 ./bin/toxagent up --agent
 ./bin/toxagent status --agent
 ./bin/toxagent logs --agent
 ./bin/toxagent down --agent
 ```
 
-Use `opencode models` to choose a provider/model pair available to your own
-account. Provider requests consume that account's quota.
+Each agent run sends the user's question and the structures it reads to that
+provider. Runs are capped per user and per workspace per day; set a spending
+limit on the key at the provider as well. Only `openrouter` has been run against
+a real endpoint so far.
 
-## Users' own AI, and the public stack
-
-Two further stacks run the agent on each *user's* AI connection (an API key; a
-ChatGPT sign-in where the stack enables it, which the public stack does only with
-`TOXAGENT_PUBLIC_CHATGPT_OAUTH=hosted`) instead of one provider on this machine:
+## The public stack
 
 ```bash
-./bin/toxagent up --user-ai    # the agent on users' own connections
-./bin/toxagent up --public     # the same, as its own Compose project behind an
-                               # API gateway on 127.0.0.1:18080, for a tunnel
+./bin/toxagent up --public     # the agent stack as production, as its own Compose
+                               # project behind an API gateway on 127.0.0.1:18080
 ```
 
 `--public` starts the API gateway on the loopback address, for a tunnel to
-publish. It also starts the frontend, which is published on host port 8088 on
-**all** interfaces (`FRONTEND_PORT`) and proxies `/v1/` and `/health/` to the
-control plane, around the gateway. So the API is reachable from your network
-without any tunnel, and from the internet if that port or a tunnel is exposed.
-Read [the how-to](docs/how-to/public-local-backend.md) before starting it, and
-check what a tunnel on this machine already points at. Both stacks turn most
-rollout flags on, and a non-empty value in `.env` overrides that for the flags
-the overlay lists: see [the rollout flags](docs/agent-layer/running.md#rollout-flags).
-How the connections work: [Users' own AI connections](docs/agent-layer/ai-connections.md).
+publish. Read [the how-to](docs/how-to/public-local-backend.md) before starting
+it, and check what a tunnel on this machine already points at.
 
 ## Documentation
 

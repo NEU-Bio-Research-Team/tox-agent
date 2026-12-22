@@ -128,7 +128,7 @@ async def test_decision_support_turn_pins_the_latest_report(db):
         await uow.commit()
 
     gateway = AgentRuntimeGateway(
-        db, registry=ToolRegistry(), capability_tokens=None, provider=None, settings=RuntimeSettings(),
+        db, registry=ToolRegistry(), provider=None, settings=RuntimeSettings(),
     )
     context = RunContext(
         actor=ACTOR, session_id=session.id, run_id=run.id, intent=Intent.DECISION_SUPPORT,
@@ -162,7 +162,7 @@ async def test_decision_support_turn_with_no_report_yet_pins_nothing_report_shap
     )
 
     gateway = AgentRuntimeGateway(
-        db, registry=ToolRegistry(), capability_tokens=None, provider=None, settings=RuntimeSettings(),
+        db, registry=ToolRegistry(), provider=None, settings=RuntimeSettings(),
     )
     context = RunContext(
         actor=ACTOR, session_id=session.id, run_id=run.id, intent=Intent.DECISION_SUPPORT,

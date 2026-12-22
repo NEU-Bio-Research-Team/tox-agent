@@ -35,7 +35,7 @@ src/
     composer/     message composer, image upload, structure editor, SMILES parsing
     quick-predict/ the session-less prediction page
     sessions/     session list, its query hook and date grouping
-    settings/     section list, account, AI connections, build info
+    settings/     section list, the model in use, account, build info
     auth/         token and PKCE login, the route guard
     landing/      the landing page, one file per section
     docs/         the documentation frame and its markdown articles (content/*.md)
@@ -44,7 +44,7 @@ src/
                   (Callout, StatusPill, Segmented, DataRow, EmptyState, PageHeader…)
     api/          HTTP client, endpoints, response types
     events/       SSE connection and the session event bus
-    lib/          labels, preferences, query client, AI profile
+    lib/          labels, preferences, query client, model choice
     hooks/        hooks with no feature of their own
   styles/, assets/, test/
 ```

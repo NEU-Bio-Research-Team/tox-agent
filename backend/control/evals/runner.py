@@ -12,10 +12,10 @@ Runtimes:
   fixture predictor, no model. Only deterministic-lane tasks execute —
   analysis-failure, routing (out_of_scope / clarification). Everything else is
   reported ``needs_runtime`` and excluded from the rate.
-* ``--runtime opencode`` / ``dsh``: drives an already-running live stack
-  (``scripts/run_local_phase3.sh``, or an equivalent set of independently
-  started services) at ``--base-url`` over real HTTP — a real model, a real
-  OpenCode/DSH turn. That stack's predictor is normally the real ToxPred, not
+* ``--runtime in_process``: drives an already-running live stack
+  (``./bin/toxagent up``, or an equivalent set of independently started
+  services) at ``--base-url`` over real HTTP — a real model turn. That stack's
+  predictor is normally the real ToxPred, not
   a frozen fixture, so a task pinned to exact frozen numbers is skipped
   (``is_live_compatible``) rather than graded against a mismatched real
   prediction; wording/limitation/hard-gate checks still apply in full.
@@ -231,7 +231,6 @@ class ScriptedDriver:
             compound=CompoundSettings(),
             ocr=OcrSettings(),
             security=SecuritySettings(
-                capability_secret="eval-secret-not-for-production",
                 static_tokens=("eval-user-token:eval-user", "eval-other-token:eval-other"),
             ),
         )
@@ -613,9 +612,8 @@ async def run_suite(
     if runtime == "scripted":
         driver = driver or ScriptedDriver()
         timeout_policy = {"poll_tries": 300, "poll_delay_s": 0.01, "http_timeout_s": None}
-    elif runtime in ("opencode", "dsh"):
-        # Live: scripts/run_local_phase3.sh (or an equivalent independently
-        # started stack) must already be running and reachable at base_url.
+    elif runtime == "in_process":
+        # Live: a stack started with an agent runtime must already be running and reachable at base_url.
         # Unlike the scripted driver this is not frozen-fixture mode (plan
         # section 16.3) — it uses whatever predictor that stack is configured
         # with, so a task pinned to exact frozen numbers is skipped rather
@@ -1000,7 +998,7 @@ def exit_code(summary: dict[str, Any]) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--runtime", default="scripted", choices=["scripted", "opencode", "dsh"])
+    parser.add_argument("--runtime", default="scripted", choices=["scripted", "in_process"])
     parser.add_argument(
         "--fixture-mode", default=None, choices=list(FIXTURE_MODES),
         help="what supplies the numbers and evidence (default: frozen for scripted, "
@@ -1028,11 +1026,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--list", action="store_true", help="list tasks and exit")
     parser.add_argument(
         "--base-url", default="http://127.0.0.1:8000",
-        help="live stack URL, for --runtime opencode/dsh (default: the local Phase 3 stack)",
+        help="live stack URL, for --runtime in_process (default: the local stack)",
     )
     parser.add_argument(
         "--token", default="dev-local",
-        help="bearer token for --runtime opencode/dsh (default: the local dev token)",
+        help="bearer token for --runtime in_process (default: the local dev token)",
     )
     args = parser.parse_args(argv)
 

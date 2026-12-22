@@ -2,7 +2,7 @@ Session là nơi công việc được giữ lại. Trong một session bạn ch
 
 ## Hỏi agent
 
-Gõ SMILES hoặc một câu hỏi vào khung chat. Một SMILES đứng một mình được phân tích trực tiếp, không cần model. Một câu hỏi cần agent, và agent cần một [kết nối AI](/docs/ai-connections).
+Gõ SMILES hoặc một câu hỏi vào khung chat. Một SMILES đứng một mình được phân tích trực tiếp, không cần model. Một câu hỏi cần agent, và agent gửi câu hỏi tới một [model AI](/docs/ai-model).
 
 Khi session có nhiều chủ thể, hãy chọn một trước khi hỏi. Hệ thống không tự chọn hộ, vì đổi target hoặc ligand là một hồ sơ khác.
 

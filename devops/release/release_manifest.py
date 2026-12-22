@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 #: numbers depend on both.
 TRACKED = (
     "fastapi", "uvicorn", "pydantic", "sqlalchemy", "alembic", "httpx",
-    "sse-starlette", "mcp", "pyjwt", "anyio", "asyncpg", "psycopg",
+    "sse-starlette", "pydantic-ai-slim", "pyjwt", "anyio", "asyncpg", "psycopg",
     "numpy", "torch", "transformers", "rdkit", "pyyaml", "captum",
     "torch-geometric", "scikit-learn",
 )

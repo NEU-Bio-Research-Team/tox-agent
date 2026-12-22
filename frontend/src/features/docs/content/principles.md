@@ -6,7 +6,7 @@ Ba thành phần được tách ra để mỗi phần chỉ có đúng quyền n
 
 - **ToxPred** đo. Nó stateless và chạy offline sau khi cấp phát.
 - **Control plane** của ToxAgent sở hữu product state, session, validator và audit trail.
-- **Agent runtime** (OpenCode/DSH) chỉ chạy vòng model-tool. Nó không public ra internet và không có quyền gì ngoài MCP tool đã khai báo cho đúng một run.
+- **Vòng agent** chạy ngay trong control plane và chỉ làm việc model-tool: nó không gọi được gì ngoài những tool đã khai báo cho đúng một run.
 
 ## Không có điểm tổng về độc tính
 

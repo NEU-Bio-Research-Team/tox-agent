@@ -45,10 +45,6 @@ backend/control/evals/manifests/manifest-*.json
 backend/control/evals/manifests/results-*.json
 backend/control/evals/manifests/_work/
 backend/control/evals/results/
-# Captured from a running pinned OpenCode binary by snapshot_opencode_contract.py;
-# commit it deliberately once captured (it is the pinned contract), so it is not
-# ignored — listed here only as a reminder of where it lands.
-# toxagent-control/toxagent/harness/adapters/opencode_v1_contract.json
 serviceAccountKey.json
 gha-creds-*.json
 

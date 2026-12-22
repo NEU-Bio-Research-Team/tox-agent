@@ -1,4 +1,4 @@
-"""Runs and everything leased or recorded per run: jobs, concurrency slots, configuration snapshots, runtime bindings and usage, tool calls, capability tokens."""
+"""Runs and everything leased or recorded per run: jobs, concurrency slots, configuration snapshots, runtime bindings and usage, tool calls."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -12,7 +12,6 @@ from ....domain.run import Run
 from ....domain.runtime import RuntimeBinding
 from ....domain.usage import RuntimeUsageEvent
 from ...schema import (
-    capability_tokens,
     run_configuration_snapshots,
     run_jobs,
     runs,
@@ -27,14 +26,14 @@ class SqlRunConfigurationSnapshotStore:
     def __init__(self, conn: AsyncConnection) -> None:
         self._conn = conn
 
-    async def add(self, run_id: str, *, ai_profile_id: str | None,
+    async def add(self, run_id: str, *,
                   predictor_bindings: dict[str, str], now: datetime,
                   ai_model_id: str | None = None,
                   intent_decision: dict[str, Any] | None = None,
                   effective_budget: dict[str, Any] | None = None,
                   subject_binding: dict[str, Any] | None = None) -> None:
         await self._conn.execute(insert(run_configuration_snapshots).values(
-            run_id=run_id, ai_profile_id=ai_profile_id, ai_model_id=ai_model_id,
+            run_id=run_id, ai_model_id=ai_model_id,
             predictor_bindings=dict(predictor_bindings),
             intent_decision=dict(intent_decision) if intent_decision else None,
             effective_budget=dict(effective_budget) if effective_budget else None,
@@ -62,7 +61,6 @@ class SqlRunConfigurationSnapshotStore:
         if row is None:
             return None
         return {
-            "ai_profile_id": row["ai_profile_id"],
             "ai_model_id": row.get("ai_model_id"),
             "predictor_bindings": dict(row["predictor_bindings"] or {}),
             "intent_decision": dict(row["intent_decision"] or {}),
@@ -654,37 +652,3 @@ class SqlToolCallStore:
             row["started_at"] = m.utc(row["started_at"])
             row["ended_at"] = m.utc(row["ended_at"])
         return results
-
-
-class SqlCapabilityTokenStore:
-    def __init__(self, conn: AsyncConnection) -> None:
-        self._conn = conn
-
-    async def issue(
-        self, *, jti: str, session_id: str, run_id: str, runtime_binding_id: str | None,
-        allowed_tools: list[str], issued_at: datetime, expires_at: datetime,
-    ) -> None:
-        await self._conn.execute(
-            insert(capability_tokens).values(
-                jti=jti, session_id=session_id, run_id=run_id,
-                runtime_binding_id=runtime_binding_id, allowed_tools=allowed_tools,
-                issued_at=issued_at, expires_at=expires_at,
-            )
-        )
-
-    async def is_valid(self, jti: str, *, now: datetime) -> bool:
-        row = (
-            await self._conn.execute(
-                select(capability_tokens).where(capability_tokens.c.jti == jti)
-            )
-        ).mappings().first()
-        if row is None or row["revoked_at"] is not None:
-            return False
-        return m.utc(row["expires_at"]) > now
-
-    async def revoke(self, jti: str, *, now: datetime) -> None:
-        await self._conn.execute(
-            update(capability_tokens)
-            .where(capability_tokens.c.jti == jti)
-            .values(revoked_at=now)
-        )

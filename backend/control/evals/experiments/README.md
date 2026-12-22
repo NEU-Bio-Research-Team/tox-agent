@@ -6,7 +6,8 @@ responses so the finding can be re-checked.
 
 ## OpenCode native `skill()` on an isolated profile (W9-14, RETHINK §4.9)
 
-`python -m evals.experiments.opencode_native_skills --model openai/gpt-5.6-luna`
+A record. The script was removed with the OpenCode runtime (ADR 0015); it is in the
+git history, and the run directories below are kept.
 
 RETHINK §4.9 proposed trying OpenCode's own `skill()` on an isolated profile
 that allows only the approved skills, before relying on the product's closed

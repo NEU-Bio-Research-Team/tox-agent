@@ -26,7 +26,7 @@ CONVERSATIONAL = ("decision_support",)
 def _install(app, script):
     provider = ScriptedRuntimeProvider(app.state.tool_registry, app.state.tool_runner, script)
     gateway = AgentRuntimeGateway(
-        app.state.database, app.state.tool_registry, app.state.capability_tokens,
+        app.state.database, app.state.tool_registry, 
         provider, app.state.settings.runtime, create_analysis=app.state.create_analysis,
     )
     app.state.scheduler.register(Intent.DECISION_SUPPORT, gateway.execute)

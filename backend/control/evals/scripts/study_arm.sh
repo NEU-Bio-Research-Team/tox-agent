@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # One ToxAgent arm of the comparison study (backend/control/evals/investigation):
 # a dedicated control-plane container on its own loopback port, sharing
-# postgres, toxpred and the OpenCode host runtime with the base stack, with the
-# flag overrides that define the arm. Modelled on tab_lane.sh.
+# postgres and toxpred with the base stack, with the flag overrides that define
+# the arm. Modelled on tab_lane.sh.
 #
 #   backend/control/evals/scripts/study_arm.sh <name> <port> [KEY=VALUE ...]
 #   backend/control/evals/scripts/study_arm.sh D 8012 TOXAGENT_FLAG_ANSWER_DRAFT_V2=1 \
@@ -10,7 +10,7 @@
 #   backend/control/evals/scripts/study_arm.sh --stop D
 #
 # The base container (tox-agent-toxagent-control-1, started with compose.yaml +
-# local-opencode-host.yaml + benchmark.yaml) supplies every other setting, so
+# agent.yaml + benchmark.yaml) supplies every other setting, so
 # arms differ only by their overrides. The study runner checks each arm's
 # /v1/system/effective-product before recording anything under its name.
 set -Eeuo pipefail
@@ -30,8 +30,7 @@ trap 'rm -f "$envfile"' EXIT
 
 docker inspect "$base" --format '{{range .Config.Env}}{{println .}}{{end}}' \
   | grep -E '^TOXAGENT_|^PORT=' \
-  | grep -vE '^TOXAGENT_(MCP_RUNTIME_URL|FLAG_)' > "$envfile"
-echo "TOXAGENT_MCP_RUNTIME_URL=http://127.0.0.1:$port/internal/mcp" >> "$envfile"
+  | grep -vE '^TOXAGENT_FLAG_' > "$envfile"
 # The base container already migrated the shared database.
 echo "TOXAGENT_SKIP_MIGRATIONS=1" >> "$envfile"
 for kv in "$@"; do echo "$kv" >> "$envfile"; done
@@ -41,7 +40,6 @@ docker run -d --name "$name" --network tox-agent_default --memory 1g \
   --add-host host.docker.internal:host-gateway \
   -p "127.0.0.1:$port:8000" --env-file "$envfile" \
   -v tox-agent_toxagent-state:/var/lib/toxagent \
-  -v "$ROOT/.data/opencode-workspaces:$ROOT/.data/opencode-workspaces" \
   -v "$ROOT/backend/control/evals/fixtures:/opt/toxagent-evals/fixtures:ro" \
   tox-agent-toxagent-control >/dev/null
 for _ in $(seq 1 120); do

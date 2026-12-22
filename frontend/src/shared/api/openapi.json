@@ -1948,133 +1948,6 @@
         "title": "CaseUncertainty",
         "type": "object"
       },
-      "ChatGPTAvailability": {
-        "additionalProperties": false,
-        "properties": {
-          "available": {
-            "title": "Available",
-            "type": "boolean"
-          },
-          "documentation_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Documentation Url"
-          },
-          "reason": {
-            "title": "Reason",
-            "type": "string"
-          }
-        },
-        "required": [
-          "available",
-          "reason"
-        ],
-        "title": "ChatGPTAvailability",
-        "type": "object"
-      },
-      "ChatGPTEnrollment": {
-        "additionalProperties": false,
-        "description": "One owner's ChatGPT sign-in. The URL and code appear only while pending.",
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error"
-          },
-          "expires_in_s": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Expires In S"
-          },
-          "instructions": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Instructions"
-          },
-          "models": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/ModelOption"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Models"
-          },
-          "state": {
-            "enum": [
-              "none",
-              "pending",
-              "connected",
-              "failed",
-              "expired",
-              "cancelled"
-            ],
-            "title": "State",
-            "type": "string"
-          },
-          "verification_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Verification Url"
-          }
-        },
-        "required": [
-          "state"
-        ],
-        "title": "ChatGPTEnrollment",
-        "type": "object"
-      },
-      "CheckModelRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "model_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Model Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "model_id"
-        ],
-        "title": "CheckModelRequest",
-        "type": "object"
-      },
       "Claim": {
         "additionalProperties": false,
         "properties": {
@@ -2206,34 +2079,6 @@
         "title": "ClintoxSection",
         "type": "object"
       },
-      "CompleteChatGPTRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "display_name": {
-            "anyOf": [
-              {
-                "maxLength": 160,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Display Name"
-          },
-          "model_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Model Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "model_id"
-        ],
-        "title": "CompleteChatGPTRequest",
-        "type": "object"
-      },
       "ConfigurationSnapshot": {
         "additionalProperties": true,
         "properties": {
@@ -2248,17 +2093,6 @@
             ],
             "title": "Ai Model Id"
           },
-          "ai_profile_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ai Profile Id"
-          },
           "created_at": {
             "title": "Created At",
             "type": "string"
@@ -2272,82 +2106,10 @@
           }
         },
         "required": [
-          "ai_profile_id",
           "predictor_bindings",
           "created_at"
         ],
         "title": "ConfigurationSnapshot",
-        "type": "object"
-      },
-      "CreateModelConnectionRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "auth_mode": {
-            "enum": [
-              "chatgpt_subscription",
-              "api_key",
-              "local",
-              "none"
-            ],
-            "title": "Auth Mode",
-            "type": "string"
-          },
-          "base_url": {
-            "anyOf": [
-              {
-                "maxLength": 2048,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Base Url"
-          },
-          "credential": {
-            "anyOf": [
-              {
-                "maxLength": 16384,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Credential"
-          },
-          "display_name": {
-            "anyOf": [
-              {
-                "maxLength": 160,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Display Name"
-          },
-          "model_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Model Id",
-            "type": "string"
-          },
-          "provider_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Provider Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "provider_id",
-          "model_id",
-          "auth_mode"
-        ],
-        "title": "CreateModelConnectionRequest",
         "type": "object"
       },
       "CreateReportRequest": {
@@ -4378,48 +4140,6 @@
         "title": "LineageVerdict",
         "type": "object"
       },
-      "ListModelsRequest": {
-        "additionalProperties": false,
-        "description": "A key the user is about to save, to list the models it can use.\n\nThe key is used for this one listing and not stored.",
-        "properties": {
-          "base_url": {
-            "anyOf": [
-              {
-                "maxLength": 2048,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Base Url"
-          },
-          "credential": {
-            "anyOf": [
-              {
-                "maxLength": 16384,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Credential"
-          },
-          "provider_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Provider Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "provider_id"
-        ],
-        "title": "ListModelsRequest",
-        "type": "object"
-      },
       "LiveStatus": {
         "additionalProperties": false,
         "properties": {
@@ -4538,207 +4258,6 @@
           "content"
         ],
         "title": "MessagePart",
-        "type": "object"
-      },
-      "ModelCheckResult": {
-        "additionalProperties": false,
-        "description": "Whether a model answered a real turn on a ChatGPT sign-in.\n\nOnly ``usable`` lets a pick stand. ``unsupported``: this account cannot use\nthe model. ``signin_rejected``: reconnect. ``busy`` / ``unavailable``: the\ncheck said nothing about the model, try again.",
-        "properties": {
-          "message": {
-            "title": "Message",
-            "type": "string"
-          },
-          "model_id": {
-            "title": "Model Id",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "usable",
-              "unsupported",
-              "signin_rejected",
-              "busy",
-              "unavailable"
-            ],
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "model_id",
-          "status",
-          "message"
-        ],
-        "title": "ModelCheckResult",
-        "type": "object"
-      },
-      "ModelConnection": {
-        "additionalProperties": true,
-        "properties": {
-          "auth_mode": {
-            "title": "Auth Mode",
-            "type": "string"
-          },
-          "base_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Base Url"
-          },
-          "capabilities": {
-            "$ref": "#/components/schemas/ModelConnectionCapabilities"
-          },
-          "connection_id": {
-            "title": "Connection Id",
-            "type": "string"
-          },
-          "display_name": {
-            "title": "Display Name",
-            "type": "string"
-          },
-          "has_credential": {
-            "title": "Has Credential",
-            "type": "boolean"
-          },
-          "model_id": {
-            "title": "Model Id",
-            "type": "string"
-          },
-          "provider_id": {
-            "title": "Provider Id",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "untested",
-              "ready",
-              "failed"
-            ],
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "connection_id",
-          "provider_id",
-          "model_id",
-          "display_name",
-          "auth_mode",
-          "base_url",
-          "has_credential",
-          "capabilities",
-          "status"
-        ],
-        "title": "ModelConnection",
-        "type": "object"
-      },
-      "ModelConnectionCapabilities": {
-        "additionalProperties": true,
-        "properties": {
-          "context_size": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Context Size"
-          },
-          "streaming": {
-            "title": "Streaming",
-            "type": "boolean"
-          },
-          "structured_output": {
-            "title": "Structured Output",
-            "type": "boolean"
-          },
-          "tool_calls": {
-            "title": "Tool Calls",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "streaming",
-          "tool_calls",
-          "structured_output",
-          "context_size"
-        ],
-        "title": "ModelConnectionCapabilities",
-        "type": "object"
-      },
-      "ModelConnectionList": {
-        "additionalProperties": false,
-        "properties": {
-          "connections": {
-            "items": {
-              "$ref": "#/components/schemas/ModelConnection"
-            },
-            "title": "Connections",
-            "type": "array"
-          }
-        },
-        "required": [
-          "connections"
-        ],
-        "title": "ModelConnectionList",
-        "type": "object"
-      },
-      "ModelOption": {
-        "additionalProperties": false,
-        "properties": {
-          "availability": {
-            "anyOf": [
-              {
-                "enum": [
-                  "runtime",
-                  "catalogue"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Availability"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ],
-        "title": "ModelOption",
-        "type": "object"
-      },
-      "ModelOptionList": {
-        "additionalProperties": false,
-        "properties": {
-          "models": {
-            "items": {
-              "$ref": "#/components/schemas/ModelOption"
-            },
-            "title": "Models",
-            "type": "array"
-          }
-        },
-        "required": [
-          "models"
-        ],
-        "title": "ModelOptionList",
         "type": "object"
       },
       "MoleculeInput": {
@@ -8934,17 +8453,6 @@
             ],
             "title": "Ai Model Id"
           },
-          "ai_profile_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ai Profile Id"
-          },
           "predictor_bindings": {
             "additionalProperties": {
               "type": "string"
@@ -8954,7 +8462,6 @@
           }
         },
         "required": [
-          "ai_profile_id",
           "predictor_bindings"
         ],
         "title": "SessionSettings",
@@ -8976,18 +8483,6 @@
               }
             ],
             "title": "Ai Model Id"
-          },
-          "ai_profile_id": {
-            "anyOf": [
-              {
-                "maxLength": 40,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ai Profile Id"
           },
           "predictor_bindings": {
             "additionalProperties": {
@@ -9362,93 +8857,6 @@
         "title": "SubjectRefInput",
         "type": "object"
       },
-      "SupportedProvider": {
-        "additionalProperties": false,
-        "properties": {
-          "auth_modes": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Auth Modes",
-            "type": "array"
-          },
-          "base_url_required": {
-            "title": "Base Url Required",
-            "type": "boolean"
-          },
-          "chatgpt_oauth": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ChatGPTAvailability"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "default_base_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Default Base Url"
-          },
-          "display_name": {
-            "title": "Display Name",
-            "type": "string"
-          },
-          "lists_models": {
-            "title": "Lists Models",
-            "type": "boolean"
-          },
-          "note": {
-            "title": "Note",
-            "type": "string"
-          },
-          "protocol": {
-            "title": "Protocol",
-            "type": "string"
-          },
-          "provider_id": {
-            "title": "Provider Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "provider_id",
-          "display_name",
-          "protocol",
-          "default_base_url",
-          "base_url_required",
-          "auth_modes",
-          "note",
-          "lists_models",
-          "chatgpt_oauth"
-        ],
-        "title": "SupportedProvider",
-        "type": "object"
-      },
-      "SupportedProviderList": {
-        "additionalProperties": false,
-        "properties": {
-          "providers": {
-            "items": {
-              "$ref": "#/components/schemas/SupportedProvider"
-            },
-            "title": "Providers",
-            "type": "array"
-          }
-        },
-        "required": [
-          "providers"
-        ],
-        "title": "SupportedProviderList",
-        "type": "object"
-      },
       "TextPart": {
         "additionalProperties": false,
         "properties": {
@@ -9700,34 +9108,6 @@
         "title": "ToxAgentEvent",
         "type": "object"
       },
-      "UpdateModelConnectionRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "display_name": {
-            "anyOf": [
-              {
-                "maxLength": 160,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Display Name"
-          },
-          "model_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Model Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "model_id"
-        ],
-        "title": "UpdateModelConnectionRequest",
-        "type": "object"
-      },
       "UpdateSessionRequest": {
         "additionalProperties": false,
         "properties": {
@@ -9903,6 +9283,53 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "WorkspaceModels": {
+        "additionalProperties": false,
+        "description": "What the deployment's model key can be asked to run (ADR 0015).\n\n``available`` is false on a deployment with no agent runtime; then there is\nnothing to choose.",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "default_model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Model Id"
+          },
+          "models": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Models",
+            "type": "array"
+          },
+          "provider_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Id"
+          }
+        },
+        "required": [
+          "available",
+          "provider_id",
+          "default_model_id",
+          "models"
+        ],
+        "title": "WorkspaceModels",
+        "type": "object"
       }
     }
   },
@@ -10000,486 +9427,22 @@
         ]
       }
     },
-    "/v1/model-connections": {
+    "/v1/models": {
       "get": {
-        "operationId": "list_model_connections_v1_model_connections_get",
+        "operationId": "list_workspace_models_v1_models_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ModelConnectionList"
+                  "$ref": "#/components/schemas/WorkspaceModels"
                 }
               }
             },
             "description": "Successful Response"
           }
         },
-        "summary": "List Model Connections",
-        "tags": [
-          "toxagent"
-        ]
-      },
-      "post": {
-        "operationId": "create_model_connection_v1_model_connections_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateModelConnectionRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ModelConnection"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Create Model Connection",
-        "tags": [
-          "toxagent"
-        ]
-      }
-    },
-    "/v1/model-connections/{connection_id}": {
-      "delete": {
-        "operationId": "delete_model_connection_v1_model_connections__connection_id__delete",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "connection_id",
-            "required": true,
-            "schema": {
-              "title": "Connection Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Delete Model Connection",
-        "tags": [
-          "toxagent"
-        ]
-      },
-      "get": {
-        "operationId": "get_model_connection_v1_model_connections__connection_id__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "connection_id",
-            "required": true,
-            "schema": {
-              "title": "Connection Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ModelConnection"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Get Model Connection",
-        "tags": [
-          "toxagent"
-        ]
-      },
-      "patch": {
-        "description": "Switch a connection to another model of the same account; test it again.",
-        "operationId": "change_connection_model_v1_model_connections__connection_id__patch",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "connection_id",
-            "required": true,
-            "schema": {
-              "title": "Connection Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateModelConnectionRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ModelConnection"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Change Connection Model",
-        "tags": [
-          "toxagent"
-        ]
-      }
-    },
-    "/v1/model-connections/{connection_id}/models": {
-      "get": {
-        "description": "The models this connection's own credential can use.",
-        "operationId": "list_connection_models_v1_model_connections__connection_id__models_get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "connection_id",
-            "required": true,
-            "schema": {
-              "title": "Connection Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ModelOptionList"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "List Connection Models",
-        "tags": [
-          "toxagent"
-        ]
-      }
-    },
-    "/v1/model-connections/{connection_id}:check-model": {
-      "post": {
-        "description": "Ask one model a real question on this ChatGPT sign-in.\n\nA refused model is an answer, not an error: it comes back 200 with\n``status`` saying why, so the picker can show it next to the model.",
-        "operationId": "check_connection_model_v1_model_connections__connection_id__check_model_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "connection_id",
-            "required": true,
-            "schema": {
-              "title": "Connection Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CheckModelRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ModelCheckResult"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Check Connection Model",
-        "tags": [
-          "toxagent"
-        ]
-      }
-    },
-    "/v1/model-connections/{connection_id}:test": {
-      "post": {
-        "operationId": "test_model_connection_v1_model_connections__connection_id__test_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "connection_id",
-            "required": true,
-            "schema": {
-              "title": "Connection Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ModelConnection"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Test Model Connection",
-        "tags": [
-          "toxagent"
-        ]
-      }
-    },
-    "/v1/model-connections:chatgpt": {
-      "delete": {
-        "operationId": "cancel_chatgpt_sign_in_v1_model_connections_chatgpt_delete",
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Cancel Chatgpt Sign In",
-        "tags": [
-          "toxagent"
-        ]
-      },
-      "get": {
-        "operationId": "chatgpt_sign_in_status_v1_model_connections_chatgpt_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChatGPTEnrollment"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Chatgpt Sign In Status",
-        "tags": [
-          "toxagent"
-        ]
-      }
-    },
-    "/v1/model-connections:chatgpt-complete": {
-      "post": {
-        "description": "Save a finished sign-in as a connection for the chosen model.",
-        "operationId": "complete_chatgpt_sign_in_v1_model_connections_chatgpt_complete_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CompleteChatGPTRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ModelConnection"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Complete Chatgpt Sign In",
-        "tags": [
-          "toxagent"
-        ]
-      }
-    },
-    "/v1/model-connections:chatgpt-start": {
-      "post": {
-        "description": "Begin a device-code sign-in; returns the OpenAI page and the code to enter.",
-        "operationId": "start_chatgpt_sign_in_v1_model_connections_chatgpt_start_post",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChatGPTEnrollment"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Start Chatgpt Sign In",
-        "tags": [
-          "toxagent"
-        ]
-      }
-    },
-    "/v1/model-connections:models": {
-      "post": {
-        "description": "The models a key can use, before it is saved. The key is not stored.",
-        "operationId": "list_models_for_key_v1_model_connections_models_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ListModelsRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ModelOptionList"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "List Models For Key",
-        "tags": [
-          "toxagent"
-        ]
-      }
-    },
-    "/v1/model-connections:providers": {
-      "get": {
-        "description": "Providers this control plane has an adapter for, and their defaults.\n\nThe UI used to carry its own list, which included providers whose wire\nformat nothing here speaks and whose base URL default was blank — so the\nform could be filled in correctly and still fail every probe (I13). One\nlist, served by the code that decides. ChatGPT sign-in is listed only\nwhere this deployment can actually run it.",
-        "operationId": "list_supported_providers_v1_model_connections_providers_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SupportedProviderList"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "List Supported Providers",
+        "summary": "List Workspace Models",
         "tags": [
           "toxagent"
         ]

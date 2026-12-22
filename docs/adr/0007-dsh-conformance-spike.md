@@ -1,6 +1,7 @@
 # ADR 0007 — DSH conformance spike (DEC-06)
 
-**Status:** accepted (spike only — no adapter) · **Date:** 2026-09-06 · **Plan:** §12 (W7), DEC-06
+**Status:** closed (spike only, no adapter was ever written; the scaffolding was removed by
+[ADR 0015](0015-in-process-agent-runtime.md) on 2026-12-23) · **Date:** 2026-09-06 · **Plan:** §12 (W7), DEC-06
 
 ## Context
 

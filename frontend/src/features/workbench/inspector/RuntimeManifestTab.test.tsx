@@ -20,8 +20,8 @@ function run(overrides: Partial<RunDetail> = {}): RunDetail {
     ended_at: '2026-09-06T00:00:01Z',
     runtime: {
       runtime_binding_id: 'bind_1',
-      runtime_kind: 'opencode',
-      runtime_version: '1.17.11',
+      runtime_kind: 'in_process',
+      runtime_version: 'pydantic-ai-2.83.0',
       provider_id: 'provider_1',
       model_id: 'model_1',
       auth_mode: 'api_key',
@@ -68,7 +68,7 @@ describe('RuntimeManifestTab', () => {
   it('shows the immutable predictor and AI configuration snapshot', () => {
     render(<RuntimeManifestTab run={run({
       configuration_snapshot: {
-        ai_profile_id: 'con_' + 'a'.repeat(32),
+        ai_model_id: 'vendor/model-1',
         predictor_bindings: { herg: 'herg-tox21-chemberta-v1' },
         created_at: '2026-09-06T00:00:00Z',
       },
@@ -76,6 +76,7 @@ describe('RuntimeManifestTab', () => {
 
     expect(screen.getByText('Cấu hình đã pin khi chạy')).toBeInTheDocument();
     expect(screen.getByText('herg-tox21-chemberta-v1')).toBeInTheDocument();
+    expect(screen.getByText('vendor/model-1')).toBeInTheDocument();
     expect(screen.getByText(/thay đổi cấu hình phiên sau đó không ảnh hưởng/i)).toBeInTheDocument();
   });
 });

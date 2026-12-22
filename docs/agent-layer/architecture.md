@@ -12,6 +12,7 @@ run ──► turn assembly                                    harness/gateway/c
   │       route ─ goal contract ─ case view ─ profile
   ▼
 model turn (one dispatch)                                harness/gateway/runtime_gateway.py
+  │       the tool loop runs in process                  harness/adapters/in_process.py
   │       reads artifacts, retrieves evidence,
   │       runs procedures, writes the case through
   │       typed operations
@@ -32,6 +33,16 @@ run result: disposition, review status, stop reason
 Everything the model did is recorded: each tool call with its phase and
 duration, each rejected draft with its violations, each review verdict with its
 reason, and the contract the turn actually read.
+
+## The model loop
+
+One turn is one Pydantic AI agent run inside the control plane
+([ADR 0015](../adr/0015-in-process-agent-runtime.md)). The library owns the loop
+and nothing else: each tool call goes through `ToolRunner`, the model sees the
+result's model view only, and the turn's final text is not product state. The
+step cap and the per-turn token ceiling are the loop's limits; the run deadline
+is the gateway's. Model access is one operator-set key, and agent runs are capped
+per user and per workspace per day (`application/runs/spend.py`).
 
 ## Subject binding
 
@@ -215,7 +226,7 @@ Three gates, in order, and each one can only subtract:
 Which policy runs is the deployment's choice (`TOXAGENT_RELEASE_POLICY`), and the
 code default is `legacy`, not one of the strict ones. Only
 `devops/compose/public-local.yaml` sets `strict-reviewed-v2`; the base stack and
-`user-ai.yaml` set nothing, so they publish under `legacy`. Under `legacy` the
+`agent.yaml` set nothing, so they publish under `legacy`. Under `legacy` the
 release is written directly and no run result or publication decision is
 recorded (`domain/run_result.py` refuses to build one). The three gates above
 describe the declared policies, `hard-only-v1` being the no-review ablation.

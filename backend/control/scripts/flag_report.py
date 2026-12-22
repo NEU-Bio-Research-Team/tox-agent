@@ -14,8 +14,8 @@ package, so it needs it importable, for example after `pip install -e backend/co
     python backend/control/scripts/flag_report.py --today 2026-12-23
     python backend/control/scripts/flag_report.py --check [--now 2026-12-24T00:00:00+00:00]
 
-The three profiles disagree on purpose (flags.py: off, user-ai.yaml: on,
-benchmark.yaml: off); a flag an overlay does not list shows `-`.
+A compose overlay may default a flag differently from the code; a flag an overlay
+does not list shows `-`.
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 OVERLAYS = {
-    "user-ai": REPO / "devops" / "compose" / "user-ai.yaml",
+    "agent": REPO / "devops" / "compose" / "agent.yaml",
     "benchmark": REPO / "devops" / "compose" / "benchmark.yaml",
 }
 _DEFAULT = re.compile(r"TOXAGENT_FLAG_([A-Z0-9_]+):\s*\$\{TOXAGENT_FLAG_[A-Z0-9_]+:-([01])\}")

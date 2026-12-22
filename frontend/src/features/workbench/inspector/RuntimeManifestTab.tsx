@@ -30,7 +30,6 @@ export function RuntimeManifestTab({ run }: { run: RunDetail }) {
       <Row label="runtime_version" value={runtime.runtime_version} />
       <Row label="provider_id" value={runtime.provider_id} />
       <Row label="model_id" value={runtime.model_id} />
-      <Row label="connection_id" value={runtime.connection_id ?? 'runtime mặc định'} />
       <Row label="profile_hash" value={runtime.profile_hash} />
       <Row label="tool_schema_hash" value={runtime.tool_schema_hash} />
       <Row label="system_prompt_hash" value={runtime.system_prompt_hash} />
@@ -54,7 +53,7 @@ function ConfigurationSnapshot({ configuration }: { configuration: RunDetail['co
   return (
     <section className="mt-4 space-y-2 border-t pt-3" aria-label="Cấu hình đã pin">
       <p className="text-xs font-medium text-ink">Cấu hình đã pin khi chạy</p>
-      <Row label="AI profile" value={configuration.ai_profile_id ?? 'runtime mặc định'} />
+      <Row label="model đã chọn" value={configuration.ai_model_id ?? 'mặc định'} />
       {bindings.length === 0 ? (
         <p className="text-xs text-ink-tertiary">Predictor dùng lựa chọn tự động.</p>
       ) : bindings.map(([endpoint, modelId]) => (

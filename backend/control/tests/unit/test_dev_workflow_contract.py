@@ -102,7 +102,7 @@ def test_the_runtime_stage_is_last_so_a_plain_build_ships_it(dockerfile: str) ->
 def test_the_eval_readme_documents_the_remote_driver() -> None:
     text = EVALS_README.read_text(encoding="utf-8")
     assert "RemoteHTTPDriver" in text
-    assert "--runtime opencode" in text
+    assert "--runtime in_process" in text
     assert "not written yet" not in text, (
         "the remote driver exists in runner.py; the README said it did not"
     )

@@ -2,6 +2,8 @@
 
 **Status:** accepted · **Date:** 2026-09-13 · **Source:** `docs/audit/AGENTIC_FLOW_AUDIT_2026-09-13_VI.md`
 
+**Amended 2026-12-23** by [ADR 0015](0015-in-process-agent-runtime.md): OpenCode is no longer the execution shell; the rule that the shell does not own the scientific workflow stands.
+
 ## Context
 
 The 2026-09-13 live audit measured a working substrate — deterministic

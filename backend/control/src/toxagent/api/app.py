@@ -11,7 +11,6 @@ import asyncio
 import logging
 import re
 from contextlib import asynccontextmanager, suppress
-from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
@@ -27,14 +26,10 @@ from ..application.prediction.recognize_structure import RecognizeStructure
 from ..application.report.dispatch import OrchestratedReportBuild
 from ..application.runs.scheduler import RunContext, RunScheduler
 from ..application.runs.startup_reconciliation import reconcile_orphaned_runs
-from ..connections import chatgpt as chatgpt_oauth
-from ..connections.models import ModelCatalog
-from ..connections.network import EgressPolicy
-from ..connections.probe import ProtocolProbe
-from ..connections.secrets import build_secret_store
-from ..connections.service import ModelConnectionService
 from ..domain.run import Intent
+from ..harness.adapters.in_process import InProcessProvider
 from ..harness.gateway import AgentRuntimeGateway
+from ..harness.model_access import configuration_problem
 from ..harness.provider import AgentRuntimeProvider
 from ..persistence.object_store import FilesystemObjectStore, ObjectStore
 from ..persistence.sql.database import Database
@@ -46,8 +41,6 @@ from ..research.interfaces import ResearchProvider
 from ..research.providers import build_compound_provider, build_provider
 from ..streaming.events import EventNotifier
 from ..tools.bootstrap import build_registry
-from ..tools.capability import CapabilityTokenService
-from ..tools.mcp_server import mcp_asgi_app
 from ..tools.runner import ToolRunner
 from . import errors
 from .auth import build_auth
@@ -104,43 +97,6 @@ async def _adoption_sweep(scheduler) -> None:
             log.exception("run adoption sweep failed; retrying at the next interval")
 
 
-def _owner_host_pool(settings: Settings):
-    """Private per-connection OpenCode hosts, when this deployment runs them."""
-    runtime = settings.runtime
-    if not runtime.owner_hosts:
-        return None
-    from ..harness.owner_hosts import OpenCodeHostPool
-
-    binary = Path(runtime.opencode_binary).expanduser()
-    if not binary.is_file():
-        raise ValueError(
-            "TOXAGENT_OWNER_RUNTIME_HOSTS needs the pinned OpenCode binary; "
-            f"none at {binary} (set TOXAGENT_OPENCODE_BINARY)"
-        )
-    return OpenCodeHostPool(
-        binary=str(binary),
-        profile_path=settings.profiles_dir / "opencode" / "toxagent.json",
-        root=Path(runtime.owner_hosts_root),
-        required_agents=tuple(
-            dict.fromkeys(name for name in (runtime.agent_name, runtime.report_agent_name) if name)
-        ),
-        max_hosts=runtime.owner_hosts_max,
-        idle_ttl_s=float(runtime.owner_hosts_idle_s),
-        request_timeout_s=runtime.opencode_request_timeout_s,
-    )
-
-
-async def _reap_owner_hosts(pool, interval_s: float = 60.0) -> None:
-    while True:
-        await asyncio.sleep(interval_s)
-        try:
-            await pool.reap()
-        except asyncio.CancelledError:
-            raise
-        except Exception:  # noqa: BLE001
-            log.exception("owner host reaper failed; retrying at the next interval")
-
-
 def create_app(
     settings: Settings | None = None,
     *,
@@ -160,31 +116,6 @@ def create_app(
         # below, not registered and always failing.
         research_provider = build_provider(settings.research)
     compound_provider = build_compound_provider(settings.compound)
-    if runtime_provider is None and settings.runtime.kind == "opencode":
-        # The real V1 adapter is composed explicitly from a pinned deployment
-        # setting.  ``scripted`` intentionally remains injection-only so no
-        # deterministic test harness can become a production model path.
-        from ..harness.adapters.opencode_v1 import OpenCodeV1Provider
-
-        runtime_provider = OpenCodeV1Provider(
-            settings.runtime, hosts=_owner_host_pool(settings)
-        )
-    # One store for the whole process: the connection service writes into it,
-    # the gateway reads from it (I12), and a private host writes refreshed
-    # ChatGPT sign-ins back into it.
-    secret_store = build_secret_store(
-        settings.secrets_dir, settings.security.secret_encryption_key
-    )
-    owner_hosts = getattr(runtime_provider, "hosts", None)
-    if not settings.runtime.opencode_shared_host and settings.runtime.kind == "opencode":
-        if owner_hosts is None:
-            raise ValueError(
-                "TOXAGENT_OPENCODE_SHARED_HOST=0 leaves only users' own AI connections, "
-                "which need TOXAGENT_OWNER_RUNTIME_HOSTS=1"
-            )
-    if owner_hosts is not None:
-        owner_hosts.credential_sink = secret_store.replace
-
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         notifier = EventNotifier()
@@ -300,7 +231,7 @@ def create_app(
         # failed to connect to.
         observability.configure_logging(
             level=settings.log_level,
-            secrets=(settings.security.capability_secret, _url_password(settings.database_url)),
+            secrets=(settings.runtime.llm_api_key, _url_password(settings.database_url)),
         )
 
         app.state.settings = settings
@@ -309,28 +240,7 @@ def create_app(
         app.state.notifier = notifier
         app.state.scheduler = scheduler
         app.state.auth = build_auth(settings.security)
-        app.state.sessions = SessionService(db)
-        egress = EgressPolicy(settings.security.egress_policy)
-        app.state.connections = ModelConnectionService(
-            db,
-            secret_store,
-            # The probe calls a URL the user supplied, from inside this
-            # process. Which destinations that may reach is a deployment
-            # decision, not a default (I15) — see SecuritySettings.egress_policy.
-            ProtocolProbe(egress=egress),
-            catalog=ModelCatalog(egress=egress),
-            hosts=owner_hosts,
-            agent_name=settings.runtime.agent_name,
-        )
-        app.state.chatgpt = chatgpt_oauth.ChatGPTEnrollment(
-            owner_hosts,
-            app.state.connections,
-            chatgpt_oauth.availability(
-                mode=settings.runtime.chatgpt_oauth,
-                hosts_enabled=owner_hosts is not None,
-                egress_policy=settings.security.egress_policy,
-            ),
-        )
+        app.state.sessions = SessionService(db, settings.runtime)
         # Intent.DECISION_SUPPORT only reaches a runtime turn when this
         # deployment actually has an agent runtime bound (Phase 5) —
         # otherwise submit_message answers capability_unavailable without
@@ -357,6 +267,7 @@ def create_app(
             structure_recognition_available=ocr is not None,
             object_store=objects,
             runtime_settings=settings.runtime,
+            spend=settings.spend,
             activity_replay_getter=lambda: app.state.activity_replay,
         )
         app.state.create_analysis = analysis
@@ -382,42 +293,26 @@ def create_app(
         app.state.tool_runner = runner
         app.state.runtime_gateway = None
 
-        # The tool plane needs a signing secret; a deployment with no runtime
-        # bound yet (Phase 1) legitimately has none, and stays without an MCP
-        # endpoint rather than mounting one nobody can authenticate to.
-        if settings.security.capability_secret:
-            capability_tokens = CapabilityTokenService(settings.security, db)
-            app.state.capability_tokens = capability_tokens
-            app.mount(
-                settings.security.mcp_path,
-                mcp_asgi_app(capability_tokens, registry, runner, db),
-            )
-        else:
-            app.state.capability_tokens = None
+        # The model is composed from a pinned deployment setting. ``scripted``
+        # stays injection-only, so no deterministic test harness can become a
+        # production model path, and a deployment with no runtime is
+        # predictor-only.
+        provider = runtime_provider
+        if provider is None and settings.runtime.kind == "in_process":
+            problem = configuration_problem(settings.runtime)
+            if problem:
+                # A deployment that asked for an agent and cannot have one stops
+                # here rather than starting predictor-only without saying so.
+                raise ValueError(problem)
+            provider = InProcessProvider(settings.runtime, registry, runner)
 
-        # The runtime remains an explicitly injected deployment dependency.
-        # This prevents the development-only scripted adapter from silently
-        # becoming a production model path merely because RuntimeSettings has
-        # a convenient default kind.
-        if runtime_provider is not None:
-            if app.state.capability_tokens is None:
-                raise ValueError("an agent runtime requires capability-token signing to be configured")
-            if runtime_provider.kind == "opencode" and not settings.security.mcp_runtime_url:
-                raise ValueError(
-                    "TOXAGENT_MCP_RUNTIME_URL is required when the OpenCode runtime is enabled"
-                )
+        if provider is not None:
             gateway = AgentRuntimeGateway(
                 db,
                 registry,
-                app.state.capability_tokens,
-                runtime_provider,
+                provider,
                 settings.runtime,
                 create_analysis=analysis,
-                mcp_url=settings.security.mcp_runtime_url,
-                # The same store the connection service writes into: without
-                # it a run silently used the runtime host's own credentials
-                # rather than the profile the user chose (I12).
-                secrets=secret_store,
                 profiles_dir=settings.profiles_dir,
                 policy=settings.policy,
             )
@@ -444,19 +339,9 @@ def create_app(
             log.warning("adopted %d run(s) from a worker that stopped renewing", adopted)
         adoption = asyncio.create_task(_adoption_sweep(scheduler), name="run-adoption")
 
-        reaper = (
-            asyncio.create_task(_reap_owner_hosts(owner_hosts), name="owner-host-reaper")
-            if owner_hosts is not None
-            else None
-        )
         try:
             yield
         finally:
-            if reaper is not None:
-                reaper.cancel()
-                with suppress(asyncio.CancelledError):
-                    await reaper
-            await app.state.chatgpt.aclose()
             if adoption is not None:
                 adoption.cancel()
                 with suppress(asyncio.CancelledError):
@@ -464,7 +349,7 @@ def create_app(
             # PR-15: finish or hand off, never cancel a user's run because this
             # process is going away.
             await scheduler.shutdown(grace_s=settings.worker.drain_grace_s)
-            close_runtime = getattr(runtime_provider, "aclose", None)
+            close_runtime = getattr(provider, "aclose", None)
             if close_runtime is not None:
                 await close_runtime()
             close_research = getattr(research_provider, "aclose", None)
@@ -522,11 +407,10 @@ def create_app(
             allow_origins=list(settings.security.cors_allow_origins),
             allow_credentials=False,
             # Every method a route here answers. A browser on another
-            # origin preflights PATCH and DELETE, and a method missing from
-            # this list fails there: renaming a session or removing a model
-            # connection would work same-origin and break from a hosted
-            # frontend.
-            allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+            # origin preflights PATCH, and a method missing from this list
+            # fails there: renaming a session would work same-origin and
+            # break from a hosted frontend.
+            allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
             allow_headers=["authorization", "content-type", "last-event-id"],
             expose_headers=["last-event-id"],
         )

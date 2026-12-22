@@ -55,8 +55,8 @@ class ReportsMixin:
         system_prompt = "\n\n".join(
             (
                 composed.instructions,
-                f"Capability profile for this turn: {profile}. Only the tools listed by "
-                "the MCP server for this connection exist.",
+                f"Capability profile for this turn: {profile}. Only the tools provided "
+                "with this turn exist.",
                 "Pinned references:\n"
                 f"- report_build {report_build_id}: the fact bundle below is the only "
                 "source of values for this report.\n"

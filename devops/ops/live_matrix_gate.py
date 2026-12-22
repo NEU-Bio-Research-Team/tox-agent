@@ -2,7 +2,7 @@
 """The manual live-runtime matrix does not get to pass by not running.
 
 The weekly `runtime-contracts` job runs deterministic tests only. The credentialed
-matrix against a real OpenCode runtime is a separate, manually dispatched job
+matrix against a real model is a separate, manually dispatched job
 (`live-runtime-matrix`), because a hosted runner has neither the credential nor a
 reachable runtime. That job calls this script around the evaluation:
 

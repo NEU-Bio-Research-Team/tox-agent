@@ -3,9 +3,9 @@
 A provider report is evidence that it reported *something*, not proof that a
 missing field means zero.  Each report therefore remains an event row and every
 unreported quantity is ``None``.  We intentionally do not aggregate here:
-OpenCode can emit per-step usage while another provider may emit a cumulative
-turn total, and summing both without an explicit provider contract would make a
-cost dashboard look precise while being wrong.
+one provider can report per request while another reports a cumulative turn
+total, and summing both without knowing which would make a cost dashboard look
+precise while being wrong (``harness/usage_normalizer.py`` states it per runtime).
 """
 from __future__ import annotations
 

@@ -3,6 +3,8 @@
 **Status:** accepted · **Date:** 2026-09-15 · **Source:**
 `docs/spec/TOXAGENT_ADAPTIVE_DECISION_SUPPORT_PLAN_VI.md`
 
+**Amended 2026-12-23** by [ADR 0015](0015-in-process-agent-runtime.md): the gateway remains, and the runtime behind it is now in-process rather than OpenCode.
+
 ## Context
 
 The motivating run (`run_21a5bb38922a4fffb83859841ee11b65`,

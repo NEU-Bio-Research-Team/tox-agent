@@ -10,10 +10,10 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
-from ...connections.model import ConnectionStatus
 from ...domain.errors import InvalidRequest, SessionNotFound
 from ...domain.events import EventType
 from ...domain.session import Language, Session, TitleSource
+from ...platform.config import RuntimeSettings
 from ..policy import Actor
 from .projections import display_projection
 
@@ -25,6 +25,8 @@ def _now() -> datetime:
 @dataclass
 class SessionService:
     database: Any
+    #: Which models the workspace offers (ADR 0015).
+    runtime: RuntimeSettings | None = None
 
     async def create(
         self,
@@ -84,38 +86,25 @@ class SessionService:
                 raise SessionNotFound("no such session", session_id=session_id)
             return await uow.session_settings.get(session_id)
 
-    async def update_settings(self, actor: Actor, session_id: str, *, ai_profile_id: str | None,
+    async def update_settings(self, actor: Actor, session_id: str, *,
                               predictor_bindings: dict[str, str],
                               ai_model_id: str | None = None) -> dict[str, Any]:
         async with self.database.unit_of_work() as uow:
             session = await uow.sessions.get(session_id, owner_id=actor.subject_id)
             if session is None:
                 raise SessionNotFound("no such session", session_id=session_id)
-            if ai_profile_id is not None:
-                connection = await uow.model_connections.get(ai_profile_id, owner_id=actor.subject_id)
-                if connection is None:
-                    raise SessionNotFound("no such AI provider profile", profile_id=ai_profile_id)
-                if connection.status is not ConnectionStatus.READY:
-                    raise InvalidRequest(
-                        "AI provider profile must pass its connection test before selection",
-                        profile_id=ai_profile_id,
-                        status=connection.status.value,
-                    )
-            elif ai_model_id is not None:
-                # A model belongs to a connection's account; with no connection
-                # there is nothing it could be run on.
-                raise InvalidRequest("choose an AI connection before choosing its model",
+            offered = (self.runtime or RuntimeSettings()).allowed_models()
+            if ai_model_id is not None and ai_model_id not in offered:
+                raise InvalidRequest("this workspace does not offer that model",
                                      ai_model_id=ai_model_id)
-            await uow.session_settings.put(session_id, ai_profile_id=ai_profile_id,
-                                           ai_model_id=ai_model_id,
+            await uow.session_settings.put(session_id, ai_model_id=ai_model_id,
                                            predictor_bindings=predictor_bindings, now=_now())
             uow.emit(session_id=session_id, type=EventType.SESSION_SETTINGS_UPDATED,
                      entity_type="session_settings", entity_id=session_id,
-                     payload={"ai_profile_id": ai_profile_id, "ai_model_id": ai_model_id,
+                     payload={"ai_model_id": ai_model_id,
                               "predictor_bindings": predictor_bindings})
             await uow.commit()
-        return {"ai_profile_id": ai_profile_id, "ai_model_id": ai_model_id,
-                "predictor_bindings": predictor_bindings}
+        return {"ai_model_id": ai_model_id, "predictor_bindings": predictor_bindings}
 
     async def projection(self, actor: Actor, session_id: str) -> dict[str, Any]:
         async with self.database.unit_of_work() as uow:

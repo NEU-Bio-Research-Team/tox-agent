@@ -162,7 +162,7 @@ Danh sách lỗi tìm được bằng cách **chạy thật thay vì đọc code
 
 ## I06 — Session Config ghi Runtime mặc định khi không có runtime
 
-**P2 · Nguồn · K03.** Nguồn: [frontend/src/lib/aiProfile.ts](../../../frontend/src/shared/lib/aiProfile.ts) và [frontend/src/features/workbench/hooks/useSessionAiChoice.ts](../../../frontend/src/features/workbench/hooks/useSessionAiChoice.ts) (trước đây là `useSessionProfileSync.ts`) — `SessionConfigPopover` đã bị xóa (B3), phần chữ và test của I06 chuyển sang hai tệp này.
+**P2 · Nguồn · K03.** Nguồn: `frontend/src/shared/lib/modelChoice.ts` và `frontend/src/features/workbench/hooks/useSessionModel.ts` (trước đây là `aiProfile.ts` và `useSessionProfileSync.ts`; từ ADR 0015 không còn "profile" AI nữa) — `SessionConfigPopover` đã bị xóa (B3), phần chữ và test của I06 chuyển sang hai tệp này.
 
 **Bằng chứng và điều kiện:** ai_profile_id null được hiển thị Runtime mặc định; popover không xác thực khả dụng runtime từ health.
 
@@ -234,7 +234,7 @@ Danh sách lỗi tìm được bằng cách **chạy thật thay vì đọc code
 
 ## I12 — Profile AI lưu credential/base URL nhưng dispatch không sử dụng
 
-**P1 · Nguồn + mock reproduction · K05.** Nguồn: [backend/control/src/toxagent/connections/service.py](../../../backend/control/src/toxagent/connections/service.py), [backend/control/src/toxagent/harness/gateway.py](../../../backend/control/src/toxagent/harness/gateway/).
+**P1 · Nguồn + mock reproduction · K05.** Nguồn: `backend/control/src/toxagent/connections/service.py`, [backend/control/src/toxagent/harness/gateway.py](../../../backend/control/src/toxagent/harness/gateway/).
 
 **Bằng chứng và điều kiện:** _resolve_ai_profile chỉ trả provider_id/model_id/connection.id; gateway không resolve credential_ref/base_url/auth_mode vào cấu hình runtime.
 
@@ -246,7 +246,7 @@ Danh sách lỗi tìm được bằng cách **chạy thật thay vì đọc code
 
 ## I13 — Provider dựng sẵn không có base URL nhưng probe bắt buộc URL
 
-**P1 · Nguồn · K05.** Nguồn: [frontend/src/pages/SettingsPage.tsx](../../../frontend/src/features/settings/SettingsPage.tsx), [backend/control/src/toxagent/connections/service.py](../../../backend/control/src/toxagent/connections/service.py).
+**P1 · Nguồn · K05.** Nguồn: [frontend/src/pages/SettingsPage.tsx](../../../frontend/src/features/settings/SettingsPage.tsx), `backend/control/src/toxagent/connections/service.py`.
 
 **Bằng chứng và điều kiện:** OpenAI/Anthropic/Gemini mặc định baseUrl rỗng; UI ghi optional, probe ném ValueError nếu absent. Tất cả dùng một OpenAI-compatible chat/completions probe.
 
@@ -258,7 +258,7 @@ Danh sách lỗi tìm được bằng cách **chạy thật thay vì đọc code
 
 ## I14 — Capability probe có thể chứng nhận tính năng chưa được kiểm tra
 
-**P1 · Nguồn + mock reproduction · K05.** Nguồn: [backend/control/src/toxagent/connections/service.py](../../../backend/control/src/toxagent/connections/service.py).
+**P1 · Nguồn + mock reproduction · K05.** Nguồn: `backend/control/src/toxagent/connections/service.py`.
 
 **Bằng chứng và điều kiện:** Chỉ cần line bắt đầu data: để đặt streaming; tool_calls=True và structured_output=True vô điều kiện sau HTTP success.
 
@@ -270,7 +270,7 @@ Danh sách lỗi tìm được bằng cách **chạy thật thay vì đọc code
 
 ## I15 — Probe URL do người dùng nhập chưa có policy truy cập mạng
 
-**P1 · Nguồn; cần security test cô lập · K05.** Nguồn: [backend/control/src/toxagent/connections/service.py](../../../backend/control/src/toxagent/connections/service.py), [backend/control/src/toxagent/api/routes.py](../../../backend/control/src/toxagent/api/routes/).
+**P1 · Nguồn; cần security test cô lập · K05.** Nguồn: `backend/control/src/toxagent/connections/service.py`, [backend/control/src/toxagent/api/routes.py](../../../backend/control/src/toxagent/api/routes/).
 
 **Bằng chứng và điều kiện:** base_url được nối /chat/completions rồi gọi bằng httpx từ server; không thấy kiểm soát destination ở đường probe này.
 
@@ -354,7 +354,7 @@ Danh sách lỗi tìm được bằng cách **chạy thật thay vì đọc code
 
 ## I22 — Đường dẫn profile mặc định sai sau chuyển sang src layout
 
-**P1 · Test · K01.** Nguồn: [backend/control/src/toxagent/config.py](../../../backend/control/src/toxagent/platform/config.py), [backend/control/tests/unit/test_opencode_profile.py](../../../backend/control/tests/unit/test_opencode_profile.py).
+**P1 · Test · K01.** Nguồn: [backend/control/src/toxagent/config.py](../../../backend/control/src/toxagent/platform/config.py), `backend/control/tests/unit/test_opencode_profile.py`.
 
 **Bằng chứng và điều kiện:** PROJECT_ROOT trỏ backend/control/src; profiles_dir thành src/agent_profiles thay vì backend/control/agent_profiles. Hai unit tests FileNotFoundError.
 

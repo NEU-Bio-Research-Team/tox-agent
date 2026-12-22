@@ -1,4 +1,4 @@
-"""The chat's live log: reasoning, tool arguments, and what each turn runs on.
+"""The chat's live log: reasoning and tool arguments.
 
 Display only. Reasoning is mirrored as its own event type -- never as message
 text, which stays unpersisted until an answer is validated -- and it is
@@ -6,46 +6,8 @@ throttled so a long thought is a handful of rows, not one per token.
 """
 from __future__ import annotations
 
-from toxagent.harness.adapters.opencode_v1 import OpenCodeV1Provider
 from toxagent.harness.gateway.completion import REASONING_MAX_CHARS, _ReasoningMirror
-from toxagent.harness.provider import RuntimeEventType
 from toxagent.tools.runner import ARGUMENTS_PREVIEW_CHARS, _arguments_preview
-
-
-def _envelope(part: dict, **properties) -> dict:
-    return {"payload": {"type": "message.part.updated",
-                        "properties": {"part": {"sessionID": "rs_1", **part}, **properties}}}
-
-
-def _normalize(envelope: dict):
-    return OpenCodeV1Provider._normalize_event(object.__new__(OpenCodeV1Provider), envelope, "rs_1")
-
-
-def test_a_reasoning_part_becomes_a_reasoning_event_with_its_whole_text():
-    event = _normalize(_envelope(
-        {"type": "reasoning", "id": "prt_1", "text": "First, the hERG", "time": {"start": 1}},
-        delta=" hERG",
-    ))
-    assert event.type is RuntimeEventType.REASONING_DELTA
-    assert event.payload == {"part_id": "prt_1", "text": "First, the hERG", "done": False}
-
-
-def test_a_finished_reasoning_part_says_so():
-    event = _normalize(_envelope(
-        {"type": "reasoning", "id": "prt_1", "text": "done thinking", "time": {"start": 1, "end": 2}}
-    ))
-    assert event.payload["done"] is True
-
-
-def test_reasoning_never_becomes_message_text():
-    event = _normalize(_envelope({"type": "reasoning", "id": "prt_1", "text": "IC50 is 3 µM"}))
-    assert event.type is not RuntimeEventType.MESSAGE_DELTA
-
-
-def test_another_sessions_reasoning_is_ignored():
-    envelope = _envelope({"type": "reasoning", "id": "prt_1", "text": "x"})
-    envelope["payload"]["properties"]["part"]["sessionID"] = "rs_other"
-    assert _normalize(envelope) is None
 
 
 class _Clock:

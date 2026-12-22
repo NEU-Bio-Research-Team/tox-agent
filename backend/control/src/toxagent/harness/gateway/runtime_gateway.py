@@ -10,7 +10,6 @@ from ...application.investigation import decision_state_service, scientific_case
 from ...application.investigation.skill_catalog import load_catalog
 from ...application.prediction.create_analysis import CreateAnalysis
 from ...application.runs.scheduler import RunContext
-from ...connections.secrets import SecretStore
 from ...domain import decision_state
 from ...domain.errors import (
     DeadlineExceeded,
@@ -21,9 +20,8 @@ from ...domain.errors import (
 from ...domain.provenance import content_sha256
 from ...domain.run import Intent
 from ...domain.run_result import ReleasePolicy
-from ...domain.runtime import BindingStatus, RuntimeBinding
+from ...domain.runtime import AuthMode, BindingStatus, RuntimeBinding, RuntimeKind
 from ...platform.config import RuntimeSettings
-from ...tools.capability import CapabilityTokenService
 from ...tools.registry import ToolContext, ToolRegistry
 from ..prompt_budget import measure as measure_prompt
 from ..prompt_budget import split_system_prompt
@@ -33,7 +31,6 @@ from ..provider import (
     RuntimeSessionSpec,
     RuntimeTurn,
 )
-from ..runtime_profiles import RuntimeProfileRegistry
 from ._common import _now, log
 from .case import ScientificCaseMixin
 from .completion import CompletionMixin
@@ -50,30 +47,27 @@ class AgentRuntimeGateway(
     """Run one product turn through one pinned runtime provider.
 
     A provider is injected rather than selected by an import side effect.  The
-    composition root decides which exact adapter/binary is deployed; this
-    gateway verifies its reported kind and records the corresponding manifest.
-    That makes frozen scripted fixtures and future OpenCode/DSH adapters use
-    the same state-machine and tool boundary.
+    composition root decides which adapter is deployed; this gateway verifies
+    its reported kind and records the corresponding manifest. The in-process
+    adapter and the scripted fixtures use the same state machine and tool
+    boundary.
     """
 
     def __init__(
         self,
         database,
         registry: ToolRegistry,
-        capability_tokens: CapabilityTokenService,
         provider: AgentRuntimeProvider,
         settings: RuntimeSettings,
         *,
         create_analysis: CreateAnalysis | None = None,
-        mcp_url: str = "",
-        secrets: SecretStore | None = None,
         profiles_dir: Path | None = None,
         policy=None,
         tool_runner=None,
     ) -> None:
         self._db = database
-        #: Arm B's fixed workflow reads through the same runner the MCP
-        #: server uses; built on first use when none was injected.
+        #: The server's own reads (an orchestrated report) go through the
+        #: same runner a model's calls do; built on first use when none was injected.
         self._tool_runner = tool_runner
         #: #69/#68: the contract and the route decision of each in-flight run,
         #: stashed by _prepare_context so _begin_decision_state records the
@@ -83,36 +77,15 @@ class AgentRuntimeGateway(
         #: Read only to state a decision_support run's budget snapshot.
         self._policy = policy
         self._registry = registry
-        self._capability_tokens = capability_tokens
         self._provider = provider
         self._settings = settings
         self._create_analysis = create_analysis
-        self._mcp_url = mcp_url
-        # Reading a stored credential is what makes a chosen AI profile
-        # actually take effect (I12). A gateway without one refuses any run
-        # whose profile has a credential, rather than dispatching it under the
-        # runtime host's own authentication.
-        self._secrets = secrets
         self._profiles_dir = profiles_dir
         # Loaded once and validated: a malformed skill package fails start-up
         # rather than a run whose record would claim instructions it never got.
         from ...platform.config import PACKAGE_ROOT
 
         self._skill_catalog = load_catalog(profiles_dir or PACKAGE_ROOT / "agent_profiles")
-        # Which agent and which *real* step cap each intent runs under. Built
-        # once: it reads the shipped agent profile files, and those do not
-        # change under a running process.
-        self._missing_agents: tuple[str, ...] = ()
-        self._runtime_profiles = RuntimeProfileRegistry(
-            profiles_dir=profiles_dir,
-            agent_name=settings.agent_name,
-            report_agent_name=getattr(settings, "report_agent_name", "toxagent-report"),
-            max_steps_qa=settings.max_steps_qa,
-            max_steps_research=settings.max_steps_research,
-            max_steps_report=settings.max_steps_report,
-            runtime_kind=settings.kind,
-        )
-
     async def execute(self, context: RunContext) -> None:
         """Drive an admitted agentic/mixed run until product completion.
 
@@ -258,13 +231,16 @@ class AgentRuntimeGateway(
         ``phase`` (#46/#53) names which part of the run this turn is -- the
         investigator, B's synthesis, a review round, the repair -- and is
         recorded on the binding and on every tool call the turn makes."""
-        health = await self._probe_health_with_retries()
+        health = await self._health()
         if not health.healthy:
             raise RuntimeUnavailable("the selected runtime is not healthy", detail=health.detail)
         capabilities = await self._provider.capabilities()
         kind = self._runtime_kind()
 
-        resolved = await self._resolve_ai_profile(context)
+        model_id = self._resolve_model(context)
+        provider_id = self._settings.provider_id
+        auth_mode = AuthMode.API_KEY if kind is RuntimeKind.IN_PROCESS else AuthMode.NONE
+        step_cap = self._settings.step_cap(context.intent.value)
         tool_schema = tuple(self._registry.descriptors(profile))
         tool_schema_hash = self._registry.schema_hash(profile)
         profile_hash = content_sha256(
@@ -273,9 +249,6 @@ class AgentRuntimeGateway(
                 "visible_tools": [tool["name"] for tool in tool_schema],
                 "instructions_sha256": instructions_hash,
             }
-        )
-        runtime_profile = self._runtime_profiles.resolve(
-            context.intent.value, capability_profile=profile
         )
         # What this dispatch actually costs, by component. Recorded on the
         # binding rather than logged: "the report used 28,408 tokens" is not
@@ -289,7 +262,7 @@ class AgentRuntimeGateway(
             pinned_facts=pinned_facts,
             history=history,
             user_message=context.text,
-            context={"model_id": resolved.model_id, "intent": context.intent.value},
+            context={"model_id": model_id, "intent": context.intent.value},
         )
         if budget.over_budget_by:
             log.info(
@@ -304,23 +277,7 @@ class AgentRuntimeGateway(
                     ),
                 },
             )
-        discrepancy = runtime_profile.discrepancy
-        if discrepancy:
-            # Dispatch still happens — refusing a report because its profile
-            # is one step short would be worse than running it — but the
-            # difference is stated, never inferred later from a truncated run.
-            log.warning(
-                "runtime step cap will not be honoured",
-                extra={
-                    "run_id": context.run_id,
-                    "intent": context.intent.value,
-                    "runtime_agent_name": runtime_profile.runtime_agent_name,
-                    "requested_step_cap": runtime_profile.requested_step_cap,
-                    "effective_step_cap": runtime_profile.effective_step_cap,
-                    "detail": discrepancy,
-                },
-            )
-        local_context = ToolContext(
+        tool_context = ToolContext(
             session_id=context.session_id,
             run_id=context.run_id,
             actor=context.actor,
@@ -338,30 +295,17 @@ class AgentRuntimeGateway(
         spec = RuntimeSessionSpec(
             session_id=context.session_id,
             run_id=context.run_id,
-            provider_id=resolved.provider_id,
-            model_id=resolved.model_id,
+            provider_id=provider_id,
+            model_id=model_id,
             profile=profile,
             system_prompt=system_prompt,
-            system_prompt_hash=content_sha256(system_prompt),
-            tool_schema=tool_schema,
-            tool_schema_hash=tool_schema_hash,
-            mcp_url=self._mcp_url,
-            max_steps=runtime_profile.requested_step_cap,
+            max_steps=step_cap,
             deadline_at=deadline,
-            runtime_agent_name=runtime_profile.runtime_agent_name,
-            effective_max_steps=runtime_profile.effective_step_cap,
-            connection_id=resolved.connection_id,
-            provider_base_url=resolved.base_url,
-            provider_credential=resolved.credential,
-            auth_mode=resolved.auth_mode.value,
-            local_tool_context=local_context,
-            owner_id=resolved.owner_id,
-            provider_credential_ref=resolved.credential_ref,
+            tool_context=tool_context,
         )
 
         runtime_session: RuntimeSession | None = None
         binding: RuntimeBinding | None = None
-        capability_token: str | None = None
         binding_lost = False
         completed = False
         provider_turn_accepted = False
@@ -371,22 +315,20 @@ class AgentRuntimeGateway(
             binding = RuntimeBinding.create(
                 session_id=context.session_id,
                 runtime_kind=kind,
-                runtime_version=self._runtime_version(kind),
+                runtime_version=self._runtime_version(),
                 runtime_session_id=runtime_session.runtime_session_id,
                 provider_id=runtime_session.provider_id,
                 model_id=runtime_session.model_id,
-                # It was never passed, so every binding recorded `none` — the
-                # audit could not tell a subscription run from an API-key one.
-                auth_mode=resolved.auth_mode,
-                connection_id=resolved.connection_id,
+                auth_mode=auth_mode,
                 profile_hash=profile_hash,
                 tool_schema_hash=tool_schema_hash,
-                system_prompt_hash=spec.system_prompt_hash,
+                system_prompt_hash=content_sha256(system_prompt),
                 capabilities=capabilities,
                 now=_now(),
                 selection_reason="deployment-pinned runtime provider",
                 runtime_manifest={
-                    **runtime_profile.to_manifest(),
+                    "capability_profile": profile,
+                    "step_cap": step_cap,
                     "prompt_budget": budget.to_manifest(),
                     **({"phase": phase, "parent_run_id": context.run_id} if phase else {}),
                 },
@@ -397,32 +339,17 @@ class AgentRuntimeGateway(
                 "profile": profile,
                 "provider_id": binding.provider_id,
                 "model_id": binding.model_id,
-                "auth_mode": resolved.auth_mode.value,
+                "auth_mode": auth_mode.value,
                 "tool_count": len(tool_schema),
                 "prompt_tokens": budget.total_tokens,
             })
 
-            # The database now has a truthful runtime session id, so the JTI
-            # and the signed token can be scoped to the binding without a
-            # placeholder or a post-hoc repair.
-            capability_token = await self._capability_tokens.issue(
-                session_id=context.session_id,
-                run_id=context.run_id,
-                profile=profile,
-                owner_id=context.actor.subject_id,
-                roles=context.actor.roles,
-                runtime_binding_id=binding.id,
-                deadline_at=deadline,
-                language=context.language,
-                intent=context.intent.value,
-            )
             receipt = await self._provider.send(
                 runtime_session,
                 RuntimeTurn(
                     turn_id=context.run_id,
                     user_message=context.text,
                     deadline_at=deadline,
-                    capability_token=capability_token,
                 ),
             )
             if not receipt.accepted:
@@ -434,8 +361,8 @@ class AgentRuntimeGateway(
             # nothing. A receipt this side never distinguishes "queued" from
             # "the provider was actually called"; treating acceptance as the
             # line is the conservative, honest reading of plan section 6.6 /
-            # remaining-plan W2-12, not a claim about OpenCode's own billing
-            # internals we cannot see.
+            # remaining-plan W2-12, not a claim about the provider's own
+            # billing, which we cannot see.
             provider_turn_accepted = True
             if receipt.turn_id != context.run_id:
                 raise RuntimeProtocolError(
@@ -451,17 +378,14 @@ class AgentRuntimeGateway(
             completed = True
         except asyncio.CancelledError:
             # Scheduler cancellation only becomes an honest terminal state
-            # after the runtime has received its real abort request.  V1
-            # supports it; adapters that do not report that precisely through
-            # their own CancelOutcome.
+            # after the runtime has stopped its turn; an adapter that cannot
+            # says so through its CancelOutcome.
             if runtime_session is not None and receipt is not None:
                 await self._cancel_quietly(runtime_session, receipt)
             raise
         finally:
             if provider_turn_accepted and not completed:
                 await self._mark_potentially_billed_quietly(context.run_id)
-            if capability_token:
-                await self._revoke_token_quietly(capability_token)
             if runtime_session is not None:
                 closed = await self._close_quietly(runtime_session)
                 if binding is not None:

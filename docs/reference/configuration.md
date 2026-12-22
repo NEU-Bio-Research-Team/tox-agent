@@ -8,7 +8,6 @@ the normal path and preserves all existing values.
 | `FRONTEND_PORT` | no | `8088` | no | yes |
 | `POSTGRES_PASSWORD` | yes | generated | yes | yes |
 | `TOXAGENT_STATIC_TOKENS` | local only | generated | yes | yes |
-| `TOXAGENT_CAPABILITY_SECRET` | yes | generated | yes | yes |
 | `TOXAGENT_OIDC_ISSUER` | production | empty | no | yes |
 | `TOXAGENT_OIDC_AUDIENCE` | production | empty | no | yes |
 | `TOXAGENT_OIDC_JWKS_URL` | production | empty | no | yes |
@@ -20,10 +19,37 @@ the normal path and preserves all existing values.
 | `TOXAGENT_ACCELERATOR` | no | `cpu` | no | yes |
 
 For GPU, use `docker compose --project-directory . -f devops/compose/compose.yaml -f devops/compose/gpu.yaml up` only
-after the host NVIDIA runtime has been verified. For an external, pinned
-OpenCode deployment, use `devops/compose/external-opencode.yaml` and set its URL,
-runtime-owned directory, MCP URL, provider and model ID. This is an advanced
-deployment path; it is not required for prediction or OCR.
+after the host NVIDIA runtime has been verified.
+
+## The agent
+
+Set by `./bin/toxagent setup --agent` and read when the stack is started with
+`devops/compose/agent.yaml` (`up --agent`, `up --public`). One provider, key and
+model serve every user ([ADR 0015](../adr/0015-in-process-agent-runtime.md)).
+
+| Variable | Required | Default | Secret | Restart |
+|---|---:|---|---:|---:|
+| `TOXAGENT_RUNTIME_KIND` | set by the overlay | `none` | no | yes |
+| `TOXAGENT_PROVIDER_ID` | yes | empty | no | yes |
+| `TOXAGENT_MODEL_ID` | yes | empty | no | yes |
+| `TOXAGENT_LLM_API_KEY` | yes | empty | yes | yes |
+| `TOXAGENT_LLM_BASE_URL` | for `openai_compatible` | the provider's | no | yes |
+| `TOXAGENT_LLM_ALLOWED_MODELS` | no | only the default model | no | yes |
+| `TOXAGENT_MAX_TOKENS_PER_TURN` | no | `1000000` | no | yes |
+| `TOXAGENT_DAILY_RUNS_PER_USER` | no | `100` | no | yes |
+| `TOXAGENT_DAILY_TOKENS_PER_USER` | no | `3000000` | no | yes |
+| `TOXAGENT_DAILY_RUNS_WORKSPACE` | no | `1000` | no | yes |
+| `TOXAGENT_DAILY_TOKENS_WORKSPACE` | no | `20000000` | no | yes |
+
+`TOXAGENT_PROVIDER_ID` is one of `openrouter`, `openai`, `anthropic`, `google`
+or `openai_compatible`. Only `openrouter` has been run against a real endpoint.
+A deployment that asks for the agent without a provider, model or key does not
+start.
+
+A daily cap counts per UTC day and `0` removes it. A run is refused at admission
+with `spend_cap_reached` once its user's or the workspace's day is used up;
+predictions are not affected. Tokens are counted as the provider reports them,
+so runs already admitted still finish. Set a spending limit at the provider too.
 
 Production must replace the local static-token mechanism with an identity
 provider and set `TOXAGENT_ENV=production`; static tokens are rejected there,
@@ -35,13 +61,8 @@ no audience accepts a token the same provider minted for a different service,
 and one with neither accepts a token from any provider whose key set it
 fetches. The JWKS URL must be `https`.
 
-`TOXAGENT_CAPABILITY_SECRET` is not an alternative. It signs the run-scoped
-tokens a runtime carries — a separate trust domain, deliberately not
-interchangeable with user authentication. Until this change, a deployment with
-no identity provider fell back to verifying *user* tokens with that same key
-and checked neither issuer nor audience, so anything able to sign with it
-could present any subject and any roles. Production now refuses to start in
-that state.
+There is no fallback. Production refuses to start without a provider, and no
+secret this server holds verifies a user.
 
 Key rotation needs no restart: the key set is cached for
 `TOXAGENT_OIDC_JWKS_CACHE_S`, and a token whose `kid` is not in the cache
@@ -100,8 +121,8 @@ grants nothing, and is stripped to `[A-Za-z0-9._-]` and 64 characters before it
 reaches a log line.
 
 Credentials are scrubbed on the way out: bearer tokens, JWTs, `sk-`-style
-provider keys, the password inside a connection URL, and the capability secret
-and database password registered at startup. The filter is on the root
+provider keys, the password inside a connection URL, and the model API key and
+database password registered at startup. The filter is on the root
 handler, so a dependency that logs a URL is covered too. It is a second line of
 defence and not a licence to log a credential.
 

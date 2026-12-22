@@ -83,10 +83,6 @@
       "why": "the backup restore drill"
     },
     {
-      "glob": "devops/agent-runtime/**",
-      "why": "the local OpenCode runtime and its Docker bridge, driven by bin/toxagent"
-    },
-    {
       "glob": "devops/handoff_allowlist.json",
       "why": "read by devops/release/handoff.py, which ships: withholding it would ship a script that cannot run. It also tells the recipient what they received"
     },
@@ -185,14 +181,6 @@
     {
       "path": "backend/control/tests/unit/test_oidc_auth.py",
       "why": "tokens minted in-test to prove the forged ones are refused"
-    },
-    {
-      "path": "backend/control/tests/unit/test_connection_probe.py",
-      "why": "a fake key asserted never to appear in a probe failure message"
-    },
-    {
-      "path": "backend/control/tests/integration/test_profile_credential_isolation.py",
-      "why": "two owners' fake keys, which is the whole subject of the test"
     }
   ]
 }

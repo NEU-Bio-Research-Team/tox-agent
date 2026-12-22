@@ -116,7 +116,7 @@ LAYERS: tuple[tuple[str, ...], ...] = (
     ("report",),
     ("validation",),
     ("persistence",),
-    ("research", "predictor", "connections", "streaming"),
+    ("research", "predictor", "streaming"),
     ("domain", "platform"),
 )
 

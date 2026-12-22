@@ -8,7 +8,7 @@ name: Unified quality gates
     inputs:
       live_matrix:
         description: >-
-          Also run the credentialed live OpenCode matrix (job live-runtime-matrix).
+          Also run the credentialed live model matrix (job live-runtime-matrix).
           It fails, with status not_evaluated, if its credential or runtime is missing.
         type: boolean
         default: false
@@ -92,9 +92,10 @@ jobs:
   # tree is clean against it. Type checking is reported, not yet enforced —
   # see Phase 0 of the workspace structure review (removed 2026-10-30, in git history).
   # The 3.10 reproduction baseline, kept only while 3.12 is being adopted (H8). The unit and
-  # contract lanes of both services under 3.10, as before: the Python every recorded result
+  # contract lanes of the predictor under 3.10, as before: the Python every recorded result
   # (the frozen split, the golden set, the committed benchmark report) was made under. Its
-  # names are its own, so the required fast-pr checks keep theirs. Remove it once the
+  # names are its own, so the required fast-pr checks keep theirs. The control plane left this
+  # lane when it moved to 3.11 (ADR 0015). Remove it once the
   # baseline is no longer needed; 3.10 reached end of security support on 2026-10-01.
   py310-baseline:
     if: github.event_name != 'schedule'
@@ -107,10 +108,6 @@ jobs:
             dir: backend/predictor
             extras: dev,sair
             constraints: -c backend/predictor/research/constraints/py310.txt
-          - service: control
-            dir: backend/control
-            extras: dev
-            constraints: -c backend/control/requirements.lock
     name: py310-baseline (${{ matrix.service }})
     steps:
       - uses: actions/checkout@v4
@@ -327,8 +324,8 @@ jobs:
           cd /tmp && /tmp/toxagent-clean/bin/python - <<'PY'
           from toxagent.platform.config import Settings
           s = Settings.from_env()
-          profile = s.profiles_dir / "opencode" / "toxagent.json"
-          assert profile.is_file(), f"agent profile missing from the wheel: {profile}"
+          profile = s.profiles_dir / "tool_profiles.json"
+          assert profile.is_file(), f"tool profiles missing from the wheel: {profile}"
           from pathlib import Path
           import toxagent.predictor
           snap = Path(toxagent.predictor.__file__).parent / "contract_snapshot.json"
@@ -352,8 +349,8 @@ jobs:
         run: |
           docker run --rm --network=none --entrypoint python toxagent-control-ci -c "
           from toxagent.platform.config import Settings
-          p = Settings.from_env().profiles_dir / 'opencode' / 'toxagent.json'
-          assert p.is_file(), f'agent profile missing from the image: {p}'
+          p = Settings.from_env().profiles_dir / 'tool_profiles.json'
+          assert p.is_file(), f'tool profiles missing from the image: {p}'
           print('control image resources OK')"
 
   scientific-regression:
@@ -417,10 +414,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -e './backend/control[dev]' -c backend/control/requirements.lock
-      - run: cd backend/control && python -m pytest -q tests/e2e/test_scripted_runtime.py tests/unit/test_runtime_recovery.py tests/unit/test_opencode_surface_assertion.py
+      - run: cd backend/control && python -m pytest -q tests/e2e/test_scripted_runtime.py tests/unit/test_runtime_recovery.py tests/contract/test_in_process_adapter.py
       - name: Say what this run did not evaluate
         run: |
-          echo "Deterministic runtime tests passed. The credentialed live OpenCode matrix was NOT evaluated by this job; it is the manually dispatched live-runtime-matrix job." >> "$GITHUB_STEP_SUMMARY"
+          echo "Deterministic runtime tests passed. The credentialed live model matrix was NOT evaluated by this job; it is the manually dispatched live-runtime-matrix job." >> "$GITHUB_STEP_SUMMARY"
 
   # The credentialed matrix against a real runtime. Manual only: a hosted runner has
   # neither the credential nor a reachable runtime, and the weekly schedule used to
@@ -443,14 +440,14 @@ jobs:
           TOXAGENT_LIVE_BASE_URL: ${{ secrets.TOXAGENT_LIVE_BASE_URL }}
           TOXAGENT_LIVE_TOKEN: ${{ secrets.TOXAGENT_LIVE_TOKEN }}
         run: python devops/ops/live_matrix_gate.py preflight --out backend/control/eval-live
-      - name: Credentialed OpenCode matrix
+      - name: Credentialed model matrix
         env:
           TOXAGENT_LIVE_BASE_URL: ${{ secrets.TOXAGENT_LIVE_BASE_URL }}
           TOXAGENT_LIVE_TOKEN: ${{ secrets.TOXAGENT_LIVE_TOKEN }}
         run: |
           cd backend/control
           set +e
-          python -m evals.runner --runtime opencode --packs suite:nightly --trials 3 \
+          python -m evals.runner --runtime in_process --packs suite:nightly --trials 3 \
             --base-url "$TOXAGENT_LIVE_BASE_URL" --token "$TOXAGENT_LIVE_TOKEN" --out eval-live
           code=$?
           python ../../devops/ops/live_matrix_gate.py finalize --out eval-live --exit-code "$code"

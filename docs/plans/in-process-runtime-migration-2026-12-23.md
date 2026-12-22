@@ -1,9 +1,12 @@
 # Moving the agent loop in-process
 
-**Status: design proposal, 2026-12-23. No code has been written or run.** Statements about
-today's behaviour come from reading the tree at `5234a6d` (plus uncommitted edits to budget,
-config, tool-profile and architecture files that do not touch the runtime path). Statements
-about Pydantic AI come from its documentation, read the same day; none were exercised.
+**Status: implemented 2026-12-23; see [ADR 0015](../adr/0015-in-process-agent-runtime.md).**
+Phases 0, 1, 3 (code) and 4 were done in one change, so there is no OpenCode adapter left to
+switch back to. Phase 2 (parity evaluation) was not run. Nothing was deployed. Choices made
+on the open decisions: Pydantic AI; the provider is the operator's setting (OpenRouter
+checked); caps default to 100 runs and 3M tokens per user per day, 1000 and 20M for the
+workspace; the MCP server is removed; old connection data is kept; DSH scaffolding removed.
+The text below is the proposal as written, and describes the tree before the change.
 
 ## Contents
 
@@ -170,7 +173,7 @@ normalizer that the in-process source type is a delta.
 
 ### 4.6 Errors
 
-[refusal.py](../../backend/control/src/toxagent/connections/refusal.py) classifies the
+`refusal.py` classifies the
 OpenCode error object (`name`, `data.message`, `data.statusCode`), and the gateway turns it
 into `ModelNotSupported` or `AiCredentialRejected`. The adapter must map the library's
 `ModelHTTPError` and related exceptions into the same shape, or the classifier must be

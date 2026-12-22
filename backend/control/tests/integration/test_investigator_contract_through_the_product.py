@@ -56,7 +56,7 @@ async def _seed(db, now, text: str):
     )
     gateway = AgentRuntimeGateway(
         db, registry=build_registry(db, predictor, create_analysis, PolicySettings()),
-        capability_tokens=None, provider=None, settings=RuntimeSettings(),
+        provider=None, settings=RuntimeSettings(),
     )
     context = RunContext(
         actor=ACTOR, session_id=session.id, run_id=run.id, intent=Intent.DECISION_SUPPORT,

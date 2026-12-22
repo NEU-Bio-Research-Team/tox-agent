@@ -13,8 +13,8 @@ by whichever one outlives it.
 
 Two constraints shape the format:
 
-**No secrets, ever.** `ai_profile_id` is an opaque connection id, resolved to a
-credential at dispatch by the gateway against the owner it re-proves there. A
+**No secrets, ever.** `ai_model_id` names a model; the credential it is called
+with is the deployment's and is read from configuration at dispatch. A
 credential in this row would be a credential in the database, in backups, and
 in anything that reads a job queue for operational reasons.
 
@@ -68,7 +68,6 @@ def to_envelope(context: "RunContext") -> dict[str, Any]:
         "batch_smiles": list(context.batch_smiles),
         "endpoints": list(context.endpoints) if context.endpoints is not None else None,
         "model_selection": dict(context.model_selection) if context.model_selection else None,
-        "ai_profile_id": context.ai_profile_id,
         "ai_model_id": context.ai_model_id,
         "threshold_overrides": (
             dict(context.threshold_overrides) if context.threshold_overrides else None
@@ -132,7 +131,6 @@ def from_envelope(envelope: Mapping[str, Any]) -> "RunContext":
         batch_smiles=tuple(envelope.get("batch_smiles") or ()),
         endpoints=tuple(endpoints) if endpoints is not None else None,
         model_selection=envelope.get("model_selection") or None,
-        ai_profile_id=envelope.get("ai_profile_id"),
         ai_model_id=envelope.get("ai_model_id"),
         threshold_overrides=envelope.get("threshold_overrides") or None,
         explanation_mode=envelope.get("explanation_mode") or "on_demand",

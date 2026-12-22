@@ -150,16 +150,6 @@ class ToolCallStore(Protocol):
 
 
 @runtime_checkable
-class CapabilityTokenStore(Protocol):
-    async def issue(
-        self, *, jti: str, session_id: str, run_id: str, runtime_binding_id: str | None,
-        allowed_tools: list[str], issued_at: datetime, expires_at: datetime,
-    ) -> None: ...
-    async def is_valid(self, jti: str, *, now: datetime) -> bool: ...
-    async def revoke(self, jti: str, *, now: datetime) -> None: ...
-
-
-@runtime_checkable
 class AttachmentStore(Protocol):
     async def add(self, attachment: Attachment) -> None: ...
     async def get(self, attachment_id: str, *, owner_id: str) -> Attachment | None: ...
@@ -205,7 +195,8 @@ class UnitOfWork(Protocol):
     runtime_bindings: RuntimeBindingStore
     runtime_usage: RuntimeUsageStore
     tool_calls: ToolCallStore
-    capability_tokens: CapabilityTokenStore
+    #: What the workspace's model key has spent today (ADR 0015).
+    spend: Any
     attachments: AttachmentStore
     reports: Any
     investigations: Any
@@ -213,7 +204,6 @@ class UnitOfWork(Protocol):
     scientific_cases: Any
     #: Skill drafts awaiting expert review (W9-11).
     skill_drafts: Any
-    model_connections: Any
     session_settings: Any
     run_configuration_snapshots: Any
 

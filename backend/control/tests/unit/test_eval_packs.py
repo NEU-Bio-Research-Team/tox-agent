@@ -241,9 +241,9 @@ def _settings(**policy):
     return Settings(
         database_url="sqlite+aiosqlite:///x.db",
         predictor=PredictorSettings(base_url="http://user:hunter2@predictor.internal:8080"),
-        policy=PolicySettings(**policy), predict=PredictSettings(), runtime=RuntimeSettings(),
+        policy=PolicySettings(**policy), predict=PredictSettings(), runtime=RuntimeSettings(llm_api_key="topsecret-key"),
         research=ResearchSettings(), compound=CompoundSettings(), ocr=OcrSettings(),
-        security=SecuritySettings(capability_secret="topsecret-capability"),
+        security=SecuritySettings(static_tokens=("topsecret-token:user-1",)),
     )
 
 
@@ -252,7 +252,7 @@ def test_the_effective_product_carries_no_secret():
 
     document = json.dumps(describe_effective_product(_settings()))
     assert "hunter2" not in document
-    assert "topsecret-capability" not in document
+    assert "topsecret" not in document
     assert "predictor.internal" in document
 
 

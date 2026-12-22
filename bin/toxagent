@@ -5,21 +5,15 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 COMPOSE=(docker compose --project-directory "$ROOT" -f "$ROOT/devops/compose/compose.yaml")
-AGENT_COMPOSE=(docker compose --project-directory "$ROOT" -f "$ROOT/devops/compose/compose.yaml" -f "$ROOT/devops/compose/local-opencode-host.yaml")
-USER_AI_COMPOSE=(docker compose --project-directory "$ROOT" -f "$ROOT/devops/compose/compose.yaml" -f "$ROOT/devops/compose/user-ai.yaml")
+AGENT_COMPOSE=(docker compose --project-directory "$ROOT" -f "$ROOT/devops/compose/compose.yaml" -f "$ROOT/devops/compose/agent.yaml")
 # Its own Compose project, so its own database and state volumes: what the
 # public stack stores belongs to its users and must not share a volume with
 # whatever a development stack on this machine has been writing.
-PUBLIC_COMPOSE=("${USER_AI_COMPOSE[@]}" -f "$ROOT/devops/compose/public-local.yaml" --project-name toxagent-public)
+PUBLIC_COMPOSE=("${AGENT_COMPOSE[@]}" -f "$ROOT/devops/compose/public-local.yaml" --project-name toxagent-public)
 CHECKPOINT_DIR=".artifacts/toxocr"
 CHECKPOINT="$CHECKPOINT_DIR/swin_base_char_aux_1m.pth"
 CHECKPOINT_URL="https://huggingface.co/yujieq/MolScribe/resolve/main/swin_base_char_aux_1m.pth"
 CHECKPOINT_SHA256="64f4443d6f5a2bc594d5f0b5acdd48b8e1d13d699d08e2456b54b352ffe99fce"
-OPENCODE_PIN="1.17.11"
-OPENCODE_AUTH_ROOT=".data/opencode-auth"
-OPENCODE_WORKSPACE_ROOT=".data/opencode-workspaces"
-OPENCODE_RUNTIME="$ROOT/devops/agent-runtime/opencode_local_runtime.sh"
-
 fail() { printf 'toxagent: %s\n' "$*" >&2; exit 1; }
 random() { openssl rand -hex 32 2>/dev/null || python3 -c 'import secrets; print(secrets.token_hex(32))'; }
 set_env() {
@@ -35,11 +29,6 @@ env_value() { grep -E "^${1}=" .env 2>/dev/null | head -n1 | cut -d= -f2-; }
 bootstrap_env() {
   if [[ ! -f .env ]]; then cp .env.example .env; fi
   [[ -n "$(env_value POSTGRES_PASSWORD)" ]] || set_env POSTGRES_PASSWORD "$(random)"
-  [[ -n "$(env_value TOXAGENT_CAPABILITY_SECRET)" ]] || set_env TOXAGENT_CAPABILITY_SECRET "$(random)"
-  # Encrypts users' stored AI keys and ChatGPT sign-ins. Keep it: losing it
-  # means every user re-enters their keys.
-  [[ -n "$(env_value TOXAGENT_SECRET_ENCRYPTION_KEY)" ]] || set_env TOXAGENT_SECRET_ENCRYPTION_KEY \
-    "$(python3 -c 'import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())')"
   local token
   token="$(env_value TOXAGENT_STATIC_TOKENS)"
   if [[ -z "$token" ]]; then
@@ -137,118 +126,75 @@ EOF
 )"
 }
 
+# The agent is one provider, one key and one model for the whole workspace
+# (ADR 0015). The key is read from the environment or typed at a prompt, never
+# taken as an argument: an argument is visible to every process on the machine
+# and stays in the shell history.
 setup_agent() {
-  local auth_mode="login" provider="" model="" source=""
+  local provider="" model="" base_url="" key=""
+  local usage="usage: ./bin/toxagent setup --agent [--provider ID] [--model ID] [--base-url URL]"
   while [[ $# -gt 0 ]]; do
     case "$1" in
-      --auth) auth_mode="${2:-}"; shift 2 ;;
       --provider) provider="${2:-}"; shift 2 ;;
       --model) model="${2:-}"; shift 2 ;;
-      --auth-file) source="${2:-}"; shift 2 ;;
-      *) fail "usage: ./bin/toxagent setup --agent [--auth login|existing] [--auth-file PATH] [--provider ID] [--model ID]" ;;
+      --base-url) base_url="${2:-}"; shift 2 ;;
+      *) fail "$usage" ;;
     esac
   done
-  [[ "$auth_mode" == "login" || "$auth_mode" == "existing" ]] || fail "--auth must be login or existing"
   bootstrap_env
-  command -v opencode >/dev/null || fail "install OpenCode ${OPENCODE_PIN} and make 'opencode' available in PATH"
-  local actual
-  actual="$(opencode --version | head -n1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)"
-  [[ "$actual" == "$OPENCODE_PIN" ]] || fail "OpenCode ${OPENCODE_PIN} is required; found ${actual:-unknown}"
-  install -d -m 700 "$OPENCODE_AUTH_ROOT/home" "$OPENCODE_AUTH_ROOT/data/opencode" "$OPENCODE_WORKSPACE_ROOT"
-
-  if [[ "$auth_mode" == "existing" ]]; then
-    [[ -n "$source" && -f "$source" ]] || fail "--auth existing requires --auth-file PATH to a file you own"
-    install -m 600 "$source" "$OPENCODE_AUTH_ROOT/data/opencode/auth.json"
-  else
-    printf 'Opening OpenCode provider authentication in the isolated ToxAgent auth store…\n'
-    HOME="$ROOT/$OPENCODE_AUTH_ROOT/home" XDG_DATA_HOME="$ROOT/$OPENCODE_AUTH_ROOT/data" \
-      XDG_CONFIG_HOME="$ROOT/$OPENCODE_AUTH_ROOT/config" opencode auth login
+  chmod 600 .env
+  provider="${provider:-$(env_value TOXAGENT_PROVIDER_ID)}"
+  model="${model:-$(env_value TOXAGENT_MODEL_ID)}"
+  case "$provider" in
+    openrouter|openai|anthropic|google|openai_compatible) ;;
+    *) fail "--provider must be openrouter, openai, anthropic, google or openai_compatible" ;;
+  esac
+  [[ -n "$model" ]] || fail "--model is required: the provider's model id"
+  [[ "$provider" != "openai_compatible" || -n "$base_url$(env_value TOXAGENT_LLM_BASE_URL)" ]] \
+    || fail "openai_compatible needs --base-url"
+  set_env TOXAGENT_PROVIDER_ID "$provider"
+  set_env TOXAGENT_MODEL_ID "$model"
+  [[ -n "$base_url" ]] && set_env TOXAGENT_LLM_BASE_URL "$base_url"
+  if [[ -n "${TOXAGENT_LLM_API_KEY:-}" ]]; then
+    set_env TOXAGENT_LLM_API_KEY "$TOXAGENT_LLM_API_KEY"
+  elif [[ -z "$(env_value TOXAGENT_LLM_API_KEY)" ]]; then
+    [[ -t 0 ]] || fail "set TOXAGENT_LLM_API_KEY in the environment or in .env"
+    read -rs -p 'API key (not shown): ' key; printf '\n'
+    [[ -n "$key" ]] || fail "no key was entered"
+    set_env TOXAGENT_LLM_API_KEY "$key"
   fi
-  HOME="$ROOT/$OPENCODE_AUTH_ROOT/home" XDG_DATA_HOME="$ROOT/$OPENCODE_AUTH_ROOT/data" \
-    XDG_CONFIG_HOME="$ROOT/$OPENCODE_AUTH_ROOT/config" opencode auth list || fail "OpenCode did not report a connected provider"
+  printf 'Agent setup complete. Set a spending limit on this key at the provider, then start with ./bin/toxagent up --agent.\n'
+}
 
-  # Provider/model identifiers are configuration, not credentials. Auth state
-  # remains in the 0700 directory above and is ignored by git.
-  [[ -n "$provider" ]] && set_env TOXAGENT_PROVIDER_ID "$provider"
-  [[ -n "$model" ]] && set_env TOXAGENT_MODEL_ID "$model"
-  set_env TOXAGENT_OPENCODE_VERSION "$OPENCODE_PIN"
-  printf 'Agent setup complete. Auth is isolated in %s; provider/model are non-secret .env settings. Start with ./bin/toxagent up --agent.\n' "$OPENCODE_AUTH_ROOT"
+agent_ready_mode() {
+  curl --fail --silent "$1/health/ready" \
+    | python3 -c 'import json,sys; print(json.load(sys.stdin).get("mode",""))' 2>/dev/null || true
 }
 
 agent_up() {
-  "$OPENCODE_RUNTIME" start
-  # `--no-build` assumed images already existed, so on a fresh clone the agent
-  # stack failed with Compose's own missing-image error rather than building
-  # (I29). Build explicitly; it is a no-op once the layers are cached.
-  if ! "${AGENT_COMPOSE[@]}" up --build --detach --wait --wait-timeout 300; then
-    "$OPENCODE_RUNTIME" stop
-    fail "agent stack did not become ready; run ./bin/toxagent logs --agent"
-  fi
-  local port
+  bootstrap_env
+  doctor
+  "${AGENT_COMPOSE[@]}" up --build --detach --wait --wait-timeout 600 \
+    || fail "agent stack did not become ready; run ./bin/toxagent logs --agent"
+  local port mode
   port="$(env_value FRONTEND_PORT)"; port="${port:-8088}"
   # "Ready" is claimed only after the capabilities are confirmed, not after
   # Compose reports its containers healthy: an agent stack whose runtime is
-  # unbound answers /health/ready with mode=predictor_only (I01/I05), and
-  # printing a ready banner over that is how the stack came to look agent
-  # enabled when it was not.
-  local mode
-  mode="$(curl --fail --silent "http://localhost:${port}/health/ready" \
-    | python3 -c 'import json,sys; print(json.load(sys.stdin).get("mode",""))' 2>/dev/null || true)"
-  case "$mode" in
-    agent_enabled) printf 'Agent stack ready: http://localhost:%s\n' "$port" ;;
-    predictor_only)
-      fail "stack started but no agent runtime is bound (mode=predictor_only); run ./bin/toxagent logs --agent" ;;
-    *)
-      fail "stack started but /health/ready did not report a mode; run ./bin/toxagent logs --agent" ;;
-  esac
+  # unbound answers /health/ready with mode=predictor_only (I01/I05).
+  mode="$(agent_ready_mode "http://localhost:${port}")"
+  [[ "$mode" == "agent_enabled" ]] \
+    || fail "stack started but is not in agent mode (got: ${mode:-nothing}); run ./bin/toxagent logs --agent"
+  printf 'Agent stack ready: http://localhost:%s\n' "$port"
 }
 
-# Agent mode where every user brings their own AI (API key or ChatGPT
-# Plus/Pro, connected in Settings). No provider, model or credential is
-# configured here; only the pinned OpenCode binary, which the control plane
-# runs once per user connection.
-user_ai_up() {
-  bootstrap_env
-  doctor
-  local binary
-  binary="$(env_value OPENCODE_BINARY_HOST_PATH || true)"
-  binary="${binary:-${OPENCODE_BIN:-$HOME/.opencode/bin/opencode}}"
-  [[ -x "$binary" ]] || fail "OpenCode 1.17.11 was not found at $binary; set OPENCODE_BINARY_HOST_PATH in .env"
-  [[ "$("$binary" --version)" == "1.17.11" ]] || fail "OpenCode 1.17.11 is required at $binary"
-  export OPENCODE_BINARY_HOST_PATH="$binary"
-  "${USER_AI_COMPOSE[@]}" up --build --detach --wait --wait-timeout 600 \
-    || fail "user-AI stack did not become ready; run ./bin/toxagent logs --user-ai"
-  local port mode
-  port="$(env_value FRONTEND_PORT || true)"; port="${port:-8088}"
-  mode="$(curl --fail --silent "http://localhost:${port}/health/ready" \
-    | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("mode",""), (d.get("runtime") or {}).get("ai_source",""))' 2>/dev/null || true)"
-  case "$mode" in
-    "agent_enabled user_connections")
-      printf 'User-AI stack ready: http://localhost:%s — each user connects their AI in Settings.\n' "$port" ;;
-    *) fail "stack started but is not in user-AI agent mode (got: ${mode:-nothing}); run ./bin/toxagent logs --user-ai" ;;
-  esac
-}
-
-user_ai_down() { export OPENCODE_BINARY_HOST_PATH="${OPENCODE_BINARY_HOST_PATH:-/dev/null}"; "${USER_AI_COMPOSE[@]}" down; }
-user_ai_status() { export OPENCODE_BINARY_HOST_PATH="${OPENCODE_BINARY_HOST_PATH:-/dev/null}"; "${USER_AI_COMPOSE[@]}" ps; }
-user_ai_logs() { export OPENCODE_BINARY_HOST_PATH="${OPENCODE_BINARY_HOST_PATH:-/dev/null}"; "${USER_AI_COMPOSE[@]}" logs --tail=200 toxagent-control; }
-
-# The user-AI stack, run as production and published on loopback through the
+# The agent stack, run as production and published on loopback through the
 # API gateway for a tunnel to pick up. See docs/how-to/public-local-backend.md.
-public_binary() {
-  local binary
-  binary="$(env_value OPENCODE_BINARY_HOST_PATH || true)"
-  binary="${binary:-${OPENCODE_BIN:-$HOME/.opencode/bin/opencode}}"
-  [[ -x "$binary" ]] || fail "OpenCode 1.17.11 was not found at $binary; set OPENCODE_BINARY_HOST_PATH in .env"
-  [[ "$("$binary" --version)" == "1.17.11" ]] || fail "OpenCode 1.17.11 is required at $binary"
-  export OPENCODE_BINARY_HOST_PATH="$binary"
-}
 public_up() {
   bootstrap_env
-  public_binary
   OWNING_COMPOSE=("${PUBLIC_COMPOSE[@]}")
   local key
-  for key in TOXAGENT_OIDC_ISSUER TOXAGENT_OIDC_AUDIENCE TOXAGENT_OIDC_JWKS_URL TOXAGENT_CORS_ALLOW_ORIGINS; do
+  for key in TOXAGENT_OIDC_ISSUER TOXAGENT_OIDC_AUDIENCE TOXAGENT_OIDC_JWKS_URL TOXAGENT_CORS_ALLOW_ORIGINS \
+             TOXAGENT_PROVIDER_ID TOXAGENT_MODEL_ID TOXAGENT_LLM_API_KEY; do
     [[ -n "$(env_value "$key")" ]] || fail "$key is not set in .env; see docs/how-to/public-local-backend.md"
   done
   # Fails closed, before any container exists: the configuration this command is about
@@ -260,28 +206,28 @@ public_up() {
   python3 "$ROOT/devops/ops/public_readiness.py" --compose "${PUBLIC_COMPOSE[@]}" \
     || fail "the public stack's configuration needs attention (above); nothing was started"
   doctor
-  "${PUBLIC_COMPOSE[@]}" up --build --detach --wait --wait-timeout 600 \
+  # --remove-orphans: a container of an overlay that no longer exists must not
+  # keep running beside the new stack.
+  "${PUBLIC_COMPOSE[@]}" up --build --detach --remove-orphans --wait --wait-timeout 600 \
     || fail "public stack did not become ready; run ./bin/toxagent logs --public"
   local port mode leaked
   port="$(env_value API_GATEWAY_PORT || true)"; port="${port:-18080}"
-  mode="$(curl --fail --silent "http://127.0.0.1:${port}/health/ready" \
-    | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("mode",""), (d.get("runtime") or {}).get("ai_source",""))' 2>/dev/null || true)"
-  [[ "$mode" == "agent_enabled user_connections" ]] \
-    || fail "stack started but is not in user-AI agent mode (got: ${mode:-nothing}); run ./bin/toxagent logs --public"
+  mode="$(agent_ready_mode "http://127.0.0.1:${port}")"
+  [[ "$mode" == "agent_enabled" ]] \
+    || fail "stack started but is not in agent mode (got: ${mode:-nothing}); run ./bin/toxagent logs --public"
   # The gateway exists to keep these off the tunnel. Checked on every start,
   # because a config edit that opens one is silent otherwise.
-  for leaked in /metrics /internal/mcp /docs /openapi.json; do
+  for leaked in /metrics /docs /openapi.json; do
     [[ "$(curl --silent --output /dev/null --write-out '%{http_code}' "http://127.0.0.1:${port}${leaked}")" == "404" ]] \
       || fail "the API gateway is serving ${leaked}; it must answer 404"
   done
   printf 'Public stack ready on http://127.0.0.1:%s (API and health only). Point the tunnel at this port.\n' "$port"
 }
-public_down() { export OPENCODE_BINARY_HOST_PATH="${OPENCODE_BINARY_HOST_PATH:-/dev/null}"; "${PUBLIC_COMPOSE[@]}" down; }
-public_status() { export OPENCODE_BINARY_HOST_PATH="${OPENCODE_BINARY_HOST_PATH:-/dev/null}"; "${PUBLIC_COMPOSE[@]}" ps; }
+public_down() { "${PUBLIC_COMPOSE[@]}" down; }
+public_status() { "${PUBLIC_COMPOSE[@]}" ps; }
 # The default `backup` dumps the default project's database, which is not
 # this one.
 public_backup() {
-  export OPENCODE_BINARY_HOST_PATH="${OPENCODE_BINARY_HOST_PATH:-/dev/null}"
   mkdir -p backups
   local out; out="backups/toxagent-public-$(date +%Y%m%d%H%M%S).sql.gz"
   set -o pipefail
@@ -290,11 +236,11 @@ public_backup() {
   set +o pipefail
   printf 'backup: %s\n' "$out"
 }
-public_logs() { export OPENCODE_BINARY_HOST_PATH="${OPENCODE_BINARY_HOST_PATH:-/dev/null}"; "${PUBLIC_COMPOSE[@]}" logs --tail=200 toxagent-control api-gateway; }
+public_logs() { "${PUBLIC_COMPOSE[@]}" logs --tail=200 toxagent-control api-gateway; }
 
-agent_down() { "${AGENT_COMPOSE[@]}" down; "$OPENCODE_RUNTIME" stop; }
-agent_status() { "$OPENCODE_RUNTIME" status; "${AGENT_COMPOSE[@]}" ps; }
-agent_logs() { "$OPENCODE_RUNTIME" logs; "${AGENT_COMPOSE[@]}" logs --tail=200 toxagent-control; }
+agent_down() { "${AGENT_COMPOSE[@]}" down; }
+agent_status() { "${AGENT_COMPOSE[@]}" ps; }
+agent_logs() { "${AGENT_COMPOSE[@]}" logs --tail=200 toxagent-control; }
 
 doctor() {
   command -v docker >/dev/null || fail "install Docker Engine, then retry"
@@ -336,7 +282,6 @@ doctor() {
 
 up() {
   if [[ "${1:-}" == "--agent" ]]; then agent_up; return; fi
-  if [[ "${1:-}" == "--user-ai" ]]; then user_ai_up; return; fi
   if [[ "${1:-}" == "--public" ]]; then public_up; return; fi
   doctor; "${COMPOSE[@]}" up --build --detach --wait --wait-timeout 600; printf 'Ready: http://localhost:%s\n' "$(env_value FRONTEND_PORT)";
 }
@@ -385,9 +330,9 @@ case "$command" in
     ;;
   doctor) doctor ;;
   up) up "$@" ;;
-  down) case "${1:-}" in --agent) agent_down ;; --user-ai) user_ai_down ;; --public) public_down ;; *) down ;; esac ;;
-  status) case "${1:-}" in --agent) agent_status ;; --user-ai) user_ai_status ;; --public) public_status ;; *) status ;; esac ;;
-  logs) case "${1:-}" in --agent) agent_logs ;; --user-ai) user_ai_logs ;; --public) public_logs ;; *) logs "$@" ;; esac ;;
+  down) case "${1:-}" in --agent) agent_down ;; --public) public_down ;; *) down ;; esac ;;
+  status) case "${1:-}" in --agent) agent_status ;; --public) public_status ;; *) status ;; esac ;;
+  logs) case "${1:-}" in --agent) agent_logs ;; --public) public_logs ;; *) logs "$@" ;; esac ;;
   smoke) smoke ;; backup) case "${1:-}" in --public) public_backup ;; *) backup ;; esac ;; restore) restore "$@" ;;
-  *) printf 'Usage: %s {setup,setup --agent,doctor,up [--agent|--user-ai|--public],down [--agent|--user-ai|--public],status [--agent|--user-ai|--public],logs [--agent|--user-ai|--public],smoke,backup [--public],restore,models}\n' "$0" >&2; exit 2 ;;
+  *) printf 'Usage: %s {setup,setup --agent,doctor,up [--agent|--public],down [--agent|--public],status [--agent|--public],logs [--agent|--public],smoke,backup [--public],restore,models}\n' "$0" >&2; exit 2 ;;
 esac

@@ -29,10 +29,11 @@ from ...domain.run import Intent, Lane, Run, RunStatus
 from ...domain.session import Session, TitleSource
 from ...domain.subject import SubjectKind
 from ...persistence.object_store import ObjectStore
-from ...platform.config import PolicySettings
-from ..capabilities import CapabilityResolver
+from ...platform.config import PolicySettings, SpendSettings
+from ..capabilities import CONVERSATIONAL, CapabilityResolver
 from ..policy import Actor
 from ..runs.scheduler import RunContext, RunScheduler
+from ..runs.spend import reserve_agent_run
 from .router import Clarification, RouteRequest, clarify_subject, route
 from .subject_resolution import SubjectRequest, bind_subject, choose_subject
 
@@ -157,8 +158,11 @@ class SubmitMessage:
         object_store: ObjectStore | None = None,
         runtime_settings=None,
         activity_replay_getter=None,
+        spend: SpendSettings | None = None,
     ) -> None:
         self._db = database
+        #: Daily caps on the workspace's model key (ADR 0015).
+        self._spend = spend or SpendSettings()
         # #50: the deployment's pinned replay file, read through a getter
         # because the app loads it after this object exists. A message may
         # name a frozen analysis it holds as its subject.
@@ -236,8 +240,7 @@ class SubmitMessage:
                 **dict(saved_settings.get("predictor_bindings") or {}),
                 **dict(submission.model_selection or {}),
             }
-            ai_profile_id = saved_settings.get("ai_profile_id")
-            ai_model_id = saved_settings.get("ai_model_id") if ai_profile_id else None
+            ai_model_id = saved_settings.get("ai_model_id")
 
             if submission.client_message_id:
                 existing = await uow.messages.find_by_client_id(
@@ -310,6 +313,14 @@ class SubmitMessage:
             # W4-10's idempotent TTL cleanup owns that recoverable case.
             capability_unavailable = self._unavailable(decision.intent)
 
+            # A run that will call a model is counted against the day before
+            # anything is written; a replayed request returned above and is
+            # not counted twice.
+            if decision.intent in CONVERSATIONAL and not capability_unavailable:
+                await reserve_agent_run(
+                    uow, owner_id=actor.subject_id, caps=self._spend, now=_now()
+                )
+
             attachment_id: str | None = None
             if submission.image_bytes is not None and not capability_unavailable:
                 # `has_image` always routes to STRUCTURE_RECOGNITION.  Keep
@@ -376,7 +387,7 @@ class SubmitMessage:
                 and not capability_unavailable else None
             )
             await uow.run_configuration_snapshots.add(
-                run.id, ai_profile_id=ai_profile_id, ai_model_id=ai_model_id,
+                run.id, ai_model_id=ai_model_id,
                 predictor_bindings=resolved_model_selection, now=_now(),
                 intent_decision=(
                     decision.decision.to_dict() if decision.decision else None
@@ -433,7 +444,6 @@ class SubmitMessage:
                 batch_smiles=submission.batch_smiles,
                 endpoints=submission.endpoints,
                 model_selection=resolved_model_selection,
-                ai_profile_id=ai_profile_id,
                 ai_model_id=ai_model_id,
                 threshold_overrides=submission.threshold_overrides,
                 explanation_mode=submission.explanation_mode,

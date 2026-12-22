@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from sqlalchemy import (
     JSON,
+    BigInteger,
     Boolean,
     CheckConstraint,
     Column,
@@ -228,6 +229,19 @@ runtime_usage_events = Table(
         postgresql_where=text("source_event_id IS NOT NULL"),
     ),
 )
+
+#: What the workspace's model key has spent, one row per user per UTC day and
+#: one for the workspace (ADR 0015). No foreign key: deleting a session gives
+#: nothing back.
+ai_usage_daily = Table(
+    "ai_usage_daily", metadata,
+    Column("owner_id", String(255), nullable=False),
+    Column("day", String(10), nullable=False),
+    Column("runs", Integer, nullable=False, server_default="0"),
+    Column("tokens", BigInteger, nullable=False, server_default="0"),
+    PrimaryKeyConstraint("owner_id", "day", name="pk_ai_usage_daily"),
+)
+
 
 analysis_snapshots = Table(
     "analysis_snapshots", metadata,

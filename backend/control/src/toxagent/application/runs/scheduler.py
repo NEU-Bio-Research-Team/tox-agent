@@ -65,8 +65,7 @@ class RunContext:
     batch_smiles: tuple[str, ...] = ()
     endpoints: tuple[str, ...] | None = None
     model_selection: Mapping[str, str] | None = None
-    ai_profile_id: str | None = None
-    #: The connection's model the user picked in the chat; None: its own.
+    #: The workspace model the user picked for the session; None: the default.
     ai_model_id: str | None = None
     threshold_overrides: Mapping[str, Any] | None = None
     explanation_mode: str = "on_demand"
@@ -577,7 +576,6 @@ class RunScheduler:
                     batch_smiles=context.batch_smiles,
                     endpoints=context.endpoints,
                     model_selection=context.model_selection,
-                    ai_profile_id=context.ai_profile_id,
                     ai_model_id=context.ai_model_id,
                     threshold_overrides=context.threshold_overrides,
                     explanation_mode=context.explanation_mode,

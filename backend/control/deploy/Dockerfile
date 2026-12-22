@@ -19,9 +19,13 @@
 # accident, when a base image needs to move.
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS base
 
+# The last two: the model library otherwise prints a banner and calls
+# pydantic.dev to look for a newer release (ADR 0015).
 ENV PORT=8000 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    PYDANTIC_AI_NO_VERSION_CHECK=1 \
+    PYDANTIC_AI_NO_BANNER=1
 
 WORKDIR /app
 

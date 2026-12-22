@@ -106,10 +106,10 @@ def build_auth(
     """Pick a provider, and never silently pick a weaker one.
 
     The order matters more than it looks. This used to end in
-    `JwtAuth(secret=settings.capability_secret)`: the key a run's capability
-    tokens are signed with, verifying no issuer and no audience, deciding who
-    a *user* is. Two trust domains on one key, in the deployment shape that
-    refuses the development shim — so production got the weakest option
+    a JWT check against a key the server also used for another purpose,
+    verifying no issuer and no audience, deciding who a *user* is. Two trust
+    domains on one key, in the deployment shape that refuses the development
+    shim — so production got the weakest option
     precisely because it had ruled out the obviously-unsafe one.
 
     OIDC is now first, and production has nothing to fall back to: `platform/config.py`
