@@ -6,6 +6,30 @@ supersedes the direction in [measurement-licensing.md](measurement-licensing.md)
 which placed the contribution on the release gate and read as a compliance
 result.
 
+## Status, 2026-12-23
+
+The instrument is built; no measurement has been taken.
+
+- `backend/control/src/toxagent/domain/deferral.py` — the three-valued verdict
+  (`defer`, `corroborated`, `undetermined`) from one prediction and one measured
+  value, on top of `measurement_value.py`. Pure code, no model.
+- `backend/control/evals/investigation/deferral_scoring.py` — catch and
+  false-alarm rates with Wilson intervals, the random-flagging null (exact
+  hypergeometric), risk–coverage, coverage at a target risk, catch rate at a
+  matched false-alarm rate, and the number the claim rests on: wrong predictions
+  the applicability domain passed that were caught. `undetermined` counts as not
+  flagged, and its rate is reported separately.
+- Both are covered by `tests/unit/test_deferral.py`.
+
+Not done, and why. Arms 3–6 and the first three "first actions" need predictions
+over a public hERG set, which means running the predictor, and the applicability
+baseline needs RDKit, which the control plane does not carry. The set at
+`data/herg_karim.tab` is the predictor's own training data; true negatives
+must come from its held-out split (`build_split_manifest.py`), not from the whole
+file. The agent that finds the evidence is the in-process runtime of ADR 0015;
+nothing about its prompts or tools changed. The five citations are still
+unverified.
+
 ## The claim, in one line
 
 > The predictor gives a number. The agent tells you when not to trust **that
