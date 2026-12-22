@@ -79,8 +79,9 @@ RUN_BUDGET_PRESETS: dict[str, dict[str, Any]] = {
 TOTAL_CALL_ACCOUNTING = "total-logical-invocations-v2"
 
 
-#: #47: how a decision-support answer is published. ``legacy`` keeps the
-#: gate's flags in charge (an unresolved review is still released, labelled);
+#: #47: how a decision-support answer is published. ``legacy`` is the
+#: default and keeps the pre-policy gate (an unresolved review is still released,
+#: labelled; no run result is recorded);
 #: ``strict-reviewed-v1`` publishes only what the review cleared and records a
 #: run result for every run (``partially_supported`` does not block: the study
 #: protocol's policy); ``strict-reviewed-v2`` is the same with ``partially_supported``

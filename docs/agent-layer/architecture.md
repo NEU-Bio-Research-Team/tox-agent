@@ -44,8 +44,6 @@ decision state and the dossier. It is what makes "another screening of the same
 ligand is another subject" enforceable rather than advisory: evidence retrieved
 for one subject cannot be cited as direct evidence about another.
 
-Flag: `subject_binding_v1`.
-
 ## The four serving routes
 
 A question's *intent* says which pipeline runs. Its *route* says how much
@@ -71,7 +69,7 @@ Two rules the router will not break:
 Routing decisions carry reason codes, and the benchmark reports routes and
 their cost separately from task success.
 
-Code: `application/investigation/router.py`. Flag: `investigator_contract_v1`.
+Code: `application/investigation/router.py`.
 
 ## The goal contract
 
@@ -138,8 +136,6 @@ searches and budget left; and the skills for this task. It carries
 *references and counts*, and says how many it withheld — content stays behind a
 tool.
 
-Flag: `scientific_case_v1`.
-
 ## Tools and procedures
 
 Tools are registered per capability profile, and a profile is a small closed
@@ -163,7 +159,7 @@ code runs. A procedure reaches no provider, so a repeat is free and a frozen
 benchmark can replay it. A procedure proposes; the investigator commits.
 
 Code: `application/investigation/procedures.py`,
-`tools/definitions/procedures.py`. Flag: `scientific_procedures_v1`.
+`tools/definitions/procedures.py`.
 
 ## Gaps and stopping
 
@@ -173,7 +169,10 @@ interchangeable: `identity_or_scope`, `no_relevant_evidence`, `span_not_read`,
 `provider_or_corpus`. A run that reports "insufficient" without saying which of
 the seven it hit has told the researcher nothing they can use.
 
-A run ends on one of eight stop reasons. Three distinctions in them matter:
+A run ends on one of nine stop reasons (`sufficient`, `insufficient_evidence`,
+`budget_exhausted`, `blocked`, `cancelled`, `answered_from_artifacts`,
+`needs_user_input`, `provider_failure`, `sources_unresolved`). Three
+distinctions in them matter:
 
 - `provider_failure` is **not** `insufficient_evidence`. One says the product
   could not look; the other says the science is unsettled.
@@ -212,6 +211,14 @@ Three gates, in order, and each one can only subtract:
    gets the same one repair, and is withheld if still unresolved. It is the policy
    for public decision support; v1 stays as it was because the study arms run under
    it, and each policy's blocking set is part of its hashed identity.
+
+Which policy runs is the deployment's choice (`TOXAGENT_RELEASE_POLICY`), and the
+code default is `legacy`, not one of the strict ones. Only
+`devops/compose/public-local.yaml` sets `strict-reviewed-v2`; the base stack and
+`user-ai.yaml` set nothing, so they publish under `legacy`. Under `legacy` the
+release is written directly and no run result or publication decision is
+recorded (`domain/run_result.py` refuses to build one). The three gates above
+describe the declared policies, `hard-only-v1` being the no-review ablation.
 
 If a model spends both attempts and still fails validation, the server writes a
 **deterministic fallback** containing no model text at all — only facts read

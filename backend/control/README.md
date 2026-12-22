@@ -34,8 +34,7 @@ src/toxagent/
   connections/    model-provider connections and their probes
   streaming/      transactional outbox and SSE dispatch
   domain/         session, run, analysis, observation, evidence, answer, report
-  platform/       settings, rollout flags, metrics, logging
-  superseded/     the ADR 0011 kernel; nothing live imports it; deleted with its tables
+  platform/       settings, metrics, logging
   agent_profiles/ pinned OpenCode / DSH agent configuration and prompts
   worker.py       the queue worker entry point
 evals/           task set, frozen fixtures, graders, manifests, runner
