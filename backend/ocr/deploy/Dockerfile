@@ -37,7 +37,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # (e.g. typing-extensions) — a clean image (unlike a conda env that already
 # has them) then fails trying to build one from source.
 ARG TORCH_VARIANT=cpu
-RUN --mount=type=cache,target=/root/.cache/pip pip install torch==2.13.0+${TORCH_VARIANT} --extra-index-url https://download.pytorch.org/whl/${TORCH_VARIANT}
+RUN --mount=type=cache,target=/root/.cache/pip pip install torch==2.13.0+${TORCH_VARIANT} torchvision==0.28.0+${TORCH_VARIANT} --extra-index-url https://download.pytorch.org/whl/${TORCH_VARIANT}
+
+# torchvision is installed with it: the PyPI wheel the lock would otherwise pull
+# is a CUDA build, and against CPU torch it fails to import (torchvision::nms).
 
 # Every other dependency, pinned: requirements.lock is resolved from
 # pyproject.toml (`make lock`) with torch left out, since the line above
