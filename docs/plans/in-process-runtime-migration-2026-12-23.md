@@ -1,11 +1,27 @@
 # Moving the agent loop in-process
 
-**Status: implemented 2026-12-23; see [ADR 0015](../adr/0015-in-process-agent-runtime.md).**
-Phases 0, 1, 3 (code) and 4 were done in one change, so there is no OpenCode adapter left to
-switch back to. Phase 2 (parity evaluation) was not run. Nothing was deployed. Choices made
-on the open decisions: Pydantic AI; the provider is the operator's setting (OpenRouter
-checked); caps default to 100 runs and 3M tokens per user per day, 1000 and 20M for the
-workspace; the MCP server is removed; old connection data is kept; DSH scaffolding removed.
+**Status: implemented 2026-12-23, with two phases not done; see
+[ADR 0015](../adr/0015-in-process-agent-runtime.md).** Phases 0, 1, 3 (code) and 4 were done
+in one change, so there is no OpenCode adapter left to switch back to.
+
+Not done:
+
+- **Phase 2, parity evaluation.** Not run; no thresholds were agreed. Results measured on
+  OpenCode do not carry over.
+- **Phase 3, the live switch.** Nothing was deployed. The live site has not served a turn on
+  the new runtime, and "rollback by configuration" is impossible by construction.
+- **Claim review** was not run against a live model (the report build and a question turn,
+  the cancel path and the spend ledger were, on OpenRouter only).
+
+Where the tree went further than this plan: migration `0033` drops `model_connections`,
+`capability_tokens`, both `ai_profile_id` columns and `runtime_bindings.connection_id`
+(section 8 said to keep the last one), after the owner asked for everything off the single
+path to go. Only `RuntimeKind.OPENCODE`/`DSH` and `AuthMode.CHATGPT_SUBSCRIPTION` remain, so
+old runs still load (`tests/unit/test_old_runtime_bindings_still_load.py`).
+
+Choices made on the open decisions: Pydantic AI; the provider is the operator's setting
+(OpenRouter checked); caps default to 100 runs and 3M tokens per user per day, 1000 and 20M
+for the workspace; the MCP server is removed; DSH scaffolding removed.
 The text below is the proposal as written, and describes the tree before the change.
 
 ## Contents
