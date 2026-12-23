@@ -42,8 +42,8 @@ describe('DocsPage', () => {
     renderAt('/docs/intro');
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
     const box = screen.getByRole('combobox', { name: 'Tìm trong tài liệu' });
-    fireEvent.change(box, { target: { value: 'ket noi ai' } });
-    expect(screen.getAllByRole('option').some((option) => option.textContent?.includes('Kết nối AI'))).toBe(true);
+    fireEvent.change(box, { target: { value: 'model ai' } });
+    expect(screen.getAllByRole('option').some((option) => option.textContent?.includes('Model AI và dữ liệu'))).toBe(true);
   });
 
   it('sends an unknown article back to the introduction', () => {

@@ -1,19 +1,17 @@
 """What a composed instruction profile is, and how its files are read and hashed.
 
-Spec sections 6 and 7. Skills here are versioned instruction packages, not
-runtime permissions — the deployed OpenCode profile denies the runtime ``skill``
-tool along with everything else, so nothing is "loaded" by a model at run time.
-This module reads the packages off disk, composes them into one system prompt
-before dispatch, and records each file's hash.
+Instructions are versioned files, not runtime permissions: they are read off
+disk, composed into one system prompt before dispatch, and each file's hash is
+recorded.
 
 The hashing is the point. "Which instructions produced this report" has to be
 answerable six months later from the runtime manifest, not from whatever
-happens to be on a worker's disk today. A changed SKILL.md changes the manifest
+happens to be on a worker's disk today. A changed file changes the manifest
 hash, and the audit says so.
 
-Composition is deterministic: files are read in a declared order, joined with a
-fixed separator, and the ``profile.json`` skill list is the order. Two processes
-composing the same directory produce byte-identical output and the same hash.
+Composition is deterministic: files are read in a declared order and joined with
+a fixed separator. Two processes composing the same directory produce
+byte-identical output and the same hash.
 """
 from __future__ import annotations
 

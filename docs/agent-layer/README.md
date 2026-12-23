@@ -16,16 +16,10 @@ state the model is not allowed to own.
 - **Not a safety verdict.** Every answer carries the limitations its sources
   require. A margin is a ratio of two measurements; whether it is acceptable is
   a judgement about the conditions they were measured under.
-- **Off in the code, on in the stacks that serve users.** Each capability here
-  is behind a rollout flag whose default in `flags.py` is off (two infrastructure
-  flags aside). With those off the layer's own capabilities are absent and a
-  deployment answers from the artifacts it already holds, as it did before this
-  layer existed; the baseline agent tools remain (an analysis snapshot, evidence
-  search through the default research provider, a PubChem compound lookup). The
-  user-AI and public stacks
-  (`devops/compose/user-ai.yaml`) turn the flags they list on; the benchmark
-  overlay turns its arms off. The three profiles, and how to read the effective
-  values, are in [running.md](running.md#rollout-flags).
+- **On when there is a model.** There are no rollout flags; a deployment with an
+  agent has the whole layer ([running.md](running.md#rollout-flags)). One model
+  key, set by the operator, serves every user
+  ([ADR 0015](../adr/0015-in-process-agent-runtime.md)).
 
 ## The one-paragraph version
 
@@ -47,7 +41,7 @@ Only what passes is released, and the run records why it stopped.
 | How do I run one turn and see it work? | [running.md](running.md) |
 | How do I add a tool, an operation, a procedure? | [extending.md](extending.md) |
 | How do I run the arms and read the results? | [benchmark.md](benchmark.md) |
-| How does a user run the agent on their own AI key or ChatGPT sign-in? | [ai-connections.md](ai-connections.md) |
+| How is the model loop run, and on whose key? | [ADR 0015](../adr/0015-in-process-agent-runtime.md) |
 | Why is it built this way, and what is proven? | [../research/](../research/) |
 
 ## Where the code is
@@ -63,6 +57,6 @@ Everything below is under `backend/control/src/toxagent/`.
 | `tools/` | The tool registry, the capability profiles, and each tool definition |
 | `validation/` | The answer schemas, the hard validator, the deterministic fallback |
 | `platform/flags.py` | Every rollout flag, with its owner and its removal condition |
-| `connections/`, `harness/owner_hosts.py` | Users' AI connections: providers, probes, model lists, encrypted secrets, ChatGPT sign-in, private runtime hosts |
+| `harness/adapters/in_process.py`, `harness/model_access.py` | The agent loop and the workspace's model provider |
 
 The benchmark lives beside it, in `backend/control/evals/investigation/`.

@@ -8,21 +8,18 @@ from ...application.conversation.subject_resolution import binding_of, subject_s
 from ...application.investigation import case_view, goal_contract, router, scientific_case_service
 from ...application.investigation.skill_catalog import render_index
 from ...application.runs.scheduler import RunContext
-from ...connections.model import ConnectionStatus
 from ...domain import decision_state, scientific_case
 from ...domain.errors import (
     DeadlineExceeded,
     PhaseBudgetExhausted,
     RuntimeProtocolError,
-    RuntimeUnavailable,
 )
 from ...domain.evidence import EvidenceStatus
 from ...domain.observation import ObservationKind
 from ...domain.run import Intent
-from ...domain.runtime import AuthMode
 from ...domain.subject import SubjectKind
 from ..context import PinnedReference, SessionCheckpoint, build_system_prompt
-from ._common import ResolvedProfile, _now
+from ._common import _now
 
 
 class ContextMixin:
@@ -241,91 +238,14 @@ class ContextMixin:
             await uow.commit()
         return replace(context, subject=resolved.to_dict(), analysis_id=analysis.id)
 
-    async def _resolve_ai_profile(self, context: RunContext) -> ResolvedProfile:
-        """Resolve the run-pinned AI profile immediately before dispatch.
+    def _resolve_model(self, context: RunContext) -> str:
+        """The model this run is served by, resolved immediately before dispatch.
 
-        A session stores just an opaque profile id. Resolving it here keeps a
-        browser from supplying a provider/model pair directly to the runtime,
-        proves ownership again at the execution boundary, and writes the
-        chosen connection into the immutable runtime binding.
-
-        I12: this used to return the provider/model pair and stop, leaving the
-        endpoint and the credential in the database. The runtime then used
-        whatever authentication its host happened to have, so a profile that
-        passed its connection test proved nothing about which account a run
-        would bill or which server it would reach. The credential is read here,
-        at the trust boundary that has already re-proved ownership, and handed
-        to the adapter for this turn only.
+        A session may pick among the models the workspace allows; provider, key
+        and endpoint are the deployment's and are never a run's to choose. A
+        stored choice the workspace no longer allows falls back to its default.
         """
-        if context.ai_profile_id is None and not getattr(
-            self._settings, "opencode_shared_host", True
-        ):
-            from ...domain.errors import AiConnectionRequired
-
-            raise AiConnectionRequired(
-                "this deployment runs on each user's own AI; connect one in "
-                "Settings → AI của bạn and choose it for your sessions"
-            )
-        if context.ai_profile_id is None:
-            return ResolvedProfile(
-                provider_id=self._settings.provider_id,
-                model_id=self._settings.model_id,
-                connection_id=None,
-                base_url=None,
-                credential=None,
-                auth_mode=AuthMode.NONE,
-            )
-        async with self._db.unit_of_work() as uow:
-            connection = await uow.model_connections.get(
-                context.ai_profile_id, owner_id=context.actor.subject_id
-            )
-        if connection is None:
-            raise RuntimeUnavailable("the selected AI provider profile is unavailable")
-        if connection.status is not ConnectionStatus.READY:
-            raise RuntimeUnavailable(
-                "the selected AI provider profile has not passed its connection test",
-                profile_id=connection.id,
-                status=connection.status.value,
-            )
-        credential = None
-        if connection.credential_ref:
-            if self._secrets is None:
-                # Never proceed without it: the run would silently use the
-                # runtime host's own credentials instead of this owner's.
-                raise RuntimeUnavailable(
-                    "this deployment cannot read the credential for the selected AI "
-                    "profile, so the run would use the runtime's own authentication",
-                    profile_id=connection.id,
-                )
-            from ...connections.secrets import SecretUnavailable, read_for_owner
-
-            try:
-                credential = read_for_owner(
-                    self._secrets, connection.credential_ref, connection.owner_id
-                )
-            except (SecretUnavailable, OSError, ValueError) as exc:
-                raise RuntimeUnavailable(
-                    "the credential of the selected AI profile cannot be read; "
-                    "enter it again in Settings",
-                    profile_id=connection.id,
-                ) from exc
-        elif connection.auth_mode is AuthMode.CHATGPT_SUBSCRIPTION:
-            raise RuntimeUnavailable(
-                "the selected ChatGPT profile has no stored sign-in; reconnect it",
-                profile_id=connection.id,
-            )
-        return ResolvedProfile(
-            provider_id=connection.provider_id,
-            # The model picked in the chat runs on this connection's account;
-            # the provider, endpoint and credential never come from the session.
-            model_id=getattr(context, "ai_model_id", None) or connection.model_id,
-            connection_id=connection.id,
-            base_url=connection.base_url,
-            credential=credential,
-            auth_mode=connection.auth_mode,
-            owner_id=connection.owner_id,
-            credential_ref=connection.credential_ref,
-        )
+        return self._settings.resolve_model_id(context.ai_model_id)
 
     async def _prepare_context(self, context: RunContext) -> tuple[str, str, datetime, str | None]:
         """Load product-owned state and construct a bounded prompt projection."""

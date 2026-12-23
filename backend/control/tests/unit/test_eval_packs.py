@@ -198,7 +198,7 @@ def _product(**flags: bool) -> dict:
     return {
         "flags": {name: {"enabled": value} for name, value in flags.items()},
         "topology": {"external_worker_mode": False},
-        "runtime": {"kind": "opencode", "provider_id": "p"},
+        "runtime": {"kind": "in_process", "provider_id": "p"},
         "providers": {"research_provider": "europepmc", "ocr_configured": False},
         "intents": {"build_report": {"capability_profile": "report_synthesis"}},
     }
@@ -241,9 +241,9 @@ def _settings(**policy):
     return Settings(
         database_url="sqlite+aiosqlite:///x.db",
         predictor=PredictorSettings(base_url="http://user:hunter2@predictor.internal:8080"),
-        policy=PolicySettings(**policy), predict=PredictSettings(), runtime=RuntimeSettings(),
+        policy=PolicySettings(**policy), predict=PredictSettings(), runtime=RuntimeSettings(llm_api_key="topsecret-key"),
         research=ResearchSettings(), compound=CompoundSettings(), ocr=OcrSettings(),
-        security=SecuritySettings(capability_secret="topsecret-capability"),
+        security=SecuritySettings(static_tokens=("topsecret-token:user-1",)),
     )
 
 
@@ -252,7 +252,7 @@ def test_the_effective_product_carries_no_secret():
 
     document = json.dumps(describe_effective_product(_settings()))
     assert "hunter2" not in document
-    assert "topsecret-capability" not in document
+    assert "topsecret" not in document
     assert "predictor.internal" in document
 
 
@@ -286,7 +286,7 @@ def test_expired_flags_are_visible():
 
 def test_release_blockers_name_every_gap():
     clean = {
-        "runtime_kind": "opencode",
+        "runtime_kind": "in_process",
         "source": {"commit": "abc", "dirty_worktree": False},
         "effective_product": {k: {} for k in ("flags", "intents", "runtime", "topology", "hashes")},
         "summary": {"invalid": 0, "infra_error": 0, "conservation_violations": [],

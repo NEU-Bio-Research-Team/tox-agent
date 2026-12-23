@@ -1,17 +1,14 @@
 """The scripted runtime adapter (ADR 0004).
 
-Not a model. It implements ``AgentRuntimeProvider`` in-process, with the
-"model's" tool choices supplied by a plain Python function instead of a
-provider call. It exists so the gateway, the binding lifecycle and the report
-Q&A workflow can be exercised deterministically in CI without a pinned OpenCode
-or DSH binary, a provider credential, or network egress — and so a frozen eval
-fixture (plan section 16.3) is exactly one of these scripts.
+Not a model. It implements ``AgentRuntimeProvider``, with the "model's" tool
+choices supplied by a plain Python function instead of a provider call. It exists
+so the gateway, the binding lifecycle and the report Q&A workflow can be
+exercised deterministically in CI without a provider key or network egress — and
+so a frozen eval fixture (plan section 16.3) is exactly one of these scripts.
 
 A script receives a ``ScriptTurn`` and drives it by calling tools through the
-*same* ``ToolRunner`` a real MCP connection would reach — visibility, budgets
-and validation all apply exactly as they do to OpenCode or DSH. What is
-skipped is only the transport: no HTTP, no MCP framing, because that path is
-already covered on its own terms by ``tests/integration/test_mcp_server.py``.
+*same* ``ToolRunner`` the in-process adapter uses — visibility, budgets and
+validation all apply exactly as they do to a model's call.
 """
 from __future__ import annotations
 
@@ -78,8 +75,8 @@ class ScriptTurn:
         """Emit a provider-shaped usage report for deterministic tests.
 
         This mirrors a runtime event rather than writing product storage
-        directly, so W2-13's normalization path is exercised exactly as an
-        OpenCode report is.
+        directly, so W2-13's normalization path is exercised exactly as a
+        real provider report is.
         """
         payload: dict[str, Any] = {"tokens": dict(tokens)}
         if cost is not None:
@@ -92,7 +89,7 @@ ScriptFn = Callable[[ScriptTurn], Awaitable[None]]
 
 class ScriptedRuntimeProvider:
     """One instance per turn's worth of scripted behaviour. ``registry`` and
-    ``runner`` are the same ones the MCP server would use; ``script`` stands in
+    ``runner`` are the ones the in-process adapter uses; ``script`` stands in
     for a model's policy."""
 
     kind = "scripted"
@@ -110,31 +107,20 @@ class ScriptedRuntimeProvider:
     async def capabilities(self) -> RuntimeCapabilities:
         return RuntimeCapabilities(
             streaming=False, resume=False, cancel_turn=False, close_session=True,
-            mcp_streamable_http=False, native_structured_output=True,
+            native_structured_output=True,
             usage=(), attachments=(),
         )
 
     async def create_session(self, spec: RuntimeSessionSpec) -> RuntimeSession:
-        if spec.local_tool_context is None:
-            raise ValueError(
-                "the scripted adapter requires local_tool_context; it has no MCP transport "
-                "of its own to authenticate a real one"
-            )
         runtime_session_id = f"scripted-{spec.run_id}"
-        self._session_contexts[runtime_session_id] = (spec.system_prompt, spec.local_tool_context)
+        self._session_contexts[runtime_session_id] = (spec.system_prompt, spec.tool_context)
         return RuntimeSession(
             runtime_session_id=runtime_session_id,
             provider_id=spec.provider_id, model_id=spec.model_id,
         )
 
     async def send(self, session: RuntimeSession, turn: RuntimeTurn) -> RuntimeReceipt:
-        """Run the deterministic script through the ordinary provider contract.
-
-        The local tool context was validated at ``create_session`` and is kept
-        privately by this in-process adapter.  Real adapters use
-        ``turn.capability_token`` to reach MCP; the scripted one intentionally
-        does not parse or trust that token, because it never opens a transport.
-        """
+        """Run the deterministic script through the ordinary provider contract."""
         try:
             system_prompt, tool_context = self._session_contexts[session.runtime_session_id]
         except KeyError as exc:
@@ -150,8 +136,8 @@ class ScriptedRuntimeProvider:
             )
         except Exception as exc:  # noqa: BLE001 — reported as a normalized failure, not raised
             payload = {"turn_id": turn.turn_id, "reason": f"{type(exc).__name__}: {exc}"}
-            # A script can stand in for a provider that refused the turn: the
-            # real adapter forwards OpenCode's ``session.error`` properties.
+            # A script can stand in for a provider that refused the turn, with
+            # the payload ``model_errors.ModelFailure.to_payload`` produces.
             runtime_error = getattr(exc, "runtime_error", None)
             if runtime_error is not None:
                 payload["error"] = runtime_error

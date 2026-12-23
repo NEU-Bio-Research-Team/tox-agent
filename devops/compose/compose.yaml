@@ -3,7 +3,7 @@
 #
 # The supported default is a self-contained CPU evaluation stack. Run
 # `./bin/toxagent setup` once; it creates credentials and provisions the
-# checksum-pinned OCR checkpoint. OpenCode is an explicit advanced overlay.
+# checksum-pinned OCR checkpoint. The agent is an explicit overlay (agent.yaml).
 services:
   postgres:
     image: postgres:16-alpine
@@ -72,15 +72,8 @@ services:
       TOXAGENT_PREDICTOR_URL: http://toxpred:8080
       TOXAGENT_OCR_URL: http://toxocr:8090
       # This stack is predictor-only: prediction, batch and OCR, no agent.
-      #
-      # It said `scripted` (I01), which reads as "a runtime is configured" and
-      # is not: api/app.py only ever constructs a provider for `opencode`, and
-      # `scripted` is injection-only for tests. The stack therefore advertised
-      # a runtime it would never start, and a Session asking for research,
-      # report Q&A or attribution reached a scheduler with no handler.
-      # `none` is the honest value, and /health/ready now reports
-      # mode=predictor_only with a reason per unavailable capability.
-      # devops/compose/external-opencode.yaml sets `opencode` for agent mode.
+      # /health/ready says mode=predictor_only with a reason per unavailable
+      # capability. devops/compose/agent.yaml turns the agent on.
       TOXAGENT_RUNTIME_KIND: none
       # A report-Q&A normally needs one or a few slices. Keep the production
       # default bounded; evidence-heavy deployments may explicitly raise this
@@ -88,7 +81,7 @@ services:
       TOXAGENT_MAX_TOOL_CALLS: ${TOXAGENT_MAX_TOOL_CALLS:-12}
       # Wall clock for a whole run and for one model turn, in seconds. Empty keeps
       # the code defaults (300 / 180), which a decision-support run with a review
-      # and a repair routinely exceeds on a ChatGPT-backed model.
+      # and a repair routinely exceeds on a slow model.
       TOXAGENT_RUN_DEADLINE_S: ${TOXAGENT_RUN_DEADLINE_S:-}
       TOXAGENT_TURN_DEADLINE_S: ${TOXAGENT_TURN_DEADLINE_S:-}
       # Answer candidates per run, including every correction turn. 2 (the default)
@@ -97,29 +90,12 @@ services:
       # A report build is a much larger job than a chat answer; see
       # PolicySettings.max_tool_calls_per_report_build for the arithmetic.
       TOXAGENT_MAX_TOOL_CALLS_REPORT: ${TOXAGENT_MAX_TOOL_CALLS_REPORT:-80}
-      TOXAGENT_CAPABILITY_SECRET: ${TOXAGENT_CAPABILITY_SECRET:?run ./bin/toxagent setup first}
-      TOXAGENT_SECRET_ENCRYPTION_KEY: ${TOXAGENT_SECRET_ENCRYPTION_KEY:-}
       TOXAGENT_STATIC_TOKENS: ${TOXAGENT_STATIC_TOKENS:?run ./bin/toxagent setup first}
       TOXAGENT_CORS_ALLOW_ORIGINS: ${TOXAGENT_CORS_ALLOW_ORIGINS:-}
-      # Where the control plane may send a model endpoint URL a user typed
-      # into Settings (I15). `local` is right for this stack — a self-hosted
-      # Ollama or vLLM is on loopback or the LAN — and a multi-user
-      # deployment must set `hosted`, where a private address is never a
-      # legitimate endpoint. Passed through from .env so setting it there
-      # actually reaches the process.
-      TOXAGENT_EGRESS_POLICY: ${TOXAGENT_EGRESS_POLICY:-local}
-      # I16: uploaded attachments and AI profile credentials are files, and
-      # they had no volume — only PostgreSQL did. `docker compose up` after a
-      # rebuild therefore destroyed every stored key and every uploaded image
-      # while the database kept the rows that refer to them: connections that
-      # still tested as configured, attachments whose bytes were gone.
-      #
-      # Both live under one named volume, at a path outside the image so a
-      # rebuild cannot shadow them. This is the local answer; a hosted
-      # deployment points these at an object store and a secret manager
-      # instead (see K07 in docs/audit/REMAINING_IMPLEMENTATION_PLAN_VI.md).
+      # I16: uploaded attachments are files and need a volume of their own, at
+      # a path outside the image so a rebuild cannot shadow them. A hosted
+      # deployment points this at an object store instead.
       TOXAGENT_OBJECT_STORE_DIR: /var/lib/toxagent/attachments
-      TOXAGENT_SECRETS_DIR: /var/lib/toxagent/model-secrets
     volumes:
       - toxagent-state:/var/lib/toxagent
     depends_on:
@@ -142,7 +118,8 @@ services:
 
 volumes:
   toxagent-postgres:
-  # Attachment bytes and AI profile credentials. Backed up together with the
-  # database or not at all: the rows in `attachments` and `model_connections`
-  # are references into this volume, and half a restore is dangling refs.
+  # Attachment and report bytes. Backed up together with the database or not at
+  # all: rows there are references into this volume, and half a restore is
+  # dangling refs. Credential files the previous runtime stored may still be in
+  # it (ADR 0015).
   toxagent-state:

@@ -1,7 +1,7 @@
 """A deterministic vertical slice through the runtime gateway.
 
 The scripted adapter is not a mock of ToolRunner: the script calls the exact
-registry/runner used by MCP, so this test proves the product state machine,
+registry/runner the in-process runtime uses, so this test proves the product state machine,
 tool authorization and grounded-answer boundary without a live model binary.
 """
 from __future__ import annotations
@@ -30,13 +30,12 @@ PNG_BYTES = b"\x89PNG\r\n\x1a\ncontrol-plane-test"
 
 async def _install_scripted_runtime(client, script) -> None:
     """Attach a test-only in-process provider at the same composition seam an
-    OpenCode/DSH adapter will use in deployment."""
+    real runtime adapter uses in deployment."""
     app = client.app
     provider = ScriptedRuntimeProvider(app.state.tool_registry, app.state.tool_runner, script)
     gateway = AgentRuntimeGateway(
         app.state.database,
         app.state.tool_registry,
-        app.state.capability_tokens,
         provider,
         app.state.settings.runtime,
         create_analysis=app.state.create_analysis,

@@ -39,6 +39,7 @@ measured so far.
 | [reference/architecture-inventory.json](reference/architecture-inventory.json) | Generated: intents, profiles, flags, queues, schemas |
 | [reference/capability-matrix.md](reference/capability-matrix.md) | Generated: which capability each flag and profile turns on |
 | [how-to/operations.md](how-to/operations.md) | Backup, restore, upgrade, incident response |
+| [how-to/inspect-a-run.md](how-to/inspect-a-run.md) | See what one agent run did, as a flow (read-only, loopback port) |
 
 The two generated files are written by `python -m evals.architecture_inventory
 --write` and `python -m evals.capability_matrix --write` from

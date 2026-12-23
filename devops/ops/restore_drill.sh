@@ -107,66 +107,55 @@ fi
 # The other half of I16. `test_the_compose_stack_mounts_a_volume_over_both
 # _directories` asserts the compose file declares the volume; it cannot assert
 # that a container recreate leaves the bytes behind, which is the thing an
-# operator actually needs to be true. Attachment bytes and AI-profile
-# credentials live under one mount point, and losing them leaves the rows in
-# `attachments` and `model_connections` pointing at nothing.
+# operator actually needs to be true. Attachment bytes live under a mount
+# point, and losing them leaves the rows in `attachments` pointing at nothing.
 #
 # The volume name and mount path are read out of compose.yaml rather than
 # typed here, so renaming either in the deployment and not in the drill fails
 # instead of silently testing a path nothing uses.
-# The volume name, its mount path and the two directories under it are read
-# out of compose.yaml rather than typed here, so renaming any of them in the
+# The volume name, its mount path and the directory under it are read out of
+# compose.yaml rather than typed here, so renaming any of them in the
 # deployment and not in the drill fails instead of silently exercising a path
 # nothing uses.
-read -r VOLUME_NAME VOLUME_PATH ATTACH_DIR SECRETS_DIR <<<"$("$PY" - "$REPO/devops/compose/compose.yaml" <<'PYEOF'
+read -r VOLUME_NAME VOLUME_PATH ATTACH_DIR <<<"$("$PY" - "$REPO/devops/compose/compose.yaml" <<'PYEOF'
 import sys, yaml
 compose = yaml.safe_load(open(sys.argv[1]))
 declared = compose.get("volumes", {})
 service = next(
     s for s in compose["services"].values()
     if any(str(m).split(":")[0] in declared for m in (s.get("volumes") or []))
-    and "TOXAGENT_SECRETS_DIR" in (s.get("environment") or {})
+    and "TOXAGENT_OBJECT_STORE_DIR" in (s.get("environment") or {})
 )
 name, path = next(
     (str(m).split(":")[0], str(m).split(":")[1])
     for m in service["volumes"] if str(m).split(":")[0] in declared
 )
 env = service["environment"]
-attachments, secrets = env["TOXAGENT_OBJECT_STORE_DIR"], env["TOXAGENT_SECRETS_DIR"]
-for directory in (attachments, secrets):
-    assert directory.startswith(path.rstrip("/") + "/"), (
-        f"{directory} is not under the {name} mount at {path}: a rebuild would destroy it"
-    )
-print(name, path, attachments, secrets)
+attachments = env["TOXAGENT_OBJECT_STORE_DIR"]
+assert attachments.startswith(path.rstrip("/") + "/"), (
+    f"{attachments} is not under the {name} mount at {path}: a rebuild would destroy it"
+)
+print(name, path, attachments)
 PYEOF
 )"
 DRILL_VOLUME="toxagent-drill-${VOLUME_NAME}"
-echo "drill: state volume '$VOLUME_NAME' at $VOLUME_PATH covers $ATTACH_DIR and $SECRETS_DIR"
+echo "drill: state volume '$VOLUME_NAME' at $VOLUME_PATH covers $ATTACH_DIR"
 
 docker volume rm -f "$DRILL_VOLUME" >/dev/null 2>&1 || true
 docker volume create "$DRILL_VOLUME" >/dev/null
 trap 'cleanup; docker volume rm -f "$DRILL_VOLUME" >/dev/null 2>&1 || true' EXIT
 
-# An attachment and a credential, written the way the stores write them: the
-# secret directory closed, because a credential store that inherits a
-# world-readable directory is one in name only.
+# An attachment, written the way the store writes it.
 docker run --rm -v "$DRILL_VOLUME:$VOLUME_PATH" "$IMAGE" sh -c "
-  mkdir -p '$ATTACH_DIR' '$SECRETS_DIR'
-  chmod 700 '$SECRETS_DIR'
+  mkdir -p '$ATTACH_DIR'
   printf 'attachment-bytes' > '$ATTACH_DIR/att_drill'
-  printf 'sk-drill-not-a-real-key' > '$SECRETS_DIR/sec_drill'
-  chmod 600 '$SECRETS_DIR/sec_drill'
 " >/dev/null
 
 echo "drill: recreating the container over the same volume"
 survived="$(docker run --rm -v "$DRILL_VOLUME:$VOLUME_PATH" "$IMAGE" sh -c "
   cat '$ATTACH_DIR/att_drill'
-  printf ' '
-  cat '$SECRETS_DIR/sec_drill'
-  printf ' '
-  stat -c '%a' '$SECRETS_DIR/sec_drill'
 ")"
-expected="attachment-bytes sk-drill-not-a-real-key 600"
+expected="attachment-bytes"
 if [[ "$survived" != "$expected" ]]; then
   echo "drill: FAILED — state did not survive the recreate" >&2
   echo "  expected: $expected" >&2
@@ -175,4 +164,4 @@ if [[ "$survived" != "$expected" ]]; then
 fi
 
 echo "drill: PASSED — the restored instance holds the same data and the same schema version,"
-echo "drill:          and attachments and credentials survived a container recreate"
+echo "drill:          and attachments survived a container recreate"

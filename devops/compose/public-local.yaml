@@ -3,13 +3,11 @@
 #
 #   ./bin/toxagent up --public
 #
-# Layered on compose.yaml and user-ai.yaml. Three things change:
+# Layered on compose.yaml and agent.yaml. Three things change:
 #
 #   1. The control plane runs as production. That is not a label: it refuses
-#      the development token shim, requires an identity provider, encrypts
-#      stored AI credentials and stops user-supplied model URLs from reaching
-#      private addresses. A stack other people can reach needs each of those,
-#      wherever it happens to be running.
+#      the development token shim and requires an identity provider. A stack
+#      other people can reach needs that, wherever it happens to be running.
 #   2. A gateway publishes the product API and the health probes on loopback,
 #      and nothing else. The tunnel connects to the gateway, never to the
 #      control plane.
@@ -42,7 +40,6 @@ services:
       # Empty, overriding compose.yaml: production refuses to start with a
       # static token configured.
       TOXAGENT_STATIC_TOKENS: ""
-      TOXAGENT_EGRESS_POLICY: hosted
       TOXAGENT_OIDC_ISSUER: ${TOXAGENT_OIDC_ISSUER:?set TOXAGENT_OIDC_ISSUER in .env}
       TOXAGENT_OIDC_AUDIENCE: ${TOXAGENT_OIDC_AUDIENCE:?set TOXAGENT_OIDC_AUDIENCE in .env}
       TOXAGENT_OIDC_JWKS_URL: ${TOXAGENT_OIDC_JWKS_URL:?set TOXAGENT_OIDC_JWKS_URL in .env}
@@ -50,11 +47,6 @@ services:
       # The frontend is on another origin, so without this every browser
       # request is refused before it is sent.
       TOXAGENT_CORS_ALLOW_ORIGINS: ${TOXAGENT_CORS_ALLOW_ORIGINS:?set TOXAGENT_CORS_ALLOW_ORIGINS in .env to the frontend origins}
-      TOXAGENT_SECRET_ENCRYPTION_KEY: ${TOXAGENT_SECRET_ENCRYPTION_KEY:?run ./bin/toxagent setup first}
-      # A ChatGPT Plus/Pro sign-in is offered to several users only by an
-      # operator registered with OpenAI. Off unless that is true here; API
-      # keys and OpenAI-compatible servers are unaffected.
-      TOXAGENT_CHATGPT_OAUTH: ${TOXAGENT_PUBLIC_CHATGPT_OAUTH:-off}
       # Literals, not `${...:-1}`: see the note at the top of this file.
       TOXAGENT_RELEASE_POLICY: strict-reviewed-v2
 

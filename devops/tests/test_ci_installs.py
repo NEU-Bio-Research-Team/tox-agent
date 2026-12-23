@@ -37,7 +37,8 @@ def test_every_ci_install_of_the_control_package_is_constrained_to_its_lock():
 
 
 def test_the_matrix_lanes_that_install_the_control_package_pass_the_lock():
-    for name in ("fast-pr", "py310-baseline"):
+    # py310-baseline is the predictor's only: the control plane needs 3.11 (ADR 0015).
+    for name in ("fast-pr",):
         include = _jobs()[name]["strategy"]["matrix"]["include"]
         (control,) = [lane for lane in include if lane["service"] == "control"]
         assert LOCK in control["constraints"], (name, control)

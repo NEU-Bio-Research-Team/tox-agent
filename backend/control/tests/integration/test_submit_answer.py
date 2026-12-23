@@ -1,6 +1,6 @@
 """The submit_grounded_answer workflow end to end (plan sections 8.4, 9, 9.5).
 
-Exercised through the real ToolRunner and MCP-visible tool, the same path a
+Exercised through the real ToolRunner and the registered tool, the same path a
 runtime would use, so this is also the Phase 2 exit gate: "candidate answer có
 số sai không thể commit" and "candidate hợp lệ tạo complete claim-source graph".
 """

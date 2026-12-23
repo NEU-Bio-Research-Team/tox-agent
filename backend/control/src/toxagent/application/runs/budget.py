@@ -3,8 +3,7 @@
 A run's limits used to be scattered: the tool-call ceiling in
 ``PolicySettings``, the decision-support search/read ceilings as constants in
 ``tools/definitions/evidence.py``, step caps in ``RuntimeSettings``, deadlines
-in two places, the identical-call loop guard in ``tools/runner.py``, and a
-dormant set of numbers in ``superseded/budget.py`` that no live path reads.
+in two places, and the identical-call loop guard in ``tools/runner.py``.
 
 Nothing here changes what is *enforced* — every limit is still enforced where
 it was. This module reads those same sources and states them once, per intent,

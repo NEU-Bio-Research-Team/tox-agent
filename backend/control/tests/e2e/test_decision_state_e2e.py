@@ -3,8 +3,8 @@ DecisionSupportStateV1 — plan, usage, resolution, stop reason — records its
 EffectiveRunBudgetV1, refuses synthesis without lineage, and scopes the next
 turn's memory to the same subject.
 
-Driven through the product API with the scripted runtime, the same seam an
-OpenCode adapter uses.
+Driven through the product API with the scripted runtime, the same seam the
+in-process adapter uses.
 """
 from __future__ import annotations
 

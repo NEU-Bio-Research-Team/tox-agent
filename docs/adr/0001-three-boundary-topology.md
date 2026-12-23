@@ -2,6 +2,8 @@
 
 **Status:** accepted · **Date:** 2026-09-04 · **Plan:** §1.3, §4.1
 
+**Amended 2026-12-23** by [ADR 0015](0015-in-process-agent-runtime.md): the `agent-runtime-host` boundary below no longer exists: the agent loop runs inside the control plane.
+
 ## Decision
 
 Three independent deployment boundaries:

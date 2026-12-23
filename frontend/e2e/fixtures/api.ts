@@ -34,9 +34,8 @@ export async function installStoryApi(page: Page, sessionId: string, routes: Rou
     [`GET /v1/sessions/${sessionId}/events:list`]: { events: [], count: 0, latest_sequence: 0 },
     [`GET /v1/sessions/${sessionId}/cases`]: { cases: [] },
     // Ambient reads every workbench makes, unrelated to a story.
-    [`GET /v1/sessions/${sessionId}/settings`]: { ai_profile_id: null, predictor_bindings: {} },
-    'GET /v1/model-connections': { connections: [] },
-    'GET /v1/model-connections:providers': { providers: [] },
+    [`GET /v1/sessions/${sessionId}/settings`]: { ai_model_id: null, predictor_bindings: {} },
+    'GET /v1/models': { available: false, provider_id: null, default_model_id: null, models: [] },
     [`GET /v1/sessions/${sessionId}/evidence`]: { evidence: [], count: 0 },
     ...routes,
   };

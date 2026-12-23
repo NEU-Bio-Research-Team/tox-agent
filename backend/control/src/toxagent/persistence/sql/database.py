@@ -28,7 +28,6 @@ from .repositories import (
     SqlAnswerReleaseStore,
     SqlAnswerStore,
     SqlAttachmentStore,
-    SqlCapabilityTokenStore,
     SqlDecisionStateStore,
     SqlDevelopmentPostureStore,
     SqlEvidenceRelationStore,
@@ -36,7 +35,6 @@ from .repositories import (
     SqlEvidenceTextStore,
     SqlExplanationCheckpointStore,
     SqlMessageStore,
-    SqlModelConnectionStore,
     SqlObservationStore,
     SqlReportStore,
     SqlRunConfigurationSnapshotStore,
@@ -50,6 +48,7 @@ from .repositories import (
     SqlSessionSettingsStore,
     SqlSessionStore,
     SqlSkillDraftStore,
+    SqlSpendLedger,
     SqlToolCallStore,
 )
 
@@ -121,7 +120,6 @@ class SqlUnitOfWork:
         self.scientific_cases = SqlScientificCaseStore(conn)
         self.skill_drafts = SqlSkillDraftStore(conn)
         self.explanation_checkpoints = SqlExplanationCheckpointStore(conn)
-        self.model_connections = SqlModelConnectionStore(conn)
         self.answers = SqlAnswerStore(conn)
         self.answer_drafts = SqlAnswerDraftStore(conn)
         self.answer_releases = SqlAnswerReleaseStore(conn)
@@ -129,7 +127,7 @@ class SqlUnitOfWork:
         self.runtime_bindings = SqlRuntimeBindingStore(conn)
         self.runtime_usage = SqlRuntimeUsageStore(conn)
         self.tool_calls = SqlToolCallStore(conn)
-        self.capability_tokens = SqlCapabilityTokenStore(conn)
+        self.spend = SqlSpendLedger(conn)
         self.attachments = SqlAttachmentStore(conn)
         self.reports = SqlReportStore(conn)
 

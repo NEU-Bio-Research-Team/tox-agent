@@ -27,7 +27,7 @@ import { useSessionEvents } from './hooks/useSessionEvents';
 import { useArtifactSelectionFromUrl, artifactPath } from './hooks/useArtifactSelection';
 import { useBreakpoint } from '../../shared/hooks/useBreakpoint';
 import { useStickToBottom } from './hooks/useStickToBottom';
-import { useSessionAiChoice } from './hooks/useSessionAiChoice';
+import { useSessionModel } from './hooks/useSessionModel';
 import { ModelPicker } from '../composer/ModelPicker';
 import { getLayoutPreferences, setLayoutPreferences, clampArtifactsWidth } from '../../shared/lib/preferences';
 import {
@@ -108,7 +108,7 @@ function WorkbenchView({ sessionId, initial }: { sessionId: string; initial: Ses
     initialData: initial,
   });
   const session = sessionQuery.data ?? initial;
-  const ai = useSessionAiChoice(sessionId);
+  const ai = useSessionModel(sessionId);
 
   const messagesQuery = useQuery({
     queryKey: ['messages', sessionId],
@@ -356,12 +356,12 @@ function WorkbenchView({ sessionId, initial }: { sessionId: string; initial: Ses
               onClearAnalysisContext={() => setAnalysisContext(null)}
               modelPicker={
                 <ModelPicker
-                  choice={ai.choice}
-                  connections={ai.readyConnections}
-                  providerNames={ai.providerNames}
+                  models={ai.models}
+                  value={ai.value}
+                  providerName={ai.providerName}
                   loading={ai.loading}
                   disabled={activeRunBusy}
-                  onChoose={(next) => void ai.choose(next)}
+                  onChoose={(modelId) => void ai.choose(modelId)}
                 />
               }
               onSend={async (input) => {

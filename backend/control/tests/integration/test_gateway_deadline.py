@@ -57,8 +57,7 @@ async def test_a_stalled_event_stream_fails_as_deadline_exceeded_not_internal_er
         await uow.commit()
 
     gateway = AgentRuntimeGateway(
-        db, registry=None, capability_tokens=None,
-        provider=_StalledStreamProvider(), settings=RuntimeSettings(),
+        db, registry=None, provider=_StalledStreamProvider(), settings=RuntimeSettings(),
     )
     context = RunContext(
         actor=ACTOR, session_id=session.id, run_id=run.id, intent=Intent.REPORT_QA,

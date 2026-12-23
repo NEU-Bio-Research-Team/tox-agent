@@ -76,9 +76,13 @@ export const ERROR_CODE_LABEL_VI: Record<string, string> = {
   runtime_unavailable: 'Runtime agent hiện không khả dụng.',
   runtime_protocol_error: 'Runtime agent trả về phản hồi không hợp lệ.',
   model_not_supported:
-    'Model đã chọn không dùng được với tài khoản AI này. Hãy chọn model khác ở ô model của khung chat.',
+    'Nhà cung cấp không chạy được model đã chọn. Hãy chọn model khác ở ô model của khung chat.',
   ai_credential_rejected:
-    'Nhà cung cấp AI từ chối đăng nhập hoặc khóa của kết nối này. Hãy kết nối lại trong Cài đặt.',
+    'Nhà cung cấp model từ chối khoá của hệ thống. Người vận hành cần kiểm tra khoá hoặc số dư.',
+  run_budget_exhausted:
+    'Agent dùng hết số bước hoặc token cho phép của một lượt mà chưa có câu trả lời đạt kiểm định. Hãy hỏi hẹp hơn.',
+  spend_cap_reached:
+    'Đã hết hạn mức hỏi agent trong ngày. Hạn mức mở lại vào ngày mới (giờ UTC); dự đoán vẫn dùng được.',
   tool_denied: 'Tool bị từ chối theo capability profile.',
   tool_timeout: 'Tool call vượt quá thời gian cho phép.',
   provider_rate_limited: 'Nhà cung cấp model đang giới hạn tốc độ.',

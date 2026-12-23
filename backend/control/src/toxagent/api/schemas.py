@@ -29,9 +29,7 @@ class UpdateSessionRequest(_Request):
 
 
 class SessionSettingsRequest(_Request):
-    ai_profile_id: str | None = Field(default=None, max_length=40)
-    #: One of that connection's models, picked in the chat. ``None``: the
-    #: connection's own model. Never a provider: that comes from the connection.
+    #: One of the workspace's models (``GET /v1/models``). ``None``: the default.
     ai_model_id: str | None = Field(
         default=None, min_length=1, max_length=200, pattern=r"^[A-Za-z0-9._:/@+\-]+$"
     )
@@ -352,45 +350,3 @@ class CancelResponse(BaseModel):
     requested: bool
     runtime_cancel_supported: bool
     action: str
-
-
-class ListModelsRequest(_Request):
-    """A key the user is about to save, to list the models it can use.
-
-    The key is used for this one listing and not stored.
-    """
-
-    provider_id: str = Field(min_length=1, max_length=128)
-    base_url: str | None = Field(default=None, max_length=2048)
-    credential: str | None = Field(default=None, min_length=1, max_length=16_384)
-
-
-class UpdateModelConnectionRequest(_Request):
-    model_id: str = Field(min_length=1, max_length=128)
-    display_name: str | None = Field(default=None, max_length=160)
-
-
-class CheckModelRequest(_Request):
-    model_id: str = Field(min_length=1, max_length=128)
-
-
-class CompleteChatGPTRequest(_Request):
-    model_id: str = Field(min_length=1, max_length=128)
-    display_name: str | None = Field(default=None, max_length=160)
-
-
-class CreateModelConnectionRequest(_Request):
-    provider_id: str = Field(min_length=1, max_length=128)
-    model_id: str = Field(min_length=1, max_length=128)
-    display_name: str | None = Field(default=None, max_length=160)
-    auth_mode: Literal["chatgpt_subscription", "api_key", "local", "none"]
-    base_url: str | None = Field(default=None, max_length=2048)
-    credential: str | None = Field(default=None, min_length=1, max_length=16_384)
-
-    @model_validator(mode="after")
-    def _credential_rules(self) -> "CreateModelConnectionRequest":
-        if self.auth_mode == "api_key" and not self.credential:
-            raise ValueError("api_key auth requires credential")
-        if self.auth_mode in {"local", "none"} and self.credential:
-            raise ValueError("local/none auth cannot include credential")
-        return self

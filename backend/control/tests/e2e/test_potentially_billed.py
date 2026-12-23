@@ -29,7 +29,6 @@ async def _install_scripted_runtime(client, script) -> None:
     gateway = AgentRuntimeGateway(
         app.state.database,
         app.state.tool_registry,
-        app.state.capability_tokens,
         provider,
         app.state.settings.runtime,
         create_analysis=app.state.create_analysis,
@@ -60,7 +59,6 @@ async def _install_unhealthy_runtime(client) -> None:
     gateway = AgentRuntimeGateway(
         app.state.database,
         app.state.tool_registry,
-        app.state.capability_tokens,
         _UnhealthyProvider(),
         app.state.settings.runtime,
         create_analysis=app.state.create_analysis,

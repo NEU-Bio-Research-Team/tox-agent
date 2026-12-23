@@ -77,7 +77,7 @@ async def test_a_runs_named_analysis_wins_over_a_session_that_moved_on(db):
     )
 
     gateway = AgentRuntimeGateway(
-        db, registry=ToolRegistry(), capability_tokens=None, provider=None,
+        db, registry=ToolRegistry(), provider=None,
         settings=RuntimeSettings(),
     )
     # The first run's own follow-up still names its own analysis explicitly.

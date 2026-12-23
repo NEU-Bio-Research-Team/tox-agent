@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from sqlalchemy import (
     JSON,
+    BigInteger,
     Boolean,
     CheckConstraint,
     Column,
@@ -65,14 +66,13 @@ sessions = Table(
 )
 
 # Product configuration is deliberately separate from a runtime binding: users
-# choose a provider/profile and scientific predictors for a session; a runtime
+# choose a model and scientific predictors for a session; a runtime
 # may then create many ephemeral bindings while the selection remains stable.
 session_settings = Table(
     "session_settings", metadata,
     Column("session_id", _ID, ForeignKey("sessions.id", ondelete="CASCADE"), primary_key=True),
-    Column("ai_profile_id", _ID, nullable=True),
-    # 0030: the model of that connection the user picked in the chat; NULL is
-    # the connection's own model.
+    # 0030: the model the user picked in the chat; NULL is the deployment's
+    # default model.
     Column("ai_model_id", String(200), nullable=True),
     Column("predictor_bindings", Json, nullable=False),
     Column("updated_at", _TS, nullable=False),
@@ -81,7 +81,6 @@ session_settings = Table(
 run_configuration_snapshots = Table(
     "run_configuration_snapshots", metadata,
     Column("run_id", _ID, ForeignKey("runs.id", ondelete="CASCADE"), primary_key=True),
-    Column("ai_profile_id", _ID, nullable=True),
     Column("ai_model_id", String(200), nullable=True),
     Column("predictor_bindings", Json, nullable=False),
     # Which router decided this run's intent, and why. Nullable: runs routed
@@ -155,7 +154,6 @@ runtime_bindings = Table(
     Column("provider_id", String(128), nullable=False),
     Column("model_id", String(128), nullable=False),
     Column("auth_mode", String(32), nullable=False, server_default="none"),
-    Column("connection_id", _ID),
     Column("profile_hash", String(64), nullable=False),
     Column("tool_schema_hash", String(64), nullable=False),
     Column("system_prompt_hash", String(64), nullable=False),
@@ -167,23 +165,6 @@ runtime_bindings = Table(
     Column("runtime_manifest", Json),
     Column("created_at", _TS, nullable=False),
     Column("closed_at", _TS),
-)
-
-model_connections = Table(
-    "model_connections", metadata,
-    Column("id", _ID, primary_key=True),
-    Column("owner_id", String(255), nullable=False),
-    Column("provider_id", String(128), nullable=False),
-    Column("model_id", String(128), nullable=False),
-    Column("display_name", String(160), nullable=False, server_default=""),
-    Column("base_url", Text),
-    Column("auth_mode", String(32), nullable=False),
-    Column("credential_ref", String(255)),
-    Column("capabilities", Json, nullable=False),
-    Column("status", String(24), nullable=False),
-    Column("created_at", _TS, nullable=False),
-    Column("updated_at", _TS, nullable=False),
-    Index("ix_model_connections_owner", "owner_id", "created_at"),
 )
 
 # W2-13/14: provider reports are immutable events. Nullable numeric fields
@@ -228,6 +209,19 @@ runtime_usage_events = Table(
         postgresql_where=text("source_event_id IS NOT NULL"),
     ),
 )
+
+#: What the workspace's model key has spent, one row per user per UTC day and
+#: one for the workspace (ADR 0015). No foreign key: deleting a session gives
+#: nothing back.
+ai_usage_daily = Table(
+    "ai_usage_daily", metadata,
+    Column("owner_id", String(255), nullable=False),
+    Column("day", String(10), nullable=False),
+    Column("runs", Integer, nullable=False, server_default="0"),
+    Column("tokens", BigInteger, nullable=False, server_default="0"),
+    PrimaryKeyConstraint("owner_id", "day", name="pk_ai_usage_daily"),
+)
+
 
 analysis_snapshots = Table(
     "analysis_snapshots", metadata,
@@ -466,22 +460,6 @@ attachments = Table(
     Column("retention_class", String(16), nullable=False),
     Column("created_at", _TS, nullable=False),
     Column("expires_at", _TS),
-)
-
-# --- beyond the plan's table list, and why ---------------------------------
-
-# Plan section 8.5 requires capability tokens to be auditable by jti. Recording
-# them also makes revocation possible without waiting for expiry.
-capability_tokens = Table(
-    "capability_tokens", metadata,
-    Column("jti", String(64), primary_key=True),
-    Column("session_id", _ID, ForeignKey("sessions.id", ondelete="CASCADE"), nullable=False),
-    Column("run_id", _ID, ForeignKey("runs.id"), nullable=False),
-    Column("runtime_binding_id", _ID, ForeignKey("runtime_bindings.id")),
-    Column("allowed_tools", Json, nullable=False),
-    Column("issued_at", _TS, nullable=False),
-    Column("expires_at", _TS, nullable=False),
-    Column("revoked_at", _TS),
 )
 
 # Plan sections 14.5 and 15.2: the duplicate/cyclic call detector and the tool

@@ -4,7 +4,7 @@ Both implementations must satisfy the exact same behaviour — parametrized so
 a future GCS adapter (not built yet; see persistence/object_store.py's
 module docstring for why) has a ready-made contract suite to run against,
 the same discipline already applied to the predictor client and the
-OpenCode adapter.
+runtime adapters.
 """
 from __future__ import annotations
 

@@ -111,7 +111,7 @@
       ]
     },
     "claim_review": {
-      "description": "An independent reviewer's single turn (W9-12, flag claim_reviewer_v1): judge whether each claim of an accepted answer is supported by the sources it cites, from the sources the server hands it. One tool; no reads, so it cannot redo the answering agent's work.",
+      "description": "An independent reviewer's single turn (W9-12): judge whether each claim of an accepted answer is supported by the sources it cites, from the sources the server hands it. One tool; no reads, so it cannot redo the answering agent's work.",
       "read_only": false,
       "tools": [
         "submit_claim_review"

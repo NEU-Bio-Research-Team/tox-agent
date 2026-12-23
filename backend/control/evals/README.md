@@ -113,12 +113,13 @@ without an LLM:
 - routing tasks (`qa-09` out-of-scope, `qa-10` clarification-required).
 
 The other 45 are reported `needs an agentic runtime` and excluded from the
-pass rate. To run them, stand up the full stack (`scripts/run_local_phase3.sh`)
+pass rate. To run them, stand up the stack with an agent (`./bin/toxagent setup
+--agent`, then add `devops/compose/benchmark.yaml`; its header has the command)
 and point the suite at it:
 
 ```bash
-python -m evals.runner --runtime opencode \
-  --base-url http://127.0.0.1:8000 --token dev-local --trials 1
+python -m evals.runner --runtime in_process \
+  --base-url http://127.0.0.1:8000 --token <a static token from .env> --trials 1
 ```
 
 `RemoteHTTPDriver` (`runner.py`) drives those tasks over the product's own HTTP

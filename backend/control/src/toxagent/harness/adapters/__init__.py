@@ -1,6 +1,6 @@
-"""Runtime-specific transport adapters."""
+"""Runtime-specific adapters."""
 
-from .opencode_v1 import OpenCodeV1Provider
+from .in_process import InProcessProvider
 from .scripted import ScriptedRuntimeProvider
 
-__all__ = ["OpenCodeV1Provider", "ScriptedRuntimeProvider"]
+__all__ = ["InProcessProvider", "ScriptedRuntimeProvider"]

@@ -1,6 +1,7 @@
 # ADR 0004 — Runtime pinning and the provider contract
 
-**Status:** accepted · **Date:** 2026-09-04 · **Plan:** §10, §11, §12 (DEC-05, DEC-06)
+**Status:** accepted; the runtime choice is superseded by [ADR 0015](0015-in-process-agent-runtime.md)
+(2026-12-23) · **Date:** 2026-09-04 · **Plan:** §10, §11, §12 (DEC-05, DEC-06)
 
 ## Decision
 

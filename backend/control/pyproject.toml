@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "toxagent-control"
 version = "0.1.0.dev0"
 description = "ToxAgent control plane: evidence-and-decision-support over a versioned ToxPred contract."
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.111",
     "uvicorn[standard]>=0.30",
@@ -17,15 +17,11 @@ dependencies = [
     "alembic>=1.13",
     "httpx>=0.27",
     "sse-starlette>=2.1",
-    # The low-level Server decorator API used by tools/mcp_server.py is the
-    # MCP 1.x contract. MCP 2.x removed list_tools()/call_tool() and otherwise
-    # installs successfully under an open lower bound, leaving /internal/mcp
-    # to fail only when the first runtime connects.
-    "mcp>=1.9,<2",
     "pyjwt[crypto]>=2.8",
-    # Encrypts users' stored AI credentials (connections/secrets.py). Already
-    # pinned through pyjwt[crypto]; declared because it is imported directly.
-    "cryptography>=42",
+    # The agent loop and the model providers (ADR 0015). Exact pin: the adapter
+    # reads the library's event and message types, so an upgrade is a change
+    # that is read and tested, not one that arrives with a lock refresh.
+    "pydantic-ai-slim[openai,anthropic,google]==2.83.0",
     "anyio>=4.2",
 ]
 
@@ -35,7 +31,9 @@ dependencies = [
 # synchronous, so the migration environment needs psycopg as well; without it
 # a PostgreSQL migration job would silently be impossible to run.
 postgres = ["asyncpg>=0.29", "psycopg[binary]>=3.1"]
-dev = ["pytest>=8", "aiosqlite>=0.20", "trio>=0.25", "ruff==0.13.3", "mypy>=1.11"]
+# mcp: evals only, as a client of a comparison arm's bridge; the control plane
+# neither serves nor calls MCP.
+dev = ["pytest>=8", "aiosqlite>=0.20", "trio>=0.25", "ruff==0.13.3", "mypy>=1.11", "mcp>=1.9,<2", "jsonschema>=4"]
 # Pinned because PDF bytes and layout are part of the rendering provenance.
 pdf = ["weasyprint==66.0"]
 
@@ -50,18 +48,18 @@ include = ["toxagent*"]
 toxagent = [
     "agent_profiles/**/*",
     "predictor/contract_snapshot.json",
+    "inspector/static/*",
 ]
 
 # Report-only for now (`make typecheck`); flip to blocking once the baseline is
 # clean. Lint rules live in the repository-wide ruff.toml.
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# ``scripts/`` holds operational helpers (contract snapshotters, the OpenCode
-# surface assertion) whose pure logic is unit-tested; ``.`` makes ``evals`` (the
+# ``scripts/`` holds operational helpers whose pure logic is unit-tested; ``.`` makes ``evals`` (the
 # task set, graders and runner) importable. Both are outside the ``toxagent``
 # package on purpose — they are not shipped.
 pythonpath = ["src", "scripts", "."]
@@ -72,7 +70,7 @@ pythonpath = ["src", "scripts", "."]
 empty_parameter_set_mark = "fail_at_collect"
 markers = [
     "live_predictor: needs a reachable ToxPred instance",
-    "live_runtime: needs a pinned OpenCode or DSH binary",
+    "live_runtime: calls a real model with the configured key",
     "live_evidence: needs outbound network to a research provider",
     "postgres: needs a PostgreSQL database that was prepared by Alembic",
 ]

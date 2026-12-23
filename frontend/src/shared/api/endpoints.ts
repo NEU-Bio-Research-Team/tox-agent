@@ -16,7 +16,6 @@ import type {
   GroundedAnswer,
   Message,
   MessageListResponse,
-  ModelConnection,
   ObservationResponse,
   PredictCapabilities,
   PreferredLanguage,
@@ -220,89 +219,11 @@ export function quickPredictCapabilities(): Promise<PredictCapabilities> {
   return apiRequest('/v1/predict/capabilities');
 }
 
-export function listModelConnections(): Promise<{ connections: ModelConnection[] }> {
-  return apiRequest('/v1/model-connections');
-}
+/** The models a session can be set to run on; the workspace's, not the user's. */
+export type WorkspaceModels = Schemas['WorkspaceModels'];
 
-/** One provider this control plane has a working adapter for. */
-export type SupportedProvider = Schemas['SupportedProvider'];
-
-/**
- * The provider list, from the code that decides it.
- *
- * The page used to carry its own, which included providers whose wire format
- * nothing here speaks and whose default base URL was blank — so the form could
- * be filled in correctly and still fail every probe (I13).
- */
-export function listSupportedProviders(): Promise<{ providers: SupportedProvider[] }> {
-  return apiRequest('/v1/model-connections:providers');
-}
-
-export function createModelConnection(input: {
-  provider_id: string; model_id: string; display_name?: string; auth_mode: ModelConnection['auth_mode'];
-  base_url?: string; credential?: string;
-}): Promise<ModelConnection> {
-  return apiRequest('/v1/model-connections', { method: 'POST', body: input });
-}
-
-export function testModelConnection(connectionId: string): Promise<ModelConnection> {
-  return apiRequest(`/v1/model-connections/${connectionId}:test`, { method: 'POST' });
-}
-
-export function deleteModelConnection(connectionId: string): Promise<void> {
-  return apiRequest(`/v1/model-connections/${connectionId}`, { method: 'DELETE' });
-}
-
-/** One model a credential can use, as the provider itself lists it. */
-export type ModelOption = Schemas['ModelOption'];
-
-/**
- * The models a key can use, before it is saved — so the user picks one rather
- * than guessing an id. The key is used for this listing and not stored.
- */
-export function listModelsForKey(input: {
-  provider_id: string; base_url?: string; credential?: string;
-}): Promise<{ models: ModelOption[] }> {
-  return apiRequest('/v1/model-connections:models', { method: 'POST', body: input });
-}
-
-/** The models a saved connection's own credential can use. */
-export function listConnectionModels(connectionId: string): Promise<{ models: ModelOption[] }> {
-  return apiRequest(`/v1/model-connections/${connectionId}/models`);
-}
-
-/**
- * Whether one model answers a real turn on a ChatGPT sign-in. The list above is
- * what the runtime and its catalogue name; this is the evidence, so a pick that
- * stands is a pick that runs. A refused model is an answer (`status`), not an
- * HTTP error.
- */
-export type ModelCheck = Schemas['ModelCheckResult'];
-
-export function checkConnectionModel(connectionId: string, modelId: string): Promise<ModelCheck> {
-  return apiRequest(`/v1/model-connections/${connectionId}:check-model`, {
-    method: 'POST',
-    body: { model_id: modelId },
-  });
-}
-
-/** A ChatGPT Plus/Pro sign-in in progress, for the signed-in user. */
-export type ChatGPTEnrollment = Schemas['ChatGPTEnrollment'];
-
-export function startChatGPTSignIn(): Promise<ChatGPTEnrollment> {
-  return apiRequest('/v1/model-connections:chatgpt-start', { method: 'POST' });
-}
-
-export function getChatGPTSignIn(): Promise<ChatGPTEnrollment> {
-  return apiRequest('/v1/model-connections:chatgpt');
-}
-
-export function completeChatGPTSignIn(input: { model_id: string; display_name?: string }): Promise<ModelConnection> {
-  return apiRequest('/v1/model-connections:chatgpt-complete', { method: 'POST', body: input });
-}
-
-export function cancelChatGPTSignIn(): Promise<void> {
-  return apiRequest('/v1/model-connections:chatgpt', { method: 'DELETE' });
+export function listWorkspaceModels(): Promise<WorkspaceModels> {
+  return apiRequest('/v1/models');
 }
 
 /** Image → SMILES through the stateless toxocr proxy. Two-step by design:

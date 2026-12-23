@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ToxAgent run inspector</title>
+  <link rel="stylesheet" href="/static/inspector.css">
+</head>
+<body>
+  <header class="top">
+    <button id="toggle-logs" class="icon-btn" type="button" title="Show or hide the run list" aria-label="Show or hide the run list">☰</button>
+    <div class="brand"><span class="logo"></span><strong>Run inspector</strong></div>
+    <span class="badge">read only</span>
+    <span class="hint">Edit the architecture in code; this shows what a run did.</span>
+    <span class="spacer"></span>
+    <button id="help" class="link-btn" type="button">Shortcuts</button>
+  </header>
+  <div class="shell">
+    <aside id="logs" class="logs">
+      <div class="logs-head">
+        <div class="searchrow"><input id="search" type="search" placeholder="Search runs  ( / )" autocomplete="off" aria-label="Search runs">
+          <button id="reload" type="button" title="Reload runs" aria-label="Reload runs">↻</button></div>
+        <div id="filters" class="filters" role="group" aria-label="Filter by status"></div>
+        <label class="live"><input id="live" type="checkbox"> Auto-refresh</label>
+      </div>
+      <div id="count" class="count"></div>
+      <ul id="run-list"></ul>
+    </aside>
+    <main class="main">
+      <div id="run-head" class="run-head"></div>
+      <nav class="tabs" id="tabs" role="tablist">
+        <button data-tab="flow" class="on" type="button" role="tab">Flow</button>
+        <button data-tab="result" type="button" role="tab">Result</button>
+        <button data-tab="detail" type="button" role="tab">Detail</button>
+        <button data-tab="tracing" type="button" role="tab">Tracing</button>
+      </nav>
+      <div class="panes">
+      <section id="pane-flow" class="pane on">
+        <div id="canvas" class="canvas">
+          <svg id="svg" width="100%" height="100%" role="group" aria-label="Run flow">
+            <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4z" fill="#98a2b3"/></marker></defs>
+            <g id="viewport"></g>
+          </svg>
+          <div id="empty" class="empty"></div>
+          <div class="canvas-tools">
+            <button id="collapse" type="button" title="Hide or show the tool calls under each model turn">Hide tool calls</button>
+          </div>
+          <div id="minimap" class="minimap" aria-hidden="true"><svg id="mm" width="100%" height="100%"></svg></div>
+          <div class="zoombar">
+            <button id="zout" type="button" title="Zoom out (Ctrl -)" aria-label="Zoom out">−</button>
+            <button id="zmenu" type="button" title="Zoom options" aria-label="Zoom options">100%</button>
+            <button id="zin" type="button" title="Zoom in (Ctrl +)" aria-label="Zoom in">+</button>
+            <button id="zfit" type="button" title="Fit (Ctrl 1)">Fit</button>
+            <div id="zpop" class="zpop hidden">
+              <button data-z="fit" type="button">Zoom to fit <kbd>Ctrl 1</kbd></button>
+              <button data-z="1" type="button">Zoom to 100% <kbd>Shift 1</kbd></button>
+              <button data-z="0.5" type="button">Zoom to 50% <kbd>Shift 5</kbd></button>
+              <button data-z="map" type="button" id="zmap">Hide minimap</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="pane-result" class="pane"></section>
+      <section id="pane-detail" class="pane"></section>
+      <section id="pane-tracing" class="pane"></section>
+      <aside id="drawer" class="drawer hidden" aria-label="Node details"></aside>
+      </div>
+    </main>
+  </div>
+  <div id="help-pop" class="helpbox hidden" role="dialog" aria-label="Keyboard shortcuts"></div>
+  <script src="/static/inspector.js"></script>
+</body>
+</html>

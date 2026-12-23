@@ -11,7 +11,6 @@ semantics: changing one changes cost and latency, never what a prediction means.
 from __future__ import annotations
 
 import os
-import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -79,8 +78,9 @@ RUN_BUDGET_PRESETS: dict[str, dict[str, Any]] = {
 TOTAL_CALL_ACCOUNTING = "total-logical-invocations-v2"
 
 
-#: #47: how a decision-support answer is published. ``legacy`` keeps the
-#: gate's flags in charge (an unresolved review is still released, labelled);
+#: #47: how a decision-support answer is published. ``legacy`` is the
+#: default and keeps the pre-policy gate (an unresolved review is still released,
+#: labelled; no run result is recorded);
 #: ``strict-reviewed-v1`` publishes only what the review cleared and records a
 #: run result for every run (``partially_supported`` does not block: the study
 #: protocol's policy); ``strict-reviewed-v2`` is the same with ``partially_supported``
@@ -328,158 +328,74 @@ class PolicySettings:
         )
 
 
+#: ``none`` is predictor-only; ``in_process`` runs the agent loop in this process
+#: on the workspace's model (ADR 0015); ``scripted`` is the deterministic test
+#: runtime, injection-only -- setting it here builds nothing.
+RUNTIME_KINDS: tuple[str, ...] = ("none", "in_process", "scripted")
+
+
 @dataclass(frozen=True)
 class RuntimeSettings:
-    """Which agent runtime this deployment binds.
+    """Which agent runtime this deployment binds, and the model it runs on.
 
-    Four values, and only one of them causes a provider to be built:
-
-    - ``none`` — predictor-only. No agent; the conversational intents report
-      themselves unavailable with a reason rather than queuing runs nothing
-      can serve.
-    - ``opencode`` — the supported agent runtime. ``api/app.py`` constructs
-      the V1 provider for this value and no other.
-    - ``scripted`` — the deterministic in-process runtime, **injection-only**.
-      Setting it here builds nothing; tests pass a provider in directly. It
-      is not a way to run an agent stack, and Compose used to set it (I01),
-      which made a predictor-only deployment look agent-enabled.
-    - ``dsh`` — no adapter exists; see ADR 0004/0007.
+    The model is the workspace's: one provider, one key, set by the operator and
+    used for every user's run. ``harness/model_access.py`` turns these into a
+    client and says what is missing.
     """
 
     #: `none`, not `scripted`: a default that names a runtime is a default
     #: that lies about what this process will start.
     kind: str = "none"
-    opencode_base_url: str = "http://127.0.0.1:4096"
-    opencode_version: str = "1.17.11"
-    #: Deployment-owned *base* directory for OpenCode runtime projects.  The
-    #: V1 adapter derives a fresh child directory from the product run id; it
-    #: never accepts a directory from a product request or from the model.
-    opencode_directory: str = "/var/lib/toxagent/opencode-workspace"
-    #: Connection timeout for the private OpenCode management API.  This is
-    #: deliberately much shorter than a model turn; model progress arrives on
-    #: the event stream after ``prompt_async`` has been accepted.
-    opencode_request_timeout_s: float = 10.0
-    #: The ``timeout`` OpenCode V1 puts on the run-scoped remote MCP server. V1
-    #: applies it per JSON-RPC request, not only to connection setup, so it must
-    #: clear the *longest* tool's hard timeout (``get_attribution``, 180 s in
-    #: plan §8.6) or OpenCode aborts a legitimately slow call with
-    #: ``-32001 Request timed out``. The old 5 s default did exactly that under
-    #: control-plane load even for the ~20 ms ``get_analysis_slice``. The turn is
-    #: still bounded by the run deadline in the gateway.
-    opencode_mcp_timeout_ms: int = 180_000
-    #: Local-only convenience: create and securely reap a child OpenCode
-    #: workspace for each product run. Remote runtime hosts keep ownership of
-    #: this lifecycle and leave this disabled.
-    opencode_create_run_directories: bool = False
-    #: Scaffolding for a runtime kind nothing implements yet — there is no
-    #: harness/adapters/dsh.py, so TOXAGENT_RUNTIME_KIND=dsh fails to start a
-    #: deployment today, by construction (see domain/runtime.py's
-    #: RuntimeKind.DSH and ADR 0004's 2026-09-06 correction). `dsh_version`
-    #: is pinned to the real, hash-verified spike in ADR 0007
-    #: (deepseek-harness-sdk 0.1.2rc1) — not yet a claim that a working
-    #: adapter exists at that version, only that this is what an adapter
-    #: should target when one is written. `dsh_command` predates that spike
-    #: and may not match how the real SDK actually launches its bundled
-    #: binary (see ADR 0007) — do not treat it as verified.
-    dsh_command: tuple[str, ...] = ("dsh", "sdk-server")
-    dsh_version: str = "0.1.2rc1"
-    dsh_home: str = ""
     provider_id: str = "scripted"
     model_id: str = "scripted-deterministic"
-    agent_name: str = "toxagent"
-    #: The named agent a report build runs as. Separate from ``agent_name``
-    #: because a report profile carries its own instructions and its own step
-    #: cap (agent_profiles/report_build/profile.json); dispatching a report to
-    #: the shared Q&A agent is exactly P0-1 of the 2026-09-13 audit — the run
-    #: manifest recorded a 64-step budget while the runtime enforced 32.
-    report_agent_name: str = "toxagent-report"
+    llm_api_key: str = field(default="", repr=False)
+    #: Required for ``openai_compatible``; otherwise the provider's own endpoint.
+    llm_base_url: str = ""
+    #: What a session may be set to run on besides ``model_id``.
+    llm_allowed_models: tuple[str, ...] = ()
     turn_deadline_s: int = 180
     report_turn_deadline_s: int = 3600
-    #: Recorded in the run audit and, for a runtime whose protocol accepts a
-    #: per-request step count, sent as the turn's budget. OpenCode V1 does not
-    #: (its ``prompt_async`` has no step field — the checked-in agent profile's
-    #: static ``maxSteps`` is the only cap it actually enforces, the same value
-    #: for every intent; see agent_profiles/opencode/README.md and progress log
-    #: §4.6). Both default to match that profile's ``maxSteps`` (currently 32,
-    #: agent_profiles/opencode/toxagent.json) so the audit trail does not
-    #: record an intended cap the runtime silently ignores or overrides.
-    #:
-    #: Live sweep 2026-09-06 (progress log §14.5): OpenCode counts one tool
-    #: call as one step, and this was still 8 when max_tool_calls_per_run was
-    #: raised to 24 (progress log §3.13) — an evidence_research turn doing
-    #: legitimate, budget-compliant work (several searches plus several
-    #: get_evidence_record reads, all under 24) hit OpenCode's own lower
-    #: ceiling first and ended with no submit_grounded_answer call at all,
-    #: never reaching the internal budget this exists to enforce. The model's
-    #: own final text, captured by harness/gateway.py's diagnostic log, said
-    #: so directly: "Maximum steps reached before submission completed."
-    #: Raised to comfortably clear 24 reads plus up to 2 submit attempts.
+    #: One step is one model request, which may carry several tool calls. The
+    #: tool budget (``PolicySettings``) bounds the calls themselves.
     max_steps_qa: int = 32
     max_steps_research: int = 32
     max_steps_report: int = 64
-    #: A run's pre-flight health probe (``AgentRuntimeGateway.execute``, both
-    #: a fresh run and a recovery run) retries this many times before giving
-    #: up. A runtime that was just restarted after a crash can take a moment
-    #: to become fully ready; a single point-in-time probe right after restart
-    #: raced that window and failed a recovery run that would have succeeded
-    #: a second later (progress log §3.8/§5.2 — observed downtime was ~2s).
-    #: ``1`` restores the old no-retry behaviour.
-    runtime_health_check_retries: int = 3
-    #: Delay between health-probe attempts. Total added latency is bounded by
-    #: ``(runtime_health_check_retries - 1) * runtime_health_check_retry_delay_s``,
-    #: negligible against ``turn_deadline_s``.
-    runtime_health_check_retry_delay_s: float = 1.0
-    #: Private OpenCode hosts, one per user AI connection
-    #: (harness/owner_hosts.py). Off by default: it starts extra
-    #: OpenCode processes from this control plane, which needs the pinned
-    #: binary on the same machine. When off, a profile that carries a
-    #: credential is refused, as it always was (I12).
-    owner_hosts: bool = False
-    #: The pinned OpenCode binary private hosts are started from.
-    opencode_binary: str = ""
-    #: Where private hosts keep their HOME/XDG roots and run workspaces.
-    #: Each host's root, credential file included, is deleted when it stops.
-    owner_hosts_root: str = ""
-    #: At most this many private hosts at once. Each is a full OpenCode
-    #: process (~300 MB), so the default suits a laptop.
-    owner_hosts_max: int = 2
-    #: A host with no run for this long is stopped.
-    owner_hosts_idle_s: int = 600
-    #: ChatGPT Plus/Pro sign-in: ``local`` (offered only on a local-egress,
-    #: single-user deployment), ``hosted`` (operator opted in after
-    #: registering with OpenAI) or ``off``.
-    chatgpt_oauth: str = "local"
-    #: Whether this deployment has an AI of its own: a shared OpenCode host
-    #: (``TOXAGENT_OPENCODE_URL``) authenticated for ``TOXAGENT_PROVIDER_ID``.
-    #: Off means every run uses the AI its user connected in Settings, and the
-    #: back end needs no AI configuration at all; a session with no connection
-    #: is told to connect one. Requires ``owner_hosts``.
-    opencode_shared_host: bool = True
+    #: A backstop on one turn's input plus output tokens; 0 turns it off.
+    max_tokens_per_turn: int = 1_000_000
+
+    def allowed_models(self) -> tuple[str, ...]:
+        """What a session may be set to run on; the default is always one."""
+        return tuple(dict.fromkeys(m for m in (self.model_id, *self.llm_allowed_models) if m))
+
+    def resolve_model_id(self, chosen: str | None) -> str:
+        """The session's choice while the workspace still allows it, else the
+        default: a choice stored before the list changed does not fail the run."""
+        return chosen if chosen in self.allowed_models() else self.model_id
+
+    def step_cap(self, intent: str) -> int:
+        """The most model requests one turn of ``intent`` may make."""
+        if intent == "build_report":
+            return self.max_steps_report
+        if intent in ("decision_support", "evidence_research"):
+            return self.max_steps_research
+        return self.max_steps_qa
 
     @classmethod
     def from_env(cls) -> "RuntimeSettings":
+        kind = _env("TOXAGENT_RUNTIME_KIND", cls.kind)
+        if kind not in RUNTIME_KINDS:
+            # A leftover `opencode` must stop the start-up: falling back to
+            # `none` would quietly turn an agent stack into a predictor.
+            raise ValueError(
+                f"TOXAGENT_RUNTIME_KIND={kind!r} is not one of {RUNTIME_KINDS}"
+            )
         return cls(
-            kind=_env("TOXAGENT_RUNTIME_KIND", cls.kind),
-            opencode_base_url=_env("TOXAGENT_OPENCODE_URL", cls.opencode_base_url).rstrip("/"),
-            opencode_version=_env("TOXAGENT_OPENCODE_VERSION", cls.opencode_version),
-            opencode_directory=_env("TOXAGENT_OPENCODE_DIRECTORY", cls.opencode_directory),
-            opencode_request_timeout_s=_float(
-                "TOXAGENT_OPENCODE_REQUEST_TIMEOUT", cls.opencode_request_timeout_s
-            ),
-            opencode_mcp_timeout_ms=_int(
-                "TOXAGENT_OPENCODE_MCP_TIMEOUT_MS", cls.opencode_mcp_timeout_ms
-            ),
-            opencode_create_run_directories=_bool(
-                "TOXAGENT_OPENCODE_CREATE_RUN_DIRECTORIES",
-                cls.opencode_create_run_directories,
-            ),
-            dsh_command=_list("TOXAGENT_DSH_COMMAND", cls.dsh_command),
-            dsh_version=_env("TOXAGENT_DSH_VERSION", cls.dsh_version),
-            dsh_home=_env("TOXAGENT_DSH_HOME"),
+            kind=kind,
             provider_id=_env("TOXAGENT_PROVIDER_ID", cls.provider_id),
             model_id=_env("TOXAGENT_MODEL_ID", cls.model_id),
-            agent_name=_env("TOXAGENT_AGENT_NAME", cls.agent_name),
-            report_agent_name=_env("TOXAGENT_REPORT_AGENT_NAME", cls.report_agent_name),
+            llm_api_key=_env("TOXAGENT_LLM_API_KEY"),
+            llm_base_url=_env("TOXAGENT_LLM_BASE_URL").rstrip("/"),
+            llm_allowed_models=_list("TOXAGENT_LLM_ALLOWED_MODELS", ()),
             turn_deadline_s=_int(
                 "TOXAGENT_TURN_DEADLINE_S",
                 run_budget_preset()[1].get("turn_deadline_s", cls.turn_deadline_s),
@@ -490,30 +406,46 @@ class RuntimeSettings:
             max_steps_qa=_int("TOXAGENT_MAX_STEPS_QA", cls.max_steps_qa),
             max_steps_research=_int("TOXAGENT_MAX_STEPS_RESEARCH", cls.max_steps_research),
             max_steps_report=_int("TOXAGENT_MAX_STEPS_REPORT", cls.max_steps_report),
-            runtime_health_check_retries=_int(
-                "TOXAGENT_RUNTIME_HEALTH_CHECK_RETRIES", cls.runtime_health_check_retries
+            max_tokens_per_turn=_int(
+                "TOXAGENT_MAX_TOKENS_PER_TURN", cls.max_tokens_per_turn
             ),
-            runtime_health_check_retry_delay_s=_float(
-                "TOXAGENT_RUNTIME_HEALTH_CHECK_RETRY_DELAY_S",
-                cls.runtime_health_check_retry_delay_s,
-            ),
-            owner_hosts=_bool("TOXAGENT_OWNER_RUNTIME_HOSTS", cls.owner_hosts),
-            opencode_binary=_env("TOXAGENT_OPENCODE_BINARY")
-            or (shutil.which("opencode") or str(Path.home() / ".opencode" / "bin" / "opencode")),
-            owner_hosts_root=_env("TOXAGENT_OWNER_HOSTS_DIR")
-            or str(SERVICE_ROOT / ".data" / "opencode-owner-hosts"),
-            owner_hosts_max=_int("TOXAGENT_OWNER_HOSTS_MAX", cls.owner_hosts_max),
-            owner_hosts_idle_s=_int("TOXAGENT_OWNER_HOSTS_IDLE_S", cls.owner_hosts_idle_s),
-            chatgpt_oauth=_chatgpt_mode(_env("TOXAGENT_CHATGPT_OAUTH", cls.chatgpt_oauth)),
-            opencode_shared_host=_bool("TOXAGENT_OPENCODE_SHARED_HOST", cls.opencode_shared_host),
         )
 
 
-def _chatgpt_mode(value: str) -> str:
-    mode = (value or "").strip().lower()
-    if mode not in {"local", "hosted", "off"}:
-        raise ValueError(f"TOXAGENT_CHATGPT_OAUTH must be local, hosted or off, got {value!r}")
-    return mode
+@dataclass(frozen=True)
+class SpendSettings:
+    """Daily caps on agent runs and model tokens (``application/runs/spend.py``).
+
+    Days are UTC. 0 means no limit, which only a benchmark or a single-user
+    machine should choose: with open sign-up every account spends the
+    operator's key.
+    """
+
+    daily_runs_per_user: int = 100
+    daily_tokens_per_user: int = 3_000_000
+    daily_runs_workspace: int = 1_000
+    daily_tokens_workspace: int = 20_000_000
+
+    @classmethod
+    def from_env(cls) -> "SpendSettings":
+        settings = cls(
+            daily_runs_per_user=_int(
+                "TOXAGENT_DAILY_RUNS_PER_USER", cls.daily_runs_per_user
+            ),
+            daily_tokens_per_user=_int(
+                "TOXAGENT_DAILY_TOKENS_PER_USER", cls.daily_tokens_per_user
+            ),
+            daily_runs_workspace=_int(
+                "TOXAGENT_DAILY_RUNS_WORKSPACE", cls.daily_runs_workspace
+            ),
+            daily_tokens_workspace=_int(
+                "TOXAGENT_DAILY_TOKENS_WORKSPACE", cls.daily_tokens_workspace
+            ),
+        )
+        if min(settings.daily_runs_per_user, settings.daily_tokens_per_user,
+               settings.daily_runs_workspace, settings.daily_tokens_workspace) < 0:
+            raise ValueError("daily spend caps must be 0 (no limit) or positive")
+        return settings
 
 
 @dataclass(frozen=True)
@@ -692,55 +624,20 @@ class OcrSettings:
 
 @dataclass(frozen=True)
 class SecuritySettings:
-    """Capability-token signing and the development auth shim.
+    """Who may call the product API.
 
     ``static_tokens`` exists so the stack runs end to end without an identity
     provider; it is refused when ``environment`` is ``production``.
     """
 
-    capability_secret: str = ""
-    #: Fernet key that encrypts stored AI credentials, each bound to its
-    #: owner (connections/secrets.py). Without one, credentials are kept as
-    #: 0600 plaintext files, which is acceptable only on a single-user machine.
-    secret_encryption_key: str = ""
-    capability_ttl_s: int = 900
-    capability_grace_s: int = 60
     environment: str = "development"
     static_tokens: tuple[str, ...] = ()
-    mcp_path: str = "/internal/mcp"
-    #: Absolute private URL reachable from the runtime host.  It intentionally
-    #: differs from the public product API URL and is never supplied by a
-    #: browser or model.  Required when the real OpenCode adapter is selected.
-    mcp_runtime_url: str = ""
     #: Browser origins allowed to call the product API. Empty means no
     #: CORS middleware is mounted at all — a production deployment that
     #: forgets to set this fails closed (no browser client works) rather
     #: than open (every origin works).
     cors_allow_origins: tuple[str, ...] = ()
-    #: Where the server may send a user-supplied model endpoint URL (I15).
-    #:
-    #: ``local`` — self-hosted, single user: a private address is the normal
-    #: case (Ollama on loopback, vLLM on the LAN) and there is no boundary to
-    #: cross, because the user already has this machine.
-    #:
-    #: ``hosted`` — multi-tenant: a private address is never a legitimate
-    #: model endpoint, and a request to one is forgery using the control
-    #: plane's network position.
-    #:
-    #: The default is ``local`` because that is what this stack ships as. A
-    #: hosted deployment must say so; it is also refused below unless it does,
-    #: when ``environment`` is production.
-    egress_policy: str = "local"
     #: The identity provider that issues product user tokens.
-    #:
-    #: `build_auth` used to fall back to `JwtAuth(secret=capability_secret)`,
-    #: which made the capability signing key double as the user
-    #: authentication key — the two mechanisms this module's docstring calls
-    #: "deliberately not interchangeable". It verified neither issuer nor
-    #: audience, so any HS256 token signed with that key, carrying any `sub`
-    #: and any `roles`, authenticated as that user. Only the audience claim on
-    #: real capability tokens kept them out, and that is a coincidence of
-    #: PyJWT's validation order rather than a boundary.
     #:
     #: Set these three and the control plane verifies asymmetric tokens
     #: against the provider's published keys, with issuer and audience
@@ -763,16 +660,9 @@ class SecuritySettings:
     @classmethod
     def from_env(cls) -> "SecuritySettings":
         settings = cls(
-            capability_secret=_env("TOXAGENT_CAPABILITY_SECRET"),
-            secret_encryption_key=_env("TOXAGENT_SECRET_ENCRYPTION_KEY"),
-            capability_ttl_s=_int("TOXAGENT_CAPABILITY_TTL_S", cls.capability_ttl_s),
-            capability_grace_s=_int("TOXAGENT_CAPABILITY_GRACE_S", cls.capability_grace_s),
             environment=_env("TOXAGENT_ENV", cls.environment),
             static_tokens=_list("TOXAGENT_STATIC_TOKENS", cls.static_tokens),
-            mcp_path=_env("TOXAGENT_MCP_PATH", cls.mcp_path),
-            mcp_runtime_url=_env("TOXAGENT_MCP_RUNTIME_URL").rstrip("/"),
             cors_allow_origins=_list("TOXAGENT_CORS_ALLOW_ORIGINS", cls.cors_allow_origins),
-            egress_policy=_env("TOXAGENT_EGRESS_POLICY", cls.egress_policy).lower(),
             oidc_issuer=_env("TOXAGENT_OIDC_ISSUER").rstrip("/"),
             oidc_audience=_env("TOXAGENT_OIDC_AUDIENCE"),
             oidc_jwks_url=_env("TOXAGENT_OIDC_JWKS_URL"),
@@ -797,43 +687,15 @@ class SecuritySettings:
             )
         if settings.oidc_configured and not settings.oidc_jwks_url.startswith("https://"):
             raise ValueError("TOXAGENT_OIDC_JWKS_URL must be https")
-        if settings.egress_policy not in {"local", "hosted"}:
-            raise ValueError(
-                f"TOXAGENT_EGRESS_POLICY must be 'local' or 'hosted', got "
-                f"{settings.egress_policy!r}"
-            )
         if settings.environment == "production":
-            if not settings.capability_secret:
-                raise ValueError("TOXAGENT_CAPABILITY_SECRET is required in production")
             if settings.static_tokens:
                 raise ValueError(
                     "TOXAGENT_STATIC_TOKENS is a development shim and must be empty in production"
                 )
             if not settings.oidc_configured:
-                # The remaining path is HS256 with a secret this deployment
-                # holds, which is not an identity provider: it authenticates
-                # whoever can sign, and the only key available to sign with was
-                # the capability secret.
                 raise ValueError(
                     "production needs an identity provider: set TOXAGENT_OIDC_ISSUER, "
                     "TOXAGENT_OIDC_AUDIENCE and TOXAGENT_OIDC_JWKS_URL"
-                )
-            if settings.egress_policy != "hosted":
-                # A multi-user deployment that kept the self-hosting default
-                # would let any user who can create a connection make the
-                # control plane call its own private network (I15).
-                raise ValueError(
-                    "TOXAGENT_EGRESS_POLICY must be 'hosted' in production; 'local' "
-                    "permits requests to private addresses and is only correct for "
-                    "single-user self-hosting"
-                )
-            if not settings.secret_encryption_key:
-                # Users' AI keys and ChatGPT sign-ins would sit on disk in the
-                # clear, readable by anyone who can read the volume.
-                raise ValueError(
-                    "TOXAGENT_SECRET_ENCRYPTION_KEY is required in production; generate one "
-                    "with: python -c \"from cryptography.fernet import Fernet; "
-                    "print(Fernet.generate_key().decode())\""
                 )
         return settings
 
@@ -884,16 +746,6 @@ class Settings:
     #: is injected explicitly (tests always inject one; api/app.py's real
     #: default construction is what reads this).
     object_store_dir: Path = SERVICE_ROOT / ".data" / "attachments"
-    #: Where a FilesystemSecretStore keeps AI profile credentials.
-    #:
-    #: I16: this used to be derived at the two call sites as
-    #: `object_store_dir.parent / "model-secrets"`, which made it invisible to
-    #: anyone configuring a deployment — the Compose stack gave PostgreSQL a
-    #: volume and gave neither of these one, so recreating the control
-    #: container destroyed every stored credential and every uploaded
-    #: attachment while the database kept rows referring to them. A directory
-    #: a deployment must persist has to be one it can see and set.
-    secrets_dir: Path = SERVICE_ROOT / ".data" / "model-secrets"
     #: Root log level. The handler and its JSON format are installed by
     #: `observability.configure_logging`; before that there was no logging
     #: configuration at all and records took whatever uvicorn's default did
@@ -902,6 +754,7 @@ class Settings:
     database: "DatabaseSettings" = field(default_factory=lambda: DatabaseSettings())
     worker: WorkerSettings = field(default_factory=WorkerSettings)
     activity: ActivitySettings = field(default_factory=ActivitySettings)
+    spend: SpendSettings = field(default_factory=SpendSettings)
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -919,20 +772,11 @@ class Settings:
             object_store_dir=Path(
                 _env("TOXAGENT_OBJECT_STORE_DIR") or SERVICE_ROOT / ".data" / "attachments"
             ),
-            secrets_dir=Path(
-                _env("TOXAGENT_SECRETS_DIR")
-                # Falls back to where the old derivation put it, so an
-                # existing deployment keeps reading the keys it already has.
-                or (
-                    Path(_env("TOXAGENT_OBJECT_STORE_DIR")).parent / "model-secrets"
-                    if _env("TOXAGENT_OBJECT_STORE_DIR")
-                    else SERVICE_ROOT / ".data" / "model-secrets"
-                )
-            ),
             log_level=_env("TOXAGENT_LOG_LEVEL", cls.log_level),
             database=DatabaseSettings.from_env(),
             worker=WorkerSettings.from_env(),
             activity=ActivitySettings.from_env(),
+            spend=SpendSettings.from_env(),
         )
 
 

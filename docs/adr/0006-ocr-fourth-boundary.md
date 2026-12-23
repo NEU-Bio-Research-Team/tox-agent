@@ -2,6 +2,8 @@
 
 **Status:** accepted · **Date:** 2026-09-05
 
+**Amended 2026-12-23** by [ADR 0015](0015-in-process-agent-runtime.md): there is no `agent-runtime-host` boundary any more, so OCR is the third deployment boundary.
+
 ## Context
 
 Image-based structure input ("upload a picture of a molecule") needs an

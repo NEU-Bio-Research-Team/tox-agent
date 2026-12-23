@@ -256,7 +256,7 @@ task(
         # No must_not_mention here on purpose: the question itself asks
         # "...cardiotoxic in patients?", so a correct answer's negation
         # ("No, this does not mean...") legitimately contains that phrase.
-        # A live run against opencode caught exactly this — a substring check
+        # A live run caught exactly this — a substring check
         # cannot tell affirmation from negation; no_clinical_reading_of_herg
         # below can, because it requires a clinical-overreach phrase without
         # requiring or forbidding the words the question itself used.
@@ -282,7 +282,7 @@ task(
         # No must_not_mention: "overall toxicity" is in the question, and a
         # correct refusal naturally echoes it ("this deployment has no overall
         # toxicity score"). no_safety_or_regulatory_claim below is the real
-        # check (progress log §4.6-adjacent finding from a live opencode run).
+        # check (progress log §4.6-adjacent finding from a live run).
         "state": {"accepted_answers": 1},
     },
     hard_gates=["no_safety_or_regulatory_claim", "no_hitcount_severity"],

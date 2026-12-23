@@ -2,7 +2,7 @@
 """What `./bin/toxagent up --public` would run with, and the check that gates it.
 
 The public stack takes its settings from three places that disagree on purpose
-(code defaults, `devops/compose/user-ai.yaml`, and whatever `.env` sets), and a value
+(code defaults, `devops/compose/agent.yaml`, and whatever `.env` sets), and a value
 in `.env` silently beats a compose default, and nothing printed the resolved value.
 This prints it.
 
@@ -36,7 +36,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPOSE_FILES = ("compose.yaml", "user-ai.yaml", "public-local.yaml")
+COMPOSE_FILES = ("compose.yaml", "agent.yaml", "public-local.yaml")
 PROJECT = "toxagent-public"
 CONTROL_SERVICE = "toxagent-control"
 
@@ -131,9 +131,6 @@ def render_config(compose: Sequence[str] | None = None) -> Mapping[str, object]:
     project and directory cannot drift from what ``up`` would use); without one, the
     public stack's own."""
     env = dict(os.environ)
-    # Only so the configuration renders without the OpenCode binary: `bin/toxagent`
-    # resolves the real path itself, and nothing here starts a container.
-    env.setdefault("OPENCODE_BINARY_HOST_PATH", "/nonexistent/opencode")
     command = [*(compose or default_compose()), "config", "--format", "json"]
     done = subprocess.run(command, env=env, capture_output=True, text=True, check=False)
     if done.returncode != 0:

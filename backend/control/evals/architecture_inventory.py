@@ -37,6 +37,7 @@ def build_inventory() -> dict[str, Any]:
     from toxagent.application.runs import budget as run_budget
     from toxagent.application.runs.queues import PRIORITY, QueueClass, queue_for_intent
     from toxagent.domain.run import Intent
+    from toxagent.platform.config import RUNTIME_KINDS
     from toxagent.platform import flags as rollout
     from toxagent.tools.registry import PROFILES, ToolRegistry
 
@@ -106,7 +107,7 @@ def build_inventory() -> dict[str, Any]:
         },
         "capability_profiles": {name: sorted(tools) for name, tools in sorted(PROFILES.items())},
         "queues": {queue.value: PRIORITY[queue] for queue in QueueClass},
-        "runtime_kinds": ["dsh", "opencode", "scripted"],
+        "runtime_kinds": sorted(kind for kind in RUNTIME_KINDS if kind != "none"),
         "providers": {"research": ["europepmc"], "compound": ["pubchem"], "ocr": ["molscribe"]},
         "eval_packs": {
             name: {

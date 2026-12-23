@@ -8,7 +8,7 @@ apart.
 
 This module states the effective configuration once, from the same objects the
 application composes itself from — the flag catalogue, the tool registry, the
-runtime profile registry, the settings and the budget — so the eval runner (in
+the settings and the budget — so the eval runner (in
 process) and a live stack (over ``GET /v1/system/effective-product``) produce
 the same document. It never includes a secret: hosts, not URLs with
 credentials; provider and model ids, not keys.
@@ -16,6 +16,7 @@ credentials; provider and model ids, not keys.
 from __future__ import annotations
 
 import hashlib
+from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -151,13 +152,10 @@ def describe_effective_product(
 ) -> dict[str, Any]:
     """The effective product configuration, secret-free."""
     from .. import __version__
-    from ..harness.runtime_profiles import registry_from_settings
+    from ..harness.adapters.in_process import InProcessProvider
     from ..tools.registry import PROFILE_MANIFEST, PROFILES, ToolRegistry
 
     flags = flag_snapshot(today)
-    runtime_profiles = registry_from_settings(
-        settings.runtime, settings,
-    )
     registry: ToolRegistry | None = tool_registry
     budgets = budget_matrix(settings.policy, settings.runtime)
 
@@ -177,9 +175,10 @@ def describe_effective_product(
             if registry is not None:
                 entry["registered_tools"] = [t.name for t in registry.visible_for(profile)]
                 entry["tool_schema_hash"] = registry.schema_hash(profile)
-            entry["runtime_binding"] = runtime_profiles.resolve(
-                intent, capability_profile=profile
-            ).to_manifest()
+            entry["runtime_binding"] = {
+                "capability_profile": profile,
+                "step_cap": settings.runtime.step_cap(intent),
+            }
         intents[intent] = entry
 
     worker = settings.worker
@@ -197,15 +196,12 @@ def describe_effective_product(
             "provider_id": runtime.provider_id,
             "model_id": runtime.model_id,
             "runtime_version": (
-                runtime.opencode_version if runtime.kind == "opencode"
-                else runtime.dsh_version if runtime.kind == "dsh" else None
+                InProcessProvider.version if runtime.kind == "in_process" else None
             ),
-            "agent_name": runtime.agent_name,
-            "report_agent_name": runtime.report_agent_name,
-            # Per-session model connections can override provider credentials;
-            # the deployment default is what an unconfigured session runs on.
-            "auth_mode_default": "runtime_host",
+            "allowed_models": list(runtime.allowed_models()),
+            "max_tokens_per_turn": runtime.max_tokens_per_turn,
         },
+        "spend_caps": asdict(settings.spend),
         "topology": {
             "external_worker_mode": False,  # one topology: runs execute in the API process
             "max_run_attempts": worker.max_run_attempts,

@@ -1,0 +1,31 @@
+# Agent mode: the control plane runs the agent loop itself, on one model key the
+# operator sets (ADR 0015). Every user's run spends that key, within the daily
+# caps below.
+#
+#   ./bin/toxagent setup --agent --provider openrouter --model <model-id>
+#   ./bin/toxagent up --agent
+#
+# Run alongside compose/compose.yaml.
+services:
+  toxagent-control:
+    environment:
+      TOXAGENT_RUNTIME_KIND: in_process
+      # openrouter | openai | anthropic | google | openai_compatible
+      TOXAGENT_PROVIDER_ID: ${TOXAGENT_PROVIDER_ID:?set TOXAGENT_PROVIDER_ID in .env}
+      TOXAGENT_MODEL_ID: ${TOXAGENT_MODEL_ID:?set TOXAGENT_MODEL_ID in .env}
+      TOXAGENT_LLM_API_KEY: ${TOXAGENT_LLM_API_KEY:?set TOXAGENT_LLM_API_KEY in .env}
+      # Only for openai_compatible, or to point a provider at a proxy.
+      TOXAGENT_LLM_BASE_URL: ${TOXAGENT_LLM_BASE_URL:-}
+      # Comma-separated models a session may also choose; the default is
+      # TOXAGENT_MODEL_ID.
+      TOXAGENT_LLM_ALLOWED_MODELS: ${TOXAGENT_LLM_ALLOWED_MODELS:-}
+      TOXAGENT_MAX_TOKENS_PER_TURN: ${TOXAGENT_MAX_TOKENS_PER_TURN:-}
+      # Daily caps (UTC). 0 is no cap; empty keeps the code defaults. Set a
+      # spending limit at the provider as well.
+      TOXAGENT_DAILY_RUNS_PER_USER: ${TOXAGENT_DAILY_RUNS_PER_USER:-}
+      TOXAGENT_DAILY_TOKENS_PER_USER: ${TOXAGENT_DAILY_TOKENS_PER_USER:-}
+      TOXAGENT_DAILY_RUNS_WORKSPACE: ${TOXAGENT_DAILY_RUNS_WORKSPACE:-}
+      TOXAGENT_DAILY_TOKENS_WORKSPACE: ${TOXAGENT_DAILY_TOKENS_WORKSPACE:-}
+      # Activity screenings are replayed from a pinned file of frozen records
+      # (TOXAGENT_ACTIVITY_REPLAY_PATH and _SHA256). With no file configured
+      # the routes answer an empty list and nothing can be attached.

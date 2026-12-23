@@ -465,7 +465,6 @@ async def test_cors_is_off_by_default_and_on_when_configured(db):
 
     configured = settings(
         security=SecuritySettings(
-            capability_secret="test-secret-not-for-production",
             static_tokens=(f"{USER_TOKEN}:user-1",),
             cors_allow_origins=("https://app.example.test",),
         )
@@ -483,11 +482,8 @@ async def test_cors_is_off_by_default_and_on_when_configured(db):
 
         # A hosted frontend is another origin, so the browser asks before
         # sending anything but a simple request. Sessions are renamed with
-        # PATCH and model connections removed with DELETE.
-        for method, path in (
-            ("PATCH", "/v1/sessions/ses_x"),
-            ("DELETE", "/v1/model-connections/con_x"),
-        ):
+        # PATCH.
+        for method, path in (("PATCH", "/v1/sessions/ses_x"),):
             preflight = await client.options(
                 path,
                 headers={

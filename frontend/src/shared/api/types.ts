@@ -132,7 +132,6 @@ export interface ActivityLive {
   progress?: { current?: number; total?: number };
 }
 
-export type ModelConnection = Schemas['ModelConnection'];
 
 export interface ExplanationTarget {
   endpoint: 'herg' | 'tox21';

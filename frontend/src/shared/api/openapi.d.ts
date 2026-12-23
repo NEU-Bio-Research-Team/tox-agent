@@ -99,202 +99,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/model-connections": {
+    "/v1/models": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List Model Connections */
-        get: operations["list_model_connections_v1_model_connections_get"];
-        put?: never;
-        /** Create Model Connection */
-        post: operations["create_model_connection_v1_model_connections_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/model-connections/{connection_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Model Connection */
-        get: operations["get_model_connection_v1_model_connections__connection_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Model Connection */
-        delete: operations["delete_model_connection_v1_model_connections__connection_id__delete"];
-        options?: never;
-        head?: never;
-        /**
-         * Change Connection Model
-         * @description Switch a connection to another model of the same account; test it again.
-         */
-        patch: operations["change_connection_model_v1_model_connections__connection_id__patch"];
-        trace?: never;
-    };
-    "/v1/model-connections/{connection_id}/models": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Connection Models
-         * @description The models this connection's own credential can use.
-         */
-        get: operations["list_connection_models_v1_model_connections__connection_id__models_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/model-connections/{connection_id}:check-model": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Check Connection Model
-         * @description Ask one model a real question on this ChatGPT sign-in.
-         *
-         *     A refused model is an answer, not an error: it comes back 200 with
-         *     ``status`` saying why, so the picker can show it next to the model.
-         */
-        post: operations["check_connection_model_v1_model_connections__connection_id__check_model_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/model-connections/{connection_id}:test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Test Model Connection */
-        post: operations["test_model_connection_v1_model_connections__connection_id__test_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/model-connections:chatgpt": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Chatgpt Sign In Status */
-        get: operations["chatgpt_sign_in_status_v1_model_connections_chatgpt_get"];
-        put?: never;
-        post?: never;
-        /** Cancel Chatgpt Sign In */
-        delete: operations["cancel_chatgpt_sign_in_v1_model_connections_chatgpt_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/model-connections:chatgpt-complete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Complete Chatgpt Sign In
-         * @description Save a finished sign-in as a connection for the chosen model.
-         */
-        post: operations["complete_chatgpt_sign_in_v1_model_connections_chatgpt_complete_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/model-connections:chatgpt-start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Start Chatgpt Sign In
-         * @description Begin a device-code sign-in; returns the OpenAI page and the code to enter.
-         */
-        post: operations["start_chatgpt_sign_in_v1_model_connections_chatgpt_start_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/model-connections:models": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * List Models For Key
-         * @description The models a key can use, before it is saved. The key is not stored.
-         */
-        post: operations["list_models_for_key_v1_model_connections_models_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/model-connections:providers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Supported Providers
-         * @description Providers this control plane has an adapter for, and their defaults.
-         *
-         *     The UI used to carry its own list, which included providers whose wire
-         *     format nothing here speaks and whose base URL default was blank — so the
-         *     form could be filled in correctly and still fail every probe (I13). One
-         *     list, served by the code that decides. ChatGPT sign-in is listed only
-         *     where this deployment can actually run it.
-         */
-        get: operations["list_supported_providers_v1_model_connections_providers_get"];
+        /** List Workspace Models */
+        get: operations["list_workspace_models_v1_models_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2042,41 +1855,6 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
-        /** ChatGPTAvailability */
-        ChatGPTAvailability: {
-            /** Available */
-            available: boolean;
-            /** Documentation Url */
-            documentation_url?: string | null;
-            /** Reason */
-            reason: string;
-        };
-        /**
-         * ChatGPTEnrollment
-         * @description One owner's ChatGPT sign-in. The URL and code appear only while pending.
-         */
-        ChatGPTEnrollment: {
-            /** Error */
-            error?: string | null;
-            /** Expires In S */
-            expires_in_s?: number | null;
-            /** Instructions */
-            instructions?: string | null;
-            /** Models */
-            models?: components["schemas"]["ModelOption"][] | null;
-            /**
-             * State
-             * @enum {string}
-             */
-            state: "none" | "pending" | "connected" | "failed" | "expired" | "cancelled";
-            /** Verification Url */
-            verification_url?: string | null;
-        };
-        /** CheckModelRequest */
-        CheckModelRequest: {
-            /** Model Id */
-            model_id: string;
-        };
         /** Claim */
         Claim: {
             /** Citation Ids */
@@ -2124,19 +1902,10 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
-        /** CompleteChatGPTRequest */
-        CompleteChatGPTRequest: {
-            /** Display Name */
-            display_name?: string | null;
-            /** Model Id */
-            model_id: string;
-        };
         /** ConfigurationSnapshot */
         ConfigurationSnapshot: {
             /** Ai Model Id */
             ai_model_id?: string | null;
-            /** Ai Profile Id */
-            ai_profile_id: string | null;
             /** Created At */
             created_at: string;
             /** Predictor Bindings */
@@ -2145,24 +1914,6 @@ export interface components {
             };
         } & {
             [key: string]: unknown;
-        };
-        /** CreateModelConnectionRequest */
-        CreateModelConnectionRequest: {
-            /**
-             * Auth Mode
-             * @enum {string}
-             */
-            auth_mode: "chatgpt_subscription" | "api_key" | "local" | "none";
-            /** Base Url */
-            base_url?: string | null;
-            /** Credential */
-            credential?: string | null;
-            /** Display Name */
-            display_name?: string | null;
-            /** Model Id */
-            model_id: string;
-            /** Provider Id */
-            provider_id: string;
         };
         /** CreateReportRequest */
         CreateReportRequest: {
@@ -2919,20 +2670,6 @@ export interface components {
             /** Verdict */
             verdict: string | null;
         };
-        /**
-         * ListModelsRequest
-         * @description A key the user is about to save, to list the models it can use.
-         *
-         *     The key is used for this one listing and not stored.
-         */
-        ListModelsRequest: {
-            /** Base Url */
-            base_url?: string | null;
-            /** Credential */
-            credential?: string | null;
-            /** Provider Id */
-            provider_id: string;
-        };
         /** LiveStatus */
         LiveStatus: {
             /** Status */
@@ -2975,82 +2712,6 @@ export interface components {
             part_id: string;
             /** Type */
             type: string;
-        };
-        /**
-         * ModelCheckResult
-         * @description Whether a model answered a real turn on a ChatGPT sign-in.
-         *
-         *     Only ``usable`` lets a pick stand. ``unsupported``: this account cannot use
-         *     the model. ``signin_rejected``: reconnect. ``busy`` / ``unavailable``: the
-         *     check said nothing about the model, try again.
-         */
-        ModelCheckResult: {
-            /** Message */
-            message: string;
-            /** Model Id */
-            model_id: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "usable" | "unsupported" | "signin_rejected" | "busy" | "unavailable";
-        };
-        /** ModelConnection */
-        ModelConnection: {
-            /** Auth Mode */
-            auth_mode: string;
-            /** Base Url */
-            base_url: string | null;
-            capabilities: components["schemas"]["ModelConnectionCapabilities"];
-            /** Connection Id */
-            connection_id: string;
-            /** Display Name */
-            display_name: string;
-            /** Has Credential */
-            has_credential: boolean;
-            /** Model Id */
-            model_id: string;
-            /** Provider Id */
-            provider_id: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "untested" | "ready" | "failed";
-        } & {
-            [key: string]: unknown;
-        };
-        /** ModelConnectionCapabilities */
-        ModelConnectionCapabilities: {
-            /** Context Size */
-            context_size: number | null;
-            /** Streaming */
-            streaming: boolean;
-            /** Structured Output */
-            structured_output: boolean;
-            /** Tool Calls */
-            tool_calls: boolean;
-        } & {
-            [key: string]: unknown;
-        };
-        /** ModelConnectionList */
-        ModelConnectionList: {
-            /** Connections */
-            connections: components["schemas"]["ModelConnection"][];
-        };
-        /** ModelOption */
-        ModelOption: {
-            /** Availability */
-            availability?: ("runtime" | "catalogue") | null;
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-        };
-        /** ModelOptionList */
-        ModelOptionList: {
-            /** Models */
-            models: components["schemas"]["ModelOption"][];
         };
         /** MoleculeInput */
         MoleculeInput: {
@@ -4019,8 +3680,6 @@ export interface components {
         RuntimeManifest: {
             /** Auth Mode */
             auth_mode: string;
-            /** Connection Id */
-            connection_id?: string | null;
             /** Model Id */
             model_id: string;
             /** Profile Hash */
@@ -4406,8 +4065,6 @@ export interface components {
         SessionSettings: {
             /** Ai Model Id */
             ai_model_id?: string | null;
-            /** Ai Profile Id */
-            ai_profile_id: string | null;
             /** Predictor Bindings */
             predictor_bindings: {
                 [key: string]: string;
@@ -4417,8 +4074,6 @@ export interface components {
         SessionSettingsRequest: {
             /** Ai Model Id */
             ai_model_id?: string | null;
-            /** Ai Profile Id */
-            ai_profile_id?: string | null;
             /** Predictor Bindings */
             predictor_bindings?: {
                 [key: string]: string;
@@ -4560,31 +4215,6 @@ export interface components {
             /** Screening Id */
             screening_id?: string | null;
         };
-        /** SupportedProvider */
-        SupportedProvider: {
-            /** Auth Modes */
-            auth_modes: string[];
-            /** Base Url Required */
-            base_url_required: boolean;
-            chatgpt_oauth: components["schemas"]["ChatGPTAvailability"] | null;
-            /** Default Base Url */
-            default_base_url: string | null;
-            /** Display Name */
-            display_name: string;
-            /** Lists Models */
-            lists_models: boolean;
-            /** Note */
-            note: string;
-            /** Protocol */
-            protocol: string;
-            /** Provider Id */
-            provider_id: string;
-        };
-        /** SupportedProviderList */
-        SupportedProviderList: {
-            /** Providers */
-            providers: components["schemas"]["SupportedProvider"][];
-        };
         /** TextPart */
         TextPart: {
             /** Text */
@@ -4672,13 +4302,6 @@ export interface components {
             /** Type */
             type: string;
         };
-        /** UpdateModelConnectionRequest */
-        UpdateModelConnectionRequest: {
-            /** Display Name */
-            display_name?: string | null;
-            /** Model Id */
-            model_id: string;
-        };
         /** UpdateSessionRequest */
         UpdateSessionRequest: {
             /** Expected Version */
@@ -4720,6 +4343,23 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /**
+         * WorkspaceModels
+         * @description What the deployment's model key can be asked to run (ADR 0015).
+         *
+         *     ``available`` is false on a deployment with no agent runtime; then there is
+         *     nothing to choose.
+         */
+        WorkspaceModels: {
+            /** Available */
+            available: boolean;
+            /** Default Model Id */
+            default_model_id: string | null;
+            /** Models */
+            models: string[];
+            /** Provider Id */
+            provider_id: string | null;
         };
     };
     responses: never;
@@ -4810,7 +4450,7 @@ export interface operations {
             };
         };
     };
-    list_model_connections_v1_model_connections_get: {
+    list_workspace_models_v1_models_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -4825,376 +4465,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ModelConnectionList"];
-                };
-            };
-        };
-    };
-    create_model_connection_v1_model_connections_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateModelConnectionRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ModelConnection"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_model_connection_v1_model_connections__connection_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                connection_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ModelConnection"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_model_connection_v1_model_connections__connection_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                connection_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    change_connection_model_v1_model_connections__connection_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                connection_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateModelConnectionRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ModelConnection"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_connection_models_v1_model_connections__connection_id__models_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                connection_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ModelOptionList"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    check_connection_model_v1_model_connections__connection_id__check_model_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                connection_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CheckModelRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ModelCheckResult"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    test_model_connection_v1_model_connections__connection_id__test_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                connection_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ModelConnection"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    chatgpt_sign_in_status_v1_model_connections_chatgpt_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatGPTEnrollment"];
-                };
-            };
-        };
-    };
-    cancel_chatgpt_sign_in_v1_model_connections_chatgpt_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    complete_chatgpt_sign_in_v1_model_connections_chatgpt_complete_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CompleteChatGPTRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ModelConnection"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    start_chatgpt_sign_in_v1_model_connections_chatgpt_start_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatGPTEnrollment"];
-                };
-            };
-        };
-    };
-    list_models_for_key_v1_model_connections_models_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ListModelsRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ModelOptionList"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_supported_providers_v1_model_connections_providers_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupportedProviderList"];
+                    "application/json": components["schemas"]["WorkspaceModels"];
                 };
             };
         };

@@ -3,8 +3,7 @@
 Plan section 5.8. The binding exists so that a run can be explained after the
 fact: same question, same tools, different model — the audit says which. The
 runtime's own session id appears here as a correlation key and nothing more;
-authorisation comes from the capability token the control plane issues, never
-from an identifier the runtime chose for itself.
+authorisation never comes from an identifier the runtime chose for itself.
 """
 from __future__ import annotations
 
@@ -17,12 +16,16 @@ from .ids import RUNTIME_BINDING, SESSION, new_id, require_id
 
 
 class RuntimeKind(str, Enum):
+    IN_PROCESS = "in_process"
+    SCRIPTED = "scripted"
+    #: Read back from stored bindings only; no adapter constructs them
+    #: (ADR 0015). Removing a value would make old runs unreadable.
     OPENCODE = "opencode"
     DSH = "dsh"
-    SCRIPTED = "scripted"
 
 
 class AuthMode(str, Enum):
+    #: Stored bindings only, like ``local``: runs now use the workspace's key.
     CHATGPT_SUBSCRIPTION = "chatgpt_subscription"
     API_KEY = "api_key"
     LOCAL = "local"
@@ -43,7 +46,6 @@ class RuntimeCapabilities:
     resume: bool = False
     cancel_turn: bool = False
     close_session: bool = False
-    mcp_streamable_http: bool = False
     native_structured_output: bool = False
     usage: tuple[str, ...] = ()
     attachments: tuple[str, ...] = ()
@@ -54,7 +56,6 @@ class RuntimeCapabilities:
             "resume": self.resume,
             "cancel_turn": self.cancel_turn,
             "close_session": self.close_session,
-            "mcp_streamable_http": self.mcp_streamable_http,
             "native_structured_output": self.native_structured_output,
             "usage": list(self.usage),
             "attachments": list(self.attachments),
@@ -71,7 +72,6 @@ class RuntimeBinding:
     provider_id: str
     model_id: str
     auth_mode: AuthMode = AuthMode.NONE
-    connection_id: str | None = None
     profile_hash: str = ""
     tool_schema_hash: str = ""
     system_prompt_hash: str = ""
@@ -101,7 +101,6 @@ class RuntimeBinding:
         provider_id: str,
         model_id: str,
         auth_mode: AuthMode = AuthMode.NONE,
-        connection_id: str | None = None,
         profile_hash: str,
         tool_schema_hash: str,
         system_prompt_hash: str,
@@ -119,7 +118,6 @@ class RuntimeBinding:
             provider_id=provider_id,
             model_id=model_id,
             auth_mode=auth_mode,
-            connection_id=connection_id,
             profile_hash=profile_hash,
             tool_schema_hash=tool_schema_hash,
             system_prompt_hash=system_prompt_hash,
@@ -145,7 +143,6 @@ class RuntimeBinding:
             "provider_id": self.provider_id,
             "model_id": self.model_id,
             "auth_mode": self.auth_mode.value,
-            "connection_id": self.connection_id,
             "profile_hash": self.profile_hash,
             "tool_schema_hash": self.tool_schema_hash,
             "system_prompt_hash": self.system_prompt_hash,

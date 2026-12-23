@@ -86,11 +86,10 @@ def verifier(client: httpx.AsyncClient, **kwargs) -> JwksAuth:
 # --------------------------------------------------------- the original hole
 
 
-async def test_a_token_signed_with_the_capability_secret_is_no_longer_a_user():
-    """The reproduction. `capability_secret` is now no key for user auth,
-    because the only user verifier a production deployment may have takes
-    public keys from a provider and never a secret this server holds."""
-    settings = SecuritySettings(capability_secret="a-capability-signing-secret" * 2)
+async def test_no_secret_this_server_holds_verifies_a_user():
+    """The only user verifier a production deployment may have takes public
+    keys from a provider. With nothing configured there is no verifier."""
+    settings = SecuritySettings()
     with pytest.raises(ValueError) as excinfo:
         build_auth(settings)
     assert "TOXAGENT_OIDC_ISSUER" in str(excinfo.value)
@@ -99,8 +98,6 @@ async def test_a_token_signed_with_the_capability_secret_is_no_longer_a_user():
 def test_production_will_not_start_without_an_identity_provider(monkeypatch):
     """The check that makes the above unavoidable rather than merely available."""
     monkeypatch.setenv("TOXAGENT_ENV", "production")
-    monkeypatch.setenv("TOXAGENT_CAPABILITY_SECRET", "s" * 40)
-    monkeypatch.setenv("TOXAGENT_EGRESS_POLICY", "hosted")
     monkeypatch.delenv("TOXAGENT_STATIC_TOKENS", raising=False)
     for name in ("TOXAGENT_OIDC_ISSUER", "TOXAGENT_OIDC_AUDIENCE", "TOXAGENT_OIDC_JWKS_URL"):
         monkeypatch.delenv(name, raising=False)

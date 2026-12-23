@@ -321,6 +321,7 @@ def execution_outcome_of(failure_code: str | None, *, run_status: str,
         return ExecutionOutcome.PROVIDER_FAILED
     if run_status == "completed":
         return ExecutionOutcome.BUDGET_EXHAUSTED if budget_exhausted else ExecutionOutcome.COMPLETED
-    if failure_code in ("deadline_exceeded", "phase_budget_exhausted"):
+    if failure_code in ("deadline_exceeded", "phase_budget_exhausted",
+                        "run_budget_exhausted"):
         return ExecutionOutcome.BUDGET_EXHAUSTED
     return ExecutionOutcome.RUNTIME_FAILED

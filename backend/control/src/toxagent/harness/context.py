@@ -343,8 +343,7 @@ def build_system_prompt(
         PRODUCT_ROLE,
         SCIENTIFIC_INVARIANTS,
         f"Capability profile for this turn: {capability_profile}. Only the tools "
-        "listed by the MCP server for this connection exist; do not assume any other "
-        "tool is available.",
+        "provided with this turn exist; do not assume any other tool is available.",
         ANSWER_FORMAT,
         REQUIRED_LIMITATIONS_GUIDE,
     ]

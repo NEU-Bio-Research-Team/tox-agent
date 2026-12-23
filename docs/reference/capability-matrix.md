@@ -83,7 +83,7 @@ provider count.
 
 ## Scientific skills (ADR 0012)
 
-off by default; dynamic with flag scientific_skills_v1 (an index of names and descriptions in the decision_support prompt, bodies and references read on demand through read_scientific_skill/read_skill_reference, every read recorded with its hash); static with TOXAGENT_SCIENTIFIC_SKILLS_STATIC=1 (all offered skills composed into the prompt, for the ablation only). A skill is offered only when every tool it requires is visible to the run.
+dynamic (an index of names and descriptions in the decision_support prompt, bodies and references read on demand through read_scientific_skill/read_skill_reference, every read recorded with its hash). A skill is offered only when every tool it requires is visible to the run.
 
 Dynamic index ≈ 775 tokens; static composition of every active skill ≈ 6455 tokens.
 

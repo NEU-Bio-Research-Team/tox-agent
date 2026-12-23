@@ -46,8 +46,8 @@ def test_overlay_defaults_are_read_as_the_compose_files_declare_them():
 
 
 def test_a_flag_an_overlay_does_not_list_shows_as_absent():
-    report = flag_report.rows([_flag("x", date(2027, 1, 1))], date(2026, 12, 17), {"user-ai": {}})
-    assert report[0]["overlays"] == {"user-ai": None}
+    report = flag_report.rows([_flag("x", date(2027, 1, 1))], date(2026, 12, 17), {"agent": {}})
+    assert report[0]["overlays"] == {"agent": None}
     assert " -" in flag_report.render(report, date(2026, 12, 17)).splitlines()[-1]
 
 

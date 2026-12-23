@@ -137,12 +137,10 @@ def _scientific_skills() -> dict[str, Any]:
     active = [s for s in catalog.skills if s.status == "active"]
     return {
         "loading": (
-            "off by default; dynamic with flag scientific_skills_v1 (an index of names and "
-            "descriptions in the decision_support prompt, bodies and references read on demand "
-            "through read_scientific_skill/read_skill_reference, every read recorded with its "
-            "hash); static with TOXAGENT_SCIENTIFIC_SKILLS_STATIC=1 (all offered skills composed "
-            "into the prompt, for the ablation only). A skill is offered only when every tool it "
-            "requires is visible to the run."
+            "dynamic (an index of names and descriptions in the decision_support prompt, "
+            "bodies and references read on demand through read_scientific_skill/"
+            "read_skill_reference, every read recorded with its hash). A skill is offered only "
+            "when every tool it requires is visible to the run."
         ),
         "catalog_sha256": catalog.catalog_sha256,
         "skills": [

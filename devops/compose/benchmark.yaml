@@ -1,18 +1,27 @@
 # TAB-Suite benchmark overlay. Never part of a normal `up`: layered on top of
-# compose.yaml + local-opencode-host.yaml by the benchmark operator, one
+# compose.yaml + agent.yaml by the benchmark operator, one
 # configuration per run. Every value here is visible in
 # GET /v1/system/effective-product, so the eval manifest records it.
 #
 #   TOXAGENT_RESEARCH_PROVIDER=snapshot \
 #   TOXAGENT_RESEARCH_SNAPSHOT_PATH=/opt/toxagent-evals/fixtures/evidence-conflicting.json \
 #   docker compose --project-directory . -f devops/compose/compose.yaml \
-#     -f devops/compose/local-opencode-host.yaml -f devops/compose/benchmark.yaml \
+#     -f devops/compose/agent.yaml -f devops/compose/benchmark.yaml \
 #     up -d --no-deps toxagent-control
 services:
   toxagent-control:
+    # The eval runner drives the API directly.
+    ports:
+      - "127.0.0.1:8000:8000"
     volumes:
       - "${PWD}/backend/control/evals/fixtures:/opt/toxagent-evals/fixtures:ro"
     environment:
+      # A benchmark is the operator's own spending, and a cap that trips
+      # half way through a suite would read as a product failure.
+      TOXAGENT_DAILY_RUNS_PER_USER: "0"
+      TOXAGENT_DAILY_TOKENS_PER_USER: "0"
+      TOXAGENT_DAILY_RUNS_WORKSPACE: "0"
+      TOXAGENT_DAILY_TOKENS_WORKSPACE: "0"
       # A named, versioned budget for every arm of a study (#46), e.g.
       # investigator-pilot-v1; empty keeps the defaults.
       TOXAGENT_RUN_BUDGET_PRESET: ${TOXAGENT_RUN_BUDGET_PRESET:-}

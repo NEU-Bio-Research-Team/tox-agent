@@ -12,8 +12,8 @@ Two distinctions this module keeps, because collapsing either is what caused
 those bugs:
 
 **Configured is not available.** Compose declared `TOXAGENT_RUNTIME_KIND=scripted`
-while the app only ever constructs a provider for `opencode`, so a stack
-advertised a runtime it would never start. `configured` records intent;
+while the app constructed no provider for that kind, so a stack advertised a
+runtime it would never start. `configured` records intent;
 `available` records what a request would actually meet.
 
 **Mode is not failure.** A predictor-only deployment has no agent runtime *on
@@ -182,26 +182,6 @@ class CapabilityResolver:
         if intent is Intent.BUILD_REPORT and available and self._research_provider is None:
             available = False
             reason = "no literature provider is configured for report building"
-
-        if intent is Intent.BUILD_REPORT and available:
-            # P0-1: a runtime host that does not expose the report agent cannot
-            # build reports. Serving them from the shared Q&A agent is what the
-            # audit found — a 64-step manifest running under a 32-step cap — so
-            # the capability goes unavailable instead of silently degrading.
-            gateway = self._gateway_getter()
-            required = (
-                gateway.agent_for_capability("build_report")
-                if hasattr(gateway, "agent_for_capability")
-                else None
-            )
-            missing = tuple(getattr(gateway, "missing_runtime_agents", ()) or ())
-            if required and required in missing:
-                available = False
-                reason = (
-                    f"the runtime host does not expose the {required!r} agent this "
-                    "deployment builds reports with; reports are unavailable rather "
-                    "than built under the shared conversational agent"
-                )
 
         if intent is Intent.STRUCTURE_RECOGNITION and available and self._ocr is None:
             available = False

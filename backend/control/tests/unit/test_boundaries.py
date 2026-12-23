@@ -109,6 +109,7 @@ def test_tool_gateway_does_not_call_the_runtime_gateway(path):
 # one is a placement decision, not a default. The reasoning is in
 # the workspace structure review, section 6.2 (removed 2026-10-30, in git history).
 LAYERS: tuple[tuple[str, ...], ...] = (
+    ("inspector",),
     ("api",),
     ("harness",),
     ("tools",),
@@ -116,7 +117,7 @@ LAYERS: tuple[tuple[str, ...], ...] = (
     ("report",),
     ("validation",),
     ("persistence",),
-    ("research", "predictor", "connections", "streaming"),
+    ("research", "predictor", "streaming"),
     ("domain", "platform"),
 )
 

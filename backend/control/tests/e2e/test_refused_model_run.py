@@ -52,25 +52,32 @@ def _error_parts(messages) -> list[dict]:
     ]
 
 
+def _failure(kind: str, message: str, status: int) -> dict:
+    return {"kind": kind, "message": message, "status_code": status}
+
+
 async def test_a_refused_model_is_model_not_supported_with_the_providers_words(db):
-    run, messages = await _run_that_fails_with(
-        db, {"name": "APIError", "data": {"message": REFUSAL, "statusCode": 400}}
-    )
+    run, messages = await _run_that_fails_with(db, _failure("model_not_supported", REFUSAL, 400))
     assert run["status"] == "failed" and run["failure_code"] == "model_not_supported"
     assert [part["code"] for part in _error_parts(messages)] == ["model_not_supported"]
     assert _error_parts(messages)[0]["message"] == REFUSAL
 
 
-async def test_a_rejected_sign_in_is_its_own_failure(db):
+async def test_a_rejected_key_is_its_own_failure(db):
     run, messages = await _run_that_fails_with(
-        db, {"name": "APIError", "data": {"message": "Unauthorized", "statusCode": 401}}
+        db, _failure("credential_rejected", "Unauthorized", 401)
     )
     assert run["failure_code"] == "ai_credential_rejected"
     assert [part["code"] for part in _error_parts(messages)] == ["ai_credential_rejected"]
 
 
+async def test_an_exhausted_budget_is_named_as_one(db):
+    run, _ = await _run_that_fails_with(db, _failure("budget_exhausted", "request limit", 0))
+    assert run["failure_code"] == "run_budget_exhausted"
+
+
 async def test_any_other_runtime_failure_is_still_a_protocol_error(db):
     run, _ = await _run_that_fails_with(
-        db, {"name": "APIError", "data": {"message": "upstream exploded", "statusCode": 500}}
+        db, _failure("provider_refused", "upstream exploded", 400)
     )
     assert run["failure_code"] == "runtime_protocol_error"

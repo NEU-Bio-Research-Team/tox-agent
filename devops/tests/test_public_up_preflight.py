@@ -27,7 +27,7 @@ def _rendered(*, policy="strict-reviewed-v2",
     services = {
         "toxagent-control": {"environment": {
             "TOXAGENT_RELEASE_POLICY": policy,
-            "TOXAGENT_SECRET_ENCRYPTION_KEY": SECRETS[0],
+            "TOXAGENT_LLM_API_KEY": SECRETS[0],
             "POSTGRES_PASSWORD": SECRETS[1],
         }},
         "api-gateway": {"ports": [{"host_ip": "127.0.0.1", "published": "18080",
@@ -50,19 +50,16 @@ def public(tmp_path):
                  tree / "devops" / "ops" / "public_readiness.py")
     shutil.copytree(REPO_ROOT / "devops" / "compose", tree / "devops" / "compose")
 
-    opencode = tmp_path / "opencode"
-    opencode.write_text('#!/usr/bin/env bash\necho 1.17.11\n')
-    opencode.chmod(0o755)
     (tree / ".env").write_text(textwrap.dedent(f"""\
         POSTGRES_PASSWORD={SECRETS[1]}
-        TOXAGENT_CAPABILITY_SECRET=x
-        TOXAGENT_SECRET_ENCRYPTION_KEY={SECRETS[0]}
+        TOXAGENT_PROVIDER_ID=openrouter
+        TOXAGENT_MODEL_ID=vendor/model
+        TOXAGENT_LLM_API_KEY={SECRETS[0]}
         TOXAGENT_STATIC_TOKENS={SECRETS[2]}:local-operator:operator
         TOXAGENT_OIDC_ISSUER=https://issuer.invalid
         TOXAGENT_OIDC_AUDIENCE=aud
         TOXAGENT_OIDC_JWKS_URL=https://issuer.invalid/jwks
         TOXAGENT_CORS_ALLOW_ORIGINS=https://frontend.invalid
-        OPENCODE_BINARY_HOST_PATH={opencode}
         TOXOCR_CHECKPOINT_HOST_PATH=
         TOXOCR_CHECKPOINT_SHA256=
         """))
@@ -91,7 +88,6 @@ def public(tmp_path):
 
     env = dict(os.environ)
     env["PATH"] = f"{bin_dir}:{env['PATH']}"
-    env.pop("OPENCODE_BINARY_HOST_PATH", None)
 
     def run(*args, config=None, render_fails=False):
         rendered.write_text(json.dumps(config if config is not None else _rendered()))

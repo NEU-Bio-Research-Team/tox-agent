@@ -1,6 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router';
-import { useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate } from 'react-router';
 import { ExternalLink } from 'lucide-react';
 import { WorkspacePage } from '../../app/shell/WorkspacePage';
 import { ReleaseNotesModal } from '../../app/shell/ReleaseNotesModal';
@@ -19,11 +18,11 @@ import { applyTheme, getTheme, type Theme } from '../../shared/lib/theme';
 import { scrollToSection, useActiveSection } from '../../shared/hooks/useActiveSection';
 import { signOut } from '../auth/firebaseAuth';
 import { getDeveloperModeEnabled, getExpertModeEnabled, setDeveloperModeEnabled, setExpertModeEnabled } from '../../shared/lib/preferences';
-import { getHealthReady, type HealthReady } from '../../shared/api/endpoints';
-import { AiConnectionsCard } from './AiConnectionsCard';
+import { getHealthReady, listWorkspaceModels, type HealthReady, type WorkspaceModels } from '../../shared/api/endpoints';
+import { providerDisplayName } from '../../shared/lib/modelChoice';
 
 const SECTIONS = [
-  { id: 'ai', label: 'Kết nối AI' },
+  { id: 'ai', label: 'Model AI' },
   { id: 'account', label: 'Tài khoản' },
   { id: 'display', label: 'Hiển thị' },
   { id: 'advanced', label: 'Nâng cao' },
@@ -51,21 +50,22 @@ function controlPlaneStatus(health: HealthReady | null) {
 
 /**
  * Settings (plan section 6.4): a section list on the left and label-left,
- * control-right rows. Connecting an AI account is the first section; its logic
- * lives in AiConnectionsCard. Version, build and release notes moved here from
- * the old navigation bar.
+ * control-right rows. The first section says which model answers and where a
+ * question is sent; there is nothing to configure in it. Version, build and
+ * release notes moved here from the old navigation bar.
  */
 export function SettingsPage() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [expertMode, setExpertMode] = useState(getExpertModeEnabled());
   const [developerMode, setDeveloperMode] = useState(getDeveloperModeEnabled());
   const [theme, setTheme] = useState<Theme>(() => getTheme());
   const [health, setHealth] = useState<HealthReady | null>(null);
   const [notesOpen, setNotesOpen] = useState(false);
+  const [models, setModels] = useState<WorkspaceModels | null>(null);
   const [active, setActive] = useActiveSection(SECTIONS.map((section) => section.id));
 
   useEffect(() => { void getHealthReady().then(setHealth).catch(() => setHealth(null)); }, []);
+  useEffect(() => { void listWorkspaceModels().then(setModels).catch(() => setModels(null)); }, []);
 
   const disconnect = () => {
     signOut();
@@ -75,7 +75,7 @@ export function SettingsPage() {
 
   return (
     <WorkspacePage title="Cài đặt" width="page">
-      <PageHeader title="Cài đặt" description="Kết nối AI, tài khoản và cách ToxAgent hiển thị." />
+      <PageHeader title="Cài đặt" description="Model AI, tài khoản và cách ToxAgent hiển thị." />
 
       <div className="flex flex-wrap items-start gap-x-10 gap-y-6">
         <nav aria-label="Các mục cài đặt" className="flex w-full shrink-0 gap-1 overflow-x-auto md:sticky md:top-2 md:w-[200px] md:flex-col md:gap-0.5 md:overflow-visible">
@@ -101,17 +101,19 @@ export function SettingsPage() {
         <div className="flex min-w-0 max-w-3xl flex-[1_1_520px] flex-col gap-12">
           <Section
             id="ai"
-            title="Kết nối AI"
-            description="Kết nối tài khoản AI của bạn. Model cho từng cuộc trò chuyện được chọn ngay trong khung chat."
+            title="Model AI"
+            description={<>Agent chạy bằng model do đơn vị vận hành cấu hình. Câu hỏi và cấu trúc bạn gửi cho agent được chuyển tới nhà cung cấp đó. <Link to="/docs/ai-model" className="underline">Xem thêm</Link></>}
           >
-            <AiConnectionsCard
-              agentEnabled={health ? health.mode === 'agent_enabled' : null}
-              userAiRequired={health?.runtime?.ai_source === 'user_connections'}
-              onConnectionsChanged={() => {
-                void queryClient.invalidateQueries({ queryKey: ['model-connections'] });
-                void queryClient.invalidateQueries({ queryKey: ['connection-models'] });
-              }}
-            />
+            <DataList>
+              <DataRow title="Nhà cung cấp" description="Nơi câu hỏi được gửi tới.">
+                <span className="text-sm text-ink">
+                  {models?.available ? providerDisplayName(models.provider_id) : 'Không có agent trên máy chủ này'}
+                </span>
+              </DataRow>
+              <DataRow title="Model mặc định" description="Đổi cho từng cuộc trò chuyện ngay trong khung chat.">
+                <code className="font-mono text-13 text-ink">{models?.default_model_id ?? '—'}</code>
+              </DataRow>
+            </DataList>
           </Section>
 
           <Section id="account" title="Tài khoản" description="Kết nối giữa trình duyệt này và máy chủ ToxAgent.">

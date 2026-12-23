@@ -25,10 +25,10 @@ def test_service_root_is_where_mutable_state_lives_not_a_shipped_directory():
     assert SERVICE_ROOT.name != "src"
 
 
-def test_default_profiles_dir_exists_and_holds_the_pinned_opencode_profile():
+def test_default_profiles_dir_exists_and_holds_the_tool_profiles():
     settings = Settings.from_env()
     assert settings.profiles_dir.is_dir(), settings.profiles_dir
-    assert (settings.profiles_dir / "opencode" / "toxagent.json").is_file()
+    assert (settings.profiles_dir / "tool_profiles.json").is_file()
 
 
 def test_default_object_store_dir_is_service_local_not_inside_the_package():

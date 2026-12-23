@@ -2,11 +2,9 @@
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from ...application.runs.scheduler import RunContext
-from ...domain.runtime import AuthMode
 
 
 def _now() -> datetime:
@@ -16,25 +14,6 @@ def _now() -> datetime:
 async def _no_commit(context: RunContext) -> None:
     """A turn whose product is committed by its caller, not by the gateway."""
     return None
-
-
-@dataclass(frozen=True)
-class ResolvedProfile:
-    """Everything a run's AI profile actually configured.
-
-    A tuple of (provider, model, connection_id) was what the gateway used to
-    resolve, which is why the endpoint and the credential never reached the
-    runtime (I12).
-    """
-
-    provider_id: str
-    model_id: str
-    connection_id: str | None
-    base_url: str | None
-    credential: str | None
-    auth_mode: AuthMode
-    owner_id: str = ""
-    credential_ref: str | None = None
 
 
 log = logging.getLogger("toxagent.gateway")

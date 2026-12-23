@@ -116,7 +116,7 @@ def test_is_live_compatible_excludes_tasks_needing_infra_injection():
 async def test_remote_http_driver_talks_only_over_the_product_api(tmp_path):
     """The same request/response shapes the scripted driver uses, over a real
     ``httpx.AsyncClient`` — proven against a transport double so this runs with
-    no live stack, the way the OpenCode adapter's own contract tests do."""
+    no live stack, the way the in-process adapter's own contract tests do."""
     requests: list[str] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -206,12 +206,12 @@ def test_a_scripted_run_cannot_claim_it_reached_anything_live():
 def test_a_live_run_defaults_to_the_weaker_of_the_two_claims_it_could_make():
     """Reaching a real provider is stated, never assumed; and a live stack
     cannot report `frozen`, because its predictor is not the fixture."""
-    assert resolve_fixture_mode("opencode", None) == "predictor_integration"
-    assert resolve_fixture_mode("dsh", "live_evidence") == "live_evidence"
+    assert resolve_fixture_mode("in_process", None) == "predictor_integration"
+    assert resolve_fixture_mode("in_process", "live_evidence") == "live_evidence"
     with pytest.raises(SystemExit):
-        resolve_fixture_mode("opencode", "frozen")
+        resolve_fixture_mode("in_process", "frozen")
     with pytest.raises(SystemExit):
-        resolve_fixture_mode("opencode", "made-up-mode")
+        resolve_fixture_mode("in_process", "made-up-mode")
 
 
 def test_every_skip_reason_is_one_of_the_declared_types():

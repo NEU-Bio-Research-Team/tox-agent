@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased (since 1.0.0; `VERSION` is still 1.0.0)
+
+Agent layer, 2026-09-24 to 2026-11-13
+
+- Added the evidence-grounded agent layer: a typed tool registry, a runtime gateway, hard
+  answer validation, claim review, a release gate, a persistent scientific case and an
+  orchestrated report build.
+- Added the investigation benchmark machinery (`evals/investigation`) and the predictor-error
+  study cases.
+- Replaced the frontend with one design system, a new workspace frame, in-app documentation and
+  a plain-language workbench.
+- Added the public stack as its own Compose project, with its own database backups.
+
+Recovery and one path, 2026-12-20 to 2026-12-23
+
+- Merged the recovery programme (#85 to #109): CI repaired, dependencies updated, the
+  gateway-route and preflight checks added, Python 3.12 for the control image.
+- Retired all 24 rollout flags and deleted the old paths (#110 to #117). There is one path
+  everywhere; `TOXAGENT_FLAG_*` variables are read by nothing.
+- Moved the agent loop into the control plane (ADR 0015, not yet on `main`). One model key set
+  by the operator serves every user, with per-user and workspace daily caps. Removed OpenCode,
+  per-user AI connections, ChatGPT sign-in, the MCP server and capability tokens. Migration
+  `0033` drops the tables and columns they used: back the database up before applying it.
+- Added a read-only run inspector (`python -m toxagent.inspector`, loopback port 8099, ADR 0016): the flow of one
+  agent run as nodes, with the detail of each stage. Not part of `up`, never part of `up --public`.
+- Added the three-valued deferral verdict and its scoring (`domain/deferral.py`,
+  `evals/investigation/deferral_scoring.py`); no measurement has been taken yet.
+
 ## 1.0.0 — 2026-09-07
 
 - Established the supported Docker Compose CPU evaluation path and `bin/toxagent` operational facade.

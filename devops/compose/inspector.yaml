@@ -1,0 +1,38 @@
+# The run inspector: a read-only page that draws what one agent run did.
+#
+#   docker compose --project-directory . -f devops/compose/compose.yaml \
+#     -f devops/compose/agent.yaml -f devops/compose/inspector.yaml up -d toxagent-inspector
+#   open http://127.0.0.1:8099
+#
+# Never part of `up`, and never loaded by `up --public` (bin/toxagent names its
+# compose files). It has no sign-in and shows every user's questions, so the port
+# is published on 127.0.0.1 only; do not put it behind the tunnel or the gateway.
+# The database connection is read-only (the database refuses writes), not just
+# the page. See docs/how-to/inspect-a-run.md.
+services:
+  toxagent-inspector:
+    build:
+      context: ./backend/control
+      dockerfile: deploy/Dockerfile
+    # Not the control plane's entrypoint: that one migrates the schema first.
+    entrypoint: ["python", "-m", "toxagent.inspector"]
+    environment:
+      TOXAGENT_ENV: ${TOXAGENT_ENV:-development}
+      TOXAGENT_DATABASE_URL: postgresql+asyncpg://toxagent:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/toxagent
+      # Inside the container it must listen on every interface for the published
+      # port to reach it; the ALLOW_REMOTE flag asserts that the publish below is
+      # the loopback-only one.
+      TOXAGENT_INSPECTOR_HOST: 0.0.0.0
+      TOXAGENT_INSPECTOR_ALLOW_REMOTE: "1"
+      TOXAGENT_INSPECTOR_PORT: 8099
+    ports:
+      - "127.0.0.1:${TOXAGENT_INSPECTOR_PORT:-8099}:8099"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8099/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    mem_limit: 256m
+    depends_on:
+      postgres:
+        condition: service_healthy

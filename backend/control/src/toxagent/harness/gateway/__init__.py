@@ -21,7 +21,6 @@ from __future__ import annotations
 
 from ._common import (  # noqa: F401
     _DIAGNOSTIC_DELTA_PREVIEW_CHARS,
-    ResolvedProfile,
     _no_commit,
     _now,
     log,

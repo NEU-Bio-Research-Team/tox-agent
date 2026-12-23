@@ -1,19 +1,10 @@
 """The instructions for the one LLM boundary in an orchestrated report (PR-12, PR-16).
 
-The report-builder profile composes AGENTS.md, three references and five
-skills: 25.9 kB of instructions, most of which tell a model how to gather
-context, request explanations, run searches and repair a saved draft. Under the
-orchestrator none of that is the model's work — the stage handlers have already
-done it by the time anything is dispatched — so shipping those instructions to
-the synthesis turn would spend tokens describing tools the turn cannot see.
-
-This profile keeps only what synthesis needs: its own short brief, and the
-shared reference on how a finding may be worded. The builder's source-hierarchy
-reference is deliberately not shared: it explains the hierarchy in terms of the
-builder's read tools (``get_or_create_explanation`` and friends), which this
-turn cannot see, so the brief states the hierarchy in terms of the fact bundle
-instead. The report-build profile is left untouched, because the old path still
-runs whenever ``report_orchestrator_v2`` is off.
+The stage handlers have already gathered the context, computed the explanations
+and run the searches by the time anything is dispatched, so the synthesis turn
+gets only what synthesis needs: its own short brief, and the shared reference on
+how a finding may be worded. The brief states the source hierarchy in terms of
+the fact bundle, because the turn has one tool and no reads.
 
 Composition and hashing follow ``report_profile``: same separator, same
 per-file hashes, recorded in the build's instruction manifest.

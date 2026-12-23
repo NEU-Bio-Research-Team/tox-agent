@@ -10,7 +10,7 @@ This module splits a dispatch into the five things it is made of:
 * **policy prefix** — the static, versioned product role, invariants and
   answer-format rules. Identical for every turn of a profile, which is what
   makes it cacheable;
-* **tool schemas** — the MCP surface, in a stable order;
+* **tool schemas** — the tool surface, in a stable order;
 * **pinned facts** — this run's references and checkpoint;
 * **history** — recent conversation, append-only;
 * **user message** — the turn itself.

@@ -7,14 +7,16 @@ from typing import Awaitable, Callable
 
 from ...application.investigation import decision_state_service
 from ...application.runs.scheduler import RunContext
+from ...application.runs.spend import day_of
 from ...application.runs.transitions import advance
-from ...connections.refusal import classify as classify_refusal
 from ...domain import decision_state
 from ...domain.errors import (
     AiCredentialRejected,
     Conflict,
     DeadlineExceeded,
     ModelNotSupported,
+    ProviderRateLimited,
+    RunBudgetExhausted,
     RuntimeProtocolError,
     RuntimeUnavailable,
 )
@@ -45,16 +47,26 @@ REASONING_MAX_CHARS = 6000
 def _turn_failure(payload: dict) -> Exception:
     """The typed failure for a turn the runtime reported as failed.
 
-    A provider that says something specific is believed: a refused model and a
-    rejected credential each have their own code and a message that says what to
-    do. Anything else stays ``runtime_protocol_error`` with the runtime's own
-    payload, as before.
+    ``payload["error"]`` is ``model_errors.ModelFailure`` as a dict. A provider
+    that says something specific is believed: each kind a user or operator can
+    act on has its own code and keeps the provider's sentence. Anything else
+    stays ``runtime_protocol_error`` with the runtime's own payload.
     """
-    refusal = classify_refusal(payload.get("error"))
-    if refusal is not None and refusal.kind == "model_not_supported":
-        return ModelNotSupported(refusal.message, provider_status=refusal.status_code)
-    if refusal is not None and refusal.kind == "signin_rejected":
-        return AiCredentialRejected(refusal.message, provider_status=refusal.status_code)
+    error = payload.get("error")
+    if not isinstance(error, dict):
+        return RuntimeProtocolError("the runtime turn failed", **payload)
+    kind, message = error.get("kind"), str(error.get("message") or "the model turn failed")
+    status = error.get("status_code")
+    if kind == "model_not_supported":
+        return ModelNotSupported(message, provider_status=status)
+    if kind == "credential_rejected":
+        return AiCredentialRejected(message, provider_status=status)
+    if kind == "rate_limited":
+        return ProviderRateLimited(message, provider_status=status)
+    if kind == "provider_unavailable":
+        return RuntimeUnavailable(message, provider_status=status)
+    if kind == "budget_exhausted":
+        return RunBudgetExhausted(message)
     return RuntimeProtocolError("the runtime turn failed", **payload)
 
 
@@ -257,13 +269,18 @@ class CompletionMixin:
             source_event_type=normalized.source_event_type if normalized else None,
             provider_message_id=normalized.provider_message_id if normalized else None,
             provider_step_id=normalized.provider_step_id if normalized else None,
-            revision=normalized.revision if normalized else None,
             semantics=normalized.semantics.value if normalized else "unknown",
             is_normalized=normalized is not None,
             raw_payload_hash=normalized.raw_payload_hash if normalized else None,
         )
         async with self._db.unit_of_work() as uow:
             await uow.runtime_usage.add(usage)
+            if usage.total_tokens:
+                # In the same transaction as the row, so the day's ledger and
+                # the audit cannot disagree about what was spent.
+                await uow.spend.add_tokens(
+                    context.actor.subject_id, day_of(event.occurred_at), usage.total_tokens
+                )
             uow.emit(
                 session_id=context.session_id,
                 type=EventType.RUNTIME_USAGE_REPORTED,
@@ -371,13 +388,6 @@ class CompletionMixin:
                 },
             )
             await uow.commit()
-
-    async def _revoke_token_quietly(self, token: str) -> None:
-        try:
-            claims = await self._capability_tokens.verify(token)
-            await self._capability_tokens.revoke(claims.jti)
-        except Exception:  # noqa: BLE001 - expiry/revocation must not hide a run result
-            return
 
     async def _close_quietly(self, runtime_session: RuntimeSession) -> bool:
         try:
