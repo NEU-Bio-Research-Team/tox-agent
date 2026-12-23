@@ -36,7 +36,7 @@ def test_an_in_process_response_is_a_delta_with_its_counts() -> None:
     assert fact.counts == UsageCounts(100, 10, 4, 7, 2, 123)
 
 
-@pytest.mark.parametrize("provider", ["some-other-runtime", "scripted", "opencode"])
+@pytest.mark.parametrize("provider", ["some-other-runtime", "scripted"])
 def test_a_provider_with_no_contract_is_unknown_not_assumed(provider: str) -> None:
     assert _normalizer(provider).accept(_report()).semantics is UsageSemantics.UNKNOWN
 

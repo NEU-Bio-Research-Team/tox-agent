@@ -1,7 +1,7 @@
 """A deterministic vertical slice through the runtime gateway.
 
 The scripted adapter is not a mock of ToolRunner: the script calls the exact
-registry/runner used by MCP, so this test proves the product state machine,
+registry/runner the in-process runtime uses, so this test proves the product state machine,
 tool authorization and grounded-answer boundary without a live model binary.
 """
 from __future__ import annotations

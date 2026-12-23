@@ -46,7 +46,7 @@ def agent_enabled(**kwargs) -> CapabilityResolver:
     gateway = object()
     return CapabilityResolver(
         scheduler=FakeScheduler(*DETERMINISTIC, *CONVERSATIONAL),
-        runtime_kind="opencode",
+        runtime_kind="in_process",
         runtime_gateway_getter=lambda: gateway,
         **kwargs,
     )
@@ -79,7 +79,7 @@ def test_a_gateway_bound_after_construction_is_seen():
     bound: list[object] = []
     resolver = CapabilityResolver(
         scheduler=scheduler,
-        runtime_kind="opencode",
+        runtime_kind="in_process",
         runtime_gateway_getter=lambda: bound[0] if bound else None,
     )
     assert resolver.mode is DeploymentMode.PREDICTOR_ONLY
@@ -159,7 +159,7 @@ def test_configured_and_available_are_reported_separately():
     """A stack that declared a runtime but bound none must show both facts."""
     resolver = CapabilityResolver(
         scheduler=FakeScheduler(*DETERMINISTIC, *CONVERSATIONAL),
-        runtime_kind="opencode",
+        runtime_kind="in_process",
         runtime_gateway_getter=lambda: None,
     )
     capability = resolver.intent(Intent.DECISION_SUPPORT)

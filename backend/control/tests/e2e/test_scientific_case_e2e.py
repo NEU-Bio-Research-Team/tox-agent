@@ -7,8 +7,8 @@ it in its prompt, cites it, and weakens the hypothesis — in the same case. A
 different compound opens a different case. With the flag off, nothing of this
 exists.
 
-Driven through the product API with the scripted runtime, the same seam an
-OpenCode adapter uses.
+Driven through the product API with the scripted runtime, the same seam the
+in-process adapter uses.
 """
 from __future__ import annotations
 

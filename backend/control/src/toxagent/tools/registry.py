@@ -1,7 +1,7 @@
 """The typed tool registry — the canonical definition of the tool plane.
 
-Plan section 8.1: this registry is the source of truth, and MCP is a transport
-adapter over it. Schema and execution policy therefore cannot disagree, because
+Plan section 8.1: this registry is the source of truth, and the in-process runtime
+adapts it to the model's tool calls. Schema and execution policy therefore cannot disagree, because
 there is only one place either is written down.
 
 Visibility is per capability profile. A tool outside the current profile is

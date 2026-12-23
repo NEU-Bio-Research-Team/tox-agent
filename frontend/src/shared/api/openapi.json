@@ -7273,17 +7273,6 @@
             "title": "Auth Mode",
             "type": "string"
           },
-          "connection_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Connection Id"
-          },
           "model_id": {
             "title": "Model Id",
             "type": "string"

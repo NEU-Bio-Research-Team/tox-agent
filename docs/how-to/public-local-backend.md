@@ -135,7 +135,8 @@ workflow: the address is fixed at build time.
 - Keep a copy of `.env` somewhere other than this disk.
 - A deployment that ran before ADR 0015 has users' encrypted AI keys and ChatGPT
   sign-ins under `model-secrets/` in that volume. Nothing reads them any more;
-  delete the directory once you are sure you will not go back.
+  delete the directory once you are sure you will not go back. Migration 0033
+  drops the database rows that referred to them, so back the database up first.
 
 ## Signing in with Google
 

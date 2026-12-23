@@ -9,7 +9,7 @@ from evals.scorecard import build, sign, verify
 from evals.task_packs import validate_task
 
 
-def _write_run(tmp_path, stamp, *, runtime="opencode", rows, summary=None, trials=3, blockers=()):
+def _write_run(tmp_path, stamp, *, runtime="in_process", rows, summary=None, trials=3, blockers=()):
     manifest = {
         "runtime_kind": runtime, "trial_count": trials, "eval_suite_hash": "h",
         "summary": {"invalid": 0, "conservation_violations": [], "infra_error": 0,

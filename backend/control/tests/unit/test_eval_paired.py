@@ -11,7 +11,7 @@ def _manifest(orchestrator: bool, **extra) -> dict:
                "topology": {"external_worker_mode": False}, "effective_product_hash": str(orchestrator)}
     product.update(extra)
     return {"eval_suite_hash": "h", "fixture_mode": "predictor_integration", "trial_count": 3,
-            "runtime_kind": "opencode", "effective_product": product}
+            "runtime_kind": "in_process", "effective_product": product}
 
 
 def _row(task_id, status, critical=False, outcomes=()):

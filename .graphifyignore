@@ -13,7 +13,6 @@ legacy/
 backend/control/evals/manifests/
 backend/control/evals/results/
 backend/control/evals/investigation/runs/
-backend/control/evals/experiments/runs/
 backend/control/evals/external/scifact/runs/
 backend/control/evals/fixtures/
 backend/control/tests/fixtures/

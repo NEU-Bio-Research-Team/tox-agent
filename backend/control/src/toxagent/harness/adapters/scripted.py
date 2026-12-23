@@ -107,7 +107,7 @@ class ScriptedRuntimeProvider:
     async def capabilities(self) -> RuntimeCapabilities:
         return RuntimeCapabilities(
             streaming=False, resume=False, cancel_turn=False, close_session=True,
-            mcp_streamable_http=False, native_structured_output=True,
+            native_structured_output=True,
             usage=(), attachments=(),
         )
 

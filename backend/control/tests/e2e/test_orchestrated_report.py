@@ -4,7 +4,7 @@ The gate for PR-12 is that ``report_orchestrator_v2`` produces a report someone
 can open: the server runs every assembly stage itself, the runtime is invoked
 exactly once with one tool, and what comes back is a v3 artifact with
 renderings. The scripted runtime stands in for the model and calls the same
-registry and runner MCP would.
+registry and runner the in-process runtime would.
 
 What these tests pin, beyond "it completes":
 

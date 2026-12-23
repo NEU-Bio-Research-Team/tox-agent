@@ -3,7 +3,7 @@
 Fixture bodies below are trimmed from a real ``resultType=core`` response
 captured live against ``https://www.ebi.ac.uk/europepmc/webservices/rest``
 (2026-09-05) — the same "snapshot the real shape" discipline used for the
-predictor and OpenCode contracts, just inlined here rather than a separate
+predictor contract, just inlined here rather than a separate
 file since EuropePMC's REST API is a stable public web service, not a pinned
 binary.
 """

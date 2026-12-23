@@ -808,7 +808,6 @@ class RuntimeManifest(_Response):
     provider_id: str
     model_id: str
     auth_mode: str
-    connection_id: str | None = None
     profile_hash: str
     tool_schema_hash: str
     system_prompt_hash: str

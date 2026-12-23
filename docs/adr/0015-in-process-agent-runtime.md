@@ -61,11 +61,17 @@ validator, claim review, the release gate and the report orchestrator.
 
 ## Data
 
-Nothing is dropped. `model_connections`, `capability_tokens` and the
-`ai_profile_id` columns stay, unread; `RuntimeKind.OPENCODE`/`DSH` and
-`AuthMode.CHATGPT_SUBSCRIPTION` stay so that old rows load. Credential files the
-previous runtime encrypted remain in the state volume until the operator deletes
-them. Removing any of this is irreversible and is the owner's call.
+Migration `0033_drop_legacy_runtime_storage` drops `model_connections`,
+`capability_tokens`, `session_settings.ai_profile_id`,
+`run_configuration_snapshots.ai_profile_id` and `runtime_bindings.connection_id`.
+That destroys the stored references to users' credentials; take a database
+backup before applying it. Its downgrade recreates them empty.
+
+`RuntimeKind.OPENCODE`/`DSH` and `AuthMode.CHATGPT_SUBSCRIPTION` stay, and are the
+only legacy vocabulary left: runs recorded under the old runtime still load, and
+removing a value would make them unreadable. Credential files the previous
+runtime encrypted remain in the state volume until the operator deletes them; no
+code reads or writes them.
 
 ## Verification
 

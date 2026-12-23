@@ -198,7 +198,7 @@ def _product(**flags: bool) -> dict:
     return {
         "flags": {name: {"enabled": value} for name, value in flags.items()},
         "topology": {"external_worker_mode": False},
-        "runtime": {"kind": "opencode", "provider_id": "p"},
+        "runtime": {"kind": "in_process", "provider_id": "p"},
         "providers": {"research_provider": "europepmc", "ocr_configured": False},
         "intents": {"build_report": {"capability_profile": "report_synthesis"}},
     }
@@ -286,7 +286,7 @@ def test_expired_flags_are_visible():
 
 def test_release_blockers_name_every_gap():
     clean = {
-        "runtime_kind": "opencode",
+        "runtime_kind": "in_process",
         "source": {"commit": "abc", "dirty_worktree": False},
         "effective_product": {k: {} for k in ("flags", "intents", "runtime", "topology", "hashes")},
         "summary": {"invalid": 0, "infra_error": 0, "conservation_violations": [],

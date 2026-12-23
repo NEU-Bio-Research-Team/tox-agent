@@ -25,7 +25,7 @@ GOOD_TELEMETRY = {
 
 LIVE_MANIFEST = {
     "generated_at": "2026-10-08T07:00:00+00:00",
-    "runtime_kind": "opencode",
+    "runtime_kind": "in_process",
     "eval_suite_hash": "abc",
     "summary": {"executed": 50, "pass_rate": 0.94, "critical_executed": 10, "critical_all_pass": True},
 }

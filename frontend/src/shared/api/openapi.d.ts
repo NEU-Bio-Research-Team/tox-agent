@@ -3680,8 +3680,6 @@ export interface components {
         RuntimeManifest: {
             /** Auth Mode */
             auth_mode: string;
-            /** Connection Id */
-            connection_id?: string | null;
             /** Model Id */
             model_id: string;
             /** Profile Hash */
