@@ -20,7 +20,18 @@ search box and a status filter. Pick one; its header shows status, run time, tok
 - **Detail**: the input, the output and the run's metadata (ids, route reasons, stop reason).
 - **Tracing**: the same nodes as a list with a timeline bar, run time and tokens each.
 
-Click a node anywhere for its panel, split into **Input** (arguments, the prompt budget,
+Opening the page with no run selected opens the newest agent run. The address keeps the
+run, the selected node and the tab (`#<run id>/<node id>?tab=tracing`), so a link
+reproduces what you were looking at; `Copy link` in the run header copies it.
+
+Keyboard: `←` / `→` step through the nodes in order, `Esc` closes the panel, `1`–`4`
+switch tab, `/` searches the log, `Shortcuts` in the top bar lists the rest. Scrolling pans
+the canvas and `Ctrl`+scroll zooms. `Hide tool calls` folds each turn to one node for a
+bird's-eye view. `Auto-refresh` re-reads the log (and a run still in progress) every five
+seconds. `JSON` opens the raw flow the page draws from.
+
+Click a node anywhere for its panel (it floats over the canvas, which pans to keep the node
+in view), split into **Input** (arguments, the prompt budget,
 the subject and budget it was admitted under), **Output** (the result the model saw, the
 draft and its violations, review verdicts, the reasoning as streamed) and **Metadata**
 (status, timings, usage).

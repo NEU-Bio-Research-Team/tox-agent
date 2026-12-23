@@ -69,6 +69,12 @@ async def list_runs(engine: AsyncEngine, *, limit: int = 60, intent: str | None 
                         content = part["content"]
                         question = (content.get("text") if isinstance(content, dict) else str(content)) or ""
                         break
+                if not question:
+                    for part in parts:
+                        content = part["content"]
+                        smiles = content.get("smiles") if isinstance(content, dict) else None
+                        question = f"{part['type']}: {smiles}" if smiles else part["type"]
+                        break
             out.append({
                 "run_id": run["id"], "session_id": run["session_id"], "intent": run["intent"],
                 "status": run["status"], "failure_code": run["failure_code"],

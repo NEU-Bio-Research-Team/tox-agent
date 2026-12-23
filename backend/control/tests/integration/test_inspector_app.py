@@ -70,6 +70,7 @@ async def test_a_finished_run_is_drawn_and_the_database_stays_untouchable(db):
         assert run_id in [r["run_id"] for r in listed]
         question = next(r for r in listed if r["run_id"] == run_id)["question"]
         assert question == "What is the hERG result?"
+        assert any(ASPIRIN in r["question"] for r in listed), "a run with no text is titled by its molecule"
         row = next(r for r in listed if r["run_id"] == run_id)
         assert row["duration_ms"] is not None and "tokens" in row and "model_calls" in row
 
