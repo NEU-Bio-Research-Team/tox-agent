@@ -70,12 +70,18 @@ async def test_a_finished_run_is_drawn_and_the_database_stays_untouchable(db):
         assert run_id in [r["run_id"] for r in listed]
         question = next(r for r in listed if r["run_id"] == run_id)["question"]
         assert question == "What is the hERG result?"
+        row = next(r for r in listed if r["run_id"] == run_id)
+        assert row["duration_ms"] is not None and "tokens" in row and "model_calls" in row
 
         flow = (await viewer.get(f"/api/runs/{run_id}/flow")).json()
         titles = [n["title"] for n in flow["nodes"]]
         assert titles[0] == "Question" and titles[-1] == "Result"
         assert "get_analysis_slice" in titles and "submit_grounded_answer" in titles and "Answer" in titles
         assert flow["summary"]["tool_calls"] == 2
+        assert flow["io"]["input"] == "What is the hERG result?" and flow["io"]["output"]["kind"] == "answer"
+        assert all(s["tab"] in ("input", "output", "meta") for n in flow["nodes"] for s in n["sections"])
+        call = next(n for n in flow["nodes"] if n["title"] == "get_analysis_slice")
+        assert {s["tab"] for s in call["sections"]} >= {"input", "meta"}
 
         assert (await viewer.get("/api/runs/run_nope/flow")).status_code == 404
 

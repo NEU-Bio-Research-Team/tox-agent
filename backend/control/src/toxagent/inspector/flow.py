@@ -77,6 +77,23 @@ def _pretty(value: Any, limit: int = JSON_PREVIEW) -> str:
         return _cut(value, limit)
 
 
+#: Which tab of a node's panel a section belongs to: what went in, what came out,
+#: and facts about the step (the same split a workflow editor shows per node).
+_INPUT = ("Text", "Part ", "Arguments", "System prompt", "Prompt budget", "Subject binding",
+          "Effective budget", "Predictor bindings", "Contract", "Draft text")
+_OUTPUT = ("Decision", "Reason codes", "Raw decision", "Result the model saw", "Answer text", "Error",
+           "Reasoning", "Verdicts", "Review result", "Candidate", "Violations", "Answer draft", "Claims",
+           "Limitations", "Detail", "Claim review state", "What a model would be shown", "Provenance")
+
+
+def _tab(title: str) -> str:
+    if title.startswith(_INPUT):
+        return "input"
+    if title.startswith(_OUTPUT):
+        return "output"
+    return "meta"
+
+
 def kv(title: str, **pairs: Any) -> dict:
     return {"title": title, "type": "kv",
             "items": [[k.replace("_", " "), "" if v is None else str(v)] for k, v in pairs.items()]}
@@ -96,8 +113,11 @@ def chips(title: str, values: list[str]) -> dict:
 
 def _node(node_id: str, kind: str, title: str, subtitle: str = "", status: str = "neutral",
           at: Any = None, ms: int | None = None, sections: list[dict] | None = None) -> dict:
+    sections = sections or []
+    for section in sections:
+        section["tab"] = _tab(section["title"])
     return {"id": node_id, "kind": kind, "title": title, "subtitle": subtitle, "status": status,
-            "at": _iso(at), "ms": ms, "sections": sections or []}
+            "at": _iso(at), "ms": ms, "tokens": None, "sections": sections}
 
 
 # -- the builder -------------------------------------------------------------
@@ -213,6 +233,7 @@ def build_flow(data: dict[str, Any]) -> dict[str, Any]:
             if e["type"] == "agent.reasoning" and in_window(e["occurred_at"], start, stop):
                 p = _obj(e["payload"]) or {}
                 reasoning[p.get("part_id", "?")] = p
+        tot_t = sum(u.get("total_tokens") or ((u["input_tokens"] or 0) + (u["output_tokens"] or 0)) for u in used)
         in_t = sum(u["input_tokens"] or 0 for u in used)
         out_t = sum(u["output_tokens"] or 0 for u in used)
         think_t = sum(u["reasoning_tokens"] or 0 for u in used)
@@ -231,7 +252,7 @@ def build_flow(data: dict[str, Any]) -> dict[str, Any]:
                provider=payload.get("provider_id"), auth_mode=payload.get("auth_mode"),
                tools_offered=payload.get("tool_count"), prompt_tokens=payload.get("prompt_tokens"),
                step_cap=manifest.get("step_cap")),
-            kv("Usage", model_calls=len(used), input_tokens=in_t, output_tokens=out_t,
+            kv("Usage", model_calls=len(used), total_tokens=tot_t, fresh_input_tokens=in_t, output_tokens=out_t,
                reasoning_tokens=think_t, cache_read_tokens=cache_t, cost_usd=f"{cost:.6f}"),
         ]
         if manifest.get("prompt_budget"):
@@ -249,6 +270,7 @@ def build_flow(data: dict[str, Any]) -> dict[str, Any]:
         node = _node(f"turn-{index}", "turn", PHASE_TITLE.get(phase, phase.replace("_", " ").title()),
                      f"{payload.get('model_id', '?')} · {len(used)} model calls · {len(mine)} tool calls",
                      status=status, at=start, ms=_ms(start, last), sections=sections)
+        node["tokens"] = tot_t
         children = []
         for n, t in enumerate(mine):
             ev = tool_events.get(t["id"], {})
@@ -283,8 +305,7 @@ def build_flow(data: dict[str, Any]) -> dict[str, Any]:
                         f"{v.get('code')} — {v.get('message')}" for v in viol]})
             children.append(_node(
                 f"tool-{index}-{n}", "tool", t["tool_name"],
-                (f"{t['duration_ms']} ms" if t["duration_ms"] is not None else "") +
-                (f" · {t['error_code']}" if t["error_code"] else ""),
+                t["error_code"] or (t["phase"] or ""),
                 status="error" if t["status"] == "error" else "ok", at=t["started_at"], ms=t["duration_ms"],
                 sections=tool_sections))
         timeline.append((start, 1, node, children))
@@ -349,7 +370,7 @@ def build_flow(data: dict[str, Any]) -> dict[str, Any]:
         sections = [kv("Answer", answer_id=answer["id"], schema=answer["schema_version"],
                        candidate=answer["candidate_generation"], fallback=bool(answer["is_fallback"]),
                        claims=len(claims)),
-                    text("Text", answer["answer_markdown"], 4000)]
+                    text("Answer text", answer["answer_markdown"], 4000)]
         if claims:
             sections.append({"title": "Claims", "type": "list", "items": [
                 f"[{c['kind']}] {_cut(c['text'], 220)}" + (f"  ⟶ {c['field_path']}" if c.get('field_path') else "")
@@ -362,6 +383,8 @@ def build_flow(data: dict[str, Any]) -> dict[str, Any]:
                           status="warn" if answer["is_fallback"] else "ok", at=answer["created_at"],
                           sections=sections))
 
+    total_all = sum(u.get("total_tokens") or ((u["input_tokens"] or 0) + (u["output_tokens"] or 0)) for u in usage)
+    total_cache = sum(u["cache_read_tokens"] or 0 for u in usage)
     total_in = sum(u["input_tokens"] or 0 for u in usage)
     total_out = sum(u["output_tokens"] or 0 for u in usage)
     total_cost = sum(float(u["cost_amount"] or 0) for u in usage)
@@ -370,7 +393,8 @@ def build_flow(data: dict[str, Any]) -> dict[str, Any]:
         kv("Run", status=run["status"], failure_code=run["failure_code"], started=_iso(run["started_at"]),
            ended=_iso(run["ended_at"]), duration_ms=_ms(run["started_at"], run["ended_at"]),
            potentially_billed=bool(run["potentially_billed"])),
-        kv("Totals", model_calls=len(usage), input_tokens=total_in, output_tokens=total_out,
+        kv("Totals", model_calls=len(usage), total_tokens=total_all, fresh_input_tokens=total_in,
+           output_tokens=total_out, cache_read_tokens=total_cache,
            tool_calls=len(tools), cost_usd=f"{total_cost:.6f}"),
     ]
     if state:
@@ -407,13 +431,34 @@ def build_flow(data: dict[str, Any]) -> dict[str, Any]:
             edges.append({"from": before["id"], "to": child["id"], "kind": "step"})
             before = child
 
+    question_text = ""
+    if message:
+        question_text = " ".join(str((_obj(p["content"]) or {}).get("text", ""))
+                                 for p in message.get("parts", []) if p["type"] == "text").strip()
+    if answer:
+        output = {"kind": "fallback" if answer["is_fallback"] else "answer", "text": answer["answer_markdown"]}
+    elif run["failure_code"] or run["status"] == "failed":
+        output = {"kind": "error", "text": run["failure_code"] or "the run failed without a recorded code"}
+    else:
+        output = {"kind": "none", "text": ""}
     summary = {
         "run_id": run["id"], "session_id": run["session_id"], "intent": run["intent"],
         "status": run["status"], "failure_code": run["failure_code"],
         "created_at": _iso(run["created_at"]), "duration_ms": _ms(run["started_at"], run["ended_at"]),
         "model_calls": len(usage), "tool_calls": len(tools),
         "tool_errors": sum(1 for t in tools if t["status"] == "error"),
-        "input_tokens": total_in, "output_tokens": total_out, "cost_usd": round(total_cost, 6),
+        "input_tokens": total_in, "output_tokens": total_out, "total_tokens": total_all,
+        "cache_read_tokens": total_cache, "cost_usd": round(total_cost, 6),
         "model": next((u["model_id"] for u in usage), None),
     }
-    return {"summary": summary, "nodes": nodes, "edges": edges}
+    return {"summary": summary, "nodes": nodes, "edges": edges,
+            "io": {"input": question_text, "output": output},
+            "meta": [[k, "" if v is None else str(v)] for k, v in (
+                ("run id", run["id"]), ("session", run["session_id"]), ("intent", run["intent"]),
+                ("lane", run["lane"]), ("status", run["status"]), ("model", summary["model"]),
+                ("started", _iso(run["started_at"])), ("ended", _iso(run["ended_at"])),
+                ("run time", _ms(run["started_at"], run["ended_at"])),
+                ("total tokens", total_all), ("model calls", len(usage)),
+                ("tool calls", len(tools)), ("stop reason", state.get("stop_reason")),
+                ("route reasons", ", ".join((decision or {}).get("reason_codes", []))
+                 if isinstance(decision, dict) else None))]}

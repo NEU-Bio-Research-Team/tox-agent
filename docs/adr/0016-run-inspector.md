@@ -25,6 +25,11 @@ It is not part of `up`, never part of `up --public`, and not importable by the c
 plane (it sits above `api` in the layer order). A run it cannot draw because the product
 never kept the data (the system prompt, tool results beyond the model's view) says so.
 
+The page follows the usual layout of a workflow editor's run log (a log table, then Result,
+Detail and Tracing per run, a node canvas with zoom controls and a minimap, and a node
+panel with Input, Output and Metadata), as described in Dify's public documentation. No
+code, icons or branding of any other product is used.
+
 ## Consequences
 
 - No change to the runtime path; nothing can break a run by being watched.

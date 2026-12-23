@@ -10,7 +10,7 @@ from datetime import timezone
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from ..persistence import schema as t
@@ -51,6 +51,13 @@ async def list_runs(engine: AsyncEngine, *, limit: int = 60, intent: str | None 
             query = query.where(t.runs.c.intent == intent)
         runs = _rows(await conn.execute(query))
         out = []
+        totals: dict[str, tuple[int, int]] = {}
+        if runs:
+            for r in await conn.execute(
+                select(t.runtime_usage_events.c.run_id, func.coalesce(func.sum(t.runtime_usage_events.c.total_tokens), 0),
+                       func.count()).where(t.runtime_usage_events.c.run_id.in_([x["id"] for x in runs]))
+                .group_by(t.runtime_usage_events.c.run_id)):
+                totals[r[0]] = (int(r[1]), int(r[2]))
         for run in runs:
             question = ""
             if run["trigger_message_id"]:
@@ -66,6 +73,9 @@ async def list_runs(engine: AsyncEngine, *, limit: int = 60, intent: str | None 
                 "run_id": run["id"], "session_id": run["session_id"], "intent": run["intent"],
                 "status": run["status"], "failure_code": run["failure_code"],
                 "created_at": _utc(run["created_at"]),
+                "duration_ms": (round((run["ended_at"] - run["started_at"]).total_seconds() * 1000)
+                                if run["ended_at"] and run["started_at"] else None),
+                "tokens": totals.get(run["id"], (0, 0))[0], "model_calls": totals.get(run["id"], (0, 0))[1],
                 "question": question[:140],
             })
         return out

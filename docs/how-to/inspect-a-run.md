@@ -5,12 +5,25 @@ tools it called, what each held. Read-only; change the flow in code.
 
 ## What you see
 
-One row of stages, left to right: the question, the route, the goal contract, admission,
-then each model turn (investigator, reviewer, repair) with the tool calls it made under it,
-the hard validator, the release gate, the answer and the result. Click a node for its
-detail: arguments, the result the model saw, the draft and its violations, review
-verdicts, tokens and cost per turn, the reasoning as streamed. The top bar summarises
-the run. Scroll to zoom, drag to pan, `Fit` shows it all.
+The left column is the log of runs (status, time, run time, tokens, question), with a
+search box and a status filter. Pick one; its header shows status, run time, tokens
+(fresh input, output, cached), model and tool calls, errors and cost. Four tabs:
+
+- **Flow**: one row of stages, left to right: the question, the route, the goal contract,
+  admission, then each model turn (investigator, reviewer, repair) with the tool calls it
+  made under it, the hard validator, the release gate, the answer and the result. A node
+  shows its status, run time and tokens. Scroll to zoom, drag to pan; the minimap and the
+  zoom menu are at the bottom (`Ctrl 1` fit, `Ctrl +`/`Ctrl -` zoom, `Shift 1` 100%,
+  `Shift 5` 50%).
+- **Result**: what the run answered, or the error it ended with; a banner says when the
+  text is the server's deterministic fallback rather than the model's.
+- **Detail**: the input, the output and the run's metadata (ids, route reasons, stop reason).
+- **Tracing**: the same nodes as a list with a timeline bar, run time and tokens each.
+
+Click a node anywhere for its panel, split into **Input** (arguments, the prompt budget,
+the subject and budget it was admitted under), **Output** (the result the model saw, the
+draft and its violations, review verdicts, the reasoning as streamed) and **Metadata**
+(status, timings, usage).
 
 Not shown, because the product does not keep it: the system prompt (only its hash) and
 tool results beyond what the model was given.
