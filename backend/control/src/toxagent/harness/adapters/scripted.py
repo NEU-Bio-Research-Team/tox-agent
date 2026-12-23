@@ -75,8 +75,8 @@ class ScriptTurn:
         """Emit a provider-shaped usage report for deterministic tests.
 
         This mirrors a runtime event rather than writing product storage
-        directly, so W2-13's normalization path is exercised exactly as an
-        OpenCode report is.
+        directly, so W2-13's normalization path is exercised exactly as a
+        real provider report is.
         """
         payload: dict[str, Any] = {"tokens": dict(tokens)}
         if cost is not None:

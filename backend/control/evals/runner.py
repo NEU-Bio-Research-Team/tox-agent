@@ -487,7 +487,7 @@ class RemoteHTTPDriver:
         self._base_url = base_url.rstrip("/")
         self._auth = {"authorization": f"Bearer {token}"}
         #: Injectable so the contract suite can prove this driver's HTTP calls
-        #: against a transport double, the same pattern the OpenCode adapter
+        #: against a transport double, the same pattern the in-process adapter
         #: itself is tested with — no live stack needed in CI.
         self._transport = transport
 
