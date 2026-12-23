@@ -23,6 +23,8 @@ Recovery and one path, 2026-12-20 to 2026-12-23
   by the operator serves every user, with per-user and workspace daily caps. Removed OpenCode,
   per-user AI connections, ChatGPT sign-in, the MCP server and capability tokens. Migration
   `0033` drops the tables and columns they used: back the database up before applying it.
+- Added a read-only run inspector (`python -m toxagent.inspector`, loopback port 8099, ADR 0016): the flow of one
+  agent run as nodes, with the detail of each stage. Not part of `up`, never part of `up --public`.
 - Added the three-valued deferral verdict and its scoring (`domain/deferral.py`,
   `evals/investigation/deferral_scoring.py`); no measurement has been taken yet.
 

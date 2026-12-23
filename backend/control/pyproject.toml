@@ -48,6 +48,7 @@ include = ["toxagent*"]
 toxagent = [
     "agent_profiles/**/*",
     "predictor/contract_snapshot.json",
+    "inspector/static/*",
 ]
 
 # Report-only for now (`make typecheck`); flip to blocking once the baseline is
