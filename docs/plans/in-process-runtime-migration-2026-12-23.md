@@ -1,17 +1,18 @@
 # Moving the agent loop in-process
 
-**Status: implemented 2026-12-23, with two phases not done; see
-[ADR 0015](../adr/0015-in-process-agent-runtime.md).** Phases 0, 1, 3 (code) and 4 were done
-in one change, so there is no OpenCode adapter left to switch back to.
+**Status: complete, 2026-12-23; see [ADR 0015](../adr/0015-in-process-agent-runtime.md).**
+The owner closed the plan at code and cleanup: phases 0, 1 and 4 were done in one change, so
+there is no OpenCode adapter left to switch back to.
 
-Not done:
+Dropped on purpose, not pending:
 
-- **Phase 2, parity evaluation.** Not run; no thresholds were agreed. Results measured on
-  OpenCode do not carry over.
-- **Phase 3, the live switch.** Nothing was deployed. The live site has not served a turn on
-  the new runtime, and "rollback by configuration" is impossible by construction.
-- **Claim review** was not run against a live model (the report build and a question turn,
-  the cancel path and the spend ledger were, on OpenRouter only).
+- **Phase 2, parity evaluation.** Not run, and it cannot be: the old runtime is gone. Results
+  measured on OpenCode do not carry over.
+- **Phase 3, the live switch.** Deploying and trying a turn on the site is the operator's own
+  step, not part of this plan. There is no configuration rollback; reverting is reverting git.
+
+Checked live on OpenRouter only: a question turn, a cancel, a report build and the spend
+ledger. Claim review and the other providers were exercised by tests, not by a live model.
 
 Where the tree went further than this plan: migration `0033` drops `model_connections`,
 `capability_tokens`, both `ai_profile_id` columns and `runtime_bindings.connection_id`
