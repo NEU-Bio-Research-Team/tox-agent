@@ -80,7 +80,10 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2
 
 /* ---- canvas ---- */
 .canvas { position: relative; flex: 1; min-height: 0; background-color: var(--bg); background-image: radial-gradient(#cdd2dd 1px, transparent 1px); background-size: 18px 18px; overflow: hidden; }
-.canvas svg { cursor: grab; display: block; } .canvas svg.dragging { cursor: grabbing; }
+.canvas, .canvas * { -webkit-user-select: none; user-select: none; }
+.canvas svg { cursor: grab; display: block; touch-action: none; } .canvas svg.dragging, .canvas svg.dragging * { cursor: grabbing; }
+.canvas .node { cursor: pointer; } .canvas svg.dragging .node { cursor: grabbing; }
+body.panning, body.panning * { -webkit-user-select: none !important; user-select: none !important; }
 .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; text-align: center; padding: 24px; }
 .empty .err { color: #b42318; pointer-events: auto; } .empty button { margin-top: 8px; border: 1px solid var(--line2); background: #fff; border-radius: 8px; padding: 4px 12px; cursor: pointer; }
 .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line2); border-top-color: var(--blue); border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; margin-right: 8px; }

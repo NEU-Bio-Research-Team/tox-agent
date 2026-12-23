@@ -220,7 +220,7 @@ function renderFlow() {
     txt.append(h("div", { class: "t" }, n.title), h("div", { class: "s" }, n.subtitle || "\u00a0"), meta);
     card.append(tile(n.kind), txt, statusMark(n.status));
     fo.append(card); g.append(fo);
-    g.addEventListener("click", (ev) => { ev.stopPropagation(); select(n.id, true); });
+    g.addEventListener("click", (ev) => { ev.stopPropagation(); if (!state.dragged) select(n.id, true); });
     g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(n.id, true); } });
     vp.append(g);
   }
@@ -280,16 +280,36 @@ function renderMinimap() {
 function enableCanvas() {
   const sv = $("svg");
   let drag = null;
-  sv.addEventListener("pointerdown", (e) => { if (e.target.closest(".node")) return; drag = { x: e.clientX, y: e.clientY, vx: state.view.x, vy: state.view.y }; sv.classList.add("dragging"); });
-  window.addEventListener("pointermove", (e) => { if (!drag) return; state.view.x = drag.vx + e.clientX - drag.x; state.view.y = drag.vy + e.clientY - drag.y; applyView(); });
-  window.addEventListener("pointerup", () => { drag = null; sv.classList.remove("dragging"); });
+  const end = () => {
+    if (!drag) return;
+    if (drag.moved) { state.dragged = true; setTimeout(() => { state.dragged = false; }, 0); }   // the click that ends a drag is not a click
+    drag = null; sv.classList.remove("dragging"); document.body.classList.remove("panning");
+  };
+  sv.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, vx: state.view.x, vy: state.view.y, moved: false };
+    document.body.classList.add("panning");          // no text gets painted over while the mouse moves
+    const sel = getSelection && getSelection(); if (sel) sel.removeAllRanges();
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+    if (!drag.moved) { drag.moved = true; sv.classList.add("dragging"); }
+    e.preventDefault();
+    state.view.x = drag.vx + dx; state.view.y = drag.vy + dy; applyView();
+  });
+  window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
+  window.addEventListener("blur", end);
+  sv.addEventListener("dragstart", (e) => e.preventDefault());
+  sv.addEventListener("selectstart", (e) => e.preventDefault());
   // scrolling pans, as on a document; Ctrl (or pinch) zooms
   sv.addEventListener("wheel", (e) => {
     e.preventDefault();
     if (e.ctrlKey || e.metaKey) { const box = sv.getBoundingClientRect(); zoomTo(state.view.k * (e.deltaY < 0 ? 1.1 : 1 / 1.1), e.clientX - box.left, e.clientY - box.top); }
     else { state.view.x -= e.shiftKey ? e.deltaY : e.deltaX; state.view.y -= e.shiftKey ? 0 : e.deltaY; applyView(); }
   }, { passive: false });
-  sv.addEventListener("click", () => { select(null); $("zpop").classList.add("hidden"); });
+  sv.addEventListener("click", () => { if (state.dragged) return; select(null); $("zpop").classList.add("hidden"); });
   $("zin").addEventListener("click", () => zoomTo(state.view.k * 1.2));
   $("zout").addEventListener("click", () => zoomTo(state.view.k / 1.2));
   $("zfit").addEventListener("click", () => fit(false));
