@@ -11,9 +11,9 @@ Each recipe below ends with the tests that will tell you it is wired up.
    timeouts and cost class. Return a `ToolOutput` with `canonical`,
    `model_view`, `ui_view` and `provenance`; attach `observation_ids` when the
    call produced something citable.
-2. **Register it** in `tools/bootstrap.py`, behind a flag unless it is core.
+2. **Register it** in `tools/bootstrap.py`.
 3. **List it** in `src/toxagent/agent_profiles/tool_profiles.json`, under each
-   profile that may call it, and under `flag_gated_tools` if it is gated. That
+   profile that may call it. That
    file is the decision; the registry only exposes it.
 4. **Regenerate** the inventory and the capability matrix.
 

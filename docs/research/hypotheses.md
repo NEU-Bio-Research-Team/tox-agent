@@ -117,7 +117,7 @@ reporting rather than hiding: the mechanism's value should scale with how much
 there is to not read.
 
 **Status: the mechanism exists; nothing has been measured.** Since `9ba266d`
-(2026-11-07, flag `decision_loop_v1`) the investigator can call
+(2026-11-07; behind the flag `decision_loop_v1` until the flags were retired on 2026-12-21, always on now) the investigator can call
 `plan_next_action`: it lists candidate actions, each naming the requirement it
 serves (when there is one) and, for a search or read, the gap or competing explanation its result
 could tell apart. The server refuses inadmissible actions and repeats of the five
