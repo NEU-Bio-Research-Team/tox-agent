@@ -292,3 +292,15 @@ async def test_a_shorter_window_of_the_same_passage_is_not_a_second_statement():
     provider = OpenFdaProvider(SETTINGS, transport=serve(
         lambda r: httpx.Response(200, json={"results": [LABEL, shorter]})))
     assert len(await provider.labels(names=["tirabrutinib"])) == 1
+
+
+async def test_a_structure_pubchem_holds_no_record_of_is_unresolved_not_a_nameless_compound():
+    """PubChem answers an unknown structure with CID 0 and no properties, not with a 404."""
+    from toxagent.platform.config import CompoundSettings
+    from toxagent.research.providers.pubchem import PubChemCompoundProvider
+
+    provider = PubChemCompoundProvider(
+        CompoundSettings(retry_attempts=1),
+        transport=serve(lambda r: httpx.Response(200, json={"PropertyTable": {"Properties": [{"CID": 0}]}})))
+    record = await provider.resolve(canonical_smiles="CCCNS(=O)(=O)c1cc[C@@H]2CC")
+    assert record.resolved is False and record.identifiers.get("inchikey") is None

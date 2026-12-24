@@ -59,8 +59,9 @@ class StubChembl:
     name = "chembl"
     allowed_hosts = ("www.ebi.ac.uk",)
 
-    def __init__(self, *, mine=(), neighbours=(), down=False):
+    def __init__(self, *, mine=(), neighbours=(), down=False, similarity_down=False):
         self.mine, self.neighbour_rows, self.down, self.calls = list(mine), list(neighbours), down, 0
+        self.similarity_down = similarity_down
 
     async def molecule_by_inchikey(self, inchikey):
         self.calls += 1
@@ -69,6 +70,8 @@ class StubChembl:
         return ChemblMolecule("CHEMBL471", "CHEMBL471", "SOTALOL", inchikey)
 
     async def neighbours(self, *, smiles, cutoff_percent, limit=100):
+        if self.similarity_down:
+            raise EvidenceUnavailable("ChEMBL answered 500")
         return [Neighbour(ChemblMolecule("CHEMBL9", "CHEMBL9", "NEIGHBOUR", None), 0.82)] \
             if self.neighbour_rows else []
 
@@ -538,3 +541,46 @@ async def test_an_answer_built_only_from_the_claim_recipes_passes_the_validator(
     assert {"verdict", "mode", "measured_here_state", "measured_here_count", "cutoff_um",
             "explainer", "chembl_this_molecule_state", "openfda_state"} <= seen["refs"]
     assert len(str(seen["recipes"])) < 2500
+
+
+async def test_a_failing_similarity_search_does_not_make_the_exact_molecule_unknown(db):
+    """Study 1, 2026-12-24: one failing ChEMBL call marked both rungs unavailable, so a molecule
+    ChEMBL holds with fifty hERG measurements came back as nothing found."""
+    chembl = StubChembl(mine=[_activity(1, value="45000")], similarity_down=True)
+    view = (await _run(db, chembl, StubFda(), _say_nothing))["tool"]["model_view"]
+    assert view["lookups"]["chembl_this_molecule"]["state"] == "found"
+    assert view["lookups"]["chembl_neighbours"]["state"] == "unavailable"
+    assert view["verdict"] == "defer" and view["mode"] == "direct"
+
+
+async def test_a_structure_with_no_inchikey_still_has_its_neighbours_asked(db):
+    from datetime import datetime, timezone
+
+    from toxagent.research.compound import CompoundRecord
+
+    class NoKey(StubCompound):
+        async def resolve(self, *, canonical_smiles):
+            return CompoundRecord(provider="pubchem", query_smiles=canonical_smiles, resolved=True,
+                                  retrieved_at=datetime.now(timezone.utc), preferred_name=None,
+                                  identifiers={"inchikey": None})
+
+    seen = {}
+
+    async def script(turn):
+        if turn.tool_context.profile == "claim_review":
+            return
+        seen["tool"] = await turn.call_tool("assess_prediction_standing", {})
+        await _say_nothing(turn, None)
+
+    chembl = StubChembl(neighbours=[_activity(5, value="60000", same=False, parent="CHEMBL9", similarity=0.82)])
+    async with api_client(db, StubPredictor(), independent_evidence_providers=(chembl, StubFda()),
+                          compound_provider=NoKey(), config=settings(independent_evidence=LADDER)) as client:
+        await _install_scripted_runtime(client, script)
+        session_id = await _new_session(client)
+        await _analyse(client, session_id, SMILES)
+        await _post(client, session_id, "Check it")
+    view = seen["tool"]["model_view"]
+    assert view["lookups"]["chembl_this_molecule"]["state"] == "unavailable"
+    assert view["lookups"]["chembl_neighbours"]["state"] == "found"
+    assert view["proposal"]["direction"] == "opposes"
+    assert view["verdict"] == "undetermined"

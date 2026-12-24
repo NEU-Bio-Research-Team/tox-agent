@@ -105,6 +105,14 @@ class PubChemCompoundProvider:
             )
         record = rows[0]
         cid = record.get("CID")
+        if not cid:
+            # PubChem answers a structure it holds no record of with CID 0 and no properties, not
+            # with a 404. Treating that row as a record made a molecule "resolved" with no name and
+            # no InChIKey (Study 1, 2026-12-24: 4 of 120 med-chem structures).
+            return CompoundRecord.unresolved(
+                provider=self.name, query_smiles=smiles, retrieved_at=_now(),
+                reason="the compound database holds no record of this structure",
+            )
         synonyms = await self._synonyms(cid) if cid else ()
         properties = tuple(
             CompoundProperty(

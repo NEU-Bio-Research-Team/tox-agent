@@ -242,36 +242,49 @@ class _Lookup:
 
 async def _chembl(database, context, chembl, identity: _Identity, smiles: str,
                   settings: IndependentEvidenceSettings) -> tuple[_Lookup, _Lookup]:
-    """Rungs one and three. Returns (this molecule, neighbours)."""
+    """Rungs one and three. Returns (this molecule, neighbours).
+
+    The two are asked independently: a similarity search that fails does not say the exact
+    molecule is unknown, and a structure PubChem could not name (so there is no InChIKey)
+    can still have neighbours. Study 1 (2026-12-24) lost 12 of 120 molecules to the first
+    shape of this function, which treated any failure as both rungs unavailable."""
+    mine = _Lookup(st.SearchState.EMPTY, "", [], [])
+    near = _Lookup(st.SearchState.EMPTY, "", [], [])
+    molecule = None
     if not identity.inchikey:
-        gone = _Lookup(st.SearchState.UNAVAILABLE,
-                       "the molecule's InChIKey could not be established, so ChEMBL was not asked "
-                       "whether it holds this molecule")
-        return gone, _Lookup(st.SearchState.UNAVAILABLE, gone.detail)
+        mine = _Lookup(st.SearchState.UNAVAILABLE,
+                       "the molecule's InChIKey could not be established (the compound database has "
+                       "no record of this structure), so ChEMBL was not asked whether it holds this "
+                       "exact molecule")
+    else:
+        try:
+            molecule = await chembl.molecule_by_inchikey(identity.inchikey)
+            if molecule is None:
+                mine.detail = "ChEMBL has no molecule with this InChIKey"
+        except (EvidenceUnavailable, asyncio.TimeoutError) as exc:
+            mine = _Lookup(st.SearchState.UNAVAILABLE, f"ChEMBL could not be asked: {exc}")
+    parent = molecule.parent_id if molecule else None
+    neighbours = None
     try:
-        molecule = await chembl.molecule_by_inchikey(identity.inchikey)
         neighbours = await chembl.neighbours(
             smiles=smiles, cutoff_percent=settings.similarity_floor_percent)
     except (EvidenceUnavailable, asyncio.TimeoutError) as exc:
-        down = _Lookup(st.SearchState.UNAVAILABLE, f"ChEMBL could not be asked: {exc}")
-        return down, _Lookup(st.SearchState.UNAVAILABLE, down.detail)
-    parent = molecule.parent_id if molecule else None
-    others = [n for n in neighbours if n.molecule.parent_id != parent][:40]
-    similarity = {n.molecule.parent_id: n.similarity for n in others}
-    names = {n.molecule.parent_id: n.molecule.pref_name for n in others}
-    mine = _Lookup(st.SearchState.EMPTY, "ChEMBL has no molecule with this InChIKey"
-                   if molecule is None else "", [], [])
-    near = _Lookup(st.SearchState.EMPTY, "", [], [])
-    try:
-        if parent:
+        near = _Lookup(st.SearchState.UNAVAILABLE, f"ChEMBL could not be asked: {exc}")
+    if parent and mine.state is not st.SearchState.UNAVAILABLE:
+        try:
             found = await chembl.herg_activities(parent_ids=[parent], same_parent=parent,
                                                  names={parent: molecule.pref_name})
             mine.records = await _store(database, context, "chembl", chembl.allowed_hosts,
                                         list(found.hits))
-            mine.excluded = [{"activity": e.activity_id, "reason": e.reason}
-                             for e in found.excluded]
+            mine.excluded = [{"activity": e.activity_id, "reason": e.reason} for e in found.excluded]
             mine.detail = found.note
-        if others:
+        except (EvidenceUnavailable, asyncio.TimeoutError) as exc:
+            mine = _Lookup(st.SearchState.UNAVAILABLE, f"ChEMBL could not be asked: {exc}")
+    others = [n for n in (neighbours or ()) if n.molecule.parent_id != parent][:40]
+    if others:
+        similarity = {n.molecule.parent_id: n.similarity for n in others}
+        names = {n.molecule.parent_id: n.molecule.pref_name for n in others}
+        try:
             found = await chembl.herg_activities(
                 parent_ids=[n.molecule.parent_id for n in others], same_parent=parent,
                 similarity=similarity, names=names)
@@ -289,14 +302,14 @@ async def _chembl(database, context, chembl, identity: _Identity, smiles: str,
                     molecules.append(pid)
                 keep.append(hit)
             near.records = await _store(database, context, "chembl", chembl.allowed_hosts, keep)
-            near.excluded = [{"activity": e.activity_id, "reason": e.reason}
-                             for e in found.excluded]
-    except (EvidenceUnavailable, asyncio.TimeoutError) as exc:
-        failed = _Lookup(st.SearchState.UNAVAILABLE, f"ChEMBL could not be asked: {exc}")
-        if not mine.records:
-            mine = failed
-        if not near.records:
-            near = failed
+            near.excluded = [{"activity": e.activity_id, "reason": e.reason} for e in found.excluded]
+        except (EvidenceUnavailable, asyncio.TimeoutError) as exc:
+            near = _Lookup(st.SearchState.UNAVAILABLE, f"ChEMBL could not be asked: {exc}")
+    if near.state is st.SearchState.EMPTY and not identity.inchikey and neighbours:
+        # Without an InChIKey the submitted molecule cannot be told from a neighbour at 1.0; it is
+        # never counted as this molecule, and the reader is told why a 1.0 may be it.
+        near.detail = ("the structure's InChIKey is not known, so a neighbour at similarity 1.0 may be "
+                       "this molecule itself; it is not counted as this molecule")
     for lookup in (mine, near):
         if lookup.state is st.SearchState.EMPTY and lookup.records:
             lookup.state = st.SearchState.FOUND

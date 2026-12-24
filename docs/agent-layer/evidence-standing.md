@@ -151,7 +151,14 @@ meaning cites a field instead of adding a gloss the reviewer will hold back.
 - **The tool schema adds to a prompt that is already mostly tool schemas** (the
   investigator's prompt was 22,483 estimated tokens against a 2,500 target, 81 % of it
   schemas, on 2026-12-24). The description was shortened, not removed.
-- **Nothing here is benchmarked.** No arm, no false-alarm rate, no catch rate. The
+- **A structure PubChem has no record of cannot reach rung one** (10% of a med-chem test set).
+  The InChIKey comes from PubChem; without it ChEMBL's exact-molecule lookup is not asked,
+  although ChEMBL probably holds the molecule. Neighbours are still asked.
+- **Benchmarked once, 2026-12-24** (report: `docs/results/ladder-benchmark-2026-12-24.md`, kept with the internal measurement reports): the rule
+  matches ChEMBL's data on known compounds (circular by construction), and on eight
+  predictor-error cases the ladder arm's narratives were withheld more often than without it.
+  Read the report before relying on either.
+- **Nothing here is benchmarked on a compound nobody has measured.** No arm, no false-alarm rate, no catch rate. The
   live checks below are existence proofs, not measurements.
 
 ## Live checks, 2026-12-24

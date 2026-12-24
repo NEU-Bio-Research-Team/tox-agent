@@ -32,8 +32,13 @@ Recovery and one path, 2026-12-20 to 2026-12-23
   returns a verdict that only a comparable measurement of that molecule can set, with every
   other kind of evidence reported as context or a proposal. On by default; reaches
   `www.ebi.ac.uk` and `api.fda.gov`; `TOXAGENT_INDEPENDENT_EVIDENCE=off` removes it. Not
-  benchmarked. The skill that teaches its use is a candidate under
+  benchmarked at the time. The skill that teaches its use is a candidate under
   `evals/investigation/skill_candidates`, not shipped.
+- Benchmarked the ladder (`evals/ladder`, protocol `docs/research/ladder-benchmark-protocol.md`,
+  results `docs/results/ladder-benchmark-2026-12-24.md`). Fixed what it found: one failing ChEMBL call
+  no longer hides the exact molecule, PubChem's "no match" row is unresolved, effective-product reports
+  whether the ladder is on. SciFact harness: an OpenRouter judge, a claim-subset option and a
+  question variant that asks for the stance as an evidence relation.
 
 ## 1.0.0 — 2026-09-07
 

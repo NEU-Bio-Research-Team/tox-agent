@@ -84,8 +84,23 @@ _EVIDENCE_SOURCE_CLASSES = frozenset(
 )
 
 
+#: ``relations``: the same question, and one more sentence asking for what the harness reads. The
+#: plain question was run first and the product's answers carried no evidence relation at all (0 of
+#: 9 completed answers, 2026-12-24): the relation field is optional in the answer schema and the
+#: backbone does not fill it unasked. Reading a stance out of prose would be a different
+#: measurement, so this is a second, labelled arm instead.
+QUESTION_TEMPLATE_RELATIONS = (
+    QUESTION_TEMPLATE
+    + " Record your stance on each paper you read as an evidence relation (supports, contradicts "
+      "or contextual) in your answer."
+)
+QUESTION_VARIANTS = {"plain": ("scifact-product-question-1", QUESTION_TEMPLATE),
+                     "relations": ("scifact-product-question-2-relations", QUESTION_TEMPLATE_RELATIONS)}
+_VARIANT = ["plain"]
+
+
 def question_for(claim: str) -> str:
-    return QUESTION_TEMPLATE.format(claim=claim.strip())
+    return QUESTION_VARIANTS[_VARIANT[0]][1].format(claim=claim.strip())
 
 
 def corpus_lines(corpus: Mapping[int, data_module.Document]) -> list[str]:
@@ -370,10 +385,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--cache", type=Path, default=data_module.DEFAULT_CACHE)
+    parser.add_argument("--question-variant", choices=sorted(QUESTION_VARIANTS), default="plain",
+                        help="plain (the claim as a question) or relations (also asks for the stance "
+                             "as an evidence relation)")
+    parser.add_argument("--claims-from", type=Path, default=None,
+                        help="a manifest.json whose benchmark.claim_ids are the claims to run, in that "
+                             "order (instead of a seeded sample), so a comparison is on identical claims")
+    parser.add_argument("--first", type=int, default=None,
+                        help="with --claims-from: only the first N of those claims")
     parser.add_argument("--compare-with", default=None,
                         help="a run.py run id over the same claims, recorded for comparison")
     args = parser.parse_args(argv)
 
+    _VARIANT[0] = args.question_variant
     data_dir = data_module.ensure_release(args.cache)
     corpus = data_module.load_corpus(data_dir)
     if args.write_corpus:
@@ -390,7 +414,14 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("the test split has no public labels; this study scores against gold")
 
     all_claims = data_module.load_claims(data_dir, args.split)
-    claims = select(all_claims, limit=args.limit, seed=args.seed)
+    if args.claims_from:
+        wanted = json.loads(args.claims_from.read_text())["benchmark"]["claim_ids"]
+        if args.first:
+            wanted = wanted[: args.first]
+        by_id = {c.id: c for c in all_claims}
+        claims = [by_id[i] for i in wanted]
+    else:
+        claims = select(all_claims, limit=args.limit, seed=args.seed)
     run_id = args.run_id or f"product-{args.split}-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}"
     out = args.out_root / run_id
     corpus_digest = hashlib.sha256(
@@ -422,9 +453,9 @@ def main(argv: list[str] | None = None) -> int:
             "description": "the ToxAgent product answering each claim as a question, "
                            "retrieving over the pinned corpus with its own queries",
             "base_url": args.base_url,
-            "question_version": QUESTION_VERSION,
+            "question_version": QUESTION_VARIANTS[args.question_variant][0],
             "question_template_sha256": hashlib.sha256(
-                QUESTION_TEMPLATE.encode("utf-8")
+                QUESTION_VARIANTS[args.question_variant][1].encode("utf-8")
             ).hexdigest(),
             "effective_product": result["effective_product"],
             "requirements_seen": product_state(result["effective_product"]),

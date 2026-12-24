@@ -250,6 +250,14 @@ def describe_effective_product(
                 else None
             ),
             "compound_provider": getattr(settings.compound, "provider", None) or None,
+            # The evidence ladder's sources (docs/agent-layer/evidence-standing.md). A study
+            # arm that turns it off differs in exactly this, and a record says so.
+            "independent_evidence": (
+                {"sources": ["chembl", "openfda"],
+                 "similarity_floor_percent": settings.independent_evidence.similarity_floor_percent,
+                 "max_neighbours": settings.independent_evidence.max_neighbours}
+                if settings.independent_evidence.enabled else None
+            ),
             "ocr_configured": bool(settings.ocr.base_url),
         },
         # ADR 0012 / RETHINK §5.5: which skill arm this deployment runs and

@@ -140,10 +140,55 @@ class CodexJudge:
                         duration_s=round(time.monotonic() - started, 3), parse_error=error)
 
 
+class OpenAICompatibleJudge:
+    """The operator's model through an OpenAI-compatible chat endpoint (OpenRouter).
+
+    The same system prompt and template as the CLI judges, so a run differs from the
+    recorded ones in the model and nothing else. The key is read from the environment
+    (``TOXAGENT_LLM_API_KEY``) and never written to a record; the manifest carries the
+    model id the endpoint reports back."""
+
+    def __init__(self, model: str | None = None) -> None:
+        import os
+
+        self.model = model or os.environ.get("TOXAGENT_MODEL_ID", "")
+        self.base_url = os.environ.get("TOXAGENT_LLM_BASE_URL", "").rstrip("/")
+        self._key = os.environ.get("TOXAGENT_LLM_API_KEY", "")
+        if not (self.model and self.base_url and self._key):
+            raise RuntimeError("TOXAGENT_MODEL_ID, TOXAGENT_LLM_BASE_URL and TOXAGENT_LLM_API_KEY are needed")
+        self.name = f"openrouter:{self.model}"
+
+    def describe(self) -> dict[str, Any]:
+        return {"judge": "openai_compatible", "model_requested": self.model, "endpoint_host": self.base_url.split("/")[2],
+                "tool_policy": "no tools; one user message with the fixed system prompt first"}
+
+    async def judge(self, claim: Claim, document: Document) -> Judgment:
+        import httpx
+
+        started = time.monotonic()
+        async with httpx.AsyncClient(timeout=180) as client:
+            response = await client.post(
+                f"{self.base_url}/chat/completions", headers={"authorization": f"Bearer {self._key}"},
+                json={"model": self.model, "max_tokens": 600, "temperature": 0,
+                      "messages": [{"role": "system", "content": JUDGE_SYSTEM},
+                                   {"role": "user", "content": render(claim, document)}]})
+        body = response.json()
+        if response.status_code != 200 or not body.get("choices"):
+            raise RuntimeError(f"endpoint answered {response.status_code}: {str(body)[:200]}")
+        text = str((body["choices"][0].get("message") or {}).get("content") or "")
+        label, sentences, error = parse(text, len(document.sentences))
+        usage = {k: v for k, v in (body.get("usage") or {}).items() if isinstance(v, (int, float))}
+        return Judgment(label, sentences, text, usage=usage,
+                        model={"model_id_reported": body.get("model")},
+                        duration_s=round(time.monotonic() - started, 3), parse_error=error)
+
+
 def make_judge(spec: str) -> Judge:
     kind, _, arg = spec.partition(":")
     if kind == "claude":
         return ClaudeJudge(arg or "opus")
     if kind == "codex":
         return CodexJudge()
-    raise ValueError(f"unknown judge {spec!r}; use claude[:model] or codex")
+    if kind == "openrouter":
+        return OpenAICompatibleJudge(arg or None)
+    raise ValueError(f"unknown judge {spec!r}; use claude[:model], codex or openrouter[:model]")
