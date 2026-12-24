@@ -175,6 +175,8 @@ async def _what_it_was_made_of(uow, session_id: str, answer, observation) -> dic
             key: payload.get(key) for key in ("ref", "key", "value", "unit", "verification",
                                               "superseded_by")
         }}
+    if observation.schema_version == "evidence-standing-v1":
+        return {"standing": _standing_bundle(payload)}
     if kind != "calculation" or not isinstance(payload.get("inputs"), dict):
         return {}
     case = None
@@ -216,6 +218,50 @@ async def _what_it_was_made_of(uow, session_id: str, answer, observation) -> dic
                         "inputs gives it; a researcher-supplied input is the researcher's "
                         "statement, not a claim a cited record must make",
     }}
+
+
+def _standing_bundle(payload: dict[str, Any]) -> dict[str, Any]:
+    """What the evidence ladder's verdict was made of, for the reviewer.
+
+    Live 2026-12-24 (terfenadine): six of twenty-one claims about the verdict were
+    held back because "the only source is a policy-computed string that restates
+    the claim". A verdict is a rule applied to findings, so the reviewer is given
+    the rule and the findings, as it is for a margin and its inputs."""
+    from ...domain.standing import RULE
+
+    rungs = payload.get("rungs") or {}
+    here = rungs.get("measured_here") or {}
+    near = rungs.get("measured_nearby") or {}
+    keep = ("ref", "side", "relation", "value", "unit", "origin", "molecule", "similarity")
+    return {
+        "rule": RULE,
+        "verdict": payload.get("verdict"), "mode": payload.get("mode"),
+        "why_undetermined": payload.get("why_undetermined"),
+        # Every rung's state, the mechanism rung included, and what the explainer has been
+        # measured to do: a claim cites these fields, so the reviewer has to be shown them
+        # (live 2026-12-24: two claims held back because "no mechanism rung" and "no
+        # explainer_standing" appeared in what the reviewer was given).
+        "rung_states": {name: body.get("state") for name, body in rungs.items()},
+        "mechanism": rungs.get("mechanism"),
+        "explainer_standing": payload.get("explainer_standing"),
+        "missing": payload.get("missing"),
+        "prediction": payload.get("prediction"),
+        "predictor": payload.get("predictor"),
+        "this_molecule": {"summary": here.get("summary"), "state": here.get("state"),
+                          "findings": [{k: f.get(k) for k in keep if k in f}
+                                       for f in (here.get("findings") or ())[:20]]},
+        "neighbours": {"state": near.get("state"),
+                       "findings": [{k: f.get(k) for k in keep if k in f}
+                                    for f in (near.get("findings") or ())[:8]]},
+        "recorded_here": (payload.get("recorded_here_detail") or [])[:10],
+        "lookups": payload.get("lookups"),
+        "readings": payload.get("readings"),
+        "how_to_judge": "a verdict, mode, state or count is supported when the rule, applied to "
+                        "the findings listed here, gives it. A neighbour's value or a clinical "
+                        "statement is context and cannot support a claim about this molecule. "
+                        "A sentence that says what a value means is supported by 'readings' only "
+                        "when it matches it; any further gloss is partially supported at best.",
+    }
 
 
 def summarize(reviews: list[dict[str, Any]]) -> dict[str, int]:

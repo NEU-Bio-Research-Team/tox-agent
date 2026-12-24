@@ -29,6 +29,7 @@ from .definitions import report_synthesis as report_synthesis_tools
 from .definitions import scientific_case as scientific_case_tools
 from .definitions import scientific_skills as scientific_skill_tools
 from .definitions import skill_drafts as skill_draft_tools
+from .definitions import standing as standing_tools
 from .registry import FLAG_GATED_TOOLS, ToolDefinition, ToolRegistry
 
 
@@ -49,6 +50,7 @@ def build_registry(
     object_store=None,
     skill_catalog=None,
     pubchem_assay_provider=None,
+    independent_evidence=None,
     extra: list | None = None,
 ) -> ToolRegistry:
     registry = ToolRegistry()
@@ -111,6 +113,13 @@ def build_registry(
         add(definition)
     if pubchem_assay_provider is not None:
         for definition in pubchem_assay_tools.build(database, pubchem_assay_provider):
+            add(definition)
+    # The evidence ladder (docs/agent-layer/evidence-standing.md): one tool that asks
+    # ChEMBL and openFDA about the run's own molecule. ``independent_evidence`` is
+    # ``(chembl, openfda, compound_provider, settings)``; absent, the tool is
+    # simply not registered, like any other unconfigured provider.
+    if independent_evidence is not None:
+        for definition in standing_tools.build(database, *independent_evidence):
             add(definition)
     # Gated by scientific_procedures_v1 (#66): determinate work over records
     # the run already read, so it reaches no provider and a repeat is free.

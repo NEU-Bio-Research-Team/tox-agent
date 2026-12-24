@@ -14,6 +14,7 @@ from toxagent.api.app import create_app
 from toxagent.persistence.sql.database import Database
 from toxagent.platform.config import (
     CompoundSettings,
+    IndependentEvidenceSettings,
     OcrSettings,
     PolicySettings,
     PredictorSettings,
@@ -52,6 +53,11 @@ def settings(**overrides) -> Settings:
         runtime=overrides.pop("runtime", None) or RuntimeSettings(kind="scripted"),
         research=overrides.pop("research", None) or ResearchSettings(),
         compound=overrides.pop("compound", None) or CompoundSettings(),
+        # Off unless a test asks: the ladder reaches ChEMBL and openFDA, and a
+        # suite that did so by default would be slow, flaky and a roster change
+        # for every test that lists tools.
+        independent_evidence=overrides.pop("independent_evidence", None)
+        or IndependentEvidenceSettings(enabled=False),
         ocr=overrides.pop("ocr", None) or OcrSettings(),
         # No drain grace: a test that leaves a run in flight at teardown should
         # hand it off at once rather than wait out a production grace window.
@@ -79,6 +85,8 @@ async def api_client(
     ocr_client=None,
     object_store=None,
     pubchem_assay_provider=None,
+    independent_evidence_providers=None,
+    compound_provider=None,
 ) -> AsyncIterator[httpx.AsyncClient]:
     app = create_app(
         config or settings(),
@@ -88,6 +96,8 @@ async def api_client(
         ocr_client=ocr_client,
         object_store=object_store,
         pubchem_assay_provider=pubchem_assay_provider,
+        independent_evidence_providers=independent_evidence_providers,
+        compound_provider=compound_provider,
     )
     async with app.router.lifespan_context(app):
         async with httpx.AsyncClient(

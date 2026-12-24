@@ -1,40 +1,85 @@
 # Evidence-based deferral: a second axis of trust for a prediction
 
 Written for the project owner and their advisor, to decide whether the agent
-layer belongs in the paper. **Proposal, dated 2026-12-23, not adopted.** It
+layer belongs in the paper. **Proposal, revised 2026-12-24, not adopted.** It
 supersedes the direction in [measurement-licensing.md](measurement-licensing.md),
 which placed the contribution on the release gate and read as a compliance
 result.
 
-## Status, 2026-12-23
+## Revision, 2026-12-24: four corrections to the first draft
 
-The instrument is built; no measurement has been taken.
+A review of the 2026-12-23 plan read the project's own result files before
+answering, and found the plan stood on states nobody had shown to exist. The
+corrections, and where each one now lives:
 
-- `backend/control/src/toxagent/domain/deferral.py` — the three-valued verdict
-  (`defer`, `corroborated`, `undetermined`) from one prediction and one measured
-  value, on top of `measurement_value.py`. Pure code, no model.
-- `backend/control/evals/investigation/deferral_scoring.py` — catch and
-  false-alarm rates with Wilson intervals, the random-flagging null (exact
-  hypergeometric), risk–coverage, coverage at a target risk, catch rate at a
-  matched false-alarm rate, and the number the claim rests on: wrong predictions
-  the applicability domain passed that were caught. `undetermined` counts as not
-  flagged, and its rate is reported separately.
-- Both are covered by `tests/unit/test_deferral.py`.
+1. **There are two instruments, not one.** "The predictor is wrong" is refuted by a
+   measured value; "the explainer is wrong" cannot be, and needs mechanism
+   documents. The first is built (`domain/deferral.py`, now under the ladder
+   below). The second is **not**: the explainer's standing is stated, not
+   tested. On hERG the served method won against random atom deletion on 15 of 34
+   molecules (`backend/predictor/evals/xai/results/herg-20260909.json`), one method,
+   one model, n = 34, no interval. That does not say explanation is impossible; it
+   says the layer being served has not been shown to be faithful, and the agent
+   must say so rather than interpret it further.
+2. **"Known compound" and "new compound" are not two branches.** At submission the
+   agent has no ground truth for which it is in; deciding is the work. A classifier
+   at the head commits to a story and then hunts for support. There is one path
+   with four rungs, and the mode is its result:
+   [evidence-standing.md](../agent-layer/evidence-standing.md).
+3. **There are three outcomes, and the third keeps the false-alarm rate low.**
+   `corroborated`, `defer`, and `undetermined`: the evidence does not settle the
+   prediction at the cut-off the decision needs.
+4. **A new compound has no value of its own to contradict a prediction.** What
+   exists is another molecule's value and a mechanism argument, which are weaker
+   claims and are reported as proposals. The known-compound mode is the
+   calibration step for the new-compound mode: the agent cannot be said to catch
+   errors where no measurement exists until it has been shown to catch them where
+   one does. A regulator's label for a just-approved drug carries a clinical QTc
+   statement, which is **not** channel potency (sotalol blocks hERG weakly and is a
+   torsadogen); none of the seven labels read on 2026-12-24 mentions hERG.
 
-Not done, and why. Arms 3–6 and the first three "first actions" need predictions
-over a public hERG set, which means running the predictor, and the applicability
-baseline needs RDKit, which the control plane does not carry. The set at
-`data/herg_karim.tab` is the predictor's own training data; true negatives
-must come from its held-out split (`build_split_manifest.py`), not from the whole
-file. The agent that finds the evidence is the in-process runtime of ADR 0015;
-nothing about its prompts or tools changed. The five citations are still
-unverified.
+An agent that draws "what the figure should be" without a measurement behind it is
+the failure the false-alarm rate exists to catch, so nothing in the build does
+that: a proposal shows a neighbour's own value, similarity and molecule.
+
+## Status, 2026-12-24
+
+The instrument is built and has been run live a handful of times; **no
+measurement of catch or false-alarm rate has been taken.**
+
+- `domain/deferral.py` and `evals/investigation/deferral_scoring.py` as before.
+- `domain/standing.py`, `tools/definitions/standing.py` and the ChEMBL and openFDA
+  providers: the ladder, as one tool the investigator calls. Described in
+  [evidence-standing.md](../agent-layer/evidence-standing.md); decided in
+  [ADR 0017](../adr/0017-evidence-ladder.md).
+- The live checks and what they found are in that document. In short: terfenadine
+  reaches `corroborated`/`direct` from 16 documents; sotalol reaches
+  `undetermined`/`indirect` (no IC50 in ChEMBL, a boxed QT warning on the label) and
+  its answer says the boxed warning is context and not potency; tirabrutinib, approved
+  on 2026-12-03, reaches `undetermined`/`indirect` with one label sentence. Of thirteen live
+  runs with a real model, five ended in the deterministic fallback (one terfenadine,
+  four tirabrutinib) on answer format, with a weak model; three published only their
+  confirmed facts because the reviewer still held claims after the one repair; five
+  published the full answer, three of them after the answer-contract guidance
+  described in [evidence-standing.md](../agent-layer/evidence-standing.md#after-the-answer-contract-guidance-same-day-same-model).
+
+Not done, and why. Arms 3-6 and the first three "first actions" still need
+predictions over a public hERG set, which means running the predictor, and the
+applicability baseline needs RDKit, which the control plane does not carry. The
+applicability check the product serves is an element whitelist, not a learned
+domain, so "the applicability domain passed it" is a weak baseline until a real
+one exists. The set at `data/herg_karim.tab` is the predictor's own training data;
+true negatives must come from its held-out split (`build_split_manifest.py`). The
+five citations are still unverified; three papers cited by the ladder's reference
+page were checked against Europe PMC on 2026-12-24 (PMIDs 28431243, 12190308,
+16913693).
 
 ## The claim, in one line
 
 > The predictor gives a number. The agent tells you when not to trust **that
 > number** — by finding independent experimental evidence that contradicts it,
-> and without raising an alarm on the predictions that are right.
+> by saying plainly when nothing it could find settles it, and without raising an
+> alarm on the predictions that are right.
 
 Both halves are the claim. An agent that doubts everything catches every error
 and is worthless. The two rates are measured separately and never averaged.

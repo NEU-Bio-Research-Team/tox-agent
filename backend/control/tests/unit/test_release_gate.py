@@ -8,12 +8,25 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from datetime import datetime, timezone
+
 from toxagent.application.investigation.release_gate import (
     BLOCKING_VERDICTS,
     release_decision,
+    repair_answer_view,
     repair_effect,
+    submitted_draft_for,
 )
-from toxagent.domain.answer import LimitationCode
+from toxagent.domain.answer import (
+    Claim,
+    ClaimKind,
+    GroundedAnswer,
+    Limitation,
+    LimitationCode,
+    RecommendedNextStep,
+)
+from toxagent.domain.ids import CLAIM, OBSERVATION, RUN, SESSION, new_id
+from toxagent.validation.answer.draft_wire import ClaimCandidateV2, RecommendationCandidateV2
 
 
 @dataclass(frozen=True)
@@ -217,3 +230,80 @@ def test_a_repaired_answer_is_compared_claim_by_claim_through_local_refs():
     assert effect.reworded_claim_ids == ("scope",)
     assert effect.added_claim_ids == ()
     assert not effect.removal_only
+
+
+# ── what the repair turn is shown ─────────────────────────────────────────
+
+def _derived_answer() -> GroundedAnswer:
+    """Two measured values and the difference between them, as committed."""
+    obs = new_id(OBSERVATION)
+    a, b, diff = new_id(CLAIM), new_id(CLAIM), new_id(CLAIM)
+    claims = (
+        Claim(claim_id=a, kind=ClaimKind.NUMERIC, text="p is 0.14", observation_id=obs,
+              field_path="herg.probability", local_ref="p"),
+        Claim(claim_id=b, kind=ClaimKind.NUMERIC, text="threshold is 0.41", observation_id=obs,
+              field_path="herg.threshold", local_ref="thr"),
+        Claim(claim_id=diff, kind=ClaimKind.COMPARISON, text="p is 0.27 below the threshold",
+              transform="difference", input_claim_ids=(a, b), local_ref="gap"),
+    )
+    return GroundedAnswer.create(
+        session_id=new_id(SESSION), run_id=new_id(RUN), answer_markdown="p 0.14; thr 0.41; gap 0.27",
+        claims=claims,
+        limitations=(Limitation(LimitationCode.UNCALIBRATED_PROBABILITY, "not calibrated"),),
+        recommended_next_steps=(RecommendedNextStep("measure it", basis_claim_ids=(diff,)),),
+        now=datetime(2026, 12, 24, tzinfo=timezone.utc),
+    )
+
+
+def test_the_repair_view_names_a_difference_claims_inputs_by_the_drafts_own_labels():
+    """Observed live (run 8520...): the view dropped the inputs, so a repair that
+    kept a difference claim submitted it with none and the hard validator refused
+    it, twice. The server's claim ids change on every submission; the draft's
+    local_refs are what survive, so they are what the view must show."""
+    view = repair_answer_view(_derived_answer())
+    by_ref = {claim["local_ref"]: claim for claim in view["claims"]}
+    assert by_ref["gap"]["input_local_refs"] == ["p", "thr"]
+    assert "input_local_refs" not in by_ref["p"]
+    assert view["recommended_next_steps"] == [
+        {"text": "measure it", "basis_local_refs": ["gap"]}
+    ]
+
+
+def test_every_claim_and_step_in_the_repair_view_is_a_valid_draft_part():
+    """The view is the draft the repair hands back; a field the draft schema
+    forbids, or one it requires and the view lacks, fails here and not live."""
+    view = repair_answer_view(_derived_answer())
+    for claim in view["claims"]:
+        parsed = ClaimCandidateV2.model_validate(claim)
+        assert parsed.local_ref == claim["local_ref"]
+    for step in view["recommended_next_steps"]:
+        RecommendationCandidateV2.model_validate(step)
+    assert [limitation["code"] for limitation in view["limitations"]] == ["uncalibrated_probability"]
+
+
+def test_a_repair_is_shown_the_draft_as_sent_not_the_servers_rendering_of_it():
+    """The committed answer has {{herg_p}} already replaced by a twelve-digit
+    number; a repair shown that types such numbers by hand and is refused for
+    them. The draft as sent still has the placeholder, and the links."""
+    sent = {"schema_version": "grounded-answer-v2", "answer_markdown": "p is {{p}}, gap {{gap}}",
+            "claims": [{"local_ref": "gap", "kind": "comparison", "transform": "difference",
+                        "input_local_refs": ["p", "thr"], "text": "g"}]}
+    drafts = [
+        {"generation": 1, "outcome": "rejected", "answer_id": None, "payload": {"answer_markdown": "x"}},
+        {"generation": 2, "outcome": "candidate", "answer_id": "ans_a", "payload": sent},
+        {"generation": 3, "outcome": "candidate", "answer_id": "ans_b",
+         "payload": {"answer_markdown": "later"}},
+    ]
+    assert submitted_draft_for("ans_a", drafts) == sent
+    assert "{{p}}" in submitted_draft_for("ans_a", drafts)["answer_markdown"]
+
+
+def test_no_draft_on_record_means_no_view_rather_than_a_wrong_one():
+    assert submitted_draft_for("ans_a", []) is None
+    assert submitted_draft_for("ans_a", [{"outcome": "rejected", "answer_id": "ans_a",
+                                          "payload": {"answer_markdown": "x"}}]) is None
+    assert submitted_draft_for("ans_a", [{"outcome": "candidate", "answer_id": "ans_a",
+                                          "payload": "not json"}]) is None
+    stored_as_text = {"outcome": "candidate", "answer_id": "ans_a",
+                      "payload": '{"answer_markdown": "m"}'}
+    assert submitted_draft_for("ans_a", [stored_as_text]) == {"answer_markdown": "m"}

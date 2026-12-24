@@ -335,7 +335,9 @@ def _fill_placeholders(
         if ref not in rendered_by_ref:
             violations.append(Violation(
                 "answer_placeholder_unknown",
-                f"answer_markdown names {{{{{ref}}}}} but no claim in this draft has that local_ref",
+                f"answer_markdown names {{{{{ref}}}}} but no claim in this draft has that local_ref; "
+                "a placeholder stands for one of your claims, so add a claim with that local_ref "
+                "or write the words yourself (headings and next steps are written, not placed)",
                 path="answer_markdown", actual=match.group(0),
             ))
             return match.group(0)

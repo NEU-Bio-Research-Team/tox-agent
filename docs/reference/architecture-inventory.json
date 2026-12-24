@@ -22,6 +22,7 @@
       "submit_claim_review"
     ],
     "decision_support": [
+      "assess_prediction_standing",
       "compute_exposure_margin",
       "get_activity_snapshot",
       "get_analysis_bundle",
@@ -58,6 +59,12 @@
       "get_report_summary",
       "get_scientific_case",
       "get_screening_state",
+      "read_evidence_text",
+      "submit_grounded_answer"
+    ],
+    "decision_support_repair": [
+      "get_analysis_slice",
+      "get_evidence_record",
       "read_evidence_text",
       "submit_grounded_answer"
     ],

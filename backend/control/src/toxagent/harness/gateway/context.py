@@ -148,6 +148,7 @@ class ContextMixin:
             question_needs=needs,
             question_gap=gap,
             subject=dict(case.subject) if case is not None else {},
+            endpoint=goal_contract.endpoint_named(context.text or ""),
             admissible_actions=[t["name"] for t in self._registry.descriptors(profile)],
             budget=budget,
             open_questions=carried_over,

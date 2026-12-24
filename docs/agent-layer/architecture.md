@@ -73,7 +73,13 @@ Two rules the router will not break:
 
 - **A keyword never decides a research question.** Any assessment marker
   ("contradict", "margin", "should we", "why") outranks every read marker, so
-  "what is the margin" does not reach the cheap route.
+  "what is the margin" does not reach the cheap route. So does any *source*
+  marker ("literature", "PubMed", "mechanism", "nghiên cứu"): the read profile
+  has no search, so "what does the literature say about hERG" cannot be answered
+  there, only declined.
+- **Markers are whole words, after NFC normalisation** (the matcher the message
+  router uses), so a list spells out the forms it means and a decomposed
+  Vietnamese phrase matches like a composed one.
 - **A changed premise outranks the wording.** A value read off a stale claim is
   wrong whatever the question looked like.
 
@@ -172,6 +178,23 @@ benchmark can replay it. A procedure proposes; the investigator commits.
 Code: `application/investigation/procedures.py`,
 `tools/definitions/procedures.py`.
 
+## The evidence ladder
+
+`assess_prediction_standing` checks the run's own hERG prediction against
+independent evidence in one call: ChEMBL for measurements of the molecule and of
+its close neighbours, openFDA for what a label or a complete response letter
+records about it, and the model's own reading of literature, which the server
+checks. `domain/standing.py` turns what came back into a verdict that only a
+comparable measurement of **this** molecule can set; a neighbour's value, a
+clinical QT statement and retrieved theory stay proposals and context, in words
+the result lists as allowed and forbidden. The result is one observation a claim
+can cite, and the reviewer is shown the rule and the findings behind it.
+
+One path serves a compound with fifty years of literature and one a regulator
+announced last week; the mode (`direct`, `indirect`, `none`) is what the climb
+found. Full account: [evidence-standing.md](evidence-standing.md),
+[ADR 0017](../adr/0017-evidence-ladder.md).
+
 ## Gaps and stopping
 
 Seven kinds of unresolved requirement, typed because they are not
@@ -222,6 +245,12 @@ Three gates, in order, and each one can only subtract:
    gets the same one repair, and is withheld if still unresolved. It is the policy
    for public decision support; v1 stays as it was because the study arms run under
    it, and each policy's blocking set is part of its hashed identity.
+
+   The repair turn runs under its own narrow profile, `decision_support_repair`
+   (re-read a cited source, submit the answer; no search, no case writes), not
+   the investigator's 23 tools, whose schemas were three quarters of its prompt.
+   It is shown the draft **as the model sent it** (placeholders, links between
+   claims, evidence relations), not the server's rendering of it.
 
 Which policy runs is the deployment's choice (`TOXAGENT_RELEASE_POLICY`), and the
 code default is `legacy`, not one of the strict ones. Only

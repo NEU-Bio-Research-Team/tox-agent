@@ -503,7 +503,7 @@ class SubmitAnswer:
             # tool name so runs created before its removal remain readable.
             if call["tool_name"] in (
                 "get_evidence_record", "get_chembl_activities", "get_pubchem_bioassays",
-                "read_evidence_text",
+                "read_evidence_text", "assess_prediction_standing",
             ) and call["status"] == "completed":
                 read.update(call.get("observation_ids") or ())
         return frozenset(read)
@@ -726,7 +726,13 @@ class SubmitAnswer:
             ), []
         except ValueError as exc:
             return None, [
-                Violation("development_posture_invalid", str(exc), path="development_posture")
+                Violation(
+                    "development_posture_invalid",
+                    f"{exc}. Send this posture again with at least one concrete step in "
+                    "development_posture.recommended_next_steps (a hold or insufficient posture "
+                    "needs it; a step names an assay or a datum that would change the answer) "
+                    "and keep every claim that already passed",
+                    path="development_posture")
             ]
 
     async def _subject_scope_violation(

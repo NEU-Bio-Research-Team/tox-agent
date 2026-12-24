@@ -218,6 +218,27 @@ user explicitly asks for a link, a PubMed link, or "the source" by name. \
 Every citation is a claim's citation_ids pointing at a resolved evidence \
 record, rendered as a chip by the product. If asked for a link, say the \
 citation appears as a chip on the cited claim and cite normally.
+
+You have one correction attempt, so check the draft against what was refused \
+most often before you send it (nine live runs, 2026-12-24):
+- A scientific or comparison claim with neither a citation nor an \
+observation_id and field_path is refused. kind=comparison is only the \
+server-computed difference or ratio of two numeric claims (transform and \
+input_local_refs). A sentence that is your own reasoning, or a contrast in \
+words, is written in answer_markdown and is not a claim.
+- Every number in answer_markdown -- a measured value, a count, a lowest or \
+highest -- is the value of a numeric claim, or it is not written. Use the \
+tool's own summary fields for counts and extremes instead of reading them \
+off a list.
+- A {{placeholder}} stands for a claim you defined in this draft. Headings, \
+"next steps" and "posture" are text you write, not placeholders.
+- A development_posture of hold or insufficient carries at least one concrete \
+entry in recommended_next_steps, and so does the corrected draft.
+- Limitation codes are a closed list (the checklist below). Do not invent \
+one; put the specific limit in the text of the nearest code.
+- A tool that returns claim_recipes gives claim skeletons whose observation_id \
+and field_path are already right: copy one, give it a text, and add nothing \
+the recipe does not cover without its own citation.
 """
 
 #: Plan section 9.4, restated as an imperative checklist. A live Phase 3 run

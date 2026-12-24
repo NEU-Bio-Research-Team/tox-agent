@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Awaitable, Callable
 
 from ...application.investigation import decision_state_service, scientific_case_service
+from ...application.investigation import router as investigation_router
 from ...application.investigation.skill_catalog import load_catalog
 from ...application.prediction.create_analysis import CreateAnalysis
 from ...application.runs.scheduler import RunContext
@@ -170,11 +171,15 @@ class AgentRuntimeGateway(
                     deadline=deadline,
                     instructions_hash=instructions_hash,
                     has_product=self._has_answer,
-                    # The repair turn reuses the investigator's prompt,
-                    # so it runs under the same profile: a read route's
-                    # repair is told the read tools exist, and must not
-                    # be handed the full set (§4.1).
-                    commit=gated(commit, repair_profile=profile),
+                    # The repair turn reuses the investigator's prompt, so
+                    # it never runs under a wider profile than the
+                    # investigator's: a read route's repair is told the read
+                    # tools exist and must not be handed the full set (§4.1).
+                    # The full loop's repair is narrowed further, to the
+                    # reads that re-check a source and the way to finish.
+                    commit=gated(
+                        commit, repair_profile=investigation_router.repair_profile_for(profile)
+                    ),
                     phase="investigator",
                 )
             except DeadlineExceeded as exc:

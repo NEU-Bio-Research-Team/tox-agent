@@ -29,6 +29,7 @@ such.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from typing import Any, Mapping, Sequence
 
@@ -154,6 +155,75 @@ def _claim_texts(answer: Any) -> dict[str, str]:
     return {
         (getattr(c, "local_ref", None) or c.claim_id): c.text
         for c in getattr(answer, "claims", ())
+    }
+
+
+def submitted_draft_for(answer_id: str, drafts: Sequence[Mapping[str, Any]]) -> dict[str, Any] | None:
+    """The draft the model sent that became ``answer_id``, exactly as it sent it.
+
+    This is what a repair should be shown. The committed answer is the server's
+    rendering of that draft: ``{{herg_p}}`` has become ``0,141361385584``, so a
+    repair shown the rendering copies twelve-digit numbers into its prose by
+    hand -- the very thing the answer format forbids, and the commonest reason
+    a draft is refused -- and the links the draft carried between claims are
+    gone. The draft as sent still has the placeholders, the links, the
+    evidence relations and the development posture. ``None`` when no such
+    draft was recorded, and the caller falls back to ``repair_answer_view``.
+    """
+    for draft in drafts:
+        if draft.get("answer_id") != answer_id or draft.get("outcome") == "rejected":
+            continue
+        payload = draft.get("payload")
+        if isinstance(payload, str):
+            try:
+                payload = json.loads(payload)
+            except ValueError:
+                continue
+        if isinstance(payload, Mapping) and payload.get("answer_markdown"):
+            return dict(payload)
+    return None
+
+
+#: The claim fields a repair turn is shown when the submitted draft is not on
+#: record. They are the draft's own field names, because the repair has to hand
+#: the whole answer back as a draft.
+_REPAIR_CLAIM_KEYS = ("local_ref", "kind", "text", "observation_id", "field_path",
+                      "transform", "citation_ids", "evidence_spans")
+
+
+def repair_answer_view(answer: Any) -> dict[str, Any]:
+    """The committed answer, in the draft's own shape, for a repair whose
+    submitted draft is not on record (``submitted_draft_for`` is preferred).
+
+    A repair is one more draft, so its view has to carry everything the draft
+    schema requires of the claims it keeps. The server issues new claim ids on
+    every submission, which is why the links between claims -- a difference
+    claim's inputs, a recommendation's basis -- are shown as the draft's own
+    ``local_ref`` labels. Without them a repair that keeps a difference claim
+    has nothing to put in ``input_local_refs`` and the hard validator refuses
+    the draft (observed: ``a difference claim needs exactly two
+    input_local_refs, got 0``).
+    """
+    claims = tuple(getattr(answer, "claims", ()))
+    label = {c.claim_id: (getattr(c, "local_ref", None) or c.claim_id) for c in claims}
+
+    def labels(claim_ids: Sequence[str]) -> list[str]:
+        return [label.get(claim_id, claim_id) for claim_id in claim_ids]
+
+    claim_views: list[dict[str, Any]] = []
+    for claim in claims:
+        view = {k: v for k, v in claim.to_dict().items() if k in _REPAIR_CLAIM_KEYS}
+        if getattr(claim, "input_claim_ids", ()):
+            view["input_local_refs"] = labels(claim.input_claim_ids)
+        claim_views.append(view)
+    return {
+        "answer_markdown": answer.answer_markdown,
+        "claims": claim_views,
+        "limitations": [limitation.to_dict() for limitation in answer.limitations],
+        "recommended_next_steps": [
+            {"text": step.text, "basis_local_refs": labels(step.basis_claim_ids)}
+            for step in getattr(answer, "recommended_next_steps", ())
+        ],
     }
 
 

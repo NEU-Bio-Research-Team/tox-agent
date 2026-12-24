@@ -195,7 +195,10 @@ def _validate_limitations(
         if limitation.code not in _KNOWN_LIMITATION_CODES:
             violations.append(
                 Violation(
-                    "unknown_limitation_code", f"{limitation.code!r} is not a declared limitation code",
+                    "unknown_limitation_code",
+                    f"{limitation.code!r} is not a declared limitation code; the only codes are "
+                    f"{', '.join(sorted(_KNOWN_LIMITATION_CODES))}. Use the nearest one and "
+                    "put the specific limit in its text, or leave it out",
                     path=f"limitations[{index}].code",
                 )
             )

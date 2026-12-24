@@ -94,6 +94,26 @@ token: the id token describes the user to the app, while the control plane's
 audience check expects a token minted for the API. Sending the wrong one fails
 at the server as an audience mismatch, which is that check working.
 
+## Independent evidence (the evidence ladder)
+
+The tool `assess_prediction_standing` asks ChEMBL and openFDA about the run's own
+molecule ([evidence-standing.md](../agent-layer/evidence-standing.md)). It is on by
+default and reaches the public services without a key.
+
+| Variable | Default | Effect |
+|---|---|---|
+| `TOXAGENT_INDEPENDENT_EVIDENCE` | `on` | `off` removes the tool; nothing is sent to ChEMBL or openFDA |
+| `TOXAGENT_CHEMBL_URL` | `https://www.ebi.ac.uk/chembl/api/data` | ChEMBL service root |
+| `TOXAGENT_OPENFDA_URL` | `https://api.fda.gov` | openFDA service root |
+| `TOXAGENT_INDEPENDENT_EVIDENCE_HOSTS` | `www.ebi.ac.uk,api.fda.gov` | Hosts a lookup may reach; a model cannot add one |
+| `TOXAGENT_INDEPENDENT_EVIDENCE_TIMEOUT` / `_HARD_TIMEOUT` | `10` / `45` s | Connect and per-request budgets; ChEMBL needs the long one |
+| `TOXAGENT_INDEPENDENT_EVIDENCE_SIMILARITY` | `70` | Neighbourhood floor in percent: a policy choice, recorded on every result |
+| `TOXAGENT_INDEPENDENT_EVIDENCE_NEIGHBOURS` | `8` | At most this many neighbouring molecules are kept |
+
+The structure (SMILES, InChIKey) is sent to ChEMBL in the request path; product
+names are sent to openFDA. A case the researcher restricted to internal data sends
+neither.
+
 ## Benchmark-only settings
 
 These exist for TAB-Suite runs against a live stack and are never defaults.

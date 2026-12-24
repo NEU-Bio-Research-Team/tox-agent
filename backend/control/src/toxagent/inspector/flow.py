@@ -29,6 +29,10 @@ PHASE_TITLE = {
     "hard_correction": "Hard correction",
 }
 
+#: Which entry of the release's ``reviews`` each reviewer turn recorded: the
+#: first review judges the candidate, the second the repaired answer.
+REVIEW_ROUND_OF_PHASE = {"review_initial": 0, "review_final": 1}
+
 
 # -- small helpers ----------------------------------------------------------
 
@@ -121,6 +125,27 @@ def _node(node_id: str, kind: str, title: str, subtitle: str = "", status: str =
 
 
 # -- the builder -------------------------------------------------------------
+
+def _ladder_section(projection: Any) -> dict | None:
+    """The evidence ladder's result at a glance (``assess_prediction_standing``).
+
+    The raw projection is several thousand characters and is cut; the verdict, the mode
+    and the state of every rung and source are what a reader of a run looks for first.
+    ``None`` for any other observation."""
+    if not isinstance(projection, dict) or projection.get("schema_version") != "evidence-standing-v1":
+        return None
+    rungs = {name: body.get("state") for name, body in (projection.get("rungs") or {}).items()}
+    lookups = {name: body.get("state") for name, body in (projection.get("lookups") or {}).items()}
+    section = kv(
+        "Evidence ladder", verdict=projection.get("verdict"), mode=projection.get("mode"),
+        why_undetermined=projection.get("why_undetermined"),
+        independent_origins=projection.get("independent_origins"),
+        rungs=json.dumps(rungs), sources=json.dumps(lookups),
+        claim_recipes=len((projection.get("claim_recipes") or {}).get("claims") or ()),
+        refused_transcriptions=len(projection.get("refused_transcriptions") or ()),
+        missing="; ".join(projection.get("missing") or ()) or None)
+    return section
+
 
 def build_flow(data: dict[str, Any]) -> dict[str, Any]:
     run = data["run"]
@@ -224,6 +249,7 @@ def build_flow(data: dict[str, Any]) -> dict[str, Any]:
                 drafts_by_call[t["id"]] = d
                 break
 
+    review_turns_seen = 0
     for index, (start, stop, payload, _event) in enumerate(windows):
         phase = payload.get("phase") or "turn"
         mine = [t for t in tools if in_window(t["started_at"], start, stop)]
@@ -261,8 +287,15 @@ def build_flow(data: dict[str, Any]) -> dict[str, Any]:
         if reasoning:
             sections.append({"title": "Reasoning (as streamed, unverified)", "type": "text",
                              "body": _cut("\n\n".join(str(p.get("text", "")) for p in reasoning.values()), 2400)})
-        if phase.startswith("review") and review_counts:
-            for r in review_counts:
+        if phase.startswith("review"):
+            # One round per reviewer turn. Every round used to be drawn in every
+            # reviewer node, so the first review looked as if it had also
+            # judged the repaired answer, and the second as if it had judged
+            # the original.
+            round_index = REVIEW_ROUND_OF_PHASE.get(phase, review_turns_seen)
+            review_turns_seen += 1
+            r = review_counts[round_index] if round_index < len(review_counts) else None
+            if r:
                 sections.append(kv("Review result", status=r.get("status"), counts=json.dumps(r.get("counts"))))
                 sections.append({"title": "Verdicts", "type": "list", "items": [
                     f"{v.get('verdict')}: {_cut(v.get('reason'), 400)}" for v in r.get("verdicts", [])]})
@@ -288,8 +321,12 @@ def build_flow(data: dict[str, Any]) -> dict[str, Any]:
             for oid in obs_ids[:4]:
                 o = observations.get(oid)
                 if o:
+                    projection = _obj(o.get("model_projection"))
+                    ladder = _ladder_section(projection)
+                    if ladder:
+                        tool_sections.append(ladder)
                     tool_sections.append(code(f"Result the model saw: {o.get('kind')} ({oid[:12]}…)",
-                                              _obj(o.get("model_projection")), 2000))
+                                              projection, 3500 if ladder else 2000))
                 else:
                     tool_sections.append(text("Observation", oid))
             d = drafts_by_call.get(t["id"])
@@ -406,8 +443,10 @@ def build_flow(data: dict[str, Any]) -> dict[str, Any]:
                                   policy=result.get("release_policy")))
     post.append(_node("result", "result", "Result", run["status"] + (f" · {run['failure_code']}" if run["failure_code"] else ""),
                       status={"completed": "ok", "failed": "error", "cancelled": "warn"}.get(run["status"], "neutral"),
-                      at=run["ended_at"], ms=_ms(run["started_at"] or run["created_at"], run["ended_at"]),
-                      sections=result_sections))
+                      # No duration: the node sits at the moment the run ended, and the whole
+                      # run's time as its duration drew a bar that ran a full run-length past
+                      # the end of the timeline. The run's time is in its "Run" section.
+                      at=run["ended_at"], sections=result_sections))
 
     # layout: stages in one row, a turn's tool calls under it
     nodes, edges, main = [], [], []

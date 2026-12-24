@@ -67,6 +67,7 @@ def _script(state: dict, *, rounds: list, repair: dict[str, str] | None,
             return
         if REPAIR_MARKER in turn.system_prompt:
             state["repair_prompt"] = turn.system_prompt
+            state["repair_profile"] = profile
             if repair is not None:
                 state["texts"].update(repair)
                 state["repair_result"] = await turn.call_tool(
@@ -181,6 +182,11 @@ async def test_an_unsupported_claim_is_repaired_once_and_reviewed_again(db):
 
     # The repair turn was told what to fix, by local_ref.
     assert '"local_ref": "overreach"' in state["repair_prompt"]
+    # It was shown the draft as the model sent it (its own schema_version, which
+    # the server's rendering of an answer does not carry), not the rendering.
+    assert '"schema_version": "grounded-answer-v2"' in state["repair_prompt"]
+    # ...and ran under the narrow repair profile, not the investigator's.
+    assert state["repair_profile"] == "decision_support_repair"
     # The replaced candidate is not served; only the released answer is.
     replaced = release["replaced_answer_id"]
     assert result["served"][replaced] is None

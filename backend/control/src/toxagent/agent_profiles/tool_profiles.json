@@ -37,6 +37,7 @@
       "description": "Adaptive decision support (ADR 0010): the model chooses which reads, searches and case writes the goal needs, within the run budget. Deliberately no shell, filesystem or raw web.",
       "read_only": false,
       "tools": [
+        "assess_prediction_standing",
         "compute_exposure_margin",
         "get_activity_snapshot",
         "get_analysis_bundle",
@@ -77,6 +78,16 @@
         "get_report_summary",
         "get_scientific_case",
         "get_screening_state",
+        "read_evidence_text",
+        "submit_grounded_answer"
+      ]
+    },
+    "decision_support_repair": {
+      "description": "The one repair turn of the full decision-support loop: rewrite an answer a reviewer partly refused. It may re-read a source its claims cite and must finish with a grounded answer. No search, no case writes, no skills, no plan -- repairing is not investigating, and the full roster's schemas were most of this turn's prompt.",
+      "read_only": false,
+      "tools": [
+        "get_analysis_slice",
+        "get_evidence_record",
         "read_evidence_text",
         "submit_grounded_answer"
       ]
