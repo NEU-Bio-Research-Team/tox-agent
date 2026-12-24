@@ -22,4 +22,32 @@ describe('ActivityPresence', () => {
     expect(screen.getByRole('button', { name: '2 hoạt động' })).toBeInTheDocument();
     expect(screen.queryByText('search_toxicology_evidence')).toBeNull();
   });
+
+  it('names the independent-evidence check in words, from the activity key or from the tool name', () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <ActivityPresence
+          status="running"
+          tools={[]}
+          activities={[
+            { activity_id: 'a1', phase: 'retrieval', kind: 'independent_evidence', label_key: 'activity.checking_independent_evidence', status: 'started' },
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Đang đối chiếu với bằng chứng độc lập…')).toBeInTheDocument();
+    unmount();
+    // Before the server's activity event arrives only the tool name is known.
+    render(
+      <MemoryRouter>
+        <ActivityPresence
+          status="running"
+          tools={[{ tool_call_id: 'c1', tool_name: 'assess_prediction_standing', status: 'running' } as never]}
+          activities={[]}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Đang đối chiếu với bằng chứng độc lập…')).toBeInTheDocument();
+    expect(screen.queryByText('assess_prediction_standing')).toBeNull();
+  });
 });
