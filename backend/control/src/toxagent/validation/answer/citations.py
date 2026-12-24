@@ -34,6 +34,27 @@ def cited_in_prose(body_markdown: str | None) -> set[str]:
     return {match.group(1) for match in CITATION_TOKEN.finditer(body_markdown or "")}
 
 
+#: What to do instead, by kind, written into the violation the model reads on its one
+#: correction. Seven of twenty-six refusals in nine live runs (2026-12-24) were this
+#: violation, and the correction repeated it: the message said what was missing, not
+#: what a sentence with no source should become.
+_BASIS_REMEDY = {
+    "comparison": (
+        ". A comparison claim is the server-computed difference or ratio of two of your "
+        "numeric claims: set transform ('difference' or 'ratio') and input_local_refs "
+        "(the two local_refs, first minus/over second). To state a contrast in words, "
+        "write it in answer_markdown without a claim, or make it a scientific claim "
+        "that cites its source"
+    ),
+    "scientific": (
+        ". Cite an accepted evidence_id in citation_ids, or name an observation_id and "
+        "field_path. A sentence that is your own reasoning, with no source, is written "
+        "in answer_markdown and is not submitted as a claim"
+    ),
+    "recommendation": ". Name the claims it rests on, or write it in answer_markdown",
+}
+
+
 def validate_basis(
     claim: ClaimCandidate, *, has_observation_basis: bool
 ) -> list[Violation]:
@@ -44,7 +65,8 @@ def validate_basis(
     return [
         Violation(
             "claim_has_no_basis",
-            f"a {claim.kind} claim needs an observation field_path or at least one citation",
+            f"a {claim.kind} claim needs an observation field_path or at least one citation"
+            + _BASIS_REMEDY.get(claim.kind, ""),
             path=f"claims[{claim.claim_id}]",
         )
     ]

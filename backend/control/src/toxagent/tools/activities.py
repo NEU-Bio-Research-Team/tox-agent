@@ -14,6 +14,9 @@ _TOOLS: dict[str, tuple[str, str, str]] = {
     "recognize_structure": ("prediction", "structure_recognition", "activity.recognizing_structure"),
     "get_analysis_slice": ("analysis", "cross_check", "activity.reviewing_results"),
     "submit_grounded_answer": ("synthesis", "answer_synthesis", "activity.synthesizing"),
+    # The evidence ladder asks ChEMBL and openFDA; the interface has the key (ActivityPresence).
+    "assess_prediction_standing": ("retrieval", "independent_evidence",
+                                   "activity.checking_independent_evidence"),
 }
 
 # A tool name says what executed, not necessarily why it executed.  These

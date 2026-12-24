@@ -21,8 +21,11 @@ The rules, in §4.2's order, and the reasons they are in that order:
 * **Keywords never decide a research question.** §4.2 names this directly --
   "Không dùng keyword 'safe' để tự quyết toàn bộ câu hỏi nghiên cứu". So the
   lookup markers here can only route a question whose subject and artifact are
-  *already* bound, and any comparison or assessment marker in the text takes
-  the question out of the lookup route regardless of what else it contains.
+  *already* bound, and any comparison, assessment or source marker in the text
+  takes the question out of the lookup route regardless of what else it
+  contains. The source markers are the guard against the costlier mistake: the
+  read route has no search, so a literature question sent there cannot be
+  answered, only declined.
 * **Every decision carries reason codes.** Routing errors and the classifier's
   own cost have to be reported separately from task success (§4.2), and a
   decision nobody can attribute cannot be counted as an error.
@@ -32,6 +35,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from typing import Any, Mapping, Sequence
+
+from ..conversation.intent_matching import matched_terms, normalize
 
 ROUTE_SCHEMA_VERSION = "serving-route-v1"
 
@@ -48,13 +53,21 @@ UNDETERMINED = "undetermined"
 
 ROUTES = (READ_EXPLAIN, INVESTIGATE, UPDATE, COMPARE_BATCH, UNDETERMINED)
 
+# Every list below is matched as whole words and phrases after NFC
+# normalisation (``conversation.intent_matching``, the matcher the message
+# router has used since P1-9), so a list spells out the forms it means:
+# "safe" is not "safety", and a decomposed Vietnamese "là gì" is the same
+# phrase as a composed one. This router used ``marker in text``: a question
+# typed with decomposed diacritics matched no Vietnamese marker at all.
+
 #: Phrases that mark a question as reading a value, label or status. They may
 #: only move a question that is already bound to a subject and an artifact,
-#: and never one that also carries an assessment marker.
+#: and never one that also carries an assessment or a source marker.
 _LOOKUP_MARKERS = (
     "what is", "what's", "what was", "show me", "which stage", "did it run",
     "has it run", "what does the model say", "what did the model",
-    "là gì", "bao nhiêu", "đã chạy", "trạng thái", "cho tôi xem",
+    "là gì", "bao nhiêu", "đã chạy", "đã có chưa", "trạng thái", "cho tôi xem",
+    "cho mình xem",
 )
 
 #: The shapes of a question that asks what an artifact says, rather than the
@@ -68,27 +81,60 @@ _LOOKUP_PATTERNS = tuple(re.compile(p) for p in (
     r"\bwhat (?:is|was|are|were) (?:[\w-]+ ){0,4}?(?:label|score|status|probability|"
     r"estimate|value|decision|threshold|interval)s?\b",
     r"\b(?:did|has|was) (?:[\w-]+ ){0,4}?(?:stage|step) (?:run|ran|fail|failed|complete|completed)\b",
+    # "Mô hình dự đoán gì cho Tox21?" -- what does the model predict.
+    r"\b(?:mô hình|model|predictor) (?:[\w-]+ ){0,3}?(?:dự đoán|ước tính) (?:[\w-]+ ){0,2}?gì\b",
 ))
+
+#: Asking for a named field of an artifact: an ask-verb and a field noun
+#: together ("give me the decision threshold", "cho tôi biết nhãn hERG"). Either
+#: alone is not a lookup -- "tell me about the literature" has the verb, and
+#: "is the probability reliable" has the noun.
+_ASK_VERBS = (
+    "give me", "tell me", "report", "show", "list", "state",
+    "cho tôi biết", "cho mình biết", "nêu", "liệt kê",
+)
+_FIELD_NOUNS = (
+    "probability", "label", "threshold", "applicability", "status", "score", "interval",
+    "prediction", "xác suất", "nhãn", "ngưỡng", "trạng thái", "điểm", "dự đoán",
+    "khoảng tin cậy",
+)
 
 #: Phrases that mean the researcher is asking for a judgement, not a field.
 #: Any of these outranks every lookup marker: a question that asks whether two
 #: things disagree is not answered by printing one of them.
 _ASSESSMENT_MARKERS = (
-    "contradict", "disagree", "conflict", "safe", "risk", "should we", "why",
-    "explain why", "is it consistent", "margin", "recommend", "interpret",
+    "contradict", "contradicts", "contradicted", "contradicting", "contradiction",
+    "contradictions", "contradictory", "disagree", "disagrees", "disagreement",
+    "conflict", "conflicts", "conflicting", "safe", "safety", "unsafe", "safely",
+    "risk", "risks", "risky", "should we", "why", "explain why", "is it consistent",
+    "margin", "margins", "recommend", "recommends", "recommended", "recommendation",
+    "recommendations", "interpret", "interprets", "interpretation", "interpreting",
+    "reliable", "trust", "trustworthy", "confident",
     "mâu thuẫn", "bất đồng", "có nên", "vì sao", "tại sao", "giải thích",
-    "khuyến nghị", "an toàn", "rủi ro",
+    "khuyến nghị", "an toàn", "rủi ro", "nguy cơ", "đáng tin",
+)
+
+#: Phrases that mean the answer is in sources outside the run's artifacts. The
+#: read route has no search, so a question that asks what the literature says
+#: cannot be answered there, whatever else its wording looks like ("What does
+#: the literature say about caffeine and hERG?" matches a lookup pattern).
+#: Outranks every lookup marker, like the assessment markers.
+_SOURCE_MARKERS = (
+    "literature", "paper", "papers", "pubmed", "study", "studies", "publication",
+    "publications", "published", "search", "evidence", "mechanism", "mechanisms",
+    "tài liệu", "bài báo", "nghiên cứu", "công bố", "tìm kiếm", "bằng chứng", "cơ chế",
 )
 
 #: Phrases that mean the researcher just supplied something new.
 _UPDATE_MARKERS = (
-    "i measured", "i have a", "i found", "now that", "update", "recompute",
-    "instead of", "correction", "corrected",
+    "i measured", "i have a", "i found", "now that", "update", "updated", "updates",
+    "recompute", "recomputed", "instead of", "correction", "corrected",
     "tôi đo", "tôi có", "tôi tìm thấy", "cập nhật", "tính lại", "sửa lại",
 )
 
 _COMPARE_MARKERS = (
-    "compare", "rank", "which of", "versus", " vs ", "shortlist", "candidates",
+    "compare", "compares", "compared", "comparing", "comparison", "rank", "ranked",
+    "ranking", "which of", "versus", "vs", "shortlist", "candidates",
     "so sánh", "xếp hạng", "ứng viên",
 )
 
@@ -121,20 +167,24 @@ class RouteDecision:
 
 
 def _has(text: str, markers: Sequence[str]) -> str | None:
-    lowered = f" {text.casefold()} "
-    for marker in markers:
-        if marker in lowered:
-            return marker
-    return None
+    """The first marker present as whole words, else ``None``. No negation: a
+    marker that asks for judgement or sources counts even after "do not"."""
+    found = matched_terms(text, markers, negators=None)
+    return found[0] if found else None
 
 
 def _matches(text: str, patterns: Sequence[re.Pattern]) -> str | None:
-    lowered = text.casefold()
+    normalised = normalize(text)
     for pattern in patterns:
-        found = pattern.search(lowered)
+        found = pattern.search(normalised)
         if found:
             return found.group(0)
     return None
+
+
+def _asks_for_field(text: str) -> str | None:
+    verb, noun = _has(text, _ASK_VERBS), _has(text, _FIELD_NOUNS)
+    return f"{verb} + {noun}" if verb and noun else None
 
 
 def classify(
@@ -204,7 +254,14 @@ def classify(
         return RouteDecision(INVESTIGATE, confidence="low", reason_codes=tuple(codes),
                              detail={"marker": assessment})
 
-    lookup = _has(text, _LOOKUP_MARKERS) or _matches(text, _LOOKUP_PATTERNS)
+    sourcing = _has(text, _SOURCE_MARKERS)
+    if sourcing:
+        codes.append("source_wording")
+        return RouteDecision(INVESTIGATE, confidence="low", reason_codes=tuple(codes),
+                             detail={"marker": sourcing})
+
+    lookup = (_has(text, _LOOKUP_MARKERS) or _matches(text, _LOOKUP_PATTERNS)
+              or _asks_for_field(text))
     if lookup and has_subject and artifact_refs:
         # Only here: subject bound, artifact in hand, and nothing in the text
         # asking for a judgement.
@@ -228,12 +285,29 @@ READ_PROFILE = "decision_support_read"
 FULL_PROFILE = "decision_support"
 
 
+#: What a repair turn runs under when the investigator ran under FULL_PROFILE.
+#: A repair rewrites one answer; it does not investigate (REPAIR_INSTRUCTIONS
+#: says so). Offering it the full loop's 23 tool schemas was most of the
+#: turn's prompt and let it do what it was told not to. It keeps the reads that
+#: re-check a source and the way to finish, nothing else.
+REPAIR_PROFILE = "decision_support_repair"
+
+
 def opens_hypotheses(route: str) -> bool:
     return route not in LIGHT_ROUTES
 
 
 def profile_for(route: str) -> str:
     return READ_PROFILE if route in LIGHT_ROUTES else FULL_PROFILE
+
+
+def repair_profile_for(profile: str) -> str:
+    """The profile a repair turn runs under, given the investigator's.
+
+    Only the full loop is narrowed. A read route's repair already runs under
+    the read profile, which has no search, writes or skills to take away.
+    """
+    return REPAIR_PROFILE if profile == FULL_PROFILE else profile
 
 
 _WORD = re.compile(r"[a-z0-9]+")

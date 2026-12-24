@@ -98,6 +98,9 @@ _SOURCE_BY_TOOL: Mapping[str, RequiredSource] = {
     "get_evidence_record": RequiredSource.EVIDENCE,
     # This tool returns complete, citable evidence records, not search snippets.
     "get_pubchem_bioassays": RequiredSource.EVIDENCE,
+    # The evidence ladder: it asks ChEMBL and openFDA itself, and returns the verdict
+    # and the records behind it, so a run that called it has looked for evidence.
+    "assess_prediction_standing": RequiredSource.EVIDENCE,
     # #43: a record whose text was read has been read.
     "read_evidence_text": RequiredSource.EVIDENCE,
     "get_report_summary": RequiredSource.REPORT,

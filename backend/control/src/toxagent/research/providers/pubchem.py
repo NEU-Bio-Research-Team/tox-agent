@@ -137,7 +137,33 @@ class PubChemCompoundProvider:
             raw=record,
         )
 
-    async def _synonyms(self, cid: Any) -> tuple[str, ...]:
+    async def same_connectivity_names(
+        self, *, canonical_smiles: str, max_cids: int = 4, per_cid: int = 80,
+    ) -> list[str]:
+        """Names of every PubChem record with this structure's connectivity.
+
+        A structure submitted without stereochemistry resolves to the record
+        PubChem holds for the unspecified form, whose synonyms are systematic
+        names; the drug's own name sits on the stereo-defined record. Same
+        connectivity is a verified identity (an InChIKey block, not a guess from
+        the question), so names found this way are the structure's own. Best
+        effort, like ``_synonyms``: a failure loses names, not the identity."""
+        try:
+            response = await self._request(
+                "POST", "/compound/fastidentity/smiles/cids/JSON",
+                data={"smiles": canonical_smiles, "identity_type": "same_connectivity"})
+            if response.status_code != 200:
+                return []
+            ids = ((self._parse_json(response).get("IdentifierList") or {}).get("CID")) or []
+            names: list[str] = []
+            for cid in [c for c in ids if isinstance(c, int)][:max_cids]:
+                synonyms = await self._synonyms(cid, limit=per_cid)
+                names.extend(synonyms)
+            return names
+        except (EvidenceUnavailable, ProviderRateLimited):
+            return []
+
+    async def _synonyms(self, cid: Any, limit: int = MAX_SYNONYMS) -> tuple[str, ...]:
         """Best-effort. A failure here loses a nice-to-have list, and must not
         turn a resolved identity into an unresolved one."""
         try:
@@ -154,7 +180,7 @@ class PubChemCompoundProvider:
         if not entries:
             return ()
         names = entries[0].get("Synonym") or []
-        return tuple(str(n) for n in names[:MAX_SYNONYMS])
+        return tuple(str(n) for n in names[:limit])
 
     # --- transport, mirroring the EuropePMC provider ----------------------
 

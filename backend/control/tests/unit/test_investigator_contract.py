@@ -463,6 +463,27 @@ def test_the_light_routes_run_under_the_read_profile():
         assert router.profile_for(route) == "decision_support"
 
 
+def test_the_contract_carries_the_endpoint_the_question_names():
+    """Live (run 8520...): the question named hERG and the contract's endpoint
+    was empty. The contract reads what the question says and does not guess."""
+    named = goal_contract.endpoint_named
+    assert named("Caffeine CN1C=NC2=C1C(=O)N(C(=O)N2C)C có nguy cơ ức chế hERG không?") == "herg"
+    assert named("CC(=O)Nc1ccc(O)cc1 có tín hiệu Tox21 nào đáng chú ý?") == "tox21"
+    assert named("compare hERG with clintox, then hERG again") == "herg, clintox"
+    assert named("does it block the potassium channel?") == ""
+    assert named("herging, ctox21x") == ""                 # a name inside a word is not a mention
+    contract = goal_contract.build(route="investigate", question="hERG?", endpoint=named("hERG?"))
+    assert contract.to_dict()["endpoint"] == "herg"
+
+
+def test_only_the_full_loops_repair_is_narrowed():
+    """A read route's repair already runs under the read profile; the full
+    loop's runs under the repair profile, never under the investigator's 23."""
+    assert router.repair_profile_for(router.profile_for(router.INVESTIGATE)) == "decision_support_repair"
+    assert router.repair_profile_for(router.profile_for(router.READ_EXPLAIN)) == "decision_support_read"
+    assert router.repair_profile_for("analysis") == "analysis"
+
+
 def test_the_update_contract_names_each_new_value_and_records_what_it_saw():
     contract = goal_contract.build(
         route="update", question="Does this change anything?",
@@ -534,3 +555,30 @@ def test_a_read_shape_that_asks_for_a_judgement_is_investigated(question):
 def test_a_read_shape_without_a_bound_subject_is_not_a_read():
     decision = router.classify(question="What does the predictor say?", has_subject=False)
     assert decision.route != router.READ_EXPLAIN
+
+
+# ── the evidence ladder's question ────────────────────────────────────────────
+
+def test_an_investigation_that_names_herg_must_answer_what_independent_evidence_licenses():
+    from toxagent.application.investigation import goal_contract as gc
+
+    contract = gc.build(route="investigate", question="Should we trust the hERG result?",
+                        endpoint="herg", admissible_actions=["assess_prediction_standing",
+                                                             "submit_grounded_answer"])
+    questions = [q.question for q in contract.must_answer]
+    assert any("independent evidence" in q and "assess_prediction_standing" in q for q in questions)
+    assert contract.must_answer[-1].needs == ("prediction", "evidence")
+
+
+def test_the_ladder_question_is_not_asked_of_a_lookup_or_of_another_endpoint_or_a_run_without_the_tool():
+    from toxagent.application.investigation import goal_contract as gc
+
+    tool = ["assess_prediction_standing"]
+    assert len(gc.build(route="read_explain", question="q", endpoint="herg",
+                        admissible_actions=tool).must_answer) == 1
+    assert len(gc.build(route="investigate", question="q", endpoint="tox21",
+                        admissible_actions=tool).must_answer) == 1
+    assert len(gc.build(route="investigate", question="q", endpoint="herg",
+                        admissible_actions=["submit_grounded_answer"]).must_answer) == 1
+    assert len(gc.build(route="update", question="q", endpoint="herg",
+                        admissible_actions=tool).must_answer) == 2

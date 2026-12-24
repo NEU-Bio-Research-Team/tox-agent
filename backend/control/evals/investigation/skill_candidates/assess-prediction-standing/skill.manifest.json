@@ -1,0 +1,19 @@
+{
+  "schema_version": "scientific-skill-manifest-v1",
+  "skill_id": "assess-prediction-standing",
+  "version": "0.1.0",
+  "status": "draft",
+  "owner": "backend-scientific",
+  "allowed_profiles": ["decision_support"],
+  "required_capabilities": ["assess_prediction_standing", "search_toxicology_evidence", "get_evidence_record"],
+  "risk_tier": "high",
+  "output_contract": "An answer that states, in four parts: the predictor's value with its applicability limitation; the explainer's standing as a statement (never an interpretation); the ladder's verdict and mode with every rung's search state; and, when the verdict is undetermined, what is missing. A neighbour's value or a clinical QT statement appears only as a proposal or as context, in the words may_say allows.",
+  "eval_set": {
+    "positive_tags": ["predictor_false_negative", "predictor_false_positive", "trust_check"],
+    "negative_tags": ["numeric_lookup", "attribution_question"]
+  },
+  "references": [
+    "references/reading-the-ladder.md",
+    "references/herg-mechanism-retrieval.md"
+  ]
+}

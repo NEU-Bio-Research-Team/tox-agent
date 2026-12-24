@@ -49,8 +49,8 @@
     "decision_support": {
       "components": {
         "answer_format": {
-          "characters": 1015,
-          "estimated_tokens": 278
+          "characters": 2357,
+          "estimated_tokens": 644
         },
         "decision_support_policy": {
           "characters": 2850,
@@ -69,7 +69,7 @@
           "estimated_tokens": 228
         }
       },
-      "estimated_tokens_total": 1690,
+      "estimated_tokens_total": 2056,
       "loading": "static: every component is composed into every decision_support turn"
     }
   },
@@ -277,6 +277,7 @@
     },
     "decision_support": {
       "default": [
+        "assess_prediction_standing",
         "compute_exposure_margin",
         "get_activity_snapshot",
         "get_analysis_bundle",
@@ -316,6 +317,15 @@
         "get_report_summary",
         "get_scientific_case",
         "get_screening_state",
+        "read_evidence_text",
+        "submit_grounded_answer"
+      ],
+      "flag_gated": {}
+    },
+    "decision_support_repair": {
+      "default": [
+        "get_analysis_slice",
+        "get_evidence_record",
         "read_evidence_text",
         "submit_grounded_answer"
       ],

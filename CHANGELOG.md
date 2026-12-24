@@ -27,6 +27,13 @@ Recovery and one path, 2026-12-20 to 2026-12-23
   agent run as nodes, with the detail of each stage. Not part of `up`, never part of `up --public`.
 - Added the three-valued deferral verdict and its scoring (`domain/deferral.py`,
   `evals/investigation/deferral_scoring.py`); no measurement has been taken yet.
+- Added the evidence ladder (ADR 0017, `docs/agent-layer/evidence-standing.md`): the tool
+  `assess_prediction_standing` asks ChEMBL and openFDA about the run's own molecule and
+  returns a verdict that only a comparable measurement of that molecule can set, with every
+  other kind of evidence reported as context or a proposal. On by default; reaches
+  `www.ebi.ac.uk` and `api.fda.gov`; `TOXAGENT_INDEPENDENT_EVIDENCE=off` removes it. Not
+  benchmarked. The skill that teaches its use is a candidate under
+  `evals/investigation/skill_candidates`, not shipped.
 
 ## 1.0.0 — 2026-09-07
 

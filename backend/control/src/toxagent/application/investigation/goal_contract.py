@@ -26,10 +26,12 @@ Two rules the module is built around:
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Mapping, Sequence
 
 from ...domain.investigation_gap import Gap
+from ...predictor.contract import ENDPOINTS
 
 GOAL_CONTRACT_SCHEMA_VERSION = "goal-contract-v1"
 
@@ -198,6 +200,25 @@ def _budget_lines(budget: Mapping[str, Any]) -> list[str]:
 _CALCULATION_MARKERS: tuple[str, ...] = ("margin",)
 
 
+_ENDPOINT_NAMES = re.compile(r"(?<![a-z0-9])(" + "|".join(ENDPOINTS) + r")(?![a-z0-9])", re.IGNORECASE)
+
+
+def endpoint_named(question: str) -> str:
+    """The product endpoint(s) the question names, in the order it names them.
+
+    The contract has an ``endpoint`` and nothing filled it, so a run that was
+    asked about hERG carried an empty endpoint into every later step. Naming
+    is the only thing read here: a question about "the potassium channel" names
+    none, and an empty answer is honest -- the contract does not guess one.
+    """
+    found: list[str] = []
+    for match in _ENDPOINT_NAMES.finditer(question or ""):
+        name = match.group(1).lower()
+        if name not in found:
+            found.append(name)
+    return ", ".join(found)
+
+
 def requirements(
     question: str, *, has_measurement: bool, has_exposure: bool,
 ) -> tuple[tuple[str, ...], str]:
@@ -218,6 +239,34 @@ def requirements(
     if not has_exposure:
         return needs, Gap.ONLY_RESEARCHER_HAS_IT.value
     return needs, ""
+
+
+#: The tool that checks a prediction against independent evidence
+#: (docs/agent-layer/evidence-standing.md).
+STANDING_TOOL = "assess_prediction_standing"
+
+STANDING_QUESTION = (
+    "What does independent evidence license about the predictor's hERG result for this "
+    f"subject? Call {STANDING_TOOL} (no arguments), then say its verdict and mode and the "
+    "state of each rung, in the words its may_say allows and none of must_not_say. "
+    "If the verdict is undetermined, say why and what is missing. Say where the explainer "
+    "stands (explainer_standing) as a statement, never as evidence. A neighbour molecule's "
+    "value, a label's clinical QT sentence or a retrieved mechanism is a proposal or "
+    "context, never a verdict."
+)
+
+
+def standing_question(*, route: str, endpoint: str, actions: Sequence[str]) -> str:
+    """The question the evidence ladder answers, when this run can ask it.
+
+    Only for a run that investigates or updates, that names hERG, and that has the
+    tool: a lookup of a label does not owe the researcher an evidence search, and
+    a run without the tool must not be told to call it (the contract lists what
+    exists, not what would be nice)."""
+    names = {part.strip() for part in endpoint.split(",")}
+    if route in ("investigate", "update") and "herg" in names and STANDING_TOOL in actions:
+        return STANDING_QUESTION
+    return ""
 
 
 #: What an open gap asks of the turn, in one line the contract prints.
@@ -296,6 +345,11 @@ def build(
                      "leaves as it was.",
             needs=("researcher_input",),
         ))
+    actions = tuple(dict.fromkeys(admissible_actions))
+    standing = standing_question(route=route, endpoint=endpoint, actions=actions)
+    if standing:
+        must.append(RequiredQuestion(
+            id=f"q{len(must) + 1}", question=standing, needs=("prediction", "evidence")))
     if route == "compare_batch" and len(candidates) > 1:
         must.append(RequiredQuestion(
             id=f"q{len(must) + 1}",
@@ -312,6 +366,6 @@ def build(
         subject=dict(subject or {}),
         endpoint=endpoint,
         must_answer=tuple(must),
-        admissible_actions=tuple(dict.fromkeys(admissible_actions)),
+        admissible_actions=actions,
         budget={k: v for k, v in dict(budget or {}).items() if v is not None},
     )

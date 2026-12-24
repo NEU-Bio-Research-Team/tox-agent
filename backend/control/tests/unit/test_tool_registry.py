@@ -67,7 +67,8 @@ REPORT_BUILD_TOOLS = frozenset(
 
 
 #: The shipped roster of the profiles wider than six tools.
-ROSTER_CEILING = {"decision_support": 23, "decision_support_read": 13, "evidence_research": 7}
+ROSTER_CEILING = {"decision_support": 24, "decision_support_read": 13, "evidence_research": 7}
+# decision_support_repair (4) is under the default ceiling of 6 on purpose.
 
 
 def test_every_conversational_profile_is_a_small_closed_set():
@@ -155,3 +156,17 @@ def test_the_read_route_profile_is_the_full_profile_minus_search_writes_and_skil
     assert not read & {"search_toxicology_evidence", "update_scientific_case",
                        "read_scientific_skill", "read_skill_reference", "record_decision_plan",
                        "compute_exposure_margin", "get_pubchem_bioassays"}
+
+
+def test_the_repair_profile_can_re_read_a_source_and_finish_but_cannot_investigate():
+    """The repair turn rewrites one answer. It was offered the full loop's 23
+    schemas -- most of its prompt -- and used two of them (live run 8520...)."""
+    repair, full = PROFILES["decision_support_repair"], PROFILES["decision_support"]
+    assert repair < full
+    assert "submit_grounded_answer" in repair
+    assert repair & {"get_evidence_record", "read_evidence_text", "get_analysis_slice"}
+    assert not repair & {"search_toxicology_evidence", "get_pubchem_bioassays",
+                         "update_scientific_case", "record_decision_plan", "plan_next_action",
+                         "read_scientific_skill", "read_skill_reference", "propose_skill_draft",
+                         "run_scientific_procedure", "compute_exposure_margin"}
+    assert len(repair) <= 6

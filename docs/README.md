@@ -11,6 +11,7 @@ How a toxicology question becomes a grounded answer, and how to work on it.
 |---|---|
 | [agent-layer/README.md](agent-layer/README.md) | The shape of the layer, and which document answers which question |
 | [agent-layer/architecture.md](agent-layer/architecture.md) | The components, the path a turn takes, and where state lives |
+| [agent-layer/evidence-standing.md](agent-layer/evidence-standing.md) | What the agent may say about a prediction from independent evidence, for a known compound and a just-announced one |
 | [agent-layer/running.md](agent-layer/running.md) | Running a turn locally, the rollout flags, the test suites |
 | [agent-layer/extending.md](agent-layer/extending.md) | Adding a tool, a case operation, a procedure, a stop reason or a flag |
 | [agent-layer/benchmark.md](agent-layer/benchmark.md) | Running the protocol v2 arms and reading what comes back |

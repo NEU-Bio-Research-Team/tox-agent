@@ -56,6 +56,7 @@ function toolIcon(name: string): Icon {
 
 function toolVerb(name: string): string {
   if (name.includes('skill')) return 'Đang đọc skill';
+  if (name.includes('standing')) return 'Đang đối chiếu với bằng chứng độc lập';
   if (name.startsWith('search')) return 'Đang tìm bằng chứng';
   if (name.includes('evidence') || name.startsWith('read_')) return 'Đang đọc nguồn';
   if (name.startsWith('submit')) return 'Đang nộp câu trả lời';
@@ -237,6 +238,7 @@ const ACTIVITY_LABELS: Record<string, string> = {
   'activity.reviewing_results': 'Đang kiểm tra kết quả',
   'activity.inspecting_factors': 'Đang xem xét các yếu tố ảnh hưởng',
   'activity.synthesizing': 'Đang tổng hợp bằng chứng',
+  'activity.checking_independent_evidence': 'Đang đối chiếu với bằng chứng độc lập',
 };
 
 function liveHeadline(entries: TraceEntry[], activities: ActivityLive[], status: string): string {

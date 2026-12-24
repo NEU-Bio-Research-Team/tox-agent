@@ -37,6 +37,12 @@ describe('RunTrace', () => {
     expect(screen.getByText('1.2s')).toBeTruthy();
   });
 
+  it('says in words that the independent-evidence check is running, not "calling a tool"', () => {
+    renderTrace('running', [...ENTRIES, { kind: 'tool', id: 'e', at: '2026-11-07T00:00:09Z', toolName: 'assess_prediction_standing', args: null, state: 'running' }]);
+    expect(screen.getByText(/Đang đối chiếu với bằng chứng độc lập/)).toBeTruthy();
+    expect(screen.queryByText('Đang gọi tool')).toBeNull();
+  });
+
   it('labels reasoning as unverified and opens it on click', () => {
     renderTrace('running');
     expect(screen.getByText('chưa kiểm chứng')).toBeTruthy();

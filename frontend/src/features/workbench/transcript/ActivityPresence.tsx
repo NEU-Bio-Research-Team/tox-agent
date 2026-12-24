@@ -14,6 +14,7 @@ const LABELS: Record<string, string> = {
   'activity.reviewing_results': 'Đang kiểm tra kết quả…',
   'activity.inspecting_factors': 'Đang xem xét các yếu tố ảnh hưởng…',
   'activity.synthesizing': 'Đang tổng hợp bằng chứng…',
+  'activity.checking_independent_evidence': 'Đang đối chiếu với bằng chứng độc lập…',
   'activity.processing': 'Đang xử lý yêu cầu…',
 };
 
@@ -21,6 +22,7 @@ function fallback(tools: ToolCallLive[]): string {
   const name = tools.at(-1)?.tool_name ?? '';
   const repeated = tools.filter((tool) => tool.tool_name === name).length;
   if (name.includes('search')) return repeated > 1 ? `Đang tìm kiếm trên nhiều nguồn… (${repeated})` : LABELS['activity.searching_literature'];
+  if (name.includes('standing')) return LABELS['activity.checking_independent_evidence'];
   if (name.includes('evidence')) return repeated > 1 ? `Đang đọc các nghiên cứu phù hợp… (${repeated})` : LABELS['activity.reading_sources'];
   if (name.includes('predict')) return LABELS['activity.running_predictor'];
   return LABELS['activity.processing'];

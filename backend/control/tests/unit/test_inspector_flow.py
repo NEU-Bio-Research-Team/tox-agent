@@ -134,3 +134,81 @@ def test_a_run_without_a_model_turn_shows_what_the_workflow_produced():
     workflow = next(n for n in flow["nodes"] if n["kind"] == "workflow")
     steps = [n["title"] for n in flow["nodes"] if n["col"] == workflow["col"] and n["row"] > 0]
     assert steps == ["prediction", "applicability"] and "no model" in workflow["subtitle"]
+
+
+def _repaired_run():
+    first = {"status": "completed", "counts": {"not_supported": 1},
+             "verdicts": [{"verdict": "not_supported", "reason": "first-round reason"}]}
+    final = {"status": "completed", "counts": {"supported": 1},
+             "verdicts": [{"verdict": "supported", "reason": "second-round reason"}]}
+    return {**BASE, "run": run(ended_at=at(60)),
+            "events": [turn(1, 2), turn(2, 20, "review_initial", "claim_review"),
+                       turn(3, 30, "semantic_repair"), turn(4, 50, "review_final", "claim_review")],
+            "tool_calls": [tool("t1", "submit_grounded_answer", 9),
+                           tool("t2", "submit_claim_review", 21, phase="review_initial"),
+                           tool("t3", "submit_grounded_answer", 40, phase="semantic_repair"),
+                           tool("t4", "submit_claim_review", 51, phase="review_final")],
+            "usage": [usage(10), usage(22), usage(41), usage(52)],
+            "release": {"outcome": "repaired_and_reviewed", "released_at": at(58),
+                        "detail": {"reviews": [first, final]}}}
+
+
+def _text_of(node) -> str:
+    return " ".join(
+        " ".join(s.get("items", [])) if s["type"] == "list" else str(s.get("items", ""))
+        for s in node["sections"]
+    )
+
+
+def test_each_reviewer_node_shows_only_its_own_round():
+    flow = build_flow(_repaired_run())
+    first = next(n for n in flow["nodes"] if n["title"] == "Reviewer")
+    final = next(n for n in flow["nodes"] if n["title"] == "Reviewer (after repair)")
+    assert "first-round reason" in _text_of(first) and "second-round reason" not in _text_of(first)
+    assert "second-round reason" in _text_of(final) and "first-round reason" not in _text_of(final)
+
+
+def test_the_result_node_adds_no_time_to_the_timeline():
+    """It sits at the moment the run ended. Given the whole run's time as its
+    duration it drew a bar from the end of the run to a run-length past it."""
+    flow = build_flow(_repaired_run())
+    result = next(n for n in flow["nodes"] if n["kind"] == "result")
+    assert result["ms"] is None
+    assert flow["summary"]["duration_ms"] == 59_000        # the run's time is still reported
+    last_end = max(
+        datetime.fromisoformat(n["at"]) + timedelta(milliseconds=n["ms"])
+        for n in flow["nodes"] if n["at"] and n["ms"] is not None
+    )
+    assert last_end <= datetime.fromisoformat(result["at"])
+
+
+def test_the_evidence_ladders_result_is_summarised_ahead_of_its_raw_projection():
+    """assess_prediction_standing's projection is several thousand characters and the call
+    panel cuts it; the verdict, the mode and every rung's state are what a reader of a run
+    looks for first."""
+    projection = {"schema_version": "evidence-standing-v1", "verdict": "undetermined",
+                  "mode": "indirect", "why_undetermined": "no_direct_measurement",
+                  "independent_origins": 0, "missing": ["a comparable measurement"],
+                  "rungs": {"measured_here": {"state": "empty"}, "recorded_here": {"state": "found"},
+                            "measured_nearby": {"state": "empty"}, "mechanism": {"state": "not_run"}},
+                  "lookups": {"chembl_this_molecule": {"state": "found"}, "openfda": {"state": "found"}},
+                  "claim_recipes": {"observation_id": "obs_1", "claims": [{"local_ref": "verdict"}] * 3}}
+    call = {**tool("t1", "assess_prediction_standing", 3), "observation_ids": ["obs_1"]}
+    data = {**BASE, "run": run(), "events": [turn(1, 2)], "tool_calls": [call],
+            "observations": {"obs_1": {"id": "obs_1", "kind": "calculation",
+                                       "model_projection": projection}}}
+    node = next(n for n in build_flow(data)["nodes"] if n["title"] == "assess_prediction_standing")
+    titles = [s["title"] for s in node["sections"]]
+    assert titles.index("Evidence ladder") < next(i for i, t in enumerate(titles) if t.startswith("Result the model saw"))
+    ladder = dict(next(s for s in node["sections"] if s["title"] == "Evidence ladder")["items"])
+    assert ladder["verdict"] == "undetermined" and ladder["mode"] == "indirect"
+    assert '"measured_here": "empty"' in ladder["rungs"] and '"openfda": "found"' in ladder["sources"]
+    assert ladder["claim recipes"] == "3"
+
+
+def test_an_ordinary_observation_gets_no_ladder_section():
+    call = {**tool("t1", "get_analysis_slice", 3), "observation_ids": ["obs_2"]}
+    data = {**BASE, "run": run(), "events": [turn(1, 2)], "tool_calls": [call],
+            "observations": {"obs_2": {"id": "obs_2", "kind": "prediction", "model_projection": {"x": 1}}}}
+    node = next(n for n in build_flow(data)["nodes"] if n["title"] == "get_analysis_slice")
+    assert "Evidence ladder" not in [s["title"] for s in node["sections"]]

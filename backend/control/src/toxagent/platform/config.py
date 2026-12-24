@@ -602,6 +602,56 @@ class CompoundSettings:
 
 
 @dataclass(frozen=True)
+class IndependentEvidenceSettings:
+    """The sources for the evidence ladder (docs/agent-layer/evidence-standing.md).
+
+    ChEMBL answers rungs one and three (measured values, of this molecule and of
+    its neighbours); openFDA answers rung two (label and complete-response-letter
+    passages about the molecule). Both are public, unauthenticated services, so
+    like PubChem they are on whenever the deployment can reach them and off when
+    ``TOXAGENT_INDEPENDENT_EVIDENCE`` is ``off``. Neither host can be named by a
+    model: provider selection is server policy.
+
+    ChEMBL's web service is slow and erratic (observed 2026-12-24: a lookup by
+    InChIKey took 28 s, an activity query 35 s, a similarity search 1 s, and one
+    filtered molecule query answered 500), so its budget is generous and a
+    failure is reported as ``unavailable``, never as empty.
+    """
+
+    enabled: bool = True
+    chembl_url: str = "https://www.ebi.ac.uk/chembl/api/data"
+    openfda_url: str = "https://api.fda.gov"
+    allowed_hosts: tuple[str, ...] = ("www.ebi.ac.uk", "api.fda.gov")
+    timeout_s: float = 10.0
+    hard_timeout_s: float = 45.0
+    circuit_failure_threshold: int = 3
+    circuit_reset_after_s: float = 60.0
+    max_response_bytes: int = 8 * 1024 * 1024
+    allowed_content_types: tuple[str, ...] = ("application/json", "text/json")
+    retry_attempts: int = 2
+    retry_backoff_s: float = 0.5
+    #: Rung three's neighbourhood. A policy choice, not a finding: recorded on
+    #: every result that used it, and changing it is a reviewed change.
+    similarity_floor_percent: int = 70
+    max_neighbours: int = 8
+
+    @classmethod
+    def from_env(cls) -> "IndependentEvidenceSettings":
+        return cls(
+            enabled=_env("TOXAGENT_INDEPENDENT_EVIDENCE", "on").strip().lower() not in
+            ("off", "0", "false", "no", ""),
+            chembl_url=_env("TOXAGENT_CHEMBL_URL", cls.chembl_url).rstrip("/"),
+            openfda_url=_env("TOXAGENT_OPENFDA_URL", cls.openfda_url).rstrip("/"),
+            allowed_hosts=_list("TOXAGENT_INDEPENDENT_EVIDENCE_HOSTS", cls.allowed_hosts),
+            timeout_s=_float("TOXAGENT_INDEPENDENT_EVIDENCE_TIMEOUT", cls.timeout_s),
+            hard_timeout_s=_float("TOXAGENT_INDEPENDENT_EVIDENCE_HARD_TIMEOUT", cls.hard_timeout_s),
+            similarity_floor_percent=_int(
+                "TOXAGENT_INDEPENDENT_EVIDENCE_SIMILARITY", cls.similarity_floor_percent),
+            max_neighbours=_int("TOXAGENT_INDEPENDENT_EVIDENCE_NEIGHBOURS", cls.max_neighbours),
+        )
+
+
+@dataclass(frozen=True)
 class OcrSettings:
     """Optical structure recognition (image -> SMILES). Pluggable like
     ``ResearchSettings``: an empty ``base_url`` means no OCR service is
@@ -738,6 +788,8 @@ class Settings:
     compound: CompoundSettings
     ocr: OcrSettings
     security: SecuritySettings
+    independent_evidence: "IndependentEvidenceSettings" = field(
+        default_factory=lambda: IndependentEvidenceSettings())
     profiles_dir: Path = PACKAGE_ROOT / "agent_profiles"
     #: remaining-plan W4-07: where a FilesystemObjectStore (the only
     #: implementation this deployment has today — see
@@ -768,6 +820,7 @@ class Settings:
             compound=CompoundSettings.from_env(),
             ocr=OcrSettings.from_env(),
             security=SecuritySettings.from_env(),
+            independent_evidence=IndependentEvidenceSettings.from_env(),
             profiles_dir=Path(_env("TOXAGENT_PROFILES_DIR") or PACKAGE_ROOT / "agent_profiles"),
             object_store_dir=Path(
                 _env("TOXAGENT_OBJECT_STORE_DIR") or SERVICE_ROOT / ".data" / "attachments"

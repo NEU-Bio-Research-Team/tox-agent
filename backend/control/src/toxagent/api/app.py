@@ -108,6 +108,8 @@ def create_app(
     object_store: ObjectStore | None = None,
     create_schema: bool = False,
     pubchem_assay_provider=None,
+    independent_evidence_providers=None,
+    compound_provider=None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
     if research_provider is None:
@@ -115,7 +117,8 @@ def create_app(
         # provider means the two evidence tools are simply never registered
         # below, not registered and always failing.
         research_provider = build_provider(settings.research)
-    compound_provider = build_compound_provider(settings.compound)
+    if compound_provider is None:
+        compound_provider = build_compound_provider(settings.compound)
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         notifier = EventNotifier()
@@ -213,12 +216,24 @@ def create_app(
             from ..research.providers.pubchem_assays import PubChemAssayProvider
 
             pubchem_assays = PubChemAssayProvider(settings.compound)
+        # ``(chembl, openfda)``: injected by a test, otherwise built from settings
+        # when the deployment has the evidence ladder on.
+        independent = independent_evidence_providers
+        if independent is None and settings.independent_evidence.enabled:
+            from ..research.providers.chembl import ChemblProvider
+            from ..research.providers.openfda import OpenFdaProvider
+
+            independent = (ChemblProvider(settings.independent_evidence),
+                           OpenFdaProvider(settings.independent_evidence))
+        ladder = None if independent is None else (
+            *independent, compound_provider, settings.independent_evidence)
         registry = build_registry(
             db, client, analysis, settings.policy,
             research_provider=research_provider, research_settings=settings.research,
             compound_provider=compound_provider, object_store=objects,
             skill_catalog=skill_catalog,
             pubchem_assay_provider=pubchem_assays,
+            independent_evidence=ladder,
         )
         runner = ToolRunner(
             registry, db,
@@ -361,6 +376,10 @@ def create_app(
             close_assays = getattr(pubchem_assays, "aclose", None)
             if close_assays is not None:
                 await close_assays()
+            for source in independent or ():
+                close_source = getattr(source, "aclose", None)
+                if close_source is not None:
+                    await close_source()
             if ocr_client is None and ocr is not None:
                 await ocr.aclose()
             if predictor is None:

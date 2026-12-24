@@ -55,7 +55,11 @@ claim cites, and did not accept some of its claims. Repair it once:
 to what its sources state, narrow it to the scope they carry, or remove it. \
 Do not make it sound more certain;
 - keep every other claim as it is, with the same local_ref, so the repair can \
-be compared claim by claim;
+be compared claim by claim, and keep its input_local_refs, citations and \
+evidence relations;
+- where answer_markdown has a {{local_ref}} placeholder, keep it: the server \
+inserts that claim's value, and a number you type yourself is refused unless it \
+is a claim's value;
 - keep the limitations the answer owes.
 Then call submit_grounded_answer once with the whole repaired answer. You may \
 read a source again if you need to; do not start a new investigation."""
@@ -314,6 +318,7 @@ class ReleaseGateMixin:
         nothing new was accepted), or ``None`` with no budget for the turn."""
         async with self._db.unit_of_work() as uow:
             run = await uow.runs.get(context.run_id)
+            drafts = await uow.answer_drafts.list_for_run(context.run_id)
         if run is None or (run.deadline_at - _now()).total_seconds() < REPAIR_FLOOR_S:
             return None
         await decision_state_service.advance(
@@ -326,16 +331,9 @@ class ReleaseGateMixin:
              "claim": getattr(by_id.get(cid), "text", ""), "review": violation.message}
             for cid, violation in zip(decision.blocking_claim_ids, decision.violations)
         ]
-        answer_view = {
-            "answer_markdown": candidate.answer_markdown,
-            "claims": [
-                {k: v for k, v in claim.to_dict().items()
-                 if k in ("local_ref", "kind", "text", "observation_id", "field_path",
-                          "transform", "citation_ids", "evidence_spans")}
-                for claim in candidate.claims
-            ],
-            "limitations": [limitation.to_dict() for limitation in candidate.limitations],
-        }
+        # The draft as the model sent it, not the server's rendering of it.
+        answer_view = (release_gate.submitted_draft_for(candidate.id, drafts)
+                       or release_gate.repair_answer_view(candidate))
         prompt = (
             system_prompt + "\n\n" + REPAIR_INSTRUCTIONS
             + "\n\nYour answer:\n```json\n"
