@@ -1,3 +1,42 @@
 @import './fonts.css';
 @import './tailwind.css';
 @import './theme.css';
+
+
+/* A session printed or saved as PDF (features/workbench/print): the page is A4, nothing that is a
+   figure, a table row or a box is split across two pages, and a heading never ends one. */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+  .print-doc {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-doc figure,
+  .print-doc img,
+  .print-doc svg,
+  .print-doc tr,
+  .print-doc blockquote,
+  .print-doc [data-slot='callout'] {
+    break-inside: avoid;
+  }
+  /* the cards of an analysis and the panel of figures stay whole when they fit on a page, and the
+     panel's heading never sits at the foot of one page with its first figure on the next */
+  .print-doc .print-cards > div > *,
+  .print-doc [data-testid='answer-visuals'] {
+    break-inside: avoid;
+  }
+  .print-doc details > summary {
+    break-after: avoid;
+  }
+  .print-doc h1,
+  .print-doc h2,
+  .print-doc h3,
+  .print-doc h4,
+  .print-doc h5,
+  .print-doc h6 {
+    break-after: avoid;
+  }
+}

@@ -178,14 +178,14 @@ export function AnswerRenderer({
           <span>
             {answer.claims.length} ý được đối chiếu · {answer.limitations.length} lưu ý
           </span>
-          <Link to={`/s/${sessionId}/answers/${answer.answer_id}`} className="font-medium underline text-link">
+          <Link to={`/s/${sessionId}/answers/${answer.answer_id}`} className="font-medium underline text-link print:hidden">
             Nguồn và kiểm chứng →
           </Link>
         </div>
         {answer.is_fallback && (
           <div className="flex flex-wrap items-center gap-2">
             <FallbackBadge />
-            <Link to={`/s/${sessionId}/answers/${answer.answer_id}`} className="font-medium underline text-link">
+            <Link to={`/s/${sessionId}/answers/${answer.answer_id}`} className="font-medium underline text-link print:hidden">
               Xem vì sao →
             </Link>
           </div>

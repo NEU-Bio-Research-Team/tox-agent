@@ -90,6 +90,21 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorBoundary />,
     lazy: loadAnalysisRoute,
   })),
+  // A whole session as one printable document (docs: "Xuất PDF"). Its own page, outside the workbench frame.
+  {
+    path: '/s/:sessionId/print',
+    errorElement: <RouteErrorBoundary />,
+    lazy: async () => {
+      const mod = await import('./features/workbench/print/SessionPrintPage');
+      return {
+        Component: () => (
+          <RequireToken>
+            <mod.SessionPrintPage />
+          </RequireToken>
+        ),
+      };
+    },
+  },
   ...['', '/runs/:runId', '/analyses/:analysisId', '/answers/:answerId', '/observations/:observationId', '/evidence/:evidenceId'].map(
     (suffix) => ({
       path: `/s/:sessionId${suffix}`,

@@ -55,7 +55,7 @@ export function AnswerSummaryCard({ sessionId, answerId }: { sessionId: string; 
       <p>{summary.sentence}</p>
       {summary.values ? <p className="text-xs text-ink-tertiary">{summary.values}</p> : null}
       {figures > 0 ? (
-        <button type="button" onClick={show} className="mt-1 text-xs font-medium text-link underline">
+        <button type="button" onClick={show} className="mt-1 text-xs font-medium text-link underline print:hidden">
           Xem {figures} hình ↓
         </button>
       ) : null}
@@ -72,7 +72,7 @@ export function AnswerSummaryCard({ sessionId, answerId }: { sessionId: string; 
  *
  * A figure is optional: while it loads, when the run never ran the check, or when
  * the request fails, nothing is rendered and the answer beside it is untouched. */
-export function AnswerVisuals({ sessionId, answerId }: { sessionId: string; answerId: string }) {
+export function AnswerVisuals({ sessionId, answerId, print = false }: { sessionId: string; answerId: string; print?: boolean }) {
   const query = useAnswerVisuals(sessionId, answerId);
   const visuals = query.data?.visuals ?? [];
   if (visuals.length === 0) return null;
@@ -87,18 +87,19 @@ export function AnswerVisuals({ sessionId, answerId }: { sessionId: string; answ
       </p>
       <div className="mt-3 space-y-4">
         {visuals.map((visual) => (
-          <VisualFigure key={visual.visual_id} visual={visual} sessionId={sessionId} />
+          <VisualFigure key={visual.visual_id} visual={visual} sessionId={sessionId} print={print} />
         ))}
       </div>
     </details>
   );
 }
 
-function VisualFigure({ visual, sessionId }: { visual: AnswerVisual; sessionId: string }) {
+function VisualFigure({ visual, sessionId, print }: { visual: AnswerVisual; sessionId: string; print: boolean }) {
   // A figure that comes with its data is drawn here: at the page's width, in the theme's colours,
   // with a cut-off the reader can move. The picture is what a report embeds, and what is shown when
   // the data cannot be read.
-  const chart = visual.kind === 'standing_strip' ? parseLogStrip(visual.data) : null;
+  // On paper the picture is the figure: a slider and a tooltip mean nothing there.
+  const chart = !print && visual.kind === 'standing_strip' ? parseLogStrip(visual.data) : null;
   if (chart) {
     return (
       <figure className="space-y-1.5">
@@ -110,6 +111,14 @@ function VisualFigure({ visual, sessionId }: { visual: AnswerVisual; sessionId: 
     );
   }
   const src = `data:${visual.media_type};charset=utf-8,${encodeURIComponent(visual.svg)}`;
+  if (print) {
+    return (
+      <figure className="space-y-1.5 break-inside-avoid">
+        <img src={src} alt={visual.alt_text} className="block h-auto w-full max-w-[640px] rounded-lg bg-white" />
+        <figcaption className="text-xs text-ink-secondary">{visual.caption}</figcaption>
+      </figure>
+    );
+  }
   return (
     <figure className="space-y-1.5">
       {/* A figure is drawn 640 units wide with 11-13 unit text. Shrunk to a phone's width the text is

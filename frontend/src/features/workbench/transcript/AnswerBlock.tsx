@@ -38,10 +38,13 @@ export function AnswerBlock({
   sessionId,
   answerId,
   runId,
+  print = false,
 }: {
   sessionId: string;
   answerId: string;
   runId?: string | null;
+  /** The answer as it goes on paper: the figures as pictures, nothing to click. */
+  print?: boolean;
 }) {
   const query = useQuery({
     queryKey: ['answer', sessionId, answerId],
@@ -75,7 +78,7 @@ export function AnswerBlock({
         answer={query.data}
         sessionId={sessionId}
         summary={<AnswerSummaryCard sessionId={sessionId} answerId={answerId} />}
-        visuals={<AnswerVisuals sessionId={sessionId} answerId={answerId} />}
+        visuals={<AnswerVisuals sessionId={sessionId} answerId={answerId} print={print} />}
       />
     </div>
   );

@@ -32,6 +32,7 @@ export function AnalysisPanel({
   analysis,
   onAskAboutAnalysis,
   hideMolecule = false,
+  showExplain = true,
 }: {
   /** Absent on the stateless Quick Predict page: there is no session to scope
    * a persisted attribution list to, so that panel is simply not rendered. */
@@ -43,6 +44,8 @@ export function AnalysisPanel({
   onAskAboutAnalysis?: (analysisId: string) => void;
   /** Phân tích nhanh already shows the structure beside the results. */
   hideMolecule?: boolean;
+  /** The explanation panels run the predictor when opened; a printed page has no one to open them. */
+  showExplain?: boolean;
 }) {
   if (!analysis) {
     return (
@@ -53,7 +56,7 @@ export function AnalysisPanel({
   }
 
   const explain = (endpoint: 'herg' | 'tox21') =>
-    analysis.served_endpoints.includes(endpoint) ? (
+    showExplain && analysis.served_endpoints.includes(endpoint) ? (
       <ExplainPanel
         canonicalSmiles={analysis.canonical_smiles}
         endpoint={endpoint}
@@ -70,7 +73,7 @@ export function AnalysisPanel({
             <h2 className="text-sm font-semibold text-ink">Phân tử</h2>
             <button
               type="button"
-              className="rounded-md p-1 text-ink-tertiary hover:text-ink"
+              className="rounded-md p-1 text-ink-tertiary hover:text-ink print:hidden"
               onClick={() => {
                 void navigator.clipboard.writeText(analysis.canonical_smiles);
                 toast.success('Đã copy canonical SMILES');

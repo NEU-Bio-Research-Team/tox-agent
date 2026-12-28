@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ArrowDown, PanelRight } from 'lucide-react';
+import { ArrowDown, FileDown, PanelRight } from 'lucide-react';
 import { WorkspaceLayout } from '../../app/shell/WorkspaceLayout';
 import { WorkspaceHeader } from '../../app/shell/WorkspaceHeader';
 import { Button } from '../../shared/ui/button';
@@ -261,13 +261,28 @@ function WorkbenchView({ sessionId, initial }: { sessionId: string; initial: Ses
     </Button>
   );
 
+  // The whole session as a printable document in its own tab; that page opens the print dialog.
+  const exportButton = (
+    <Button
+      variant="outline"
+      size="sm"
+      className="gap-1.5"
+      aria-label="Xuất toàn bộ session ra PDF"
+      title="Xuất toàn bộ session ra PDF"
+      onClick={() => window.open(`/s/${session.session_id}/print?autoprint=1`, '_blank', 'noopener')}
+    >
+      <FileDown className="h-4 w-4" />
+      <span className="hidden sm:inline">Xuất PDF</span>
+    </Button>
+  );
+
   const chatColumn = (
     <div className="flex h-full min-w-0 flex-col">
       <WorkspaceHeader
         title={session.title ?? 'Phiên mới'}
         sessionId={session.session_id}
         status={status}
-        actions={artifactsButton}
+        actions={<>{exportButton}{artifactsButton}</>}
         onRename={async (title) => { await renameMutation.mutateAsync(title); }}
       />
       {/* UI-01: `min-h-0` is what lets `flex-1` actually shrink inside a
