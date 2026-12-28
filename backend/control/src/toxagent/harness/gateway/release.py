@@ -36,12 +36,14 @@ from ...application.investigation import (
     release_gate,
     scientific_case_service,
 )
+from ...application.conversation.submit_answer import REPAIR_SUBMISSIONS
 from ...application.runs.scheduler import RunContext
 from ...domain import decision_state
 from ...domain.answer_release import AnswerRelease, ReleaseOutcome
 from ...domain.events import EventType
 from ...domain.provenance import content_sha256
 from ...domain.run_result import ReleasePolicy
+from ..context import build_repair_prompt
 from ._common import _no_commit, _now, log
 
 #: A repair is one more turn of the answering agent; it is not started with
@@ -335,7 +337,8 @@ class ReleaseGateMixin:
         answer_view = (release_gate.submitted_draft_for(candidate.id, drafts)
                        or release_gate.repair_answer_view(candidate))
         prompt = (
-            system_prompt + "\n\n" + REPAIR_INSTRUCTIONS
+            self._repair_base_prompt(context, system_prompt, used=len(drafts)) + "\n\n"
+            + REPAIR_INSTRUCTIONS
             + "\n\nYour answer:\n```json\n"
             + json.dumps(answer_view, sort_keys=True, ensure_ascii=False, default=str)
             + "\n```\n\nBlocking:\n```json\n"
@@ -357,6 +360,23 @@ class ReleaseGateMixin:
         except Exception:  # noqa: BLE001 - a failed repair leaves the candidate
             log.exception("repair turn failed", extra={"run_id": context.run_id})
         return await self._latest_answer(context) or candidate
+
+    def _repair_base_prompt(self, context: RunContext, fallback: str, *, used: int) -> str:
+        """The repair turn's own prompt, not the investigator's.
+
+        Only a run that prepared one (decision support) has it; a report build keeps the
+        prompt it was handed. The corrections left are what the cap allows after what the
+        run has already submitted, so the prompt does not promise one that is gone.
+        """
+        pins = self._repair_pins.get(context.run_id)
+        if pins is None:
+            return fallback
+        from ...platform.config import PolicySettings
+
+        cap = (self._policy or PolicySettings()).max_answer_candidates_per_run + REPAIR_SUBMISSIONS
+        return build_repair_prompt(
+            question=context.text or "", pinned=pins, correction_attempts=max(0, cap - used - 1),
+        )
 
     async def _release_latest(self, context: RunContext, *, outcome, ungated_reason=None) -> None:
         latest = await self._latest_answer(context)

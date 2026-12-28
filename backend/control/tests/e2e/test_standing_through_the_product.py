@@ -299,6 +299,8 @@ async def test_a_chembl_row_in_another_readout_is_context_and_says_which_source_
     assert view["verdict"] == "defer"  # the Ki did not move it
     assert set(view["lookups"]) == {"chembl_this_molecule", "chembl_neighbours", "openfda"}
     assert "claim_recipes" in view["how_to_cite"] and view["claim_recipes"]["claims"]
+    # A qualifier or an argument the record does not make is reasoning in prose, not a claim's text.
+    assert "answer_markdown, not in a claim" in view["how_to_cite"] and "in vitro" in view["how_to_cite"]
 
 
 async def test_the_reviewer_is_shown_the_rule_and_the_findings_behind_a_verdict(db):

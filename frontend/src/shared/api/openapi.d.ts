@@ -357,6 +357,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sessions/{session_id}/answers/{answer_id}/visuals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Answer Visuals
+         * @description The figures drawn for a released answer from the observations its run holds.
+         *
+         *     A projection of stored observations, not of the answer's prose: the same
+         *     observation gives the same bytes, nothing is stored, and a fallback answer
+         *     shows them as well as a narrative one. An answer whose run never ran the
+         *     independent-evidence check has none, which is an empty list and not an error.
+         */
+        get: operations["get_answer_visuals_v1_sessions__session_id__answers__answer_id__visuals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/sessions/{session_id}/cases": {
         parameters: {
             query?: never;
@@ -1326,6 +1351,40 @@ export interface components {
             ungated_reason: string | null;
             /** Unresolved Claim Ids */
             unresolved_claim_ids: string[];
+        };
+        /**
+         * AnswerVisual
+         * @description One figure the server drew from an observation (report/answer_visuals.py).
+         *     ``svg`` is sanitized: allow-listed elements only, nothing that fetches or runs.
+         */
+        AnswerVisual: {
+            /** Alt Text */
+            alt_text: string;
+            /** Caption */
+            caption: string;
+            /** Content Sha256 */
+            content_sha256: string;
+            /** Kind */
+            kind: string;
+            /** Media Type */
+            media_type: string;
+            /** Observation Id */
+            observation_id: string;
+            /** Renderer Version */
+            renderer_version: string;
+            /** Svg */
+            svg: string;
+            /** Title */
+            title: string;
+            /** Visual Id */
+            visual_id: string;
+        };
+        /** AnswerVisualsResponse */
+        AnswerVisualsResponse: {
+            /** Answer Id */
+            answer_id: string;
+            /** Visuals */
+            visuals: components["schemas"]["AnswerVisual"][];
         };
         /** Applicability */
         Applicability: {
@@ -4871,6 +4930,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GroundedAnswer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_answer_visuals_v1_sessions__session_id__answers__answer_id__visuals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                answer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnswerVisualsResponse"];
                 };
             };
             /** @description Validation Error */

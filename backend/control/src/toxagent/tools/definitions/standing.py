@@ -21,6 +21,7 @@ source that could not be asked as one that had nothing.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import re
 from dataclasses import dataclass, replace
@@ -149,6 +150,7 @@ def _record(evidence: EvidenceRecord) -> st.Record | None:
                    or facts.get("file_name") or evidence.id),
         similarity=facts.get("similarity"),
         molecule=str(facts.get("parent_molecule_chembl_id") or "") or None,
+        smiles=str(facts.get("neighbour_smiles") or "") or None,
     )
 
 
@@ -187,6 +189,22 @@ def _relevance(hit: SearchHit) -> dict[str, Any]:
     return {"relevance": level, "reason_codes": reasons, "policy_version": RELEVANCE_POLICY_VERSION}
 
 
+#: ``evidence_full_texts.full_text_id`` is VARCHAR(64) (persistence/schema.py). A label
+#: passage's own id is ``fda-label-<uuid>-<section>-<n>``, which is longer for a long section
+#: name: live on Postgres (2026-12-28, sotalol's boxed warning) it failed the insert with
+#: "value too long" and took the whole tool call with it. SQLite does not enforce a length, so
+#: no test saw it.
+PASSAGE_TEXT_ID_LIMIT = 64
+
+
+def _passage_text_id(provider_record_id: str) -> str:
+    """The text's id: the provider's own, or a stable digest of it when that would not fit."""
+    plain = f"openfda:{provider_record_id}"
+    if len(plain) <= PASSAGE_TEXT_ID_LIMIT:
+        return plain
+    return "openfda:" + hashlib.sha256(provider_record_id.encode("utf-8")).hexdigest()[:40]
+
+
 async def _store_passage(uow, context: ToolContext, record: EvidenceRecord, hit: SearchHit) -> None:
     """A regulator's passage is the whole of what the record holds, so it is stored as
     a text that has been retrieved: ``read_evidence_text`` returns it, a claim can quote
@@ -202,7 +220,7 @@ async def _store_passage(uow, context: ToolContext, record: EvidenceRecord, hit:
         passages=(EvidencePassage(locator="sec:1/p:1", section=section, kind="paragraph",
                                   text=hit.abstract_or_excerpt or ""),),
         section_titles=(section,), omitted={}, truncated=False,
-        full_text_id=f"openfda:{hit.provider_record_id}", now=_now(),
+        full_text_id=_passage_text_id(hit.provider_record_id), now=_now(),
         provenance={"served_by": "openfda", "captured_from": hit.canonical_url,
                     "parser_version": "openfda-passages-v1"}))
 
@@ -289,6 +307,14 @@ async def _chembl(database, context, chembl, identity: _Identity, smiles: str,
                 parent_ids=[n.molecule.parent_id for n in others], same_parent=parent,
                 similarity=similarity, names=names)
             hits = [h for h in found.hits if is_measured_value(h.normalized_facts)]
+            # The structure ChEMBL sent for each neighbour, kept on its records so a
+            # figure can draw it; it takes no part in any rule.
+            structures = {n.molecule.parent_id: n.molecule.smiles for n in others
+                          if n.molecule.smiles}
+            for hit in hits:
+                parent_id = hit.normalized_facts.get("parent_molecule_chembl_id")
+                if parent_id in structures and hit.normalized_facts.get("molecule_match") != "same":
+                    hit.normalized_facts["neighbour_smiles"] = structures[parent_id]
             # Closest first, one neighbour at a time, until the cap: a neighbour
             # is a molecule, not a row.
             order = {pid: i for i, pid in enumerate(similarity)}
@@ -694,7 +720,8 @@ def _projection(canonical: dict[str, Any], evidence: dict[str, EvidenceRecord]) 
             # Index i here is index i of the canonical list, which is what a
             # claim's field_path names. Origin and the written form are in the
             # canonical payload; the model needs the side, the value and the unit.
-            entry["findings"] = [{k: v for k, v in f.items() if k not in ("written", "origin")}
+            entry["findings"] = [{k: v for k, v in f.items()
+                                   if k not in ("written", "origin", "smiles")}
                                  for f in rung["findings"][:shown]]
             if len(rung["findings"]) > shown:
                 entry["findings_not_shown"] = len(rung["findings"]) - shown
@@ -732,7 +759,11 @@ def _projection(canonical: dict[str, Any], evidence: dict[str, EvidenceRecord]) 
             "and give it a text; the server renders the value. A claim about what a verdict, mode "
             "or state MEANS is the scientific recipe on readings.*, never your own gloss on a "
             "classification. Anything a record says is cited by its evidence_id; to quote a "
-            "regulator's passage, read it first with read_evidence_text (locator sec:1/p:1)."),
+            "regulator's passage, read it first with read_evidence_text (locator sec:1/p:1). A "
+            "claim's text restates the record in its own terms (readout, relation, value, unit, "
+            "side of the cut-off); a qualifier it does not state (in vitro, weak, potent) or an "
+            "argument about what a compound should be used as is your reasoning, in "
+            "answer_markdown, not in a claim."),
     }
     if canonical.get("why_undetermined"):
         view["why_undetermined"] = canonical["why_undetermined"]

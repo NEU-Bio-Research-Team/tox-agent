@@ -36,9 +36,12 @@ SVG_RENDERER_VERSION = "rdkit-moldraw2d-xai-v2"
 #: so the version is part of every figure's provenance.
 SVG_PALETTE_VERSION = "signed-red-green-v1"
 
-#: Diverging pair plus a neutral. Chosen for luminance separation as well as
-#: hue, so the red and the green stay distinguishable in greyscale and to a
-#: reader with a red-green deficiency.
+#: Diverging pair plus a neutral. Measured, not assumed (tests/unit/test_palette_colour_vision.py):
+#: under simulated protanopia, deuteranopia and tritanopia the pair stays far apart
+#: (CIE76 delta-E 65 or more), and each stays apart from the neutral. Lightness alone
+#: does NOT separate them (L* about 48 against 55), so a greyscale print or a
+#: screen reader relies on the ``+``/``-`` notes, the in-image legend and the alt text
+#: below, which is why those exist and why they must stay.
 POSITIVE_COLOR = "#D73027"
 NEGATIVE_COLOR = "#1A9850"
 NEUTRAL_COLOR = "#BDBDBD"

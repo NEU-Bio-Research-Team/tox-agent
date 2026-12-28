@@ -99,6 +99,7 @@ from .artifacts import (  # noqa: F401
     get_analysis,
     list_attributions,
     get_answer,
+    get_answer_visuals,
     get_observation,
     list_evidence,
     get_evidence,

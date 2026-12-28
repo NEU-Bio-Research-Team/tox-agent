@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -49,7 +49,16 @@ function buildComponents(sessionId: string, answer: GroundedAnswer): Components 
   return components;
 }
 
-export function AnswerRenderer({ answer, sessionId }: { answer: GroundedAnswer; sessionId: string }) {
+export function AnswerRenderer({
+  answer,
+  sessionId,
+  visuals,
+}: {
+  answer: GroundedAnswer;
+  sessionId: string;
+  /** Figures drawn by the server from the run's observations; shown after the narrative. */
+  visuals?: ReactNode;
+}) {
   const linkedMarkdown = useMemo(
     () => linkifyClaims(numberEvidenceMarkers(answer.answer_markdown, answer.claims), answer.claims),
     [answer],
@@ -80,6 +89,8 @@ export function AnswerRenderer({ answer, sessionId }: { answer: GroundedAnswer; 
           {linkedMarkdown}
         </ReactMarkdown>
       </div>
+
+      {visuals}
 
       <AnswerSources claims={answer.claims} sessionId={sessionId} />
 

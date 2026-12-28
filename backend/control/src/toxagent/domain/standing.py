@@ -158,6 +158,8 @@ class Record:
     #: Similarity in 0..1, for another molecule.
     similarity: float | None = None
     molecule: str | None = None
+    #: A neighbour's structure, for drawing only (it is not shown to a model).
+    smiles: str | None = None
 
 
 def rung_of(record: Record) -> Rung | None:
@@ -198,6 +200,7 @@ class Reading:
     origin: str | None = None
     molecule: str | None = None
     similarity: float | None = None
+    smiles: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {"ref": self.ref, "side": self.side, "relation": self.relation,
@@ -212,6 +215,8 @@ class Reading:
             data["molecule"] = self.molecule
         if self.similarity is not None:
             data["similarity"] = round(self.similarity, 3)
+        if self.smiles:
+            data["smiles"] = self.smiles
         return data
 
 
@@ -407,6 +412,7 @@ def _neighbour_reading(record: Record, predicted: Predicted) -> Reading:
         ref=record.ref, side=_side(record.constraint, predicted), relation=relation,
         value=value, written=written, unit=unit, value_nM=_nanomolar(record.constraint),
         origin=record.origin, molecule=record.molecule, similarity=record.similarity,
+        smiles=record.smiles,
     )
 
 

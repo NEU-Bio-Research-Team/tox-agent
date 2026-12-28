@@ -5,6 +5,7 @@ import type {
   AcceptedResponse,
   AddCaseContextInput,
   AnalysisProjection,
+  AnswerVisualsResponse,
   AtomAttribution,
   AttributionListResponse,
   CancelResponse,
@@ -263,6 +264,12 @@ export function listAttributions(sessionId: string, analysisId: string): Promise
 
 export function getAnswer(sessionId: string, answerId: string): Promise<GroundedAnswer> {
   return apiRequest(`/v1/sessions/${sessionId}/answers/${answerId}`);
+}
+
+/** Figures the server drew from the observations behind an answer (an empty list
+ * when its run never ran the independent-evidence check). */
+export function getAnswerVisuals(sessionId: string, answerId: string): Promise<AnswerVisualsResponse> {
+  return apiRequest(`/v1/sessions/${sessionId}/answers/${answerId}/visuals`);
 }
 
 export function getObservation(sessionId: string, observationId: string): Promise<ObservationResponse> {

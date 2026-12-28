@@ -72,13 +72,13 @@ Any other target, or any other method, is `not_measured`.
 Token counts are the deterministic estimate of `harness/prompt_budget.py`, never a
 provider count.
 
-**decision_support** — static: every component is composed into every decision_support turn; about 2056 tokens before any session context.
+**decision_support** — static: every component is composed into every decision_support turn; about 2248 tokens before any session context.
 
 | Component | Estimated tokens |
 |---|---|
 | `product_role` | 240 |
 | `scientific_invariants` | 228 |
-| `answer_format` | 644 |
+| `answer_format` | 836 |
 | `required_limitations_guide` | 182 |
 | `decision_support_policy` | 762 |
 

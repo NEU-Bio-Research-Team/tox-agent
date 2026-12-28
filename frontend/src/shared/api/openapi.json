@@ -474,6 +474,88 @@
         "title": "AnswerReleaseView",
         "type": "object"
       },
+      "AnswerVisual": {
+        "additionalProperties": false,
+        "description": "One figure the server drew from an observation (report/answer_visuals.py).\n``svg`` is sanitized: allow-listed elements only, nothing that fetches or runs.",
+        "properties": {
+          "alt_text": {
+            "title": "Alt Text",
+            "type": "string"
+          },
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "content_sha256": {
+            "title": "Content Sha256",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "media_type": {
+            "title": "Media Type",
+            "type": "string"
+          },
+          "observation_id": {
+            "title": "Observation Id",
+            "type": "string"
+          },
+          "renderer_version": {
+            "title": "Renderer Version",
+            "type": "string"
+          },
+          "svg": {
+            "title": "Svg",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "visual_id": {
+            "title": "Visual Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "visual_id",
+          "kind",
+          "title",
+          "caption",
+          "alt_text",
+          "svg",
+          "observation_id",
+          "content_sha256",
+          "renderer_version",
+          "media_type"
+        ],
+        "title": "AnswerVisual",
+        "type": "object"
+      },
+      "AnswerVisualsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_id": {
+            "title": "Answer Id",
+            "type": "string"
+          },
+          "visuals": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerVisual"
+            },
+            "title": "Visuals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "answer_id",
+          "visuals"
+        ],
+        "title": "AnswerVisualsResponse",
+        "type": "object"
+      },
       "Applicability": {
         "additionalProperties": true,
         "properties": {
@@ -10015,6 +10097,58 @@
           }
         },
         "summary": "Get Answer",
+        "tags": [
+          "toxagent"
+        ]
+      }
+    },
+    "/v1/sessions/{session_id}/answers/{answer_id}/visuals": {
+      "get": {
+        "description": "The figures drawn for a released answer from the observations its run holds.\n\nA projection of stored observations, not of the answer's prose: the same\nobservation gives the same bytes, nothing is stored, and a fallback answer\nshows them as well as a narrative one. An answer whose run never ran the\nindependent-evidence check has none, which is an empty list and not an error.",
+        "operationId": "get_answer_visuals_v1_sessions__session_id__answers__answer_id__visuals_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "answer_id",
+            "required": true,
+            "schema": {
+              "title": "Answer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnswerVisualsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Answer Visuals",
         "tags": [
           "toxagent"
         ]

@@ -451,6 +451,27 @@ class GroundedAnswer(_Response):
     result: dict[str, Any] | None = None
 
 
+class AnswerVisual(_Response):
+    """One figure the server drew from an observation (report/answer_visuals.py).
+    ``svg`` is sanitized: allow-listed elements only, nothing that fetches or runs."""
+
+    visual_id: str
+    kind: str
+    title: str
+    caption: str
+    alt_text: str
+    svg: str
+    observation_id: str
+    content_sha256: str
+    renderer_version: str
+    media_type: str
+
+
+class AnswerVisualsResponse(_Response):
+    answer_id: str
+    visuals: list[AnswerVisual]
+
+
 class AnswerDraft(_Response):
     """One submission of a run as the model sent it (#47), with what the
     server made of it. The first is the raw draft; the accepted one is the

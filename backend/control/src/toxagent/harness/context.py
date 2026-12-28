@@ -239,6 +239,15 @@ one; put the specific limit in the text of the nearest code.
 - A tool that returns claim_recipes gives claim skeletons whose observation_id \
 and field_path are already right: copy one, give it a text, and add nothing \
 the recipe does not cover without its own citation.
+- A claim's text says what its cited record says, in the record's own terms (the \
+readout, relation, value, unit, which side of the cut-off). The reviewer reads the \
+claim against that record, and one claim that says more holds back the whole \
+narrative. A qualifier the record does not state (in vitro, weak, potent, only at \
+high concentrations), a link between records the sources do not make, what the \
+server did or filtered, and what a compound should be used as are your own \
+reasoning: write them in answer_markdown, not in a claim. (Ladder benchmark, \
+2026-12-24: the reviewer held back 3 of 16 narratives, each for one or two claims \
+that went past their source.)
 """
 
 #: Plan section 9.4, restated as an imperative checklist. A live Phase 3 run
@@ -262,6 +271,64 @@ endpoint_unavailable.
 screening_not_safety_assessment. This applies even to one sentence buried in \
 the answer, not only a recommended_next_steps entry.
 """
+
+
+_ONE_CORRECTION = "You have one correction attempt"
+
+
+def correction_sentence(attempts: int) -> str:
+    """How many corrections a refused draft gets, as the deployment actually allows."""
+    if attempts <= 0:
+        return "You have no correction attempt"
+    if attempts == 1:
+        return _ONE_CORRECTION
+    return f"You have {attempts} correction attempts"
+
+
+def answer_format_for(correction_attempts: int) -> str:
+    """``ANSWER_FORMAT`` saying the true number of corrections.
+
+    The text was written for the default of two candidates per run (one correction), and
+    said so to a deployment that allowed three. With one correction the constant is
+    returned untouched, so the default prompt is byte for byte what it was."""
+    if correction_attempts == 1:
+        return ANSWER_FORMAT
+    return ANSWER_FORMAT.replace(_ONE_CORRECTION, correction_sentence(correction_attempts), 1)
+
+
+#: The pinned references a repair turn can act on: it can re-read an analysis slice and an
+#: evidence record, and nothing else a pinned reference points at (decision_support_repair).
+REPAIR_PINNED_KINDS = ("analysis", "evidence")
+
+REPAIR_PROFILE_NAME = "decision_support_repair"
+
+
+def build_repair_prompt(
+    *, question: str, pinned: Sequence["PinnedReference"], correction_attempts: int,
+) -> str:
+    """The base of the one repair turn: what it needs to rewrite an answer, and no more.
+
+    The repair used to receive the investigator's whole prompt, which tells the model to
+    call ``get_artifact_inventory`` first, to search, to write the case and to read skills.
+    It named ten tools the repair profile does not have, spent the tokens on them, and
+    invited the model to try. This one states the invariants, the answer contract, the
+    question, and the two things a repair can re-read.
+    """
+    sections = [
+        PRODUCT_ROLE,
+        SCIENTIFIC_INVARIANTS,
+        f"Capability profile for this turn: {REPAIR_PROFILE_NAME}. Only the tools provided "
+        "with this turn exist; do not assume any other tool is available.",
+        answer_format_for(correction_attempts),
+        REQUIRED_LIMITATIONS_GUIDE,
+        FULL_TEXT_POLICY,
+    ]
+    if question.strip():
+        sections.append("The researcher's question:\n" + question.strip())
+    kept = [p for p in pinned if p.kind in REPAIR_PINNED_KINDS]
+    if kept:
+        sections.append("Pinned references:\n" + "\n".join(p.render() for p in kept))
+    return "\n\n".join(sections)
 
 
 @dataclass(frozen=True)
@@ -351,6 +418,7 @@ def build_system_prompt(
     scientific_case: str = "",
     scientific_skills: str = "",
     subjectless: bool = False,
+    correction_attempts: int = 1,
 ) -> str:
     """Plan section 10.4: product/system role, invariants, profile, checkpoint,
     pinned references, recent messages — in that order, always.
@@ -365,7 +433,7 @@ def build_system_prompt(
         SCIENTIFIC_INVARIANTS,
         f"Capability profile for this turn: {capability_profile}. Only the tools "
         "provided with this turn exist; do not assume any other tool is available.",
-        ANSWER_FORMAT,
+        answer_format_for(correction_attempts),
         REQUIRED_LIMITATIONS_GUIDE,
     ]
     if capability_profile in ("decision_support", "evidence_research"):

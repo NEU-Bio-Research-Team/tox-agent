@@ -12,8 +12,10 @@ from ...domain.errors import (
 )
 from ...domain.evidence import EvidenceStatus
 from ...domain.observation import ObservationKind
+from ...report.answer_visuals import compose_answer_visuals, standing_observation
 from ..responses import (
     AnalysisProjection,
+    AnswerVisualsResponse,
     AttributionListResponse,
     EvidenceListResponse,
     EvidencePassagesView,
@@ -84,6 +86,32 @@ async def list_attributions(
     }
 
 
+async def _served_answer(uow, session_id: str, answer_id: str):
+    """The answer a reader may be served, with its release and run result, or
+    ``None``.
+
+    #47: a candidate the release gate has not released is not the run's answer
+    yet -- or ever, if a repair replaced it -- so it is not served. Under a
+    declared policy the run result names the one answer a reader is served; every
+    other candidate of the run is audit-only. Everything derived from an answer
+    (its figures too) goes through this one gate.
+    """
+    answer = await uow.answers.get(answer_id, session_id=session_id)
+    if answer is None:
+        return None
+    release = await uow.answer_releases.get(answer_id)
+    result = await uow.run_results.get(answer.run_id)
+    held = release is None and any(
+        d.get("answer_id") == answer_id and d.get("outcome") == "candidate"
+        for d in await uow.answer_drafts.list_for_run(answer.run_id)
+    )
+    if result is not None and result.public_answer_id != answer_id:
+        held = True
+    if held:
+        return None
+    return answer, release, result
+
+
 @router.get("/sessions/{session_id}/answers/{answer_id}", responses={200: {"model": GroundedAnswer}})
 async def get_answer(
     request: Request, session_id: str, answer_id: str, principal: Actor = Depends(actor)
@@ -91,21 +119,10 @@ async def get_answer(
     services = _services(request)
     await services.sessions.get(principal, session_id)
     async with services.database.unit_of_work() as uow:
-        answer = await uow.answers.get(answer_id, session_id=session_id)
-        release = await uow.answer_releases.get(answer_id) if answer is not None else None
-        result = await uow.run_results.get(answer.run_id) if answer is not None else None
-        held = answer is not None and release is None and any(
-            d.get("answer_id") == answer_id and d.get("outcome") == "candidate"
-            for d in await uow.answer_drafts.list_for_run(answer.run_id)
-        )
-        # #47: under a declared policy the run result names the one answer a
-        # reader is served; every other candidate of the run is audit-only.
-        if result is not None and result.public_answer_id != answer_id:
-            held = True
-    # #47: a candidate the release gate has not released is not the run's
-    # answer yet -- or ever, if a repair replaced it -- so it is not served.
-    if answer is None or held:
+        served = await _served_answer(uow, session_id, answer_id)
+    if served is None:
         raise NotFound("no such answer", answer_id=answer_id)
+    answer, release, result = served
     body = answer.to_dict()
     if release is not None:
         body["release"] = release.to_dict()
@@ -114,6 +131,64 @@ async def get_answer(
                           "review_status": result.review_status.value,
                           "release_policy": result.release_policy.value}
     return body
+
+
+@router.get("/sessions/{session_id}/answers/{answer_id}/visuals",
+            responses={200: {"model": AnswerVisualsResponse}})
+async def get_answer_visuals(
+    request: Request, session_id: str, answer_id: str, principal: Actor = Depends(actor)
+):
+    """The figures drawn for a released answer from the observations its run holds.
+
+    A projection of stored observations, not of the answer's prose: the same
+    observation gives the same bytes, nothing is stored, and a fallback answer
+    shows them as well as a narrative one. An answer whose run never ran the
+    independent-evidence check has none, which is an empty list and not an error.
+    """
+    services = _services(request)
+    session = await services.sessions.get(principal, session_id)
+    async with services.database.unit_of_work() as uow:
+        served = await _served_answer(uow, session_id, answer_id)
+        if served is None:
+            raise NotFound("no such answer", answer_id=answer_id)
+        answer = served[0]
+        observations = await uow.observations.list_for_run(answer.run_id)
+        chosen = standing_observation(observations, answer.cited_observation_ids)
+        analysis = (
+            await uow.analyses.get(chosen.canonical_payload.get("analysis_id"), session_id=session_id)
+            if chosen is not None and chosen.canonical_payload.get("analysis_id") else None
+        )
+    if chosen is None:
+        return {"answer_id": answer.id, "visuals": []}
+
+    async def depict(smiles: str) -> str | None:
+        return await _depiction(services.predictor, smiles)
+
+    drawn = await compose_answer_visuals(
+        chosen.canonical_payload, chosen.id, session.preferred_language.value,
+        query_smiles=analysis.canonical_smiles if analysis is not None else None, depict=depict,
+    )
+    return {"answer_id": answer.id, "visuals": [visual.to_dict() for visual in drawn]}
+
+
+#: Structures drawn for the neighbour panel, by SMILES. A drawing is a pure
+#: function of the SMILES and the renderer, so a repeat costs the predictor nothing.
+_DEPICTIONS: dict[str, str] = {}
+_DEPICTION_CACHE_LIMIT = 512
+
+
+async def _depiction(predictor, smiles: str) -> str | None:
+    if smiles in _DEPICTIONS:
+        return _DEPICTIONS[smiles]
+    if predictor is None:
+        return None
+    response = await predictor.depict(smiles)
+    svg = response.depiction_svg
+    if svg:
+        if len(_DEPICTIONS) >= _DEPICTION_CACHE_LIMIT:
+            _DEPICTIONS.clear()
+        _DEPICTIONS[smiles] = svg
+    return svg
 
 
 @router.get("/sessions/{session_id}/observations/{observation_id}", responses={200: {"model": ObservationResponse}})

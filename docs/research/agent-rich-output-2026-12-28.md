@@ -1,0 +1,369 @@
+# The agent's output layer: what it can say today, and a design for showing evidence when the models are wrong
+
+Written for the project owner, to decide what to build next in the agent layer.
+**Research and proposal, 2026-12-28. Phase P1 was built the same day (section 11),
+uncommitted.** Sections 1-10 are the research as written before building; section 11
+says what was built, where it differs, and what a live run found. Every statement about
+the repository was read from the working tree on 2026-12-28 (uncommitted edits
+included); every statement about other products carries its verification status in
+section 9.
+
+## 1. Summary
+
+1. **The agent can only emit text.** Its one way to finish is `submit_grounded_answer`,
+   whose draft has `answer_markdown`, claims, limitations, next steps, evidence
+   relations and a posture, and no field for a figure, table or chart. The chat renderer
+   then deletes images on purpose (`img: () => null`) and allows no tag beyond `p`,
+   `h3`, `h4`, lists, `table`, `a`, `code`, `pre`, `blockquote`.
+2. **The pieces for pictures already exist, in the wrong place.** RDKit drawing in the
+   predictor, an SVG allow-list sanitizer, a hashed object store, attachment rows with
+   caption and alt text, an authenticated figure route, and a React component that
+   fetches it. All of it serves *reports*. The chat agent cannot create or reference a
+   figure: `get_or_create_explanation` and `get_explanation_package` are in the
+   `report_build` profile only, and `decision_support` reads importances as numbers.
+3. **"The explainer is wrong" is the measured baseline, not an edge case.** On the
+   42-molecule panel (2026-09-09, `grad_x_input_v2`) the highlighted atoms beat random
+   atom deletion on 15 of 34 molecules for hERG and 14 of 35 for Tox21 NR-AR, and on
+   NR-AR the median effect of the top atoms (0.038) was *below* the random control
+   (0.045). A better-looking attribution picture would add confidence, not information.
+4. **So the right visuals are the ones that carry information the models do not.** The
+   evidence ladder (`assess_prediction_standing`) already returns structured, citable
+   data of that kind: measured values of this molecule, measured values of neighbours
+   with their structures and similarity, which sources were searched and came back
+   empty or unavailable. Nothing draws it.
+5. **Do not copy "the model writes the chart".** Claude and ChatGPT let the model write
+   code that renders the visual; that is acceptable where a number is not a claim. Here
+   every number must come from a tool and a molecule must be drawn from its SMILES, so
+   the model should *propose* a visual from a small closed vocabulary and the *server*
+   should draw it, exactly as it already resolves `{{local_ref}}` to a value.
+6. **Build order:** (P1) the server attaches deterministic visuals after the answer is
+   committed, with no model involvement, no tokens, and offline tests; (P2) the model
+   chooses among them through a typed `visuals` field; (P3) interactive rendering from
+   the same spec. Free-form model SVG/HTML for data, image-generation models for
+   molecules, and MCP Apps iframes are not recommended now.
+7. **A bet, stated as one.** Prior work says explanations raise acceptance of the AI's
+   advice whether or not it is right. Independent-evidence visuals are expected to help
+   only because they give a reader something to disagree *with*; that has to be shown
+   with readers, not assumed (section 8).
+
+## 2. How the output path works today
+
+```
+model ── submit_grounded_answer(draft v2) ──▶ resolve (server reads each claim's value)
+      ──▶ hard validator (numbers, citations, wording, limitations) ──▶ candidate
+      ──▶ code checks + independent reviewer ──▶ release gate (one repair) ──▶ publish
+      ──▶ Message parts: TEXT + ANSWER_REF [+ RESULT_REF, DOSSIER_REF]
+      ──▶ browser: AnswerRenderer = ReactMarkdown + claim chips + sources + limitations
+```
+
+| Layer | What exists | Where |
+|---|---|---|
+| Draft schema | `answer_markdown` (≤20,000 chars), ≤64 claims, limitations, next steps, relations, posture, optional stop | `validation/answer/draft_wire.py` |
+| Value placement | `{{local_ref}}` in the markdown is replaced by the server-rendered value of that claim | `harness/context.py` (`ANSWER_FORMAT`), `validation/answer/claim_resolver.py` |
+| Message parts | `TEXT`, `ANSWER_REF`, `REPORT_REF`, `DOSSIER_REF`, `RESULT_REF`, `IMAGE_REF` (user uploads only), `TOOL_CALL`, `ERROR` | `domain/message.py` |
+| Renderer | allow-list of 18 tags, `img` removed (PROD-08), claim links become chips | `frontend/.../answer/AnswerRenderer.tsx` |
+| Figures (reports only) | RDKit SVG in the predictor, `sanitize_svg`, content-hash key, `Attachment`, `ReportFigure` row with caption, alt text, endpoint, observation id; route `/sessions/{s}/reports/{r}/figures/{f}` | `predictor/.../depiction.py`, `report/figures.py`, `api/routes/reports.py`, `frontend/.../report/parts/ReportFigure.tsx` |
+
+Two design rules in the figure code are worth keeping because they answer the hardest
+question this feature raises. A figure is **bound to what it depicts** (endpoint, assay,
+observation) so the validator can refuse one that drifted onto the wrong section, and
+the report agent **never receives bytes or a URL, only a `figure_id`** ("do not expose
+both low-level figure rendering and attachment storage to the agent").
+
+## 3. Why the layer reads as patchy: findings
+
+Each row was checked in the tree; none was run live.
+
+| # | Finding | Evidence | Consequence |
+|---|---|---|---|
+| F1 | The answer is one markdown blob plus side lists; there is no typed block model. Any new output kind (figure, table, callout) needs a schema change, a validator rule and a renderer change at once. | `draft_wire.py`, `AnswerRenderer.tsx` | Output richness is blocked by structure, not by any one feature. |
+| F2 | Figure drawing exists in three places: RDKit SVG in the predictor, client-side `smiles-drawer` (`MoleculeDepiction`), and the attribution bar list in `AtomHighlightDepiction`. The component's own comment says smiles-drawer cannot align to atom indices, which is why it falls back to bars. | `AtomHighlightDepiction.tsx`, `depiction.py` | A chat figure would be a fourth path unless one renderer is chosen. RDKit already draws by atom index and is on the server. |
+| F3 | **Corrected 2026-12-28 (this row first overstated it).** `AtomHighlightDepiction.tsx` says its bars are single-hue, "no red/green" (D-XAI-7); the server drawing above them uses a signed red/green ramp (XAI-02), with `+`/`-` notes and an in-image legend. These are two components doing different jobs (bars show size, the drawing shows direction), and the red/green pair was a documented choice, not an oversight. What was wrong: a comment claiming the pair stays distinguishable *in greyscale*. Measured: it does not by lightness (L* about 48 against 55), and it does under simulated red-green deficiency (delta-E 65 or more). | `AtomHighlightDepiction.tsx`, `depiction.py:36-44`, `tests/unit/test_palette_colour_vision.py` | No palette change. The comment is corrected, the frontend note says the bars are magnitude only, and a test holds the measured claim. |
+| F4 | The repair turn gets the investigator's whole prompt, which names 10 tools the repair profile cannot call, and says "You have one correction attempt" while the deployment allows 3 answer candidates (+2 submissions when repairing). | built offline on 2026-12-28; `ANSWER_FORMAT`, `submit_answer.py:139`, `.env` | **Fixed 2026-12-28** (section 11). Not an output-layer fault, but it is the same pattern: prompt text accreted from incidents ("nine live runs, 2026-12-24") rather than composed per turn. |
+| F5 | The chat agent reads attribution only as numbers (`get_explanation_slice`: atom/bond/token importances; `get_attribution`: per-token, `cost_class="expensive"`). The picture a researcher sees in a *report* is never available to a *chat* answer. | `tools/definitions/analysis.py:388-418`, `tool_profiles.json` | The same compound can have a figure in the report and none in the conversation that explains it. |
+| F6 | **What the ladder finds is lost on the way to the reader.** Study 4, `D_on`: the ladder ran on all 60 molecules, said `defer` on 14 of the 30 wrong predictions and on none of the 30 right ones, yet 21 of the 60 answers did not reach the researcher as a narrative (14 fell to the deterministic fallback, 7 were released as confirmed facts only). Checked on the records, **none of the 14 fallbacks carries the ladder's verdict**; the 7 facts-only releases do, but state no call. Of the 14 errors the ladder found, 6 became a right answer and 6 got no answer (4 fallback, 2 facts-only). | `docs/results/ladder-benchmark-2026-12-24.md`, "Where `D_on` loses what the ladder found" (owner's uncommitted edits) | The verdict is computed by code and then depends on the model's prose to be shown. A figure attached by the server does not depend on the prose, so it survives exactly the paths where the narrative fails. |
+
+## 4. The thesis: choose a visual by the information it adds
+
+An explanation picture is persuasive independent of its correctness. Two results from
+the human-AI decision literature (read from abstracts and summaries, not from the
+full papers; see section 9):
+
+- Bansal et al., CHI 2021: on three NLP tasks, AI assistance produced complementary
+  gains but **explanations did not add to them**, simpler cues such as the AI's
+  confidence did about as well, and explanations **increased acceptance of the AI's
+  advice even when it was wrong**.
+- Buçinca et al., CSCW 2021 (199 participants): **cognitive forcing functions**
+  (asking the person to decide first, or to rule out an alternative) reduced
+  overreliance more than simple explanation designs, did not remove it, helped people
+  with high need for cognition most, and were rated least favourably.
+
+Read together with F3's measurement, the consequence for this product is concrete:
+
+> A polished heat-map of an attribution that is not measurably better than deleting
+> random atoms should not be the headline visual of an answer about whether the
+> prediction is right.
+
+The visual vocabulary below is therefore sorted by *independence from the two models*.
+
+| Visual | Draws | Independent of predictor? | Independent of explainer? | Data source today |
+|---|---|---|---|---|
+| **V1 Standing strip** | predicted probability and the decision cut-off beside measured values of *this* molecule, on one axis, with `<`/`>` relations and units; disagreeing measurements shown as separate marks, never merged | yes | yes | ladder `measured_here` readings (`domain/standing.py`) |
+| **V2 Neighbour panel** | the query structure beside the nearest measured analogues, each with similarity and measured value, shared substructure highlighted | yes | yes | ladder `measured_nearby` readings carry `molecule`, `similarity`, `side` |
+| **V3 Ladder status** | the four rungs as a diagram: found / searched and empty / source unavailable, and the resulting verdict (`corroborated`, `defer`, `undetermined`) | yes | yes | `Standing.rungs`, `why_undetermined`, `missing` |
+| **V4 Score against cut-off** | one endpoint's probability, its cut-off, applicability status; Tox21 as twelve separate small panels in a fixed order, **no summary mark and no severity ordering** (ADR 0002) | no, it *is* the predictor | yes | analysis slice |
+| **V5 Attribution figure** | the atom/token importance map | no | no, it *is* the explainer | existing report figure |
+| **V6 Claim support map** | which claims were code-checked, reviewed, blocked, repaired | n/a (describes the answer) | n/a | decision state, already in the audit view |
+
+Rules that follow, none of them new constraints, all restatements of the invariants:
+
+- V1-V3 may be shown without qualification beyond their own `may_say` / `must_not_say`.
+  V4 is labelled a model score. **V5 carries the measured faithfulness statement inside
+  the figure** (`explainer_validation.model_view` already writes it), not in the
+  surrounding page, and is collapsed by default whenever the measurement says
+  `not_better_than_random_control`.
+- Order matters (the forcing-function point): V1-V3 come *before* V4-V5 in the answer.
+- A visual never combines endpoints or assays into one mark. No red/green as
+  toxic/safe; a sequential or diverging pair that survives colour-vision deficiency,
+  plus alt text that states the same facts (`alt_text_for` already does this).
+- A picture of "nothing found" must look different from "could not ask" (ladder rule 3).
+
+## 5. What other products do, and what transfers
+
+| Product / spec | What it does | What transfers | What does not |
+|---|---|---|---|
+| Claude inline visuals (official post, 2026-03-12) | charts and diagrams appear inline, temporary, changing as the conversation moves; on by default; Claude decides when to build one | placement: inline, in-flow, not a side panel; the model may *choose* to show one | the post says nothing about where a chart's numbers come from or how they are checked |
+| ChatGPT interactive answers (reported 2026-10-07) | charts, diagrams, forms, small calculators inline | interactivity as a later phase | **unverified**: only aggregator pages found; no OpenAI source read |
+| Code-execution tools (Anthropic code execution + Files API; OpenAI code interpreter) | the model writes Python in a sandbox; generated files come back as file ids (Anthropic: ids in the tool result, download via Files API; OpenAI: `container_file_citation` annotations) | the *shape*: bytes stay out of the model's context, the model gets an id, the host fetches the file. This is already how `figure_id` works here | letting the model write plotting code. The numbers in the plot are then the model's, which the product forbids; OpenAI developers also report annotations missing for some models |
+| MCP Apps (spec status "Stable (2026-01-26)") | a tool declares `_meta.ui.resourceUri` pointing at a `ui://` HTML resource (`text/html;profile=mcp-app`), rendered in a sandboxed iframe; default CSP `default-src 'none'`; text-only fallback required | worth knowing if the tools are ever exposed to external MCP hosts | it moves *arbitrary HTML* into the page. Same-origin sandbox proxy plus declared CSP domains is a lot of surface for a first step, and our figures are static data |
+| AG-UI (event protocol with state snapshot/delta) | transport for agent events to a frontend | the product already has its own event stream (`agent.trace`, run events) and the inspector | **secondary sources only**; no reason to adopt |
+
+The pattern behind all of them is that the **model writes a program and a sandbox runs
+it**. That works when a wrong number is a cosmetic bug. Here a wrong number or a
+hand-drawn molecule is a scientific error, and the validator exists to prevent exactly
+that. The transferable idea is the opposite one: keep the model out of the pixels.
+
+## 6. Proposed design: the model proposes, the server draws
+
+### 6.1 A visual is a spec made of references
+
+```jsonc
+// new optional field of the draft, say grounded-answer-v3 (v2 stays valid)
+"visuals": [
+  {
+    "local_ref": "standing_strip",
+    "kind": "standing_strip",          // closed enum: V1..V4, V6; V5 only by reference
+    "inputs": ["herg_p", "ladder_here"] // local_refs of claims, or ladder refs; never values
+  }
+]
+```
+
+- `kind` is a closed list. A kind declares which input types it accepts; the validator
+  refuses a spec whose inputs do not fit (for example V1 with no cut-off) the way it
+  refuses a claim without an `observation_id`.
+- **No value, label, colour, axis range, SMILES or caption is written by the model.**
+  The server resolves the inputs to observations and readings it already holds, draws
+  with RDKit and plain SVG code, and writes the caption and alt text from the same data
+  (the pattern of `caption_for` and `alt_text_for`).
+- In markdown the model places a figure with `{{fig:standing_strip}}`, mirroring
+  `{{herg_p}}`. A figure not placed is appended after the paragraph that cites its
+  inputs; a placeholder with no visual is refused like an unclaimed placeholder.
+
+### 6.2 Server side
+
+1. **Draw.** One renderer, in the predictor (RDKit), behind `/v1`: structure with
+   highlighted atoms or substructure, neighbour grid with legends. Plot-type visuals
+   (V1, V3, V4) are plain SVG composed in the control plane from numbers it already
+   holds, so no model of the predictor is involved and the unit tests need no RDKit.
+2. **Sanitize and store.** (P1 draws at read time instead and stores nothing; see
+   section 11.) Reuse `sanitize_svg`, content-hash keys, `Attachment`, and
+   a `ReportFigure`-shaped row (add `answer_id`, `kind`, `input_refs`). The 512 KiB cap
+   stays.
+3. **Bind.** The stored figure records the observation ids and reading refs it was
+   drawn from, as report figures already do for endpoint and assay.
+4. **Serve.** `/sessions/{s}/answers/{a}/figures/{f}`, scoped to the answer that carries
+   the figure, the hash re-checked on read, as the report route does.
+5. **Message.** Either a `FIGURE_REF` part or the figure list on the answer payload;
+   the latter keeps messages small and mirrors how claims travel.
+
+### 6.3 Where it meets the existing gates
+
+- **Hard validator:** spec shape, input resolution, placeholder integrity.
+- **Reviewer:** the review bundle gains each visual's data table (the same numbers, as
+  text). Nothing new for the reviewer to judge visually; it never sees a picture.
+- **Release gate:** a visual is withheld when any claim it draws from is blocked, and
+  re-derived when that claim is repaired. This is the dependency the claim-scoped repair
+  in `agents_enhance.md` needs anyway, so the two should share one dependency graph.
+- **Fallback answer:** the deterministic fallback may still attach V1-V3, since they do
+  not need the model's prose.
+- **Prompt budget:** the model never receives image bytes or a figure's data; it receives
+  `kind` names and the refs it already has. Tool schemas are already ~81% of the
+  investigator prompt, so a vision-capable round trip would be the wrong cost.
+
+### 6.4 Renderer
+
+Keep `img` blocked in markdown. Figures render through a dedicated `AnswerFigure`
+component (the fetch-with-bearer-then-object-URL logic of `ReportFigure`, extracted
+and shared), placed at the `{{fig:...}}` position, with caption below and alt text on
+failure. P3 can draw the same spec client-side (hover shows the value and its
+`observation_id`) because the spec, not pixels, is the contract.
+
+### 6.5 Not recommended
+
+- **Model-written SVG/HTML/Python for data visuals.** Numbers unconstrained; the
+  allow-list sanitizer protects the page but cannot check a value. Benchmarks of
+  generated-chart faithfulness exist (DEEPCHART, VegaChat; only snippets read) and
+  none of them is a reason to trust this for toxicity numbers.
+- **Image-generation models for molecules.** Structure drawn freehand cannot be tied to
+  a SMILES. RDKit from SMILES is exact and already deployed.
+- **Iframe apps (MCP Apps style).** Revisit only if external hosts need these tools.
+- **A conceptual-diagram escape hatch** ("draw me how a cut-off works"). If wanted, add
+  it last, as a closed grammar (boxes and arrows from a template, no numeric marks),
+  labelled "illustration, not data".
+
+## 7. Build order
+
+| Phase | Content | Model involvement | Cost to test | Stop / go |
+|---|---|---|---|---|
+| P0 | Decide F3 (colour contract) and the V5 default (collapsed or not). Extract the shared figure component. | none | none | Owner decision |
+| P1 | Server attaches V1, V2, V3 to any answer from a run that called the ladder, and V4 for a numeric endpoint claim. Placement fixed by rule, not by the model. Replay the saved Study 4 drafts. | none | tests only | Every mark traces to an observation or reading (property test); sanitizer round trip; renders in the fallback answer |
+| P2 | `visuals` in the draft, `{{fig:...}}`, validator rules, reviewer data table, release dependency. | chooses kinds and inputs | small, only after owner approval of spend | Misplacement and unneeded-figure rates on a fixed question set; no rise in refusals or latency |
+| P3 | Client-side interactive rendering from the spec; V5 behind its faithfulness banner; optional template diagrams. | none | none | Accessibility check (keyboard, alt text, colour-vision simulation) |
+
+P1 is deliberately model-free, for two reasons. It tests whether showing independent
+evidence changes how an answer is read **without** letting the model touch a figure,
+and it adds no tokens. And it addresses F6 directly: the ladder's verdict is a server
+fact, so P1 can show it on the 21 of 60 Study 4 answers that reached the researcher
+without a narrative, including the 14 fallbacks that carry no verdict today. That part
+needs no reader study to defend: it is the same information, delivered by a path that
+does not break.
+
+## 8. How to know it helps, and what this does not fix
+
+- **Offline, now:** unsupported-mark rate must be 0 by construction; assert it with a
+  property test over every stored figure (each mark has an `observation_id` or reading
+  ref and its value equals the resolved one).
+- **With readers, later (the lab's blind grading, per the baseline plan):** same
+  question set, with and without P1 visuals and with V5 collapsed or open; measure
+  acceptance of a wrong prediction, time to answer, and whether a reader can state
+  *why* the verdict is undetermined. This is the only test of the bet in section 1,
+  point 7. If acceptance of wrong predictions does not move, P1 is UX polish and
+  should be described that way.
+- **Does not fix:** a wrong predictor still ships; V1/V2 only help for molecules with
+  measurements, and the ladder rung `mechanism` is not computed. A neighbour panel
+  also invites over-reading similarity: show the similarity value and the
+  `similarity_floor`, and keep `proposal` vocabulary (`active`/`inactive`/`unsettled`,
+  never `defer`) on it. An applicability-domain picture against the training set needs
+  data the predictor does not return today (the earlier plan lists it as missing).
+
+## 9. Sources and verification status
+
+| Claim | Source | Status |
+|---|---|---|
+| Repository facts in sections 2-3 | files named in each row, read 2026-12-28 | read in full or in the cited range; F4 built offline |
+| Explainer measurement | `domain/explainer_validation.py` (copy of `predictor/evals/xai/results/*.json`, 2026-09-09) | read; the copy is guarded by a test. A later explainer loop found integrated gradients better than `grad_x_input` (n=1000), but the default was **not** switched, so this measurement describes what is served |
+| Bansal et al. 2021 | arXiv 2006.14779, CHI 2021 | abstract-level summary via search, **paper not opened** |
+| Buçinca et al. 2021 | arXiv 2102.09692, CSCW 2021 | abstract-level summary via search, **paper not opened** |
+| Claude inline visuals | `claude.com/blog/claude-builds-visuals` | page read in full by a fetch agent; says nothing on data sourcing or API availability |
+| MCP Apps | `modelcontextprotocol/ext-apps` spec `2026-01-26/apps.mdx` | first 39,888 of 59,155 characters read verbatim; the remainder only as a summary (the CSP and fallback sentences quoted above are verbatim) |
+| Anthropic code execution and Files API | platform docs, search snippets | **snippets only** |
+| OpenAI code interpreter annotations | developer guide plus forum reports | **snippets only**; the "annotations missing" reports are user reports |
+| ChatGPT "Intelligent UI" | aggregator pages | **unverified**; no OpenAI source found |
+| AG-UI | aggregator and library docs | **secondary only** |
+| DEEPCHART, VegaChat | arXiv listings | **snippets only**, cited only to show the topic is studied |
+| Riniker and Landrum 2013, similarity maps | J. Cheminformatics 5:43 | summary via search; named as prior art for atom-contribution maps, not relied on for any claim above |
+
+Per the standing rule on this project, a reviewer's claims about venue, date or
+counter-citation should be checked against the primary source before they are applied.
+
+## 10. Decisions needed from the owner
+
+1. **Colour contract (F3): closed.** Measured and kept (section 11); nothing to decide.
+2. **V5 default:** collapsed behind its faithfulness banner while the measurement says
+   not better than random (recommended), or shown as today.
+3. **Scope of P1:** chat answers only, or also give reports the V1-V3 sections.
+4. **One renderer:** retire client-side `smiles-drawer` for answer figures in favour of
+   server-side RDKit (recommended), or keep both.
+5. **Whether a reader study is in scope** for this release; without one, describe P1 as
+   presentation, not as an error-reduction result.
+
+## 11. What was built (2026-12-28) and what a live run found
+
+**Built (P1, no model involved in choosing or drawing a figure).** For an answer whose
+run called `assess_prediction_standing`, `GET /v1/sessions/{s}/answers/{a}/visuals`
+returns up to three figures, drawn by the server from the stored observation the answer
+cites (else the run's latest), in the session's language (vi or en):
+
+| Figure | Draws |
+|---|---|
+| `ladder_status` | verdict, the four rungs with found / searched-and-empty / could-not-be-asked / not-run shown as different glyphs, mode, independent documents |
+| `standing_strip` | the model's label and the declared cut-off on a log axis, measured values of this molecule (solid) and of other molecules (hollow), bounds as triangles; a crowd of values is summarised, not labelled |
+| `neighbour_panel` | this molecule beside up to five measured neighbours, structures drawn by the predictor service (`/v1/depictions`), each with its ChEMBL id, similarity, values and side of the cut-off |
+
+Code: `report/answer_visuals.py` (pure composer, no I/O), the route in
+`api/routes/artifacts.py` (the release gate that `get_answer` applies was extracted to
+one helper both routes use), `AnswerVisuals.tsx` shown by `AnswerBlock` after the
+narrative. ChEMBL already sent each neighbour's structure and the provider dropped it;
+it is now kept on the reading, for drawing only, and removed from what a model sees.
+
+**Where it differs from sections 6-7.**
+- **A projection, not stored bytes.** The figure is a pure function of an immutable
+  observation, so it is drawn when read: no table, no migration, no `Attachment`, the
+  same bytes every time (`content_sha256` and `renderer_version` are in the response). The
+  cost is that there is no stored figure to export with an audit bundle; add it if one is
+  wanted.
+- **No `visuals` field in the draft yet** (that is P2), and no `{{fig:...}}` placeholder.
+  The model chooses nothing; placement is fixed after the narrative.
+- **Neighbour panel has no shared-substructure highlight**; it needs a matching step in
+  the predictor service.
+- **Not built:** V4 (score against cut-off), V5 (attribution figure and its collapsed
+  default), V6. The colour contract of F3 is untouched because P1 draws no attribution.
+  `ReportFigure` was not extracted: the figures arrive as JSON, so no authenticated image
+  fetch is needed.
+- **Choices made for the open decisions** (the recommendation in each case): chat answers
+  only, reports unchanged; server-side RDKit for structures in answer figures; no reader
+  study in this change.
+
+**Live check.** An isolated stack (separate compose project and volumes, loopback only,
+memory-capped, the public stack untouched and stopped) ran the real predictor, ChEMBL,
+openFDA, PubChem and the configured model on three questions, about 0.031 USD in total. It
+found what no stub did:
+
+1. **A product bug.** `assess_prediction_standing` failed with `internal_error` on all
+   three calls for sotalol: the openFDA passage's text id (`openfda:fda-label-<uuid>-
+   boxed_warning-0`, 70 characters) did not fit `evidence_full_texts.full_text_id`
+   (`VARCHAR(64)`). SQLite does not enforce lengths, so no test could see it. Fixed by
+   shortening the id with a digest when it would not fit, and a test reads the limit from
+   the schema. **Any deployment on Postgres has had this tool failing for drugs whose label
+   has a long section name.** The wider gap, a suite that cannot see column lengths, is
+   still open.
+2. **Four layout defects** invisible on mock data: fourteen values within a decade printed
+   their labels over each other; a Vietnamese band label ran past its band; the legend and
+   a neighbour's caption ran off the figure. Fixed, with tests on the shapes of the live
+   data and a check that no text extends past the figure.
+3. **What the data says.** Sotalol: ChEMBL held four records for the molecule but none a
+   comparable measurement, and no neighbour with comparable values, so the check is
+   `undetermined`. Terfenadine: fifteen measured values, five from two neighbours, verdict
+   `corroborated`, all three figures drawn.
+
+**Verification.** Backend: 3,231 tests passed, one failed (`test_request_correlation`),
+which also fails with the new test file excluded and passes alone, so it is an
+order-dependent failure that predates this change; it was not bisected on a clean
+checkout. Frontend: type check, lint, and all 276 tests pass. OpenAPI and
+generated types are regenerated. The figures were also opened in the real chat UI.
+
+**Follow-up fixes the same day** (the items the live run and the review left open):
+
+| Item | What was done |
+|---|---|
+| Blind spot behind the Postgres bug | `tests/support/column_lengths.py` makes SQLite refuse a string longer than its `String(n)` column, as PostgreSQL does, for the whole suite. With it on, the full suite (3,262 passed, 6 skipped, none failed) shows no other overflow in what the tests exercise. |
+| Order-dependent test failures | Cause found: `migrations/env.py` called `fileConfig(...)` with its default `disable_existing_loggers=True`, so the migration tests, which run in the shared test process, switched off `httpx` and the product's loggers for every test after them. Fixed (`disable_existing_loggers=False`), with a test that was red before. Both orders that failed now pass. |
+| Repair prompt | The repair turn now gets its own prompt (`build_repair_prompt`): the invariants, the answer contract, the researcher's question, the analysis and evidence it can re-read, and none of the ten tools it cannot call. The correction count in the prompt is computed from the deployment's setting instead of the constant "one" (the default prompt is byte for byte unchanged). |
+| Fallback answers | A fallback built after a run asked the independent-evidence check now carries that check's verdict, mode and (when undetermined) reason as claims, with their limitation, plus one paragraph. Only this run's own check is used. |
+| Colour contract | Not changed: see F3 above. |
+
+**Not done.** Nothing is deployed or committed. An answer withheld by the release gate has
+no figures (the route refuses what `get_answer` refuses). Answers produced before this
+change have no neighbour panel, because the structures were not kept. P2 and P3 are
+unbuilt.
+

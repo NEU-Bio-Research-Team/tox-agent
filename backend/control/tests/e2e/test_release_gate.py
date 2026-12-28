@@ -187,6 +187,14 @@ async def test_an_unsupported_claim_is_repaired_once_and_reviewed_again(db):
     assert '"schema_version": "grounded-answer-v2"' in state["repair_prompt"]
     # ...and ran under the narrow repair profile, not the investigator's.
     assert state["repair_profile"] == "decision_support_repair"
+    # ...with a prompt of its own: the question it is answering, no tool it cannot call, and
+    # the corrections it really has (cap 2 + 2 repair submissions, 1 already used).
+    from toxagent.tools.registry import PROFILES
+
+    assert "Should hERG stop us developing this compound?" in state["repair_prompt"]
+    uncallable = set().union(*PROFILES.values()) - PROFILES["decision_support_repair"]
+    assert [name for name in sorted(uncallable) if name in state["repair_prompt"]] == []
+    assert "You have 2 correction attempts" in state["repair_prompt"]
     # The replaced candidate is not served; only the released answer is.
     replaced = release["replaced_answer_id"]
     assert result["served"][replaced] is None

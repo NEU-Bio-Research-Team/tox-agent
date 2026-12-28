@@ -122,9 +122,16 @@ class PubChemAssayProvider(PubChemCompoundProvider):
             title=f"PubChem BioAssay {aid}, CID {cid}: {name}",
             canonical_url=f"https://pubchem.ncbi.nlm.nih.gov/bioassay/{aid}",
             identifier=SourceIdentifier(other=f"pubchem_aid:{aid}:sid:{sid}"),
+            # The record carries the compound id and nothing about whose it is, so a claim that it
+            # belongs to the analysed molecule went beyond its source (ladder benchmark, 2026-12-24:
+            # the reviewer held back 2 of the ladder arm's sotalol answers on exactly that). It does
+            # belong to it by construction: PubChem resolved the submitted structure to this CID,
+            # and the sentence says so.
             abstract_or_excerpt=(f"{name}. Outcome: {outcome}; assay type: {assay_type or 'not stated'}. "
                                  f"Activity: {activity_name or 'not stated'} {value or 'not reported'} "
-                                 "µM. Consult the assay protocol and original source; this summary "
+                                 f"µM. Retrieved by structure: PubChem resolved the structure under "
+                                 f"analysis to CID {cid}, and this is that compound's record. "
+                                 "Consult the assay protocol and original source; this summary "
                                  "does not establish safety or a numeric qualifier."),
             normalized_facts=facts, raw=row,
         )

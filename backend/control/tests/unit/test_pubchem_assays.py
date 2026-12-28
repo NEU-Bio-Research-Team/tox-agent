@@ -63,3 +63,22 @@ async def test_no_compound_is_a_gap_but_bad_assay_schema_is_a_provider_failure()
     with pytest.raises(EvidenceUnavailable):
         await service.assays(canonical_smiles="C", target="herg", limit=10)
     await service.aclose()
+
+
+async def test_a_record_says_it_was_retrieved_for_the_structure_under_analysis():
+    """The CID alone does not say whose record it is, so a claim that it belongs to the analysed molecule
+    went beyond its source (ladder benchmark, 2026-12-24). The record now states how it was found."""
+    def handler(request):
+        if request.method == "POST":
+            return httpx.Response(200, json={"IdentifierList": {"CID": [5405]}})
+        return httpx.Response(200, json={"Table": {"Columns": {"Column": COLUMNS},
+                                                    "Row": [{"Cell": r} for r in ROWS]}})
+    service = provider(handler)
+    result = await service.assays(canonical_smiles="CCC", target="herg", limit=2)
+    assert result.hits
+    for hit in result.hits:
+        text = hit.abstract_or_excerpt
+        assert "Retrieved by structure" in text and "CID 5405" in text
+        assert "does not establish safety" in text  # the existing caveat is kept
+    await service.aclose()
+

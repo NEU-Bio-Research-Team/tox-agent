@@ -75,6 +75,9 @@ class AgentRuntimeGateway(
         #: ones the turn actually read rather than rebuilding them.
         self._contracts: dict[str, dict] = {}
         self._routes: dict[str, object] = {}
+        #: What the repair turn is built from (the pins it can act on), stashed by
+        #: _prepare_context for the same reason: the repair runs after the prompt is gone.
+        self._repair_pins: dict[str, tuple] = {}
         #: Read only to state a decision_support run's budget snapshot.
         self._policy = policy
         self._registry = registry
@@ -207,6 +210,7 @@ class AgentRuntimeGateway(
                 )
             self._contracts.pop(context.run_id, None)
             self._routes.pop(context.run_id, None)
+            self._repair_pins.pop(context.run_id, None)
             await decision_state_service.advance(
                 self._db, context.run_id,
                 lambda state: decision_state.finalize(state, run_status=run_status),

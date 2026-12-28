@@ -48,6 +48,9 @@ class ChemblMolecule:
     parent_id: str
     pref_name: str | None
     inchikey: str | None
+    #: ChEMBL's canonical SMILES, when the response carried one. Used only to draw a
+    #: neighbour beside the molecule; never to decide anything about it.
+    smiles: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,6 +134,7 @@ class ChemblProvider(PubChemCompoundProvider):
             parent_id=str(hierarchy.get("parent_chembl_id") or chembl_id),
             pref_name=row.get("pref_name"),
             inchikey=structures.get("standard_inchi_key"),
+            smiles=structures.get("canonical_smiles"),
         )
 
     # ── rung three: neighbours ────────────────────────────────────────────

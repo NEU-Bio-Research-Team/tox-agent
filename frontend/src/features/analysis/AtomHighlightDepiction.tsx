@@ -3,7 +3,10 @@ import { MoleculeDepiction } from './MoleculeDepiction';
 const ATOM_ORDER_VERSION = 'rdkit-output-order-v1';
 
 /** A single-hue sequential ramp keyed to magnitude only (D-XAI-7). No
- * red/green, no toxic/safe colour coding. Alpha ∝ relative_importance / max. */
+ * red/green, no toxic/safe colour coding. Alpha ∝ relative_importance / max.
+ * These bars say how large a contribution is, never which way it pushed: direction
+ * is in the structure drawing above them (signed, with +/- notes and a legend,
+ * XAI-02), and the two are meant to be read together. */
 function rampAlpha(value: number, max: number): number {
   if (max <= 0) return 0;
   return 0.12 + 0.78 * Math.min(1, value / max);

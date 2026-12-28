@@ -313,6 +313,8 @@ export type Limitation = Schemas['Limitation'];
 export type RecommendedNextStep = Schemas['RecommendedNextStep'];
 
 export type GroundedAnswer = Schemas['GroundedAnswer'];
+export type AnswerVisual = Schemas['AnswerVisual'];
+export type AnswerVisualsResponse = Schemas['AnswerVisualsResponse'];
 
 // -- evidence -----------------------------------------------------------------
 

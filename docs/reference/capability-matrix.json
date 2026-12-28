@@ -49,8 +49,8 @@
     "decision_support": {
       "components": {
         "answer_format": {
-          "characters": 2357,
-          "estimated_tokens": 644
+          "characters": 3023,
+          "estimated_tokens": 836
         },
         "decision_support_policy": {
           "characters": 2850,
@@ -69,7 +69,7 @@
           "estimated_tokens": 228
         }
       },
-      "estimated_tokens_total": 2056,
+      "estimated_tokens_total": 2248,
       "loading": "static: every component is composed into every decision_support turn"
     }
   },

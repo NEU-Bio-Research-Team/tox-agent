@@ -18,7 +18,12 @@ from ...domain.evidence import EvidenceStatus
 from ...domain.observation import ObservationKind
 from ...domain.run import Intent
 from ...domain.subject import SubjectKind
-from ..context import PinnedReference, SessionCheckpoint, build_system_prompt
+from ..context import (
+    REPAIR_PINNED_KINDS,
+    PinnedReference,
+    SessionCheckpoint,
+    build_system_prompt,
+)
 from ._common import _now
 
 
@@ -453,6 +458,11 @@ class ContextMixin:
         if deadline <= _now():
             raise DeadlineExceeded("the run deadline elapsed before runtime dispatch")
         skills_mode, offered_skills = self._skills_for(profile)
+        self._repair_pins[context.run_id] = tuple(
+            p for p in pinned if p.kind in REPAIR_PINNED_KINDS
+        )
+        from ...platform.config import PolicySettings
+
         prompt = build_system_prompt(
             capability_profile=profile,
             checkpoint=checkpoint,
@@ -463,6 +473,10 @@ class ContextMixin:
             subjectless=(
                 context.intent is Intent.DECISION_SUPPORT
                 and not any(p.kind in ("analysis", "screening") for p in pinned)
+            ),
+            # Candidates per run include the first answer; the rest are corrections.
+            correction_attempts=max(
+                0, (self._policy or PolicySettings()).max_answer_candidates_per_run - 1
             ),
         )
         instructions_hash = None

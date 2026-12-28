@@ -42,3 +42,13 @@ def test_the_unknown_limitation_message_lists_every_valid_code():
 
     codes = {c.value for c in LimitationCode}
     assert codes == set(validator._KNOWN_LIMITATION_CODES)
+
+
+def test_the_checklist_keeps_a_claims_text_to_its_record_and_puts_the_gloss_in_prose():
+    """The ladder benchmark (2026-12-24): the reviewer held back 3 of 16 narratives, each for a claim that
+    said more than its source (an identity link, "in vitro", "weak", what a drug should be used as)."""
+    assert "in the record's own terms" in ANSWER_FORMAT
+    for gloss in ("in vitro", "weak", "link between records", "what the server did or filtered"):
+        assert gloss in ANSWER_FORMAT, gloss
+    assert "write them in answer_markdown, not in a claim" in ANSWER_FORMAT
+

@@ -25,7 +25,9 @@ from toxagent.persistence.schema import metadata  # noqa: E402
 
 config = context.config
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # Not the default (True): that switches off every logger the host process already has,
+    # and the tests run migrations in the process that every later test shares.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = metadata
 

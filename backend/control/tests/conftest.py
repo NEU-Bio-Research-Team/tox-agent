@@ -29,11 +29,13 @@ from sqlalchemy import text
 from toxagent.persistence.schema import metadata
 from toxagent.persistence.sql.database import Database
 
-from tests.support import response_contract
+from tests.support import column_lengths, response_contract
 
 # Before any app is built: every route handler created from here on checks its
 # responses against the model its route declares.
 response_contract.install()
+# SQLite accepts any length; PostgreSQL does not. Hold the suite to the stricter one.
+column_lengths.install()
 
 
 @pytest.fixture(autouse=True)
