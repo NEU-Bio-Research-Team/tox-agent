@@ -17,6 +17,8 @@ import {
  */
 
 const S = `/v1/sessions/${SESSION_ID}`;
+// The page asks for an answer's figures; these stories have none to draw.
+const noVisuals = (answerId: string) => ({ answer_id: answerId, visuals: [] });
 
 const OVERREACH = 'The retrieved study shows that this exact compound blocks hERG.';
 
@@ -85,6 +87,7 @@ const us2Routes: Routes = {
     publishedReply(2, answerTable.answer_markdown, ANSWER_1, RUN_1, 'passed'),
   ]),
   [`GET ${S}/answers/${ANSWER_1}`]: answerTable,
+  [`GET ${S}/answers/${ANSWER_1}/visuals`]: noVisuals(ANSWER_1),
   [`GET ${S}/runs/${RUN_1}/result`]: result(RUN_1, { public_answer_id: ANSWER_1, candidate_answer_id: ANSWER_1 }),
   [`GET ${S}/runs/${RUN_1}/lineage`]: lineagePassed,
   [`GET ${S}/evidence`]: { evidence: [evidenceTable, evidenceRefused], count: 2 },
@@ -139,7 +142,9 @@ const us3Routes: Routes = {
     legacyReply(6, ANSWER_LEGACY),
   ]),
   [`GET ${S}/answers/${ANSWER_2}`]: answerRepaired,
+  [`GET ${S}/answers/${ANSWER_2}/visuals`]: noVisuals(ANSWER_2),
   [`GET ${S}/answers/${ANSWER_LEGACY}`]: answerLegacy,
+  [`GET ${S}/answers/${ANSWER_LEGACY}/visuals`]: noVisuals(ANSWER_LEGACY),
   [`GET ${S}/runs/${RUN_2}/result`]: result(RUN_2, { review_status: 'repaired_and_passed', public_answer_id: ANSWER_2,
     candidate_answer_id: ANSWER_2 }),
   [`GET ${S}/runs/${RUN_3}/result`]: result(RUN_3, { disposition: 'partial_facts', review_status: 'blocked',
