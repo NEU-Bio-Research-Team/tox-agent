@@ -1,0 +1,6 @@
+dataset,a,b,delta,lo,hi,wins,folds,draws
+tox21,Task readout CNN,Task readout atoms,-0.00005033,-0.00454331,0.00796627,2,3,3974
+tox21,Task readout CNN,P1b balanced,0.00555187,-0.00224283,0.00915075,3,3,3974
+tox21,Task readout CNN,RF,0.00994462,-0.01273636,0.04033248,2,3,3974
+tox21,Task readout atoms,P1b balanced,0.00560220,-0.00751033,0.01101839,3,3,3974
+tox21,Task readout CNN,P1b + CNN residual,0.00652056,-0.00101989,0.00960666,3,3,3974

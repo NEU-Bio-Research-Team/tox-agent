@@ -1,0 +1,9 @@
+# Đo độ nhạy với cách chia dữ liệu
+
+Kế hoạch bổ sung sau khi đọc validation v6, trước khi chạy CV. Pair tăng khoảng 0,005 so với PairG ở hERG. Aug có vẻ tốt hơn trên Tox21. Kiểm tra lại trên các phân hoạch khác. Đây là tái sử dụng train, không phải xác nhận độc lập.
+
+- Chỉ chia lại train gốc. Nhóm theo Murcko tổng quát của parent chuẩn hóa. Không tách nhóm không vòng. GroupKFold 5 phần hERG, 3 phần Tox21 do hai nhóm lớn có 1.845 và 1.779 dòng nếu gộp cả một dòng không chuẩn hóa được vào nhóm trống. Kiểm tra trước khi chạy cho thấy tất cả các fold có cả hai lớp trên từng tác vụ. Không dùng nhãn để lập nhóm.
+- Giữ Pair làm phép thử chính, so với PairG, G, S, Late, Aug. Thêm WideG (PairG rộng 96 kênh) và NoCtx (Pair thay CNN bằng MLP từng token nguyên tử, không đọc lân cận chuỗi). Hai đối chứng này xấp xỉ số tham số của Pair. Nếu NoCtx tương đương Pair thì chuỗi có thể chủ yếu mang thông tin nguyên tử thiếu trong GIN. Nếu WideG tương đương Pair thì chưa loại được ảnh hưởng của số tham số.
+- Dùng lại GIN cố định. Từ vựng và chuẩn hóa nút riêng từng train con. Mỗi mạng học đúng 8 epoch, xấp xỉ các epoch tốt trên validation đã quan sát, giữ 8 bước đầu của lịch 32 epoch. Seed 0, 1, 2. Không chọn epoch hoặc tham số theo fold giữ lại. Chạy lại RF bank v4 từ đầu theo từng fold. Không dùng offset cũ cho bất kỳ fold mới nào.
+- Chính là trung bình đều AUROC các fold của ensemble xác suất ba seed, macro 12 nhãn trong mỗi fold Tox21. Báo từng fold. So chênh cùng fold và số fold thắng. Cũng ghi trung bình mô hình đơn. Không coi các fold có train giao nhau là các lần lặp độc lập.
+- Chỉ ưu tiên nghiên cứu cơ chế nếu Pair vượt cả WideG và NoCtx nhất quán, với mức tăng trung bình ít nhất 0,010. Kết quả phụ không thay đổi quy tắc sàng lọc trong PLAN.md. Trọng số ZINC đã lọc theo split gốc, không lọc riêng theo fold con mới.

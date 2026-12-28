@@ -1,0 +1,6 @@
+dataset,model,folds,auroc,macro_ap
+tox21,P1b + CNN residual,3,0.78548696,0.29281271
+tox21,P1b balanced,3,0.78645565,0.29134432
+tox21,RF,3,0.78206290,0.31043907
+tox21,Task readout CNN,3,0.79200752,0.30548257
+tox21,Task readout atoms,3,0.79205785,0.30993251

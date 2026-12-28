@@ -1,0 +1,6 @@
+dataset,model,folds,auroc,macro_ap
+tox21,P1b,3,0.76580420,0.25843224
+tox21,RF,3,0.74546834,0.25923159
+tox21,Shared pooling query,3,0.76909925,0.27522635
+tox21,Task readout CNN,3,0.76883539,0.26388585
+tox21,Task readout atoms,3,0.77067669,0.26793236

@@ -1,0 +1,5 @@
+dataset,split,rows,known_labels,positives,parent_undefined,parents,median_heavy,same_as_train,old_unknown_rows,old_truncated_rows,old_lost_content_rows,new_unknown_rows,new_max_canonical,new_max_all_views
+herg,train,9411,9411,4683,0,9237,31.0,,1,8,7,0,104,106
+herg,val,1344,1344,708,0,1321,31.0,12.0,0,0,0,4,87,93
+tox21,train,6258,63577,4499,1,6067,14.0,,12,51,51,0,176,182
+tox21,val,782,7139,695,0,782,24.0,12.0,2,23,23,5,237,247

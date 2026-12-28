@@ -1,0 +1,7 @@
+a,b,lo,hi,draws
+Task readout atoms,P1b,-0.00082487,0.00696777,2000
+Task readout atoms,RF,0.01125438,0.03351640,2000
+Task readout CNN,Task readout atoms,-0.00441734,0.00142920,2000
+Shared pooling query,P1b,-0.00054467,0.00570940,2000
+Shared pooling query,RF,0.01107440,0.03232481,2000
+Shared pooling query,Task readout atoms,-0.00339036,0.00253760,2000

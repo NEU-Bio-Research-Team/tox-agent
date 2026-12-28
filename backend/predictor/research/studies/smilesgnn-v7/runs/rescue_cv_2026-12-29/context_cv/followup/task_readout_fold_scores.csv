@@ -1,0 +1,16 @@
+dataset,fold,model,auroc,macro_ap
+tox21,0,RF,0.74724064,0.22673574
+tox21,0,P1b balanced,0.78411176,0.25181540
+tox21,0,P1b + CNN residual,0.77953072,0.24846775
+tox21,0,Task readout atoms,0.78971219,0.27176427
+tox21,0,Task readout CNN,0.78974344,0.25970919
+tox21,1,RF,0.79298044,0.28097775
+tox21,1,P1b balanced,0.79135854,0.28709764
+tox21,1,P1b + CNN residual,0.79095190,0.28575964
+tox21,1,Task readout atoms,0.79355909,0.28714583
+tox21,1,Task readout CNN,0.79441605,0.29980644
+tox21,2,RF,0.80596762,0.42360373
+tox21,2,P1b balanced,0.78389665,0.33511992
+tox21,2,P1b + CNN residual,0.78597826,0.34421075
+tox21,2,Task readout atoms,0.79290227,0.37088744
+tox21,2,Task readout CNN,0.79186308,0.35693207

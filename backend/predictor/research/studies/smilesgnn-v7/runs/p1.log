@@ -1,0 +1,41 @@
+hu_p0_P1a_herg_val_s0.pt loaded ['hu-frozen'] strict reload OK, n = 1344 AUROC 0.8188537114024802
+hu_p0_P1a_herg_val_s1.pt loaded ['hu-frozen'] strict reload OK, n = 1344 AUROC 0.8061396261947908
+hu_p0_P1a_herg_val_s2.pt loaded ['hu-frozen'] strict reload OK, n = 1344 AUROC 0.8221027431332836
+hu_p0_P1b_herg_val_s0.pt loaded ['hu-frozen'] strict reload OK, n = 1344 AUROC 0.8364424546068294
+hu_p0_P1b_herg_val_s1.pt loaded ['hu-frozen'] strict reload OK, n = 1344 AUROC 0.8313834701346694
+hu_p0_P1b_herg_val_s2.pt loaded ['hu-frozen'] strict reload OK, n = 1344 AUROC 0.8277524606474079
+hu_p0_P1c_herg_val_s0.pt loaded ['hu-frozen'] strict reload OK, n = 1344 AUROC 0.8459008456809864
+hu_p0_P1c_herg_val_s1.pt loaded ['hu-frozen'] strict reload OK, n = 1344 AUROC 0.8389830508474576
+hu_p0_P1c_herg_val_s2.pt loaded ['hu-frozen'] strict reload OK, n = 1344 AUROC 0.840146750524109
+hu_p0_P1d_herg_val_s0.pt loaded ['hu-frozen'] strict reload OK, n = 1344 AUROC 0.8306483850335785
+hu_p0_P1d_herg_val_s1.pt loaded ['hu-frozen'] strict reload OK, n = 1344 AUROC 0.819626550119035
+hu_p0_P1d_herg_val_s2.pt loaded ['hu-frozen'] strict reload OK, n = 1344 AUROC 0.8216008421277049
+hu_p0_P1s_herg_val_s0.pt loaded [] strict reload OK, n = 1344 AUROC 0.7842225420175533
+hu_p0_P1s_herg_val_s1.pt loaded [] strict reload OK, n = 1344 AUROC 0.7928947695696976
+hu_p0_P1s_herg_val_s2.pt loaded [] strict reload OK, n = 1344 AUROC 0.8021044309419749
+hu_p0_P1a_tox21_val_s0.pt loaded ['hu-frozen'] strict reload OK, n = 782 AUROC 0.786881423759109
+hu_p0_P1a_tox21_val_s1.pt loaded ['hu-frozen'] strict reload OK, n = 782 AUROC 0.8053629600462187
+hu_p0_P1a_tox21_val_s2.pt loaded ['hu-frozen'] strict reload OK, n = 782 AUROC 0.7914544513275374
+hu_p0_P1b_tox21_val_s0.pt loaded ['hu-frozen'] strict reload OK, n = 782 AUROC 0.784713215995949
+hu_p0_P1b_tox21_val_s1.pt loaded ['hu-frozen'] strict reload OK, n = 782 AUROC 0.7965045983225151
+hu_p0_P1b_tox21_val_s2.pt loaded ['hu-frozen'] strict reload OK, n = 782 AUROC 0.793383549248293
+hu_p0_P1c_tox21_val_s0.pt loaded ['hu-frozen'] strict reload OK, n = 782 AUROC 0.7832762893027544
+hu_p0_P1c_tox21_val_s1.pt loaded ['hu-frozen'] strict reload OK, n = 782 AUROC 0.7854183152799107
+hu_p0_P1c_tox21_val_s2.pt loaded ['hu-frozen'] strict reload OK, n = 782 AUROC 0.7878567774627495
+hu_p0_P1d_tox21_val_s0.pt loaded ['hu-frozen'] strict reload OK, n = 782 AUROC 0.7753959036386822
+hu_p0_P1d_tox21_val_s1.pt loaded ['hu-frozen'] strict reload OK, n = 782 AUROC 0.7865643402155267
+hu_p0_P1d_tox21_val_s2.pt loaded ['hu-frozen'] strict reload OK, n = 782 AUROC 0.7903208330927182
+hu_p0_P1s_tox21_val_s0.pt loaded [] strict reload OK, n = 782 AUROC 0.7666456485055683
+hu_p0_P1s_tox21_val_s1.pt loaded [] strict reload OK, n = 782 AUROC 0.7715655331566623
+hu_p0_P1s_tox21_val_s2.pt loaded [] strict reload OK, n = 782 AUROC 0.7718904301080357
+dataset init  pre_seed case split    n   single  ensemble
+   herg   hu         0  P1a   val 1344 0.815699  0.834424
+   herg   hu         0  P1b   val 1344 0.831859  0.848519
+   herg   hu         0  P1c   val 1344 0.841677  0.859610
+   herg   hu         0  P1d   val 1344 0.823959  0.841144
+   herg   hu         0  P1s   val 1344 0.793074  0.808569
+  tox21   hu         0  P1a   val  782 0.794566  0.805918
+  tox21   hu         0  P1b   val  782 0.791534  0.805676
+  tox21   hu         0  P1c   val  782 0.785517  0.798835
+  tox21   hu         0  P1d   val  782 0.784094  0.795619
+  tox21   hu         0  P1s   val  782 0.770034  0.777770

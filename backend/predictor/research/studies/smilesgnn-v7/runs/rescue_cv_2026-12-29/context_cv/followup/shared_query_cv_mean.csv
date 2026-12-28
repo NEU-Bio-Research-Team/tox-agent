@@ -1,0 +1,4 @@
+dataset,model,folds,auroc,macro_ap
+tox21,P1b balanced,3,0.78645565,0.29134432
+tox21,Shared pooling query,3,0.79140892,0.31131184
+tox21,Task-specific pooling queries,3,0.79205785,0.30993251

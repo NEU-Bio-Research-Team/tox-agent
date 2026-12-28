@@ -1,0 +1,4 @@
+dataset,a,b,delta,lo,hi,wins,folds
+tox21,Shared pooling query,RF,0.02363092,0.00177637,0.03766307,3,3
+tox21,Shared pooling query,P1b,0.00329506,-0.00408602,0.00576717,2,3
+tox21,Shared pooling query,Task readout atoms,-0.00157743,-0.00368421,0.00607418,1,3

@@ -160,3 +160,17 @@ find the answer. It is usable only with a retrieval cut-off before 2021, which w
 2. Should the fixed forest on the bank be added to the frozen benchmark now (A3)?
 3. Is a stack or forest worth packaging as a second predictor, knowing it brings an explainer to build?
 4. Is a second untouched external hERG set to be locked? Every positive claim in the package waits on one.
+
+## 7. Update, 2026-12-29: v6, v7 and the master ranking
+
+A later handoff (training-server session of 2026-12-28/29) added v6 and v7, a rescue of v7 on internal CV and a master
+discrimination table over v3 to v7 and the served checkpoints. It is read in
+[../results/smilesgnn-v7-rescue-and-master-ranking-2026-12-29.md](../results/smilesgnn-v7-rescue-and-master-ranking-2026-12-29.md).
+What changes in this document's conclusions, and what does not:
+
+- Question 4 above is unchanged: no second untouched external hERG set has been locked, and nothing in v6 or v7 was
+  confirmed on one. The rescued v7 configurations were chosen on the folds they are scored on.
+- Section 2.2's reading stands: the best recipe is still the forest with a tabular head; the new neural v7 ties the
+  forest on hERG CV (0.8396 against 0.8395) and the gain is in the blend (0.8531), which is exploratory.
+- The master table now ranks the served checkpoints inside the same cohorts: `ChemBERTa-v1` is 114th of 139 on the hERG
+  frozen test and 40th of 139 on the Tox21 frozen test. Ranks hold only inside a cohort.

@@ -1,0 +1,10 @@
+dataset,fold,model,auroc,macro_ap
+tox21,0,P1b balanced,0.78411176,0.25181540
+tox21,0,Shared pooling query,0.78850805,0.27579426
+tox21,0,Task-specific pooling queries,0.78971219,0.27176427
+tox21,1,P1b balanced,0.79135854,0.28709764
+tox21,1,Shared pooling query,0.79262391,0.28248550
+tox21,1,Task-specific pooling queries,0.79355909,0.28714583
+tox21,2,P1b balanced,0.78389665,0.33511992
+tox21,2,Shared pooling query,0.79309480,0.37565576
+tox21,2,Task-specific pooling queries,0.79290227,0.37088744

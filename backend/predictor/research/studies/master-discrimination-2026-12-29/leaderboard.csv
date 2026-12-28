@@ -1,0 +1,21 @@
+dataset,cohort,protocol,split,metric,score,model,n_models_ranked,n_molecules,checkpoint_status,source
+ClinTox,clintox_cts5_pooled_test,CTS5 parent-filtered scaffold folds,test,AUROC,0.807,v5 CTS5 / RF MACCS,112,1380,Metrics only,v3-cases-run/smilesgnn-v3-cases/analysis/out_da16_clintox_more.txt
+ClinTox,clintox_cts5_pooled_test,CTS5 parent-filtered scaffold folds,test,AP,0.250055754762,v4f_cts5 / S_bn1,64,1380,Prediction archive,v3-cases-run/smilesgnn-v3-cases/results/preds/v4f_cts5_f*/S_bn1_s*.npz
+hERG,herg_external_chembl37,ChEMBL37 2021+ matched holdout,external,AUROC,0.699595499402,v4f_herg / S_bn1,44,1714,Prediction archive,v3-cases-run/smilesgnn-v3-cases/results/preds/v4f_herg/S_bn1_s*.npz
+hERG,herg_external_chembl37,ChEMBL37 2021+ matched holdout,external,AP,0.77134702832,v4f_herg / S_b1,27,1714,Prediction archive,v3-cases-run/smilesgnn-v3-cases/results/preds/v4f_herg/S_b1_s*.npz
+hERG,herg_frozen_test,Frozen Karim scaffold,test,AUROC,0.89512390384,v5_herg / S_b1,139,2690,Prediction archive,v3-cases-run/smilesgnn-v3-cases/results/preds/v5_herg/S_b1_s*.npz
+hERG,herg_frozen_test,Frozen Karim scaffold,test,AP,0.897666414384,v5 rank / F1:RF+ET+HGB+SVM,105,2690,Prediction archive,v3-cases-run/smilesgnn-v3-cases/analysis/v5_base_preds.npz | v3-cases-run/smilesgnn-v3-cases/analysis/da17_base_ensembles.py
+hERG,herg_frozen_validation,Frozen Karim scaffold,validation,AUROC,0.868963863128,v6 Aug,128,1344,Prediction archive,smilesgnn-v6/out/herg_Aug_*.npz
+hERG,herg_frozen_validation,Frozen Karim scaffold,validation,AP,0.887211774983,v6 Aug,124,1344,Prediction archive,smilesgnn-v6/out/herg_Aug_*.npz
+hERG,herg_train_scaffold_cv_original,Scaffold CV within training pool,CV holdout,AUROC,0.85314308,v7 RF+P1b-16epochs,38,9411,Metric tables,smilesgnn-v7/runs/rescue_cv_2026-12-29/cv_mean.csv
+hERG,herg_train_scaffold_cv_original,Scaffold CV within training pool,CV holdout,AP,0.85882908,v7 RF+P1b-16epochs,38,9411,Metric tables,smilesgnn-v7/runs/rescue_cv_2026-12-29/cv_mean.csv
+hERG,herg_train_scaffold_cv_repartition,Second scaffold partition within training pool,CV holdout,AUROC,0.84366498,"v7 P1b + P1d (tuned, 6 models)",4,9411,Saved fold predictions,smilesgnn-v7/runs/rescue_cv_2026-12-29/context_cv/followup/repartition_cv/cv_mean.csv
+hERG,herg_train_scaffold_cv_repartition,Second scaffold partition within training pool,CV holdout,AP,0.85076277,"v7 P1b + P1d (tuned, 6 models)",4,9411,Saved fold predictions,smilesgnn-v7/runs/rescue_cv_2026-12-29/context_cv/followup/repartition_cv/cv_mean.csv
+Tox21,tox21_frozen_test,Frozen DeepChem scaffold,test,AUROC,0.795414108366,v5 improved base + level 2,139,783,Prediction archive,v3-cases-run/smilesgnn-v3-cases/results/offsets_v5x/tox21.npz
+Tox21,tox21_frozen_test,Frozen DeepChem scaffold,test,AP,0.407352650971,v4f_tox21 / S_bn1,105,783,Prediction archive,v3-cases-run/smilesgnn-v3-cases/results/preds/v4f_tox21/S_bn1_s*.npz
+Tox21,tox21_frozen_validation,Frozen DeepChem scaffold,validation,AUROC,0.827994813619,v5_tox21 / S_b1,126,782,Prediction archive,v3-cases-run/smilesgnn-v3-cases/results/preds/v5_tox21/S_b1_s*.npz
+Tox21,tox21_frozen_validation,Frozen DeepChem scaffold,validation,AP,0.479077757023,v5_tox21 / S_b1,122,782,Prediction archive,v3-cases-run/smilesgnn-v3-cases/results/preds/v5_tox21/S_b1_s*.npz
+Tox21,tox21_train_scaffold_cv_original,Scaffold CV within training pool,CV holdout,AUROC,0.80567029,v7 RF+P1b-balanced,44,6258,Metric tables,smilesgnn-v7/runs/rescue_cv_2026-12-29/cv_mean.csv
+Tox21,tox21_train_scaffold_cv_original,Scaffold CV within training pool,CV holdout,AP,0.33134851,v7 RF+25%P1b,44,6258,Metric tables,smilesgnn-v7/runs/rescue_cv_2026-12-29/cv_mean.csv
+Tox21,tox21_train_scaffold_cv_repartition,Second scaffold partition within training pool,CV holdout,AUROC,0.77067669,v7 Task readout atoms,5,6258,Saved fold predictions,smilesgnn-v7/runs/rescue_cv_2026-12-29/context_cv/followup/repartition_cv/cv_mean.csv
+Tox21,tox21_train_scaffold_cv_repartition,Second scaffold partition within training pool,CV holdout,AP,0.27522635,v7 Shared pooling query,5,6258,Saved fold predictions,smilesgnn-v7/runs/rescue_cv_2026-12-29/context_cv/followup/repartition_cv/exploratory_shared_query/cv_mean.csv

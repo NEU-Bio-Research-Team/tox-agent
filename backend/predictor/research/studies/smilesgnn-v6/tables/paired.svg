@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 572" width="1100" height="572" role="img" aria-labelledby="title desc">
+<title id="title">So sánh AUROC validation của Pair với từng đối chứng</title>
+<desc id="desc">Pair cao hơn Z1. Khoảng chênh lệch với PairG và S_b1 đều chứa 0 trên cả hERG và Tox21.</desc>
+<rect width="1100" height="572" fill="#fafaf8" rx="14"/>
+<g font-family="DejaVu Sans,Arial,sans-serif">
+<text x="28" y="40" font-size="24" font-weight="700" text-anchor="start" fill="#152f3e">Pair cải thiện bao nhiêu so với từng đối chứng?</text>
+<text x="28" y="70" font-size="16" font-weight="400" text-anchor="start" fill="#152f3e">Chênh lệch AUROC validation. Điểm bên phải mốc 0 nghiêng về Pair.</text>
+<text x="28" y="114" font-size="16" font-weight="700" text-anchor="start" fill="#152f3e">Đối chứng</text>
+<rect x="16" y="134" width="1068" height="35" fill="#eef2f2" rx="4"/>
+<text x="28" y="156" font-size="15" font-weight="400" text-anchor="start" fill="#152f3e">Z1 chuỗi + đồ thị</text>
+<text x="28" y="195" font-size="15" font-weight="400" text-anchor="start" fill="#152f3e">GIN tinh chỉnh</text>
+<rect x="16" y="212" width="1068" height="35" fill="#eef2f2" rx="4"/>
+<text x="28" y="234" font-size="15" font-weight="400" text-anchor="start" fill="#152f3e">Đồ thị G</text>
+<text x="28" y="273" font-size="15" font-weight="400" text-anchor="start" fill="#152f3e">Pair bỏ chuỗi</text>
+<rect x="16" y="290" width="1068" height="35" fill="#eef2f2" rx="4"/>
+<text x="28" y="312" font-size="15" font-weight="400" text-anchor="start" fill="#152f3e">Ghép muộn</text>
+<text x="28" y="351" font-size="15" font-weight="400" text-anchor="start" fill="#152f3e">Ghép từng nguyên tử</text>
+<rect x="16" y="368" width="1068" height="35" fill="#eef2f2" rx="4"/>
+<text x="28" y="390" font-size="15" font-weight="400" text-anchor="start" fill="#152f3e">Ghép xáo trộn</text>
+<text x="28" y="429" font-size="15" font-weight="400" text-anchor="start" fill="#152f3e">RF bank</text>
+<rect x="16" y="446" width="1068" height="35" fill="#eef2f2" rx="4"/>
+<text x="28" y="468" font-size="15" font-weight="400" text-anchor="start" fill="#152f3e">Stack S_b1</text>
+<text x="245" y="114" font-size="16" font-weight="700" text-anchor="start" fill="#152f3e">hERG</text>
+<line x1="247.0" y1="130" x2="247.0" y2="482" stroke="#d4dfe2" stroke-width="1"/>
+<text x="247.0" y="505" font-size="13" font-weight="400" text-anchor="middle" fill="#435b67">−0,04</text>
+<line x1="345" y1="130" x2="345" y2="482" stroke="#74828a" stroke-width="1.5"/>
+<text x="345" y="505" font-size="13" font-weight="400" text-anchor="middle" fill="#435b67">0</text>
+<line x1="443.0" y1="130" x2="443.0" y2="482" stroke="#d4dfe2" stroke-width="1"/>
+<text x="443.0" y="505" font-size="13" font-weight="400" text-anchor="middle" fill="#435b67">+0,04</text>
+<line x1="541.0" y1="130" x2="541.0" y2="482" stroke="#d4dfe2" stroke-width="1"/>
+<text x="541.0" y="505" font-size="13" font-weight="400" text-anchor="middle" fill="#435b67">+0,08</text>
+<g><title>+0,0633 [+0,0364 … +0,0881]</title>
+<line x1="434.2" y1="151" x2="560.9" y2="151" stroke="#0c7268" stroke-width="2.5"/>
+<line x1="434.2" y1="146" x2="434.2" y2="156" stroke="#0c7268" stroke-width="2"/>
+<line x1="560.9" y1="146" x2="560.9" y2="156" stroke="#0c7268" stroke-width="2"/>
+<circle cx="500.0" cy="151" r="5" fill="#0c7268"/>
+<text x="642" y="156" font-size="15" font-weight="700" text-anchor="end" fill="#0c7268">+0,063</text>
+</g>
+<g><title>+0,0159 [−0,0041 … +0,0348]</title>
+<line x1="335.0" y1="190" x2="430.3" y2="190" stroke="#42607b" stroke-width="2.5"/>
+<line x1="335.0" y1="185" x2="335.0" y2="195" stroke="#42607b" stroke-width="2"/>
+<line x1="430.3" y1="185" x2="430.3" y2="195" stroke="#42607b" stroke-width="2"/>
+<circle cx="383.9" cy="190" r="5" fill="#42607b"/>
+<text x="642" y="195" font-size="15" font-weight="700" text-anchor="end" fill="#42607b">+0,016</text>
+</g>
+<g><title>+0,0102 [−0,0026 … +0,0231]</title>
+<line x1="338.7" y1="229" x2="401.6" y2="229" stroke="#42607b" stroke-width="2.5"/>
+<line x1="338.7" y1="224" x2="338.7" y2="234" stroke="#42607b" stroke-width="2"/>
+<line x1="401.6" y1="224" x2="401.6" y2="234" stroke="#42607b" stroke-width="2"/>
+<circle cx="370.1" cy="229" r="5" fill="#42607b"/>
+<text x="642" y="234" font-size="15" font-weight="700" text-anchor="end" fill="#42607b">+0,010</text>
+</g>
+<g><title>+0,0074 [−0,0073 … +0,0232]</title>
+<line x1="327.1" y1="268" x2="401.8" y2="268" stroke="#42607b" stroke-width="2.5"/>
+<line x1="327.1" y1="263" x2="327.1" y2="273" stroke="#42607b" stroke-width="2"/>
+<line x1="401.8" y1="263" x2="401.8" y2="273" stroke="#42607b" stroke-width="2"/>
+<circle cx="363.1" cy="268" r="5" fill="#42607b"/>
+<text x="642" y="273" font-size="15" font-weight="700" text-anchor="end" fill="#42607b">+0,007</text>
+</g>
+<g><title>+0,0008 [−0,0141 … +0,0136]</title>
+<line x1="310.3" y1="307" x2="378.4" y2="307" stroke="#42607b" stroke-width="2.5"/>
+<line x1="310.3" y1="302" x2="310.3" y2="312" stroke="#42607b" stroke-width="2"/>
+<line x1="378.4" y1="302" x2="378.4" y2="312" stroke="#42607b" stroke-width="2"/>
+<circle cx="346.9" cy="307" r="5" fill="#42607b"/>
+<text x="642" y="312" font-size="15" font-weight="700" text-anchor="end" fill="#42607b">+0,001</text>
+</g>
+<g><title>+0,0064 [−0,0100 … +0,0215]</title>
+<line x1="320.6" y1="346" x2="397.6" y2="346" stroke="#42607b" stroke-width="2.5"/>
+<line x1="320.6" y1="341" x2="320.6" y2="351" stroke="#42607b" stroke-width="2"/>
+<line x1="397.6" y1="341" x2="397.6" y2="351" stroke="#42607b" stroke-width="2"/>
+<circle cx="360.6" cy="346" r="5" fill="#42607b"/>
+<text x="642" y="351" font-size="15" font-weight="700" text-anchor="end" fill="#42607b">+0,006</text>
+</g>
+<g><title>+0,0318 [+0,0193 … +0,0454]</title>
+<line x1="392.2" y1="385" x2="456.2" y2="385" stroke="#0c7268" stroke-width="2.5"/>
+<line x1="392.2" y1="380" x2="392.2" y2="390" stroke="#0c7268" stroke-width="2"/>
+<line x1="456.2" y1="380" x2="456.2" y2="390" stroke="#0c7268" stroke-width="2"/>
+<circle cx="422.8" cy="385" r="5" fill="#0c7268"/>
+<text x="642" y="390" font-size="15" font-weight="700" text-anchor="end" fill="#0c7268">+0,032</text>
+</g>
+<g><title>+0,0286 [−0,0115 … +0,0728]</title>
+<line x1="316.8" y1="424" x2="523.3" y2="424" stroke="#42607b" stroke-width="2.5"/>
+<line x1="316.8" y1="419" x2="316.8" y2="429" stroke="#42607b" stroke-width="2"/>
+<line x1="523.3" y1="419" x2="523.3" y2="429" stroke="#42607b" stroke-width="2"/>
+<circle cx="415.0" cy="424" r="5" fill="#42607b"/>
+<text x="642" y="429" font-size="15" font-weight="700" text-anchor="end" fill="#42607b">+0,029</text>
+</g>
+<g><title>+0,0029 [−0,0241 … +0,0294]</title>
+<line x1="285.9" y1="463" x2="417.0" y2="463" stroke="#42607b" stroke-width="2.5"/>
+<line x1="285.9" y1="458" x2="285.9" y2="468" stroke="#42607b" stroke-width="2"/>
+<line x1="417.0" y1="458" x2="417.0" y2="468" stroke="#42607b" stroke-width="2"/>
+<circle cx="352.1" cy="463" r="5" fill="#42607b"/>
+<text x="642" y="468" font-size="15" font-weight="700" text-anchor="end" fill="#42607b">+0,003</text>
+</g>
+<text x="669" y="114" font-size="16" font-weight="700" text-anchor="start" fill="#152f3e">Tox21 · macro 12 nhiệm vụ</text>
+<line x1="671.0" y1="130" x2="671.0" y2="482" stroke="#d4dfe2" stroke-width="1"/>
+<text x="671.0" y="505" font-size="13" font-weight="400" text-anchor="middle" fill="#435b67">−0,04</text>
+<line x1="769" y1="130" x2="769" y2="482" stroke="#74828a" stroke-width="1.5"/>
+<text x="769" y="505" font-size="13" font-weight="400" text-anchor="middle" fill="#435b67">0</text>
+<line x1="867.0" y1="130" x2="867.0" y2="482" stroke="#d4dfe2" stroke-width="1"/>
+<text x="867.0" y="505" font-size="13" font-weight="400" text-anchor="middle" fill="#435b67">+0,04</text>
+<line x1="965.0" y1="130" x2="965.0" y2="482" stroke="#d4dfe2" stroke-width="1"/>
+<text x="965.0" y="505" font-size="13" font-weight="400" text-anchor="middle" fill="#435b67">+0,08</text>
+<g><title>+0,0350 [+0,0117 … +0,0588]</title>
+<line x1="797.7" y1="151" x2="913.1" y2="151" stroke="#0c7268" stroke-width="2.5"/>
+<line x1="797.7" y1="146" x2="797.7" y2="156" stroke="#0c7268" stroke-width="2"/>
+<line x1="913.1" y1="146" x2="913.1" y2="156" stroke="#0c7268" stroke-width="2"/>
+<circle cx="854.7" cy="151" r="5" fill="#0c7268"/>
+<text x="1066" y="156" font-size="15" font-weight="700" text-anchor="end" fill="#0c7268">+0,035</text>
+</g>
+<g><title>+0,0070 [−0,0119 … +0,0273]</title>
+<line x1="739.8" y1="190" x2="835.9" y2="190" stroke="#42607b" stroke-width="2.5"/>
+<line x1="739.8" y1="185" x2="739.8" y2="195" stroke="#42607b" stroke-width="2"/>
+<line x1="835.9" y1="185" x2="835.9" y2="195" stroke="#42607b" stroke-width="2"/>
+<circle cx="786.2" cy="190" r="5" fill="#42607b"/>
+<text x="1066" y="195" font-size="15" font-weight="700" text-anchor="end" fill="#42607b">+0,007</text>
+</g>
+<g><title>+0,0057 [−0,0087 … +0,0193]</title>
+<line x1="747.7" y1="229" x2="816.3" y2="229" stroke="#42607b" stroke-width="2.5"/>
+<line x1="747.7" y1="224" x2="747.7" y2="234" stroke="#42607b" stroke-width="2"/>
+<line x1="816.3" y1="224" x2="816.3" y2="234" stroke="#42607b" stroke-width="2"/>
+<circle cx="783.0" cy="229" r="5" fill="#42607b"/>
+<text x="1066" y="234" font-size="15" font-weight="700" text-anchor="end" fill="#42607b">+0,006</text>
+</g>
+<g><title>+0,0062 [−0,0085 … +0,0211]</title>
+<line x1="748.2" y1="268" x2="820.7" y2="268" stroke="#42607b" stroke-width="2.5"/>
+<line x1="748.2" y1="263" x2="748.2" y2="273" stroke="#42607b" stroke-width="2"/>
+<line x1="820.7" y1="263" x2="820.7" y2="273" stroke="#42607b" stroke-width="2"/>
+<circle cx="784.1" cy="268" r="5" fill="#42607b"/>
+<text x="1066" y="273" font-size="15" font-weight="700" text-anchor="end" fill="#42607b">+0,006</text>
+</g>
+<g><title>+0,0070 [−0,0063 … +0,0205]</title>
+<line x1="753.7" y1="307" x2="819.2" y2="307" stroke="#42607b" stroke-width="2.5"/>
+<line x1="753.7" y1="302" x2="753.7" y2="312" stroke="#42607b" stroke-width="2"/>
+<line x1="819.2" y1="302" x2="819.2" y2="312" stroke="#42607b" stroke-width="2"/>
+<circle cx="786.3" cy="307" r="5" fill="#42607b"/>
+<text x="1066" y="312" font-size="15" font-weight="700" text-anchor="end" fill="#42607b">+0,007</text>
+</g>
+<g><title>+0,0036 [−0,0071 … +0,0139]</title>
+<line x1="751.5" y1="346" x2="803.1" y2="346" stroke="#42607b" stroke-width="2.5"/>
+<line x1="751.5" y1="341" x2="751.5" y2="351" stroke="#42607b" stroke-width="2"/>
+<line x1="803.1" y1="341" x2="803.1" y2="351" stroke="#42607b" stroke-width="2"/>
+<circle cx="777.8" cy="346" r="5" fill="#42607b"/>
+<text x="1066" y="351" font-size="15" font-weight="700" text-anchor="end" fill="#42607b">+0,004</text>
+</g>
+<g><title>+0,0080 [−0,0032 … +0,0190]</title>
+<line x1="761.1" y1="385" x2="815.5" y2="385" stroke="#42607b" stroke-width="2.5"/>
+<line x1="761.1" y1="380" x2="761.1" y2="390" stroke="#42607b" stroke-width="2"/>
+<line x1="815.5" y1="380" x2="815.5" y2="390" stroke="#42607b" stroke-width="2"/>
+<circle cx="788.7" cy="385" r="5" fill="#42607b"/>
+<text x="1066" y="390" font-size="15" font-weight="700" text-anchor="end" fill="#42607b">+0,008</text>
+</g>
+<g><title>−0,0056 [−0,0263 … +0,0159]</title>
+<line x1="704.5" y1="424" x2="807.9" y2="424" stroke="#42607b" stroke-width="2.5"/>
+<line x1="704.5" y1="419" x2="704.5" y2="429" stroke="#42607b" stroke-width="2"/>
+<line x1="807.9" y1="419" x2="807.9" y2="429" stroke="#42607b" stroke-width="2"/>
+<circle cx="755.2" cy="424" r="5" fill="#42607b"/>
+<text x="1066" y="429" font-size="15" font-weight="700" text-anchor="end" fill="#42607b">−0,006</text>
+</g>
+<g><title>−0,0152 [−0,0338 … +0,0028]</title>
+<line x1="686.2" y1="463" x2="775.9" y2="463" stroke="#42607b" stroke-width="2.5"/>
+<line x1="686.2" y1="458" x2="686.2" y2="468" stroke="#42607b" stroke-width="2"/>
+<line x1="775.9" y1="458" x2="775.9" y2="468" stroke="#42607b" stroke-width="2"/>
+<circle cx="731.9" cy="463" r="5" fill="#42607b"/>
+<text x="1066" y="468" font-size="15" font-weight="700" text-anchor="end" fill="#42607b">−0,015</text>
+</g>
+<text x="28" y="545" font-size="14" font-weight="400" text-anchor="start" fill="#435b67">Khoảng 95% từ 2.000 lần bootstrap theo scaffold tổng quát. Các mạng lấy trung bình xác suất 3 seed.</text>
+</g></svg>
