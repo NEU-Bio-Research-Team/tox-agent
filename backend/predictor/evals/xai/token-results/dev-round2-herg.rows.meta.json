@@ -1,0 +1,27 @@
+{
+  "endpoint": "herg",
+  "model_id": "herg-tox21-chemberta-v1",
+  "split_csv": "research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/herg_val.csv",
+  "n": 250,
+  "seed": 20261229,
+  "methods": [
+    "gxi",
+    "eg64",
+    "occ_mask",
+    "random",
+    "eg128",
+    "eg256",
+    "eg_perm64",
+    "occ_avg",
+    "occ_eg",
+    "occ_egperm"
+  ],
+  "targets": [
+    "herg"
+  ],
+  "pool_size": 1324,
+  "substitute_token_ids": 22,
+  "substitution_draws": 3,
+  "kshap_pairs": 128,
+  "seconds": 585
+}

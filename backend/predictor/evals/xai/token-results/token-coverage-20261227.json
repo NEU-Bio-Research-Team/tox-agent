@@ -1,0 +1,46 @@
+{
+  "molecules": 42,
+  "totals": {
+    "atoms": 867,
+    "bonds": 902,
+    "tokens": 1353,
+    "multichar_tokens": 0,
+    "tokens_over_several_atoms": 0,
+    "bonds_with_own_token": 132,
+    "aromatic_atoms": 288,
+    "ring_atoms": 435,
+    "deletable": 245,
+    "deletable_aromatic": 0,
+    "deletable_ring": 87
+  },
+  "bonds_without_own_token": 770,
+  "bonds_without_own_token_pct": 85.4,
+  "deletable_atoms_pct": 28.3,
+  "aromatic_atoms_pct": 33.2,
+  "deletable_fraction_per_molecule": {
+    "median": 0.3333333333333333,
+    "min": 0.0,
+    "max": 0.6785714285714286
+  },
+  "published_faithfulness": {
+    "hERG": {
+      "wins": 15,
+      "n": 34,
+      "win_rate": 0.441,
+      "wilson95": [
+        0.289,
+        0.605
+      ]
+    },
+    "Tox21 NR-AR": {
+      "wins": 14,
+      "n": 35,
+      "win_rate": 0.4,
+      "wilson95": [
+        0.256,
+        0.564
+      ]
+    }
+  },
+  "detectable_win_rate_n34": 0.713
+}

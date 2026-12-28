@@ -1,0 +1,18 @@
+{
+  "manifest_content_sha256": "0f0a45cff673d92a35d74d897549b9f0b23781829f4ada4ebeae51d8b6878f7e",
+  "split_test_size": 2690,
+  "pool_without_salts": 2626,
+  "excluded_exploratory_and_panel": 191,
+  "sample_seed": 20261228,
+  "n": 1000,
+  "endpoint": "herg",
+  "targets": [
+    "herg"
+  ],
+  "model_id": "herg-tox21-chemberta-v1",
+  "torch": "2.11.0+cu130",
+  "threads": 4,
+  "ig_vs_served_max_relative_difference": 1.3235877566808919e-06,
+  "rows_written_this_invocation": 1000,
+  "seconds_this_invocation": 586
+}

@@ -1,0 +1,26 @@
+{
+  "manifest_content_sha256": "0f0a45cff673d92a35d74d897549b9f0b23781829f4ada4ebeae51d8b6878f7e",
+  "split_test_size": 783,
+  "pool_without_salts": 757,
+  "excluded_exploratory_and_panel": 191,
+  "sample_seed": 20261228,
+  "n": 500,
+  "endpoint": "tox21",
+  "targets": [
+    "tox21:NR-AR-LBD",
+    "tox21:NR-Aromatase",
+    "tox21:NR-ER",
+    "tox21:NR-ER-LBD",
+    "tox21:NR-PPAR-gamma",
+    "tox21:SR-ARE",
+    "tox21:SR-ATAD5",
+    "tox21:SR-HSE",
+    "tox21:SR-p53"
+  ],
+  "model_id": "herg-tox21-chemberta-v1",
+  "torch": "2.11.0+cu130",
+  "threads": 4,
+  "ig_vs_served_max_relative_difference": 1.2675338647317416e-06,
+  "rows_written_this_invocation": 4491,
+  "seconds_this_invocation": 1265
+}
