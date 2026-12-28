@@ -17,8 +17,22 @@ import { FallbackBadge } from './FallbackBadge';
  * embedded HTML; this allowlist further restricts which block/inline
  * elements can appear at all, and `a`/`img` get their own guards below. */
 const ALLOWED_TAGS: string[] = [
-  'p', 'strong', 'em', 'ul', 'ol', 'li', 'code', 'pre', 'h3', 'h4', 'blockquote', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'a',
+  'p', 'strong', 'em', 'ul', 'ol', 'li', 'code', 'pre', 'h1', 'h2', 'h3', 'h4', 'blockquote', 'hr', 'table', 'thead', 'tbody', 'tr',
+  'th', 'td', 'a',
 ];
+
+/** Headings in model output are demoted two levels. The page around an answer
+ * already owns h1 and h2, and a model's `#` is a title for its own answer, not
+ * for the page. They used to be dropped from the allowlist, which unwrapped them
+ * into plain lines (live 2026-12-28: a 4,000-character answer with five headings
+ * read as one block of text); `prose-sm` here was never styled, so lists and
+ * tables had no marks either. */
+const HEADING_CLASS = {
+  h1: 'mt-1 mb-2 text-base font-semibold leading-snug text-ink',
+  h2: 'mt-5 mb-1.5 border-b border-line pb-1 text-15 font-semibold leading-snug text-ink first:mt-0',
+  h3: 'mt-4 mb-1 text-sm font-semibold text-ink',
+  h4: 'mt-3 mb-1 text-sm font-medium text-ink-secondary',
+} as const;
 
 function buildComponents(sessionId: string, answer: GroundedAnswer): Components {
   const claimById = new Map(answer.claims.map((claim) => [claim.claim_id, claim]));
@@ -45,6 +59,31 @@ function buildComponents(sessionId: string, answer: GroundedAnswer): Components 
       return <>{children}</>;
     },
     img: () => null, // PROD-08 — no auto-loaded remote content from model output
+    // Typography. Elements are demoted (h1 -> h3, h2 -> h4, ...) so the page's own
+    // heading outline is not disturbed by a model's title.
+    h1: ({ children }) => <h3 className={HEADING_CLASS.h1}>{children}</h3>,
+    h2: ({ children }) => <h4 className={HEADING_CLASS.h2}>{children}</h4>,
+    h3: ({ children }) => <h5 className={HEADING_CLASS.h3}>{children}</h5>,
+    h4: ({ children }) => <h6 className={HEADING_CLASS.h4}>{children}</h6>,
+    p: ({ children }) => <p className="my-2 first:mt-0 last:mb-0">{children}</p>,
+    ul: ({ children }) => <ul className="my-2 list-disc space-y-1 pl-5 marker:text-ink-tertiary">{children}</ul>,
+    ol: ({ children }) => <ol className="my-2 list-decimal space-y-1 pl-5 marker:text-ink-tertiary">{children}</ol>,
+    strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
+    hr: () => <hr className="my-4 border-line" />,
+    blockquote: ({ children }) => (
+      <blockquote className="my-3 border-l-2 border-line pl-3 text-ink-secondary">{children}</blockquote>
+    ),
+    // A wide table scrolls sideways rather than widening the message. No box: a line under the
+    // header and a hairline between rows, as in the rest of the page's prose.
+    table: ({ children }) => (
+      <div className="my-3 overflow-x-auto">
+        <table className="w-full border-collapse text-13">{children}</table>
+      </div>
+    ),
+    th: ({ children }) => (
+      <th className="border-b border-line-strong px-3 py-2 text-left align-bottom text-xs font-semibold text-ink-secondary first:pl-0">{children}</th>
+    ),
+    td: ({ children }) => <td className="border-b border-line px-3 py-2 align-top text-ink first:pl-0">{children}</td>,
   };
   return components;
 }
@@ -53,11 +92,14 @@ export function AnswerRenderer({
   answer,
   sessionId,
   visuals,
+  summary,
 }: {
   answer: GroundedAnswer;
   sessionId: string;
   /** Figures drawn by the server from the run's observations; shown after the narrative. */
   visuals?: ReactNode;
+  /** The server's one-statement account of the independent check; shown before it. */
+  summary?: ReactNode;
 }) {
   const linkedMarkdown = useMemo(
     () => linkifyClaims(numberEvidenceMarkers(answer.answer_markdown, answer.claims), answer.claims),
@@ -68,12 +110,14 @@ export function AnswerRenderer({
   return (
     <div className="space-y-4">
       {answer.is_fallback && (
-        <Callout tone="warning" icon={<Bot />} title="Bản tóm tắt tự động" className="text-13">
+        <Callout tone="warning" icon={<Bot />} title="Bản tóm tắt tự động" className="border-transparent text-13">
           Mô hình chưa viết được câu trả lời đạt yêu cầu, nên hệ thống dựng bản này từ những số liệu đã được xác nhận.
         </Callout>
       )}
 
-      <div className="prose-sm max-w-none text-sm leading-relaxed text-ink">
+      {summary}
+
+      <div className="max-w-none text-sm leading-relaxed text-ink">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           allowedElements={ALLOWED_TAGS}

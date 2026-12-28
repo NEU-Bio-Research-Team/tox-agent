@@ -538,7 +538,7 @@ def build(database, chembl, openfda, compound_provider,
         explainer = explainer_validation.model_view(model_id, "herg", None,
                                                     explainer_validation.SERVED_METHOD)
         canonical = {
-            **result.to_dict(),
+            **result.to_dict(context.language),
             "analysis_id": analysis_id,
             "identity": {"resolved": identity.resolved, "inchikey": identity.inchikey,
                          "names_searched": _searched_names(known_names, identity),
@@ -751,6 +751,7 @@ def _projection(canonical: dict[str, Any], evidence: dict[str, EvidenceRecord]) 
                     | ({"excluded_count": len(lookup["excluded"])} if lookup.get("excluded") else {})
                     for name, lookup in canonical["lookups"].items()},
         "readings": canonical["readings"],
+        "labels": canonical["labels"],
         "label_definition": canonical["policy"]["label_definition"],
         "explainer_standing": canonical["explainer_standing"],
         "regulator_excerpts": excerpts,
@@ -763,7 +764,15 @@ def _projection(canonical: dict[str, Any], evidence: dict[str, EvidenceRecord]) 
             "claim's text restates the record in its own terms (readout, relation, value, unit, "
             "side of the cut-off); a qualifier it does not state (in vitro, weak, potent) or an "
             "argument about what a compound should be used as is your reasoning, in "
-            "answer_markdown, not in a claim."),
+            "answer_markdown, not in a claim. In the prose a reader sees, say what a key "
+            "means in words, using `labels` (for example labels.rungs.measured_here), and "
+            "never write a machine key such as measured_here, not_run, no_direct_measurement "
+            "or mode names as if they were words; `readings` and `labels` are already in the "
+            "answer's language, so quote them as they stand. The page already shows this check "
+            "above your answer (a summary card with the verdict) and below it (three figures: the "
+            "ladder rung by rung, the measured values against the cut-off, the neighbours). Do not "
+            "restate the rung-by-rung states in a table or a list; say what the verdict rests on "
+            "in a sentence or two with the key values cited, and what would change it."),
     }
     if canonical.get("why_undetermined"):
         view["why_undetermined"] = canonical["why_undetermined"]

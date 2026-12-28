@@ -26,6 +26,7 @@ from toxagent.report.answer_visuals import (
     STANDING_SCHEMA,
     compose_answer_visuals,
     compose_standing_visuals,
+    compose_summary,
     standing_observation,
 )
 
@@ -381,3 +382,39 @@ def test_a_neighbours_lines_each_stand_on_their_own():
     visual, _ = panel([nearby("52832", "460", 0.89, unit="nM", smiles="CCN")])
     texts = ["".join(e.itertext()) for e in elements(visual.svg, "text")]
     assert "CHEMBL52832" in texts and "similarity 0.89" in texts
+
+
+# ── the summary above the answer ──────────────────────────────────────────────
+
+def test_the_summary_states_the_verdict_and_what_it_rests_on():
+    summary = compose_summary(payload([here("a", "0.2"), here("b", "3")]), "obs_x", "en")
+    assert summary.verdict == "corroborated" and summary.verdict_label == "corroborated"
+    assert summary.sentence.startswith("A comparable measurement of this molecule is on the same side")
+    assert summary.values == "2 value(s): 2 below the cut-off, 0 at or above, 0 unsettled"
+    assert summary.observation_id == "obs_x"
+
+
+def test_an_undetermined_summary_gives_the_reason_and_no_values():
+    summary = compose_summary(payload([nearby("n", "60")]), "obs_x", "en")
+    assert summary.verdict == "undetermined"
+    assert summary.sentence == "Undetermined: no comparable measurement of this molecule was found."
+    assert summary.values == ""
+
+
+def test_the_summary_follows_the_sessions_language_and_names_no_machine_key():
+    summary = compose_summary(payload([here("a", "50")]), "obs_x", "vi")
+    assert summary.verdict == "defer" and summary.verdict_label == "đi ngược dự đoán (defer)"
+    assert "phía bên kia ngưỡng" in summary.sentence
+    text = " ".join([summary.verdict_label, summary.sentence, summary.values])
+    assert not re.search(r"measured_here|not_run|no_direct_measurement|why_undetermined", text)
+
+
+def test_an_unknown_language_gets_an_english_summary():
+    assert compose_summary(payload([here("a", "0.2")]), "obs_x", "fr").verdict_label == "corroborated"
+
+
+def test_the_summary_and_the_figure_say_the_same_thing():
+    """One sentence helper: the banner under the ladder and the card above the answer cannot drift."""
+    p = payload([here("a", "0.2")])
+    ladder = {v.kind: v for v in compose_standing_visuals(p, "obs_x", "vi")}[KIND_LADDER]
+    assert compose_summary(p, "obs_x", "vi").sentence in ladder.alt_text

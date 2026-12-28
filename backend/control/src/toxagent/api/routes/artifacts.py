@@ -11,8 +11,9 @@ from ...domain.errors import (
     NotFound,
 )
 from ...domain.evidence import EvidenceStatus
+from ...domain import standing_words
 from ...domain.observation import ObservationKind
-from ...report.answer_visuals import compose_answer_visuals, standing_observation
+from ...report.answer_visuals import STANDING_SCHEMA, compose_answer_visuals, compose_summary, standing_observation
 from ..responses import (
     AnalysisProjection,
     AnswerVisualsResponse,
@@ -112,18 +113,38 @@ async def _served_answer(uow, session_id: str, answer_id: str):
     return answer, release, result
 
 
+def _add_display_values(body: dict, observations, language: str) -> None:
+    """Give a classification claim about the evidence ladder the words for its value.
+
+    Display only, computed on every read and never stored: the claim's ``rendered_value`` is still
+    the raw canonical value, which is what the validator checked and what the researcher can trace.
+    """
+    standing = {o.id: o for o in observations if o.schema_version == STANDING_SCHEMA}
+    for claim in body.get("claims") or ():
+        observation = standing.get(claim.get("observation_id") or "")
+        if observation is None or claim.get("kind") != "classification":
+            continue
+        words = standing_words.display_value(
+            claim.get("field_path"), claim.get("rendered_value"),
+            observation.canonical_payload.get("language") or language)
+        if words and words != claim.get("rendered_value"):
+            claim["display_value"] = words
+
+
 @router.get("/sessions/{session_id}/answers/{answer_id}", responses={200: {"model": GroundedAnswer}})
 async def get_answer(
     request: Request, session_id: str, answer_id: str, principal: Actor = Depends(actor)
 ):
     services = _services(request)
-    await services.sessions.get(principal, session_id)
+    session = await services.sessions.get(principal, session_id)
     async with services.database.unit_of_work() as uow:
         served = await _served_answer(uow, session_id, answer_id)
+        observations = await uow.observations.list_for_run(served[0].run_id) if served is not None else []
     if served is None:
         raise NotFound("no such answer", answer_id=answer_id)
     answer, release, result = served
     body = answer.to_dict()
+    _add_display_values(body, observations, session.preferred_language.value)
     if release is not None:
         body["release"] = release.to_dict()
     if result is not None:
@@ -159,7 +180,7 @@ async def get_answer_visuals(
             if chosen is not None and chosen.canonical_payload.get("analysis_id") else None
         )
     if chosen is None:
-        return {"answer_id": answer.id, "visuals": []}
+        return {"answer_id": answer.id, "visuals": [], "summary": None}
 
     async def depict(smiles: str) -> str | None:
         return await _depiction(services.predictor, smiles)
@@ -168,7 +189,9 @@ async def get_answer_visuals(
         chosen.canonical_payload, chosen.id, session.preferred_language.value,
         query_smiles=analysis.canonical_smiles if analysis is not None else None, depict=depict,
     )
-    return {"answer_id": answer.id, "visuals": [visual.to_dict() for visual in drawn]}
+    summary = compose_summary(chosen.canonical_payload, chosen.id, session.preferred_language.value)
+    return {"answer_id": answer.id, "visuals": [visual.to_dict() for visual in drawn],
+            "summary": summary.to_dict()}
 
 
 #: Structures drawn for the neighbour panel, by SMILES. A drawing is a pure

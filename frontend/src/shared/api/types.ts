@@ -315,6 +315,7 @@ export type RecommendedNextStep = Schemas['RecommendedNextStep'];
 export type GroundedAnswer = Schemas['GroundedAnswer'];
 export type AnswerVisual = Schemas['AnswerVisual'];
 export type AnswerVisualsResponse = Schemas['AnswerVisualsResponse'];
+export type AnswerSummary = Schemas['AnswerSummary'];
 
 // -- evidence -----------------------------------------------------------------
 

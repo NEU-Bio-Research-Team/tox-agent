@@ -59,6 +59,7 @@ from typing import Any, Iterable, Mapping, Sequence
 from .deferral import Deferral, evidence_verdict
 from .evidence_relation import Comparability
 from .measurement_value import ConstraintKind, NumericConstraint, Verdict
+from . import standing_words
 
 SCHEMA_VERSION = "evidence-standing-v1"
 
@@ -274,35 +275,12 @@ class Proposal:
                            "measurement of this molecule and cannot defer or corroborate"}
 
 
-#: What each outcome means, in sentences a claim can cite. The reviewer judges a
-#: claim against the field it cites, so a gloss the model adds to "mode is direct"
-#: is unsupported unless the gloss is itself a field (live 2026-12-24: three of
-#: fourteen claims were held back for exactly that).
-_VERDICT_READING = {
-    Deferral.CORROBORATED: "A comparable measurement of this molecule is on the same side of "
-                           "the declared cut-off as the prediction.",
-    Deferral.DEFER: "A comparable measurement of this molecule is on the other side of the "
-                    "declared cut-off from the prediction.",
-    Deferral.UNDETERMINED: "No comparable measurement of this molecule settles which side of "
-                           "the declared cut-off the prediction is on; why_undetermined says why.",
-}
-_MODE_READING = {
-    Mode.DIRECT: "At least one comparable measurement of this molecule (same structure, target, "
-                 "readout and species) was found.",
-    Mode.INDIRECT: "No comparable measurement of this molecule was found; what was found is about "
-                   "this molecule in another readout or a regulator's words, about other "
-                   "molecules, or is theory, and can be a proposal or context only.",
-    Mode.NONE: "Nothing was found on any rung.",
-}
-_STATE_READING = {
-    SearchState.FOUND: "The source was asked and returned usable records.",
-    SearchState.EMPTY: "The source was asked, answered, and holds nothing usable for this molecule "
-                       "by structure or name. A coverage result, not evidence that nothing exists "
-                       "elsewhere.",
-    SearchState.UNAVAILABLE: "The source could not be asked (outage, refusal or data scope). This "
-                             "says nothing about whether evidence exists.",
-    SearchState.NOT_RUN: "This rung was not asked in this call.",
-}
+#: What each outcome means, in sentences a claim can cite, lives in `standing_words`
+#: in every language a session can have. The reviewer judges a claim against the field
+#: it cites, so a gloss the model adds to "mode is direct" is unsupported unless the
+#: gloss is itself a field (live 2026-12-24: three of fourteen claims were held back
+#: for exactly that); and the sentence has to be in the answer's own language, or a
+#: Vietnamese answer carries an English sentence in the middle of it (live 2026-12-28).
 
 _MAY_SAY_VERDICT = (
     "a measured value of this molecule, with its relation and unit, corroborates or "
@@ -336,9 +314,13 @@ class Standing:
     def rung(self, rung: Rung) -> RungReport:
         return next(r for r in self.rungs if r.rung is rung)
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self, language: str = "en") -> dict[str, Any]:
+        """The canonical payload. ``language`` picks the words of ``readings`` and
+        ``labels``; every key, value and number is the same in any language."""
+        words = standing_words
         data: dict[str, Any] = {
             "schema_version": SCHEMA_VERSION,
+            "language": language if language in words.LABELS else "en",
             "verdict": self.verdict.value,
             "mode": self.mode.value,
             "prediction": {"endpoint": self.predicted.endpoint,
@@ -350,9 +332,17 @@ class Standing:
                                float(self.predicted.active_below),
                            "unit": self.predicted.unit},
             "readings": {
-                "verdict": _VERDICT_READING[self.verdict],
-                "mode": _MODE_READING[self.mode],
-                "states": {state.value: _STATE_READING[state]
+                "verdict": words.reading("verdict", self.verdict.value, language),
+                "mode": words.reading("mode", self.mode.value, language),
+                "states": {state.value: words.reading("state", state.value, language)
+                           for state in dict.fromkeys(r.state for r in self.rungs)},
+            },
+            # What a person calls each machine key. Prose uses these, never the key.
+            "labels": {
+                "verdict": words.label("verdict", self.verdict.value, language),
+                "mode": words.label("mode", self.mode.value, language),
+                "rungs": {r.rung.value: words.label("rung", r.rung.value, language) for r in self.rungs},
+                "states": {state.value: words.label("state", state.value, language)
                            for state in dict.fromkeys(r.state for r in self.rungs)},
             },
             # Keyed by rung so a claim can cite a stable path such as
@@ -365,6 +355,7 @@ class Standing:
         }
         if self.why_undetermined is not None:
             data["why_undetermined"] = self.why_undetermined.value
+            data["labels"]["why_undetermined"] = words.label("why", self.why_undetermined.value, language)
         if self.proposal is not None:
             data["proposal"] = self.proposal.to_dict()
         return data

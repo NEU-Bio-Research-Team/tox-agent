@@ -68,6 +68,10 @@ async def test_a_run_that_checked_the_prediction_gets_its_figures(db):
     assert "45 µM" in drawn[KIND_STRIP]["alt_text"] or "45000" in drawn[KIND_STRIP]["alt_text"]
     assert drawn[KIND_STRIP]["svg"].startswith("<svg") and "<script" not in drawn[KIND_STRIP]["svg"]
     assert drawn[KIND_LADDER]["observation_id"] == drawn[KIND_STRIP]["observation_id"]
+    summary = response.json()["summary"]
+    # 45 µM against a 10 µM cut-off, for a molecule the model calls a blocker: the other side.
+    assert summary["verdict"] == "defer" and summary["observation_id"] == drawn[KIND_LADDER]["observation_id"]
+    assert summary["sentence"].startswith("A comparable measurement of this molecule is on the other side")
 
 
 async def test_a_source_that_was_down_shows_up_as_such_in_the_figure(db):
@@ -79,6 +83,7 @@ async def test_a_source_that_was_down_shows_up_as_such_in_the_figure(db):
 async def test_a_run_that_never_checked_has_an_empty_list_not_an_error(db):
     _, response, _ = await _answer_and_visuals(db, StubChembl(), StubFda(), tool=False)
     assert response.status_code == 200 and response.json()["visuals"] == []
+    assert response.json()["summary"] is None
 
 
 async def test_an_unknown_answer_has_no_figures(db):
@@ -137,8 +142,39 @@ async def test_a_neighbours_structure_is_never_shown_to_the_model(db):
     assert "smiles" not in shown and stored["smiles"] == "CC(C)NCC(O)c1ccccc1"
 
 
-async def test_a_fallback_answer_keeps_the_ladders_verdict_and_its_figures(db):
-    """Study 4: the ladder found 14 errors and none of the 14 fallbacks said so."""
+async def test_a_vietnamese_session_gets_the_ladders_meanings_in_vietnamese(db):
+    """Live 2026-12-28: the sentence a claim may cite was English, so the model pasted an English
+    sentence into a Vietnamese answer. The model sees, and the store keeps, the session's words."""
+    seen = {}
+
+    async def script(turn):
+        if turn.tool_context.profile == "claim_review":
+            return
+        seen["tool"] = await turn.call_tool("assess_prediction_standing", {})
+        await _say_nothing(turn, None)
+
+    async with api_client(db, StubPredictor(), independent_evidence_providers=(StubChembl(mine=[_activity(1, value="45000")]), StubFda()),
+                          compound_provider=StubCompound(),
+                          config=settings(independent_evidence=LADDER)) as client:
+        await _install_scripted_runtime(client, script)
+        created = await client.post("/v1/sessions", json={"preferred_language": "vi"}, headers=AUTH)
+        session_id = created.json()["session_id"]
+        await _analyse(client, session_id, SMILES)
+        await _post(client, session_id, "Có nên tin dự đoán hERG của sotalol không?")
+    for view in (seen["tool"]["model_view"], seen["tool"]["canonical"]):
+        assert view["readings"]["verdict"].startswith("Một phép đo so sánh được")
+        assert view["labels"]["rungs"]["measured_here"] == "Đã đo trên chính phân tử này"
+        assert "comparable measurement" not in " ".join(
+            [view["readings"]["verdict"], view["readings"]["mode"], *view["readings"]["states"].values()])
+    # the guidance tells the model to write words, not keys
+    assert "labels" in seen["tool"]["model_view"]["how_to_cite"]
+    # the page shows the check above and below the answer, so the model is told not to restate it
+    guidance = seen["tool"]["model_view"]["how_to_cite"]
+    assert "Do not restate the rung-by-rung states in a table" in guidance
+
+
+async def _fallback_answer(db, language="en"):
+    """A run whose every draft is refused, so the server writes the answer from the ladder."""
     chembl = StubChembl(mine=[_activity(1, value="45000")])
 
     async def script(turn):
@@ -153,7 +189,7 @@ async def test_a_fallback_answer_keeps_the_ladders_verdict_and_its_figures(db):
                           compound_provider=StubCompound(),
                           config=settings(independent_evidence=LADDER)) as client:
         await _install_scripted_runtime(client, script)
-        created = await client.post("/v1/sessions", json={}, headers=AUTH)
+        created = await client.post("/v1/sessions", json={"preferred_language": language}, headers=AUTH)
         session_id = created.json()["session_id"]
         await _analyse(client, session_id, SMILES)
         await _post(client, session_id, "Should we trust the hERG prediction for sotalol?")
@@ -163,9 +199,31 @@ async def test_a_fallback_answer_keeps_the_ladders_verdict_and_its_figures(db):
         answer = (await client.get(f"/v1/sessions/{session_id}/answers/{answer_id}", headers=AUTH)).json()
         visuals = (await client.get(f"/v1/sessions/{session_id}/answers/{answer_id}/visuals",
                                     headers=AUTH)).json()
+    return answer, visuals
 
+
+async def test_a_fallback_answer_keeps_the_ladders_verdict_and_its_figures(db):
+    """Study 4: the ladder found 14 errors and none of the 14 fallbacks said so."""
+    answer, visuals = await _fallback_answer(db)
     assert answer["is_fallback"] is True
     said = {c["field_path"]: c["rendered_value"] for c in answer["claims"]}
     assert said["verdict"] == "defer" and said["mode"] == "direct"
     assert "defer" in answer["answer_markdown"]
     assert {v["kind"] for v in visuals["visuals"]} >= {KIND_LADDER, KIND_STRIP}
+
+
+async def test_a_claim_about_the_ladder_carries_its_words_but_keeps_its_raw_value(db):
+    """The validator refuses a display alias, so the words are a separate field computed on read."""
+    answer, _ = await _fallback_answer(db, language="vi")
+    by_path = {c["field_path"]: c for c in answer["claims"]}
+    verdict, mode = by_path["verdict"], by_path["mode"]
+    assert verdict["rendered_value"] == "defer" and verdict["display_value"] == "đi ngược dự đoán (defer)"
+    assert mode["rendered_value"] == "direct" and mode["display_value"].startswith("có phép đo so sánh được")
+    # a claim with no words says nothing extra
+    assert all("display_value" not in c for c in answer["claims"] if c["kind"] == "numeric")
+
+
+async def test_in_english_a_value_that_is_already_words_is_not_repeated(db):
+    answer, _ = await _fallback_answer(db, language="en")
+    verdict = next(c for c in answer["claims"] if c["field_path"] == "verdict")
+    assert verdict["rendered_value"] == "defer" and "display_value" not in verdict

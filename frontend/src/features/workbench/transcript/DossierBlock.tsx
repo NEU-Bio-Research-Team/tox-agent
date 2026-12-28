@@ -32,8 +32,7 @@ export function DossierBlock({ sessionId, runId }: { sessionId: string; runId: s
   const blocking = d.open_uncertainties.filter((u) => u.severity === 'blocking').length;
 
   return (
-    <section aria-label="Hồ sơ quyết định" className="mt-3 space-y-2 rounded-lg border p-3 text-xs"
-      style={{ borderColor: 'var(--line)', color: 'var(--ink)' }}>
+    <section aria-label="Hồ sơ quyết định" className="mt-3 space-y-2 rounded-xl bg-surface-muted p-3 text-xs text-ink">
       <p className="font-semibold uppercase tracking-wide text-ink-tertiary">Hồ sơ quyết định</p>
       {d.hypotheses.length > 0 && (
         <ul className="space-y-1">

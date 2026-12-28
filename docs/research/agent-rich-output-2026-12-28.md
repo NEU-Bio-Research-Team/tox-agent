@@ -367,3 +367,141 @@ no figures (the route refuses what `get_answer` refuses). Answers produced befor
 change have no neighbour panel, because the structures were not kept. P2 and P3 are
 unbuilt.
 
+
+## 12. A survey of the deployed product (2026-12-28, evening)
+
+Sections 1-11 were written from code and one isolated stack. This section is what a person
+sees on the deployed site. Method: a throwaway Firebase account made with the same call the
+site's "Tạo tài khoản" button makes (deleted afterwards), headless Chromium on
+`https://tox-agent.web.app`, three real questions in a Vietnamese session (terfenadine, sotalol,
+caffeine), screenshots at 1440 px, 1180 px, 390 px and in the dark theme, and the run's event
+stream. The figures from section 11 were live and correct; most of what is wrong sits around them.
+
+### 12.1 What was found
+
+| # | Finding | Evidence | State |
+|---|---|---|---|
+| F1 | Model headings were dropped. `AnswerRenderer` allowed only `h3`/`h4`, and `unwrapDisallowed` turned the model's `#` and `##` into plain lines. A 4,358-character answer with five headings read as one block. | published `answer_markdown` has `# ` and four `## ` lines; the page showed none | fixed: headings render, demoted to h3-h6 |
+| F2 | `prose-sm` on the answer container has no effect (no typography plugin): lists had no marks, tables no borders, paragraphs no spacing. | screenshots | fixed: element map in `AnswerRenderer` |
+| F3 | Machine vocabulary and English inside Vietnamese prose: `measured_here`, `not_run`, `no_direct_measurement`, `may_say`, `must_not_say`, "Verdict: corroborated", and whole English sentences. | the sentences a claim may cite (`readings.*`) existed only in English and the reviewer accepts only a quote of them, so the model pasted them | fixed at the source: `domain/standing_words.py` holds labels and readings in `en` and `vi`; `Standing.to_dict(language)`; the tool tells the model to write labels, not keys. Claim chips keep the raw value in the claim (`validation/answer/classification.py` refuses a display alias) and now show words from a read-time `display_value` on the claim (`GET .../answers/{id}`), computed from the field the claim cites and never stored; the raw value is the chip's tooltip and is in Run Details |
+| F4 | A CJK token inside a Vietnamese sentence ("không được hiệu校准 thành rủi ro thực"). | published answer | open: needs a script-mix check in the answer validator; it adds repair turns, so it is a decision |
+| F5 | The answer came first and the check three screens below it. | 1180 px screenshot | fixed: `AnswerSummaryCard` above the narrative, from the stored observation; "Xem N hình" opens and scrolls to the figures |
+| F6 | Figures are 640 units wide with 11-13 unit text; on a 390 px phone they are shown 254 px wide, so text is under 5 px. | measured `img` width 254 of natural 640 | stop-gap: figures keep a readable width and scroll sideways. Proper fix in 12.3 |
+| F7 | In the dark theme the figures are white cards on a dark page. Legible, not themed. | screenshot | open; follows from F6's fix |
+| F8 | The result panel printed the threshold as `0.4133453071117401`. | screenshot | fixed: three decimals, full value in the tooltip |
+| F9 | Latency 143 s (caffeine), 200 s (terfenadine), 224 s (sotalol), with 16-20 model calls and 15-17 tool calls per run. | event stream | open; breakdown below |
+| F10 | The live trace shows tool names, raw JSON arguments and the model's English reasoning in a Vietnamese UI. | screenshots at 10 s and 50 s | open |
+| F11 | (Decision taken by the owner: drop the narrative's table.) The same facts appear four times: the narrative's own ladder table, the ladder figure, the "decision dossier", and the limitations block. About 2,850 words on the page. The dossier and "next steps" are entirely English because the model writes them as plan fields. | screenshots | partly fixed: the tool result now tells the model the page shows the check above and below the answer and not to restate the rung-by-rung states in a table or list (guidance in the tool result, not the system prompt, so the capability matrix and earlier benchmark arms are unchanged). The English dossier is still open |
+| F12 | A browser on the machine that hosts the stack (same tailnet) is blocked by Chrome's Local Network Access ("Permission was denied for this request to access the `local` address space"): the Funnel name resolves to a `100.x` address there. Visitors outside the tailnet resolve a public address and are not affected. | console message | not a bug; matters when the owner tests from the laptop |
+
+Latency detail. Tool time was 53 s of 200 (terfenadine), 99 s of 224 (sotalol), 30 s of 144
+(caffeine). `assess_prediction_standing` took 9.7 s, 88.3 s and 24.0 s: it waits on ChEMBL and
+openFDA. `search_toxicology_evidence` took 33 s once. The rest is model time at a context of
+roughly 20k tokens. The terfenadine first draft was rejected (`evidence_span_not_read`, 22 claims)
+and repaired, which is one more model round.
+
+### 12.2 What the protocols in use elsewhere say
+
+- **MCP Apps** (official MCP extension, 2026-01-26): a tool returns a `ui://` HTML resource that
+  the host renders in a sandboxed iframe and talks to over `postMessage`. It suits a third
+  party's tool that brings its own interface. We have no third-party tools and our figures are
+  small, deterministic and already sanitized, so an iframe per figure would add a sandbox and a
+  CSP to maintain for no gain.
+- **A2UI** (Google): the agent sends a declarative description and the client draws it with its
+  own components from a catalog it trusts. Messages are data, not code. This is the shape of
+  what we already believe: the model proposes, the server decides, the client draws.
+- **AG-UI**: typed events over SSE (text, tool calls, `STATE_SNAPSHOT`/`STATE_DELTA`, interrupts).
+  Pydantic AI, our runtime, ships an adapter. Relevant to F10 (a plain-language progress state)
+  rather than to figures.
+- **ChatGPT Apps SDK** display modes (inline, fullscreen, picture-in-picture): its guidance is to
+  use cards and richer views only where visual interaction improves the task, and to keep the
+  inline view short. Our F5 and F11 are the same lesson.
+
+### 12.3 What to build next, in order
+
+1. **Typed figure specs, drawn by the client (P2').** Return, beside the SVG, the data a figure is
+   drawn from (points with their unit, source id and side; the band; the cut-off) and let the
+   client draw it with its own components. That fixes F6 and F7 together (text sizes follow the
+   page, the theme follows the page), lets a point open its ChEMBL record, and puts the
+   Vietnamese/English text in one place. Keep the server SVG for reports and as the fallback.
+   The model still draws nothing.
+2. **One statement per fact.** Decide which of the narrative table, the ladder figure, the
+   dossier and the limitations block carries each fact (F11). The summary card now carries the
+   verdict; the narrative table is the first thing to drop.
+3. **A lookup cache by InChIKey** for the ChEMBL/openFDA calls (F9). A drug a user asks about
+   once is asked about again; the answer to "what does ChEMBL hold for this structure" changes
+   slowly. Measure first: 9-88 s is the range seen.
+4. **Plain-language progress** (F10): phases in words with the tool trace behind a disclosure.
+5. **A script-mix check** (F4), if the owner accepts the extra repair turns.
+
+### 12.4 Decisions for the owner
+
+Taken on 2026-12-28:
+
+- Chips show words, not raw values: done as a read-time `display_value` (above).
+- The narrative's rung-by-rung table goes: done as guidance in the tool result.
+- The assistant's message is plain text on the page: no card, border or avatar, as wide as the
+  column (it was a bordered card behind a 32 px avatar capped at 88% of a 760 px column, about
+  590 px for text; it is now 760). Banners, the limits block, the dossier and the figures panel
+  have a soft fill and no outline; tables have a rule under the header and hairlines between rows.
+  This follows ChatGPT's reading view, where an answer is text on the page and only the user's
+  message is a bubble.
+
+Still open: whether the script-mix check (F4) should trigger a repair turn or only be logged.
+
+### 12.5 Sources
+
+- MCP Apps: https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/ and
+  https://modelcontextprotocol.io/seps/1865-mcp-apps-interactive-user-interfaces-for-mcp
+- A2UI: https://developers.googleblog.com/en/a2ui-1-0-generative-ui and https://github.com/google/A2UI
+- AG-UI: https://github.com/ag-ui-protocol/ag-ui and https://ai.pydantic.dev/ag-ui
+- Apps SDK UI guidelines: https://developers.openai.com/apps-sdk/concepts/ui-guidelines
+
+Verification status of 12.2: read from search-result summaries, not from the specifications
+themselves. A2UI's version is stated differently by Google's announcement (1.0) and the project
+README (0.9.1); check the repository before building against it.
+
+## 13. Skills in the harness: are they still needed (2026-12-28)
+
+The decision-support profile gives the model an index of six skills (names and descriptions,
+2,803 characters, about 700 tokens) on every model call, about 17 calls per run. A skill's body
+is read only if the model calls `read_scientific_skill`.
+
+Measured on the 486 runs held in 25 benchmark databases (`.data/benchmarks/ladder-2026-12-2*`) and
+the 21 runs in the production database:
+
+| skill | reads, 486 benchmark runs | what it does that the code does not |
+|---|---|---|
+| critique-case | 64 | how to attack a case before answering; 86% of all reads |
+| assess-conflicting-evidence | 7 | scope questions for two sources that disagree (compound, endpoint, system, exposure, measure) |
+| estimate-exposure-margin | 3 | what to ask the researcher before a margin can be stated; `compute_exposure_margin` itself was called 0 times |
+| interpret-model-attribution | 0 | a guard: an attribution is not a mechanism, read `faithfulness_vs_random_control` first |
+| read-activity-screening | 0 | how to read a screening subject (REVIEW, stage status); the screening tools were called 0 times because no benchmark run had a screening subject |
+| update-case-across-turns | 0 | what a later turn may and may not change in the case |
+
+Overall: a skill was opened in 14.0% of runs (68 of 486); in the production database 3 of 21 runs.
+`read_skill_reference` was never called.
+
+What this says:
+
+1. **The mechanism is optional and mostly unused, so anything that must be followed cannot live
+   only in a skill.** The model never opened `interpret-model-attribution` in 486 runs, including
+   the ones that asked why the model scored a molecule as it did. The explainer's measured status
+   (not better than random atom deletion) is carried instead by the tool results
+   (`explainer_standing` in `assess_prediction_standing`, `explainer_validation` in the explanation
+   tools' view), which is where the model reads it.
+2. **Keep** `critique-case` (the only one in regular use), `assess-conflicting-evidence` (still
+   the only guidance for two literature sources that disagree; the ladder covers only a
+   prediction against measurements of the same molecule) and `estimate-exposure-margin` (cheap
+   to keep, rarely used).
+3. **Decide** about the three never opened. `read-activity-screening` matters only when the
+   subject is a screening: list it in the index only for that subject kind, as the cost of an
+   index line on a toxicity run is pure overhead. `update-case-across-turns` applies to a second
+   turn with researcher context and could be listed only then, or folded into the description of
+   `update_scientific_case`. `interpret-model-attribution` is a safety guard that nobody reads:
+   its two rules belong in the attribution tool result, after which the skill can go.
+4. The index is a small cost (about 3% of a call's input). The reason to act is not the tokens; it
+   is that an instruction placed behind an optional read is not an instruction.
+
+Not changed in this pass. Removing or conditioning a skill changes the pinned catalog hash and the
+arms of earlier benchmarks, so it needs the owner's decision and a re-run of the comparison.

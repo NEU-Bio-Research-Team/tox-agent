@@ -1353,6 +1353,24 @@ export interface components {
             unresolved_claim_ids: string[];
         };
         /**
+         * AnswerSummary
+         * @description What the independent check found, as one statement the page can set above the answer
+         *     (report/answer_visuals.py ``compose_summary``). Server text in the session's language; the
+         *     model wrote none of it.
+         */
+        AnswerSummary: {
+            /** Observation Id */
+            observation_id: string;
+            /** Sentence */
+            sentence: string;
+            /** Values */
+            values: string;
+            /** Verdict */
+            verdict: string;
+            /** Verdict Label */
+            verdict_label: string;
+        };
+        /**
          * AnswerVisual
          * @description One figure the server drew from an observation (report/answer_visuals.py).
          *     ``svg`` is sanitized: allow-listed elements only, nothing that fetches or runs.
@@ -1383,6 +1401,7 @@ export interface components {
         AnswerVisualsResponse: {
             /** Answer Id */
             answer_id: string;
+            summary?: components["schemas"]["AnswerSummary"] | null;
             /** Visuals */
             visuals: components["schemas"]["AnswerVisual"][];
         };
@@ -1920,6 +1939,8 @@ export interface components {
             citation_ids: string[];
             /** Claim Id */
             claim_id: string;
+            /** Display Value */
+            display_value?: string;
             /** Evidence Spans */
             evidence_spans?: components["schemas"]["EvidenceSpan"][];
             /** Field Path */

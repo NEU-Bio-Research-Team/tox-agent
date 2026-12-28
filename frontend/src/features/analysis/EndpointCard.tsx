@@ -2,6 +2,12 @@ import type { HergSection, ClintoxSection } from '../../shared/api/types';
 import { StatusPill } from '../../shared/ui/status-pill';
 import { labelTone } from './labelTone';
 
+/** A threshold as a person reads it: 0.413, not 0.4133453071117401. The stored value
+ * keeps its full precision and is still what a tooltip shows. */
+export function formatThreshold(value: number): string {
+  return Number.isFinite(value) ? String(Number(value.toFixed(3))) : String(value);
+}
+
 /** The probability against its threshold. The tick is the threshold the label was
  * decided with; its caption sits above it so the two cannot be confused. */
 function ProbabilityBar({ value, threshold }: { value: number; threshold: number }) {
@@ -13,7 +19,7 @@ function ProbabilityBar({ value, threshold }: { value: number; threshold: number
         className="absolute top-0 -translate-x-1/2 whitespace-nowrap font-mono text-2xs text-ink-secondary"
         style={{ left: `${Math.min(Math.max(thresholdPct, 8), 92)}%` }}
       >
-        ngưỡng {threshold}
+        ngưỡng {formatThreshold(threshold)}
       </span>
       <div
         role="img"
@@ -27,11 +33,11 @@ function ProbabilityBar({ value, threshold }: { value: number; threshold: number
   );
 }
 
-function Meta({ label, value }: { label: string; value: string }) {
+function Meta({ label, value, title }: { label: string; value: string; title?: string }) {
   return (
     <div className="min-w-0">
       <dt className="text-2xs font-semibold uppercase tracking-wider text-ink-tertiary">{label}</dt>
-      <dd className="mt-1 truncate font-mono text-13 font-medium text-ink" title={value}>{value}</dd>
+      <dd className="mt-1 truncate font-mono text-13 font-medium text-ink" title={title ?? value}>{value}</dd>
     </div>
   );
 }
@@ -66,7 +72,7 @@ export function EndpointCard({ title, section, probability, probabilityLabel = '
       </div>
 
       <dl className="grid grid-cols-3 gap-3 border-t border-line pt-4">
-        <Meta label="Ngưỡng" value={String(section.threshold)} />
+        <Meta label="Ngưỡng" value={formatThreshold(section.threshold)} title={String(section.threshold)} />
         <Meta label="Nguồn ngưỡng" value={section.threshold_source} />
         <Meta label="Mô hình" value={section.model_id} />
       </dl>

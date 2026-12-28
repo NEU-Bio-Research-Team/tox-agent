@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AnswerVisual } from '../../../shared/api/types';
 
@@ -7,7 +7,7 @@ const getAnswerVisuals = vi.fn();
 vi.mock('../../../shared/api/endpoints', () => ({
   getAnswerVisuals: (...args: unknown[]) => getAnswerVisuals(...args),
 }));
-import { AnswerVisuals } from './AnswerVisuals';
+import { AnswerSummaryCard, AnswerVisuals } from './AnswerVisuals';
 
 function visual(over: Partial<AnswerVisual> = {}): AnswerVisual {
   return {
@@ -57,6 +57,14 @@ describe('AnswerVisuals', () => {
     expect(container.querySelector('svg')).toBeNull();
   });
 
+  it('keeps a figure at a readable width and lets it scroll sideways on a narrow screen', async () => {
+    getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [visual()] });
+    renderIt();
+    const img = await screen.findByRole('img');
+    expect(img.className).toMatch(/min-w-\[\d+px\]/);
+    expect(screen.getByTestId('answer-figure-scroller').className).toContain('overflow-x-auto');
+  });
+
   it('renders nothing when the run never ran the check', async () => {
     getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [] });
     const { container } = renderIt();
@@ -69,5 +77,60 @@ describe('AnswerVisuals', () => {
     const { container } = renderIt();
     await waitFor(() => expect(getAnswerVisuals).toHaveBeenCalled());
     expect(container.querySelector('[data-testid="answer-visuals"]')).toBeNull();
+  });
+});
+
+const SUMMARY = {
+  verdict: 'corroborated',
+  verdict_label: 'ủng hộ dự đoán',
+  sentence: 'Một phép đo so sánh được của chính phân tử này nằm cùng phía với dự đoán so với ngưỡng đã khai báo.',
+  values: '15 giá trị: 15 dưới ngưỡng, 0 từ ngưỡng trở lên, 0 chưa phân định',
+  observation_id: 'obs_1',
+};
+
+function renderBoth() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <AnswerSummaryCard sessionId="ses_1" answerId="ans_1" />
+      <AnswerVisuals sessionId="ses_1" answerId="ans_1" />
+    </QueryClientProvider>,
+  );
+}
+
+describe('AnswerSummaryCard', () => {
+  it('states the check in the server\'s words, from the same request as the figures', async () => {
+    getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [visual()], summary: SUMMARY });
+    renderBoth();
+    const card = await screen.findByTestId('answer-summary');
+    expect(card.textContent).toContain('Bằng chứng độc lập: ủng hộ dự đoán');
+    expect(card.textContent).toContain('15 giá trị: 15 dưới ngưỡng');
+    expect(getAnswerVisuals).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the figures and scrolls to them from "Xem hình"', async () => {
+    getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [visual(), visual({ visual_id: 'vis_2' })], summary: SUMMARY });
+    const scrollIntoView = vi.fn();
+    window.HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    renderBoth();
+    const details = (await screen.findByTestId('answer-visuals')) as HTMLDetailsElement;
+    details.open = false;
+    fireEvent.click(await screen.findByRole('button', { name: /Xem 2 hình/ }));
+    expect(details.open).toBe(true);
+    expect(scrollIntoView).toHaveBeenCalled();
+  });
+
+  it('offers no jump when there is nothing to jump to', async () => {
+    getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [], summary: SUMMARY });
+    renderBoth();
+    await screen.findByTestId('answer-summary');
+    expect(screen.queryByRole('button', { name: /Xem/ })).toBeNull();
+  });
+
+  it('renders nothing for an answer whose run never ran the check', async () => {
+    getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [], summary: null });
+    const { container } = renderBoth();
+    await waitFor(() => expect(getAnswerVisuals).toHaveBeenCalled());
+    expect(container.querySelector('[data-testid="answer-summary"]')).toBeNull();
   });
 });

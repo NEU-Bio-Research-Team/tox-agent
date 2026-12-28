@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { getAnswer, getRunResult } from '../../../shared/api/endpoints';
 import { AnswerRenderer } from '../answer/AnswerRenderer';
-import { AnswerVisuals } from '../answer/AnswerVisuals';
+import { AnswerSummaryCard, AnswerVisuals } from '../answer/AnswerVisuals';
 import { ReleaseBanner } from '../answer/ReleaseBanner';
 import { ApiError } from '../../../shared/api/types';
 
@@ -74,6 +74,7 @@ export function AnswerBlock({
       <AnswerRenderer
         answer={query.data}
         sessionId={sessionId}
+        summary={<AnswerSummaryCard sessionId={sessionId} answerId={answerId} />}
         visuals={<AnswerVisuals sessionId={sessionId} answerId={answerId} />}
       />
     </div>

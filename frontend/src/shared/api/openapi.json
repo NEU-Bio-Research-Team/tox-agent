@@ -474,6 +474,41 @@
         "title": "AnswerReleaseView",
         "type": "object"
       },
+      "AnswerSummary": {
+        "additionalProperties": false,
+        "description": "What the independent check found, as one statement the page can set above the answer\n(report/answer_visuals.py ``compose_summary``). Server text in the session's language; the\nmodel wrote none of it.",
+        "properties": {
+          "observation_id": {
+            "title": "Observation Id",
+            "type": "string"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "values": {
+            "title": "Values",
+            "type": "string"
+          },
+          "verdict": {
+            "title": "Verdict",
+            "type": "string"
+          },
+          "verdict_label": {
+            "title": "Verdict Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdict",
+          "verdict_label",
+          "sentence",
+          "values",
+          "observation_id"
+        ],
+        "title": "AnswerSummary",
+        "type": "object"
+      },
       "AnswerVisual": {
         "additionalProperties": false,
         "description": "One figure the server drew from an observation (report/answer_visuals.py).\n``svg`` is sanitized: allow-listed elements only, nothing that fetches or runs.",
@@ -540,6 +575,16 @@
           "answer_id": {
             "title": "Answer Id",
             "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnswerSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "visuals": {
             "items": {
@@ -2042,6 +2087,10 @@
           },
           "claim_id": {
             "title": "Claim Id",
+            "type": "string"
+          },
+          "display_value": {
+            "title": "Display Value",
             "type": "string"
           },
           "evidence_spans": {

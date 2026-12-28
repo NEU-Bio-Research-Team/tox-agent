@@ -35,6 +35,7 @@ from dataclasses import dataclass
 from typing import Any, Awaitable, Callable, Final, Iterable, Mapping, Sequence
 from xml.etree import ElementTree
 
+from ..domain import standing_words
 from ..domain.measurement_value import concentration_factors
 from .figures import SVG_NS, FigureRejected, sanitize_svg
 
@@ -206,28 +207,6 @@ def _stated(reading: Mapping[str, Any]) -> str:
 
 _WORDS: Final[dict[str, dict[str, str]]] = {
     "en": {
-        "rung.measured_here": "Measured for this molecule",
-        "rung.recorded_here": "Recorded about this molecule",
-        "rung.measured_nearby": "Measured for similar molecules",
-        "rung.mechanism": "Mechanism (theory)",
-        "state.found": "found",
-        "state.empty": "searched, nothing usable",
-        "state.unavailable": "could not be asked",
-        "state.not_run": "not run",
-        "why.no_direct_measurement": "no comparable measurement of this molecule was found",
-        "why.bound_does_not_settle": "the measurement's bound does not settle which side of the cut-off it is on",
-        "why.direct_measurements_disagree": "measurements of this molecule disagree with each other",
-        "why.unit_not_placed": "a measurement's unit could not be placed on the cut-off's scale",
-        "why.source_unavailable": "a source could not be asked",
-        "why.default": "no comparable measurement of this molecule settles it",
-        "mode.direct": "a comparable measurement of this molecule exists",
-        "mode.indirect": "only indirect records exist (another readout, other molecules, or theory)",
-        "mode.none": "nothing was found on any rung",
-        "verdict.corroborated": "corroborated",
-        "verdict.defer": "defer",
-        "verdict.undetermined": "undetermined",
-        "verdict.sentence.corroborated": "A comparable measurement of this molecule is on the same side of the declared cut-off as the prediction.",
-        "verdict.sentence.defer": "A comparable measurement of this molecule is on the other side of the declared cut-off from the prediction.",
         "ladder.title": "What the independent-evidence check found",
         "ladder.banner": "Evidence verdict: {verdict}",
         "ladder.undetermined": "Undetermined: {why}.",
@@ -282,28 +261,6 @@ _WORDS: Final[dict[str, dict[str, str]]] = {
         "nb.alt_item": "{name}: similarity {sim}, {values}.",
     },
     "vi": {
-        "rung.measured_here": "Đã đo trên chính phân tử này",
-        "rung.recorded_here": "Có ghi nhận về phân tử này",
-        "rung.measured_nearby": "Đã đo trên các phân tử tương tự",
-        "rung.mechanism": "Cơ chế (lý thuyết)",
-        "state.found": "tìm thấy",
-        "state.empty": "đã tìm, không có gì dùng được",
-        "state.unavailable": "không hỏi được",
-        "state.not_run": "chưa chạy",
-        "why.no_direct_measurement": "chưa tìm thấy phép đo so sánh được của chính phân tử này",
-        "why.bound_does_not_settle": "cận của phép đo không đủ để biết nó nằm bên nào của ngưỡng",
-        "why.direct_measurements_disagree": "các phép đo của chính phân tử này mâu thuẫn nhau",
-        "why.unit_not_placed": "không quy đổi được đơn vị của một phép đo về thang của ngưỡng",
-        "why.source_unavailable": "có một nguồn không hỏi được",
-        "why.default": "chưa có phép đo nào của chính phân tử này đủ để quyết định",
-        "mode.direct": "có phép đo so sánh được của chính phân tử này",
-        "mode.indirect": "chỉ có bản ghi gián tiếp (phép đo khác, phân tử khác hoặc lý thuyết)",
-        "mode.none": "không tìm thấy gì ở bậc nào",
-        "verdict.corroborated": "ủng hộ dự đoán",
-        "verdict.defer": "đi ngược dự đoán (defer)",
-        "verdict.undetermined": "chưa xác định",
-        "verdict.sentence.corroborated": "Một phép đo so sánh được của chính phân tử này nằm cùng phía với dự đoán so với ngưỡng đã khai báo.",
-        "verdict.sentence.defer": "Một phép đo so sánh được của chính phân tử này nằm ở phía bên kia ngưỡng đã khai báo so với dự đoán.",
         "ladder.title": "Kiểm tra bằng chứng độc lập đã tìm thấy gì",
         "ladder.banner": "Kết luận của bằng chứng độc lập: {verdict}",
         "ladder.undetermined": "Chưa xác định: {why}.",
@@ -360,6 +317,13 @@ _WORDS: Final[dict[str, dict[str, str]]] = {
 }
 
 
+
+# The words for the ladder's own vocabulary (rungs, states, reasons, modes, verdicts and the
+# sentence a verdict means) live in one place, shared with the stored observation, so a figure and
+# an answer never name the same thing differently.
+for _language, _table in _WORDS.items():
+    _table.update(standing_words.flat_labels(_language))
+
 def _w(language: str, key: str, **values: Any) -> str:
     table = _WORDS.get(language) or _WORDS["en"]
     return table[key].format(**values) if values else table[key]
@@ -378,6 +342,22 @@ def _findings(payload: Mapping[str, Any], rung: str) -> list[dict[str, Any]]:
 
 
 # ── figure 1: the ladder ──────────────────────────────────────────────────────
+
+def _verdict_text(verdict: str, language: str) -> str:
+    return _w(language, f"verdict.{verdict}") if f"verdict.{verdict}" in _WORDS["en"] else verdict
+
+
+def _verdict_sentence(payload: Mapping[str, Any], language: str) -> str:
+    """What the verdict means, or why there is none: the sentence under the banner."""
+    verdict = str(payload.get("verdict") or "undetermined")
+    if verdict == "undetermined":
+        why = str(payload.get("why_undetermined") or "")
+        key = f"why.{why}" if f"why.{why}" in _WORDS["en"] else "why.default"
+        return _w(language, "ladder.undetermined", why=_w(language, key))
+    key = f"verdict.sentence.{verdict}"
+    return _w(language, key) if key in _WORDS["en"] else ""
+
+
 
 def _glyph(state: str, cx: float, cy: float) -> str:
     if state == "found":
@@ -412,16 +392,9 @@ _RUNGS: Final = ("measured_here", "recorded_here", "measured_nearby", "mechanism
 def _ladder(payload: Mapping[str, Any], observation_id: str, language: str) -> AnswerVisual:
     verdict = str(payload.get("verdict") or "undetermined")
     mode = str(payload.get("mode") or "none")
-    why = str(payload.get("why_undetermined") or "")
     _, cutoff_text = _cutoff(payload)
-    verdict_text = _w(language, f"verdict.{verdict}") if f"verdict.{verdict}" in _WORDS["en"] else verdict
-
-    if verdict == "undetermined":
-        key = f"why.{why}" if f"why.{why}" in _WORDS["en"] else "why.default"
-        sentence = _w(language, "ladder.undetermined", why=_w(language, key))
-    else:
-        key = f"verdict.sentence.{verdict}"
-        sentence = _w(language, key) if key in _WORDS["en"] else ""
+    verdict_text = _verdict_text(verdict, language)
+    sentence = _verdict_sentence(payload, language)
 
     body = [f'<rect x="12" y="12" width="{_WIDTH - 24}" height="74" rx="6" fill="{_BAND_RIGHT}" '
             f'stroke="{_INK}" stroke-width="1.5"/>',
@@ -814,6 +787,41 @@ async def _neighbour_panel(payload: Mapping[str, Any], observation_id: str, lang
 
 
 # ── entry point ───────────────────────────────────────────────────────────────
+
+# ── the summary: the same check, as a sentence at the top of the answer ────────
+
+@dataclass(frozen=True, slots=True)
+class AnswerSummary:
+    """What the independent check found, as data the page can set in its own type.
+
+    The long answer is the model's reasoning; this is the server's one-line statement of the
+    check it ran, drawn from the same stored observation as the figures, so it can sit above
+    the reasoning without the model having written a word of it (live 2026-12-28: the answer
+    came first and the check three screens below it).
+    """
+
+    verdict: str
+    verdict_label: str
+    sentence: str
+    values: str
+    observation_id: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"verdict": self.verdict, "verdict_label": self.verdict_label,
+                "sentence": self.sentence, "values": self.values,
+                "observation_id": self.observation_id}
+
+
+def compose_summary(payload: Mapping[str, Any], observation_id: str,
+                    language: str = "en") -> AnswerSummary:
+    language = language if language in _WORDS else "en"
+    verdict = str(payload.get("verdict") or "undetermined")
+    return AnswerSummary(
+        verdict=verdict, verdict_label=_verdict_text(verdict, language),
+        sentence=_verdict_sentence(payload, language),
+        values=_rung_detail(payload, "measured_here", language),
+        observation_id=observation_id)
+
 
 def compose_standing_visuals(payload: Mapping[str, Any], observation_id: str,
                              language: str = "en") -> list[AnswerVisual]:

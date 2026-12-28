@@ -402,6 +402,10 @@ class Claim(_Response):
     evidence_spans: list[EvidenceSpan] = None
     #: The draft's own label (grounded-answer v2), stable across a repair (#47).
     local_ref: str = None
+    #: For a classification claim about the evidence ladder: the value in words, in the session's
+    #: language (``found`` -> "tìm thấy"). Display only, computed on read and never stored;
+    #: ``rendered_value`` stays the raw canonical value the validator checked.
+    display_value: str = None
 
 
 class Limitation(_Response):
@@ -467,9 +471,22 @@ class AnswerVisual(_Response):
     media_type: str
 
 
+class AnswerSummary(_Response):
+    """What the independent check found, as one statement the page can set above the answer
+    (report/answer_visuals.py ``compose_summary``). Server text in the session's language; the
+    model wrote none of it."""
+
+    verdict: str
+    verdict_label: str
+    sentence: str
+    values: str
+    observation_id: str
+
+
 class AnswerVisualsResponse(_Response):
     answer_id: str
     visuals: list[AnswerVisual]
+    summary: AnswerSummary | None = None
 
 
 class AnswerDraft(_Response):

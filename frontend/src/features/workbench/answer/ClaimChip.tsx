@@ -11,14 +11,18 @@ import { describeLocator } from '../lib/describeLocator';
  * someone who turned on Run Details in Settings. */
 export function ClaimChip({ claim, sessionId, index }: { claim: Claim; sessionId: string; index: number }) {
   const technical = getDeveloperModeEnabled();
+  // A value that is a machine key (`found`) arrives with its words; the claim itself keeps the
+  // raw value the validator checked, which stays in the card below and in Run Details.
+  const words = claim.display_value ?? null;
   return (
     <HoverCard openDelay={150}>
       <HoverCardTrigger asChild>
         <button
           type="button"
-          className="mx-0.5 inline-flex items-center gap-0.5 rounded border-b border-dashed border-brand px-0.5 font-mono text-[0.95em] font-medium text-link"
+          title={words ? (claim.rendered_value ?? undefined) : undefined}
+          className={`mx-0.5 inline-flex items-center gap-0.5 rounded border-b border-dashed border-brand px-0.5 text-[0.95em] font-medium text-link ${words ? '' : 'font-mono'}`}
         >
-          {claim.rendered_value}
+          {words ?? claim.rendered_value}
           <sup className="text-[0.65em]">{index + 1}</sup>
         </button>
       </HoverCardTrigger>
@@ -55,7 +59,8 @@ export function ClaimChip({ claim, sessionId, index }: { claim: Claim; sessionId
 
         {technical ? (
           <dl className="space-y-1 border-t border-line pt-2">
-            <Row label="giá trị hiển thị" value={claim.rendered_value ?? '—'} />
+            <Row label="giá trị hiển thị" value={claim.display_value ?? claim.rendered_value ?? '—'} />
+            {claim.display_value ? <Row label="giá trị gốc" value={claim.rendered_value ?? '—'} /> : null}
             <Row label="loại · phép biến đổi" value={`${claim.kind} · ${claim.transform}`} />
             {claim.source_value !== undefined && <Row label="giá trị nguồn" value={String(claim.source_value)} />}
             {claim.field_path && <Row label="field_path" value={claim.field_path} wrap />}

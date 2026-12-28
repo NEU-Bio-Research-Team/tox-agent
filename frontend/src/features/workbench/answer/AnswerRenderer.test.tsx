@@ -99,6 +99,65 @@ describe('AnswerRenderer', () => {
     expect(screen.getByText('click me')).toBeInTheDocument();
   });
 
+  it('shows a ladder value in words, keeps the raw value for the card, and still finds it in the text', () => {
+    const claim: Claim = {
+      claim_id: 'clm_state',
+      kind: 'classification',
+      text: 'The first rung was searched and held something.',
+      transform: 'identity',
+      citation_ids: [],
+      rendered_value: 'found',
+      display_value: 'tìm thấy',
+      field_path: 'rungs.measured_here.state',
+    };
+    renderAnswer(baseAnswer({ answer_markdown: 'Bậc đầu: found.', claims: [claim] }));
+    const chip = screen.getByRole('button', { name: /tìm thấy/ });
+    expect(chip).toHaveAttribute('title', 'found');
+    expect(chip.className).not.toContain('font-mono');
+    expect(screen.queryByText('found')).toBeNull();
+  });
+
+  it('leaves a value with no words as it was written', () => {
+    const claim: Claim = {
+      claim_id: 'clm_n', kind: 'numeric', text: 'x', transform: 'round:3', citation_ids: [], rendered_value: '0.731',
+    };
+    renderAnswer(baseAnswer({ answer_markdown: 'Xác suất là 0.731.', claims: [claim] }));
+    const chip = screen.getByRole('button', { name: /0\.731/ });
+    expect(chip.className).toContain('font-mono');
+    expect(chip).not.toHaveAttribute('title');
+  });
+
+  it('renders a model heading as a heading, demoted below the page outline', () => {
+    // Live 2026-12-28: `#` and `##` were dropped from the allowlist and unwrapped into
+    // plain lines, so a five-section answer read as one block of text.
+    renderAnswer(
+      baseAnswer({ answer_markdown: '# The title\n\nbody\n\n## First question\n\nmore\n\n### Detail\n\nend' }),
+    );
+    expect(screen.getByRole('heading', { level: 3, name: 'The title' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 4, name: 'First question' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 5, name: 'Detail' })).toBeInTheDocument();
+    // The page's own h1/h2 are not impersonated by model output.
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
+  });
+
+  it('gives lists and tables their marks, and lets a wide table scroll in its own box', () => {
+    renderAnswer(
+      baseAnswer({ answer_markdown: '- one\n- two\n\n| Rung | State |\n|---|---|\n| a | found |' }),
+    );
+    expect(screen.getByRole('list')).toHaveClass('list-disc');
+    const table = screen.getByRole('table');
+    expect(table.parentElement).toHaveClass('overflow-x-auto');
+    expect(screen.getByRole('columnheader', { name: 'Rung' })).toBeInTheDocument();
+  });
+
+  it('still refuses embedded HTML once headings are allowed', () => {
+    renderAnswer(baseAnswer({ answer_markdown: '## Heading\n\n<script>window.__pwned = 1</script><h1>big</h1>' }));
+    expect(document.querySelector('script')).toBeNull();
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+    expect((window as unknown as { __pwned?: number }).__pwned).toBeUndefined();
+  });
+
   it('shows the fallback badge only when the answer actually is a fallback', () => {
     renderAnswer(baseAnswer({ answer_markdown: 'ok', is_fallback: false }));
     expect(screen.queryByText('Bản tóm tắt tự động')).toBeNull();

@@ -18,7 +18,7 @@ export function ReleaseBanner({ result }: { result: RunResult | null | undefined
   if (!result) return null;
   const view = releaseView(result);
   return (
-    <Callout tone={view.tone} icon={<view.Icon />} title={view.title} role="status" aria-label="Trạng thái phát hành" className="text-13">
+    <Callout tone={view.tone} icon={<view.Icon />} title={view.title} role="status" aria-label="Trạng thái phát hành" className="border-transparent text-13">
       <p className="text-ink-secondary">{view.detail}</p>
       {view.steps.length > 0 ? <Steps steps={view.steps} /> : null}
     </Callout>

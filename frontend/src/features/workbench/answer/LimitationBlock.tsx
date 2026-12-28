@@ -6,7 +6,7 @@ import { Callout } from '../../../shared/ui/callout';
 export function LimitationBlock({ limitations }: { limitations: Limitation[] }) {
   if (limitations.length === 0) return null;
   return (
-    <Callout tone="warning" title="Giới hạn của kết quả này" className="text-13">
+    <Callout tone="warning" title="Giới hạn của kết quả này" className="border-transparent text-13">
       <ul className="space-y-1 text-ink-secondary">
         {limitations.map((limitation) => (
           <li key={limitation.code}>• {LIMITATION_LABEL_VI[limitation.code] ?? limitation.text}</li>
