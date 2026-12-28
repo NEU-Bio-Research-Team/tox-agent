@@ -505,3 +505,46 @@ What this says:
 
 Not changed in this pass. Removing or conditioning a skill changes the pinned catalog hash and the
 arms of earlier benchmarks, so it needs the owner's decision and a re-run of the comparison.
+
+## 14. The agent draws more than three figures: what was built from section 12.3 (2026-12-29)
+
+The owner's example (a ChatGPT answer to the same sotalol question) did three things ours did not,
+and the gap in our own run was retrieval first and drawing second. All three are built; none changes
+what the system concludes.
+
+**1. Typed figure data, drawn by the client (with a cut-off the reader can move).**
+`AnswerVisual.data` carries the typed data behind the values figure (`strip_data` in
+`report/answer_visuals.py`, `type: log_strip`). The client draws it (`LogStripChart`) at the page's
+width, in the theme's colours (so it is right in the dark theme and legible on a phone, the two defects
+of the picture), with a point that opens its record, and a slider that moves the cut-off and recounts
+which side each value falls on. It places and counts; the verdict stays the server's at the declared
+cut-off, and the slider says so. The SVG is kept: reports embed it, and a client that cannot read the
+data falls back to it. The hash and id of a figure cover its data.
+
+**2. Where a molecule sits among known drugs.** A lane of nine drugs (dofetilide 15.5 nM … chlorpromazine
+3.6 µM) from `report/reference/herg_ic50_v1.json`, built by `scripts/build_reference_compounds.py` from
+ChEMBL (ChEMBL_37) through the same provider and the same comparability rule the ladder applies to the
+analysed molecule, one value per document, the range shown because assays disagree by orders of
+magnitude. The identity of each drug is checked against the name ChEMBL returns for its InChIKey (it
+caught a wrong stereo SMILES for quinidine). The file is committed: data about the world, reviewed in a
+diff, never fetched while a reader waits. Sotalol is not in it, and cannot be: its four ChEMBL rows are
+an AC50, a Potency and two entries with no number. The same data gives the lane "this molecule, other
+readouts": for sotalol, Potency 7.94 µM and AC50 > 30 µM are drawn as not comparable, and the two rows
+with no number are listed rather than invented.
+
+**3. Finding the numbers in the literature.** The model's own query ("sotalol hERG potassium channel
+blockade IC50 patch clamp") read ten Europe PMC papers and none could be cited: none named the compound in
+its title or abstract, so the relevance policy rejected each as `compound_mismatch`. The papers that report
+the values do name the drug. The search tool now also runs a query the server builds
+(`research/query_plan.py`): the compound in `TITLE_ABS`, the endpoint's vocabulary, and IC50 or patch
+clamp. Tested on sotalol with the product's own assessor: 0 of 10 citable for the model's query, 10 of 10
+for the plan, including the 2019 comparison of dofetilide, cisapride and sotalol and the 2021 d-/l-sotalol
+study that the ChatGPT answer cited. The names come from the server (the compound resolver, ChEMBL, or the
+evidence ladder's own resolution of the structure), never from the model; the model's query still runs
+first; Europe PMC only (frozen corpora and replays must answer what they were recorded to answer); a plan
+that fails does not fail the search; the promotion budget still bounds what becomes citable.
+
+What was not done, and why: the model still does not draw. It may not type a number into a figure, and
+a figure of unverified numbers is the thing this product exists not to produce. The values reach a figure
+only as stored findings or as values it transcribed from a passage it read and the server checked. A
+separate, clearly labelled "drawn by the agent, not verified" tier remains possible if the owner wants it.

@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { getAnswerVisuals } from '../../../shared/api/endpoints';
 import type { AnswerVisual } from '../../../shared/api/types';
 import { Callout, type Tone } from '../../../shared/ui/callout';
+import { LogStripChart } from './LogStripChart';
+import { parseLogStrip } from './logStrip';
 
 /** Figures the server drew from the independent-evidence check behind an answer.
  *
@@ -85,14 +87,28 @@ export function AnswerVisuals({ sessionId, answerId }: { sessionId: string; answ
       </p>
       <div className="mt-3 space-y-4">
         {visuals.map((visual) => (
-          <VisualFigure key={visual.visual_id} visual={visual} />
+          <VisualFigure key={visual.visual_id} visual={visual} sessionId={sessionId} />
         ))}
       </div>
     </details>
   );
 }
 
-function VisualFigure({ visual }: { visual: AnswerVisual }) {
+function VisualFigure({ visual, sessionId }: { visual: AnswerVisual; sessionId: string }) {
+  // A figure that comes with its data is drawn here: at the page's width, in the theme's colours,
+  // with a cut-off the reader can move. The picture is what a report embeds, and what is shown when
+  // the data cannot be read.
+  const chart = visual.kind === 'standing_strip' ? parseLogStrip(visual.data) : null;
+  if (chart) {
+    return (
+      <figure className="space-y-1.5">
+        <div className="max-w-[720px] rounded-lg bg-card p-3" data-testid="answer-chart">
+          <LogStripChart data={chart} sessionId={sessionId} altText={visual.alt_text} />
+        </div>
+        <figcaption className="text-xs text-ink-secondary">{visual.caption}</figcaption>
+      </figure>
+    );
+  }
   const src = `data:${visual.media_type};charset=utf-8,${encodeURIComponent(visual.svg)}`;
   return (
     <figure className="space-y-1.5">

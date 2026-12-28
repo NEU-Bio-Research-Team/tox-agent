@@ -11,6 +11,7 @@ come from the capability token, same as the analysis tools.
 """
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timezone
 from typing import Any, Literal, Mapping
@@ -30,7 +31,7 @@ from ...application.runs.budget import (  # noqa: F401 - re-exported for tests
     DECISION_SUPPORT_MAX_SEARCHES_PER_RUN,
     decision_support_limit,
 )
-from ...domain.errors import AnalysisNotFound, EvidenceNotFound, ToolDenied
+from ...domain.errors import AnalysisNotFound, EvidenceNotFound, EvidenceUnavailable, ToolDenied
 from ...domain.events import EventType
 from ...domain.evidence import EvidenceStatus
 from ...platform.config import ResearchSettings
@@ -38,6 +39,7 @@ from ...research import target_catalog
 from ...research.interfaces import FullTextCapableProvider, ResearchProvider
 from ...research.normalization import hit_to_evidence
 from ...research.policy import decide_acceptance, filter_source_types
+from ...research.query_plan import fielded_query
 from ...research.relevance import (
     RELEVANCE_POLICY_VERSION,
     TARGET_RELEVANCE_POLICY_VERSION,
@@ -271,6 +273,10 @@ def _server_held_names(observations) -> list[str]:
             found = [payload.get("molecule_name")]
         elif observation.schema_version == "compound-record-v1" and payload.get("resolved"):
             found = [payload.get("preferred_name"), *(payload.get("synonyms") or ())[:5]]
+        elif observation.schema_version == "evidence-standing-v1":
+            # The evidence ladder resolves the structure to names itself (PubChem, ChEMBL) before it
+            # asks anyone about them; a run that checked the prediction first has them here.
+            found = list(((payload.get("identity") or {}).get("names_searched")) or ())[:6]
         else:
             continue
         for name in found:
@@ -363,9 +369,11 @@ def build(
         # No snapshot means no molecule (W9-08): results are then judged on
         # the endpoint alone, never on names the model supplied.
         identity = None
+        server_names: list[str] = []
         if snapshot is not None:
             async with database.unit_of_work() as uow:
                 held = _server_held_names(await uow.observations.list_for_analysis(snapshot.id))
+            server_names = list(held)
             identity = CompoundIdentity(
                 canonical_smiles=snapshot.canonical_smiles,
                 preferred_name=held[0] if held else snapshot.canonical_smiles,
@@ -375,11 +383,31 @@ def build(
             # AG-EVIDENCE: the ligand as the frozen screening states it, and
             # the names the server holds for it -- never a name the query used.
             held = list(subject.ligand_names)
+            server_names = list(held)
             identity = CompoundIdentity(
                 canonical_smiles=subject.canonical_smiles,
                 preferred_name=held[0] if held else subject.canonical_smiles,
                 synonyms=(*held[1:], *(payload.compound_names or ())),
             )
+        # A second query, built from the names the server holds (never the model's), for the papers
+        # that name the compound in their abstract and report a value. The model's own query is run
+        # first and kept; this one only adds. Europe PMC only: the syntax is its own, and a frozen
+        # corpus or a replay must answer exactly what it was recorded to.
+        plan_query = (
+            fielded_query(server_names, payload.endpoint)
+            if identity is not None and provider.name == "europepmc" else None
+        )
+        if plan_query:
+            try:
+                planned = await provider.search(
+                    query=plan_query, source_types=payload.source_types, date_from=payload.date_from,
+                    limit=budget.max_reads if assessment_target is not None else payload.limit,
+                )
+            except (EvidenceUnavailable, asyncio.TimeoutError):
+                planned = []  # the plan is an addition: its failure must not cost the model's own search
+            known = {hit.provider_record_id for hit in hits}
+            hits = [*hits, *(h for h in filter_source_types(planned, payload.source_types)
+                             if h.provider_record_id not in known)]
         retrieved_at = _now()
         model_results: list[dict] = []
         result_views: list[dict] = []
@@ -467,6 +495,8 @@ def build(
             "reused_from_this_session": reused,
             "results": result_views,
         }
+        if plan_query:
+            model_view["also_searched"] = plan_query
         if subject.screening is not None:
             model_view["subject"] = subject.view()
         if assessment_target is not None:
@@ -487,6 +517,7 @@ def build(
         provenance = {
             "analysis_id": subject.analysis_id, "provider": provider.name,
             "query": payload.query,
+            **({"query_plan": plan_query} if plan_query else {}),
             **({"screening_id": subject.screening_id} if subject.screening is not None else {}),
         }
         provenance["trust_signals"] = trust.signal_summary(model_results)

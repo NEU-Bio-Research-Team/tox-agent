@@ -26,12 +26,15 @@ Three rules the drawings keep, each one a way a picture of evidence can mislead:
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import html
+import json
 import logging
 import math
 import textwrap
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from pathlib import Path
 from typing import Any, Awaitable, Callable, Final, Iterable, Mapping, Sequence
 from xml.etree import ElementTree
 
@@ -42,7 +45,7 @@ from .figures import SVG_NS, FigureRejected, sanitize_svg
 log = logging.getLogger("toxagent.answer_visuals")
 
 #: Bumped whenever the same observation would be drawn differently.
-VISUALS_RENDERER_VERSION: Final = "toxagent-answer-visuals-v1"
+VISUALS_RENDERER_VERSION: Final = "toxagent-answer-visuals-v2"
 
 #: ``domain.standing.SCHEMA_VERSION``, restated so this module imports no domain
 #: code that reaches a provider; a test fails if the two drift.
@@ -80,6 +83,10 @@ class AnswerVisual:
     content_sha256: str
     renderer_version: str = VISUALS_RENDERER_VERSION
     media_type: str = "image/svg+xml"
+    #: The data the figure is drawn from, typed, for a client that draws it itself (themed,
+    #: responsive, with a cut-off the reader can move). ``None`` for a figure that is only a
+    #: picture. The SVG stays: it is what a report embeds and what a client falls back to.
+    data: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -87,6 +94,7 @@ class AnswerVisual:
             "caption": self.caption, "alt_text": self.alt_text, "svg": self.svg,
             "observation_id": self.observation_id, "content_sha256": self.content_sha256,
             "renderer_version": self.renderer_version, "media_type": self.media_type,
+            "data": self.data,
         }
 
 
@@ -188,6 +196,15 @@ def _nm_label(nm: float) -> str:
     return f"{nm:g} nM"
 
 
+def _nm_short(nm: float) -> str:
+    """Three significant digits, for a value shown as a label: ``7.94 µM``, not ``7.9433 µM``."""
+    if nm >= 1e6:
+        return f"{nm / 1e6:.3g} mM"
+    if nm >= 1e3:
+        return f"{nm / 1e3:.3g} µM"
+    return f"{nm:.3g} nM"
+
+
 def _stated(reading: Mapping[str, Any]) -> str:
     """The value as its source wrote it, with its relation: ``< 10 µM``."""
     relation = reading.get("relation") or "="
@@ -259,6 +276,23 @@ _WORDS: Final[dict[str, dict[str, str]]] = {
         "nb.caption": "Structures are drawn from SMILES by the predictor service. The similarity and every value are as ChEMBL recorded them for each molecule. Other molecules' values are a proposal about this one, never a measurement of it.",
         "nb.alt": "This molecule beside {n} similar molecule(s) that have a measured hERG value. {items}",
         "nb.alt_item": "{name}: similarity {sim}, {values}.",
+        "chart.lane.this": "This molecule (measured)",
+        "chart.lane.nearby": "Similar molecules (measured; a proposal)",
+        "chart.lane.other": "This molecule, other readouts (not comparable)",
+        "chart.lane.reference": "Known drugs (ChEMBL median; for orientation only)",
+        "chart.side.below": "blocker side",
+        "chart.side.above": "non-blocker side",
+        "chart.axis": "IC50, log scale",
+        "chart.cutoff": "cut-off {cutoff}",
+        "chart.slider": "Try another cut-off (to look only; the system's verdict still uses {cutoff})",
+        "chart.reset": "Back to {cutoff}",
+        "chart.counts": "At {cutoff}: {below} below, {above} at or above, {unsettled} unsettled",
+        "chart.no_values": "no comparable measurement was found",
+        "chart.unplaced": "No number to draw: {items}",
+        "chart.no_value": "{readout}, no value stated",
+        "chart.reference_note": "Known drugs: the median hERG IC50 in ChEMBL ({release}), one value per document. Assays disagree by orders of magnitude, so the range is shown; this places a molecule, it does not measure it.",
+        "chart.bound_note": "An arrow is a bound (< or >), not a point value.",
+        "chart.documents": "{n} document(s)",
     },
     "vi": {
         "ladder.title": "Kiểm tra bằng chứng độc lập đã tìm thấy gì",
@@ -313,6 +347,23 @@ _WORDS: Final[dict[str, dict[str, str]]] = {
         "nb.caption": "Cấu trúc do dịch vụ dự đoán vẽ từ SMILES. Độ tương đồng và mọi giá trị đúng như ChEMBL ghi cho từng phân tử. Giá trị của phân tử khác chỉ là gợi ý về phân tử này, không phải phép đo của nó.",
         "nb.alt": "Phân tử đang xét cạnh {n} phân tử tương tự có giá trị hERG đã đo. {items}",
         "nb.alt_item": "{name}: độ tương đồng {sim}, {values}.",
+        "chart.lane.this": "Chính phân tử này (đã đo)",
+        "chart.lane.nearby": "Phân tử tương tự (đã đo; chỉ là gợi ý)",
+        "chart.lane.other": "Chính phân tử này, phép đo khác (không so sánh được)",
+        "chart.lane.reference": "Thuốc đã biết (trung vị ChEMBL; chỉ để định vị)",
+        "chart.side.below": "phía blocker",
+        "chart.side.above": "phía non-blocker",
+        "chart.axis": "IC50, thang log",
+        "chart.cutoff": "ngưỡng {cutoff}",
+        "chart.slider": "Thử ngưỡng khác (chỉ để xem; kết luận của hệ thống vẫn dùng {cutoff})",
+        "chart.reset": "Về {cutoff}",
+        "chart.counts": "Ở ngưỡng {cutoff}: {below} dưới ngưỡng, {above} từ ngưỡng trở lên, {unsettled} chưa phân định",
+        "chart.no_values": "chưa có phép đo so sánh được",
+        "chart.unplaced": "Không có số để vẽ: {items}",
+        "chart.no_value": "{readout}, không ghi giá trị",
+        "chart.reference_note": "Thuốc đã biết: trung vị IC50 hERG trong ChEMBL ({release}), mỗi tài liệu một giá trị. Các thử nghiệm khác nhau lệch nhau nhiều bậc nên có hiển thị khoảng; hình này định vị một phân tử, không đo nó.",
+        "chart.bound_note": "Mũi tên là một cận (< hoặc >), không phải giá trị điểm.",
+        "chart.documents": "{n} tài liệu",
     },
 }
 
@@ -823,6 +874,164 @@ def compose_summary(payload: Mapping[str, Any], observation_id: str,
         observation_id=observation_id)
 
 
+# ── the strip as data: the same check, for a client that draws it itself ────────
+
+_REFERENCE_FILE: Final = Path(__file__).parent / "reference" / "herg_ic50_v1.json"
+
+
+@functools.lru_cache(maxsize=1)
+def _reference_table() -> dict[str, Any]:
+    """The committed table of known drugs (``scripts/build_reference_compounds.py``).
+
+    Data about the world, reviewed in a diff and the same on every start; never fetched while
+    a reader waits. A missing or unreadable file drops the lane and nothing else.
+    """
+    try:
+        return json.loads(_REFERENCE_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        log.exception("the reference compounds could not be read")
+        return {}
+
+
+def _reference_points(payload: Mapping[str, Any]) -> tuple[list[dict[str, Any]], str]:
+    table = _reference_table()
+    if (payload.get("prediction") or {}).get("endpoint") != table.get("endpoint"):
+        return [], ""
+    own = str(((payload.get("identity") or {}).get("inchikey")) or "").upper()
+    points = [
+        {"name": c["name"], "nm": c["median_nM"], "low": c["min_nM"], "high": c["max_nM"],
+         "documents": c["documents"], "ref": c["chembl_id"]}
+        for c in table.get("compounds") or ()
+        # the molecule is never its own reference
+        if not own or str(c.get("inchikey") or "").upper() != own
+    ]
+    return points, str(table.get("chembl_release") or "")
+
+
+def _points(readings: Sequence[Mapping[str, Any]]) -> tuple[list[dict[str, Any]], int]:
+    drawn, skipped = [], 0
+    for reading in readings:
+        nm = _reading_nm(reading)
+        if nm is None:
+            skipped += 1
+            continue
+        point: dict[str, Any] = {
+            "nm": nm, "relation": str(reading.get("relation") or "="), "stated": _stated(reading),
+            "ref": str(reading.get("ref") or ""),
+        }
+        if isinstance(reading.get("similarity"), (int, float)):
+            point["similarity"] = float(reading["similarity"])
+        if reading.get("molecule"):
+            point["molecule"] = str(reading["molecule"])
+        drawn.append(point)
+    return sorted(drawn, key=lambda p: p["nm"]), skipped
+
+
+def _other_readouts(payload: Mapping[str, Any], language: str) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
+    """What ChEMBL holds for *this* molecule that is not an exact IC50 of the declared kind: an AC50,
+    a Potency, a Ki, an IC50 with no number. Shown beside the comparable values and labelled as not
+    comparable; the ladder does not count them and neither does the chart's verdict."""
+    points: list[dict[str, Any]] = []
+    unplaced: list[dict[str, str]] = []
+    for item in payload.get("recorded_here_detail") or ():
+        if item.get("source") != "chembl":
+            continue
+        readout = str(item.get("standard_type") or "").strip() or "?"
+        try:
+            number = float(item["standard_value"]) if item.get("standard_value") is not None else None
+        except (TypeError, ValueError):
+            number = None
+        nm = _to_nm(number, item.get("standard_units"))
+        ref = str(item.get("ref") or "")
+        if nm is None:
+            unplaced.append({"readout": readout, "ref": ref,
+                             "text": _w(language, "chart.no_value", readout=readout)})
+            continue
+        relation = str(item.get("standard_relation") or "=")
+        prefix = "" if relation == "=" else f"{relation} "
+        points.append({"nm": nm, "relation": relation, "readout": readout, "ref": ref,
+                       "stated": f"{readout} {prefix}{_nm_short(nm)}"})
+    return sorted(points, key=lambda p: p["nm"]), unplaced
+
+
+def strip_data(payload: Mapping[str, Any], language: str = "en") -> dict[str, Any] | None:
+    """The typed data behind the values-against-cut-off figure, or ``None`` when there is no
+    cut-off or nothing about this molecule to place.
+
+    Every number here is a stored finding or a committed reference value; the client moves a
+    cut-off to look, and counts which side each value falls on, but decides nothing.
+    """
+    language = language if language in _WORDS else "en"
+    cutoff_nm, cutoff_text = _cutoff(payload)
+    if cutoff_nm is None:
+        return None
+    mine, skipped_mine = _points(_findings(payload, "measured_here"))
+    nearby, skipped_nearby = _points(_findings(payload, "measured_nearby"))
+    other, unplaced = _other_readouts(payload, language)
+    if not (mine or nearby or other):
+        return None
+    references, release = _reference_points(payload)
+    predicted = payload.get("predictor") or {}
+    active = bool((payload.get("prediction") or {}).get("active"))
+    score = predicted.get("probability_blocker")
+    label = str(predicted.get("label") or ("blocker" if active else "non_blocker")).replace("_", "-")
+
+    def lane(lane_id: str, kind: str, points: list[dict[str, Any]], **extra: Any) -> dict[str, Any]:
+        return {"id": lane_id, "kind": kind, "label": _w(language, f"chart.lane.{lane_id}"),
+                "points": points, **extra}
+
+    lanes = [lane("this", "measured", mine, empty=_w(language, "chart.no_values"))]
+    if nearby:
+        lanes.append(lane("nearby", "measured", nearby))
+    if other or unplaced:
+        lanes.append(lane("other", "other_readout", other, unplaced=unplaced))
+    if references:
+        lanes.append(lane("reference", "reference", references,
+                          note=_w(language, "chart.reference_note", release=release)))
+    keys = ("side.below", "side.above", "axis", "no_values", "bound_note", "documents")
+    words = {k.replace(".", "_"): _w(language, f"chart.{k}") for k in keys}
+    words.update({
+        "title": _w(language, "strip.heading"),
+        "subtitle": _w(language, "strip.subtitle", label=label,
+                       score=(_w(language, "strip.score", score=f"{score:.2f}")
+                              if isinstance(score, (int, float)) else ""), cutoff=cutoff_text),
+        "slider": _w(language, "chart.slider", cutoff=cutoff_text),
+        "reset": _w(language, "chart.reset", cutoff=cutoff_text),
+        # filled in by the client as the cut-off moves
+        "counts": _w(language, "chart.counts", cutoff="{cutoff}", below="{below}", above="{above}",
+                     unsettled="{unsettled}"),
+        "unplaced": _w(language, "chart.unplaced", items="{items}"),
+    })
+    return {
+        "type": "log_strip", "version": 1, "unit": "nM",
+        "cutoff": {"nm": cutoff_nm, "text": cutoff_text},
+        "prediction": {"active": active, "label": label,
+                       "score": float(score) if isinstance(score, (int, float)) else None},
+        "lanes": lanes, "skipped": skipped_mine + skipped_nearby, "words": words,
+    }
+
+
+def _strip_without_values(payload: Mapping[str, Any], observation_id: str, language: str) -> AnswerVisual:
+    """The picture for a molecule with nothing comparable to place: it says so, with the cut-off."""
+    _, cutoff_text = _cutoff(payload)
+    title = _w(language, "strip.title")
+    heading = _w(language, "strip.heading")
+    body = [_text(20, 26, heading, size=15, weight="bold"),
+            _text(20, 54, _w(language, "chart.cutoff", cutoff=cutoff_text), size=12, fill=_MUTED),
+            _text(20, 84, _w(language, "chart.no_values"), size=13)]
+    alt = f"{heading}. {_w(language, 'chart.no_values')}."
+    return _finish(KIND_STRIP, title, _w(language, "ladder.footer"), alt,
+                   _canvas(110, title, alt, "".join(body)), observation_id)
+
+
+def _with_data(visual: AnswerVisual, data: Mapping[str, Any]) -> AnswerVisual:
+    """The visual with its typed data, the data covered by the hash and the id."""
+    body = json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    digest = hashlib.sha256((visual.svg + "\n" + body).encode("utf-8")).hexdigest()
+    return replace(visual, data=dict(data), content_sha256=digest,
+                   visual_id=f"vis_{hashlib.sha256((visual.kind + digest).encode()).hexdigest()[:16]}")
+
+
 def compose_standing_visuals(payload: Mapping[str, Any], observation_id: str,
                              language: str = "en") -> list[AnswerVisual]:
     """The figures one independent-evidence check supports, in reading order.
@@ -840,6 +1049,17 @@ def compose_standing_visuals(payload: Mapping[str, Any], observation_id: str,
             continue
         if visual is not None:
             drawn.append(visual)
+    try:
+        spec = strip_data(payload, language)
+    except (KeyError, TypeError, ValueError):
+        log.exception("could not build the chart data for observation %s", observation_id)
+        spec = None
+    if spec is not None:
+        index = next((i for i, v in enumerate(drawn) if v.kind == KIND_STRIP), None)
+        if index is None:
+            drawn.append(_strip_without_values(payload, observation_id, language))
+            index = len(drawn) - 1
+        drawn[index] = _with_data(drawn[index], spec)
     return drawn
 
 

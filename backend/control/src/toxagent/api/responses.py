@@ -469,6 +469,9 @@ class AnswerVisual(_Response):
     content_sha256: str
     renderer_version: str
     media_type: str
+    #: The data the figure is drawn from, typed, for a client that draws it itself; ``None`` for a
+    #: figure that is only a picture. The client moves a cut-off to look and decides nothing.
+    data: dict[str, Any] | None = None
 
 
 class AnswerSummary(_Response):

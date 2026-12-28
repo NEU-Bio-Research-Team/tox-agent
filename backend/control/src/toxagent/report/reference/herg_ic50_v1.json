@@ -1,0 +1,120 @@
+{
+  "schema_version": "reference-compounds-v1",
+  "endpoint": "herg",
+  "readout": "IC50",
+  "unit": "nM",
+  "source": "ChEMBL",
+  "chembl_release": "ChEMBL_37",
+  "built_on": "2026-12-28",
+  "rule": "Exact IC50 values on human hERG that the evidence ladder's own comparability rule accepts, one value per document (the median inside it); the number shown is the median over documents. A bound is not a value and is left out. Different assays disagree by orders of magnitude, so the range is part of the data.",
+  "compounds": [
+    {
+      "name": "Astemizole",
+      "chembl_id": "CHEMBL296419",
+      "inchikey": "GXDALQBWZGODGZ-UHFFFAOYSA-N",
+      "median_nM": 8.013,
+      "min_nM": 0.9,
+      "max_nM": 2700.0,
+      "documents": 15,
+      "values": 16,
+      "rows_read": 38,
+      "rows_total": 38
+    },
+    {
+      "name": "Dofetilide",
+      "chembl_id": "CHEMBL473",
+      "inchikey": "IXTMWRCNAAVVAI-UHFFFAOYSA-N",
+      "median_nM": 15.5,
+      "min_nM": 4.1,
+      "max_nM": 44000.0,
+      "documents": 16,
+      "values": 17,
+      "rows_read": 32,
+      "rows_total": 32
+    },
+    {
+      "name": "Haloperidol",
+      "chembl_id": "CHEMBL54",
+      "inchikey": "LNEPOXFFQSENCJ-UHFFFAOYSA-N",
+      "median_nM": 32.0,
+      "min_nM": 10.0,
+      "max_nM": 1400.0,
+      "documents": 9,
+      "values": 10,
+      "rows_read": 23,
+      "rows_total": 23
+    },
+    {
+      "name": "Cisapride",
+      "chembl_id": "CHEMBL1729",
+      "inchikey": "DCSUBABJRXZOMT-UHFFFAOYSA-N",
+      "median_nM": 50.0,
+      "min_nM": 6.5,
+      "max_nM": 25740.0,
+      "documents": 23,
+      "values": 26,
+      "rows_read": 69,
+      "rows_total": 69
+    },
+    {
+      "name": "Terfenadine",
+      "chembl_id": "CHEMBL17157",
+      "inchikey": "GUGOEEXESWIERI-UHFFFAOYSA-N",
+      "median_nM": 56.0,
+      "min_nM": 8.9,
+      "max_nM": 1200.0,
+      "documents": 15,
+      "values": 20,
+      "rows_read": 41,
+      "rows_total": 41
+    },
+    {
+      "name": "Verapamil",
+      "chembl_id": "CHEMBL6966",
+      "inchikey": "SGTNSNPWRIOYBX-UHFFFAOYSA-N",
+      "median_nM": 419.0,
+      "min_nM": 10.0,
+      "max_nM": 3100.0,
+      "documents": 13,
+      "values": 13,
+      "rows_read": 37,
+      "rows_total": 37
+    },
+    {
+      "name": "Fluoxetine",
+      "chembl_id": "CHEMBL41",
+      "inchikey": "RTHCYVBBDHJXIQ-UHFFFAOYSA-N",
+      "median_nM": 1513.56,
+      "min_nM": 10.0,
+      "max_nM": 12286.4,
+      "documents": 5,
+      "values": 5,
+      "rows_read": 11,
+      "rows_total": 11
+    },
+    {
+      "name": "Amitriptyline",
+      "chembl_id": "CHEMBL629",
+      "inchikey": "KRMDCWKBEZIMAB-UHFFFAOYSA-N",
+      "median_nM": 3420.0,
+      "min_nM": 1810.0,
+      "max_nM": 17589.4,
+      "documents": 6,
+      "values": 6,
+      "rows_read": 22,
+      "rows_total": 22
+    },
+    {
+      "name": "Chlorpromazine",
+      "chembl_id": "CHEMBL71",
+      "inchikey": "ZPEIMTDSQAKGNT-UHFFFAOYSA-N",
+      "median_nM": 3648.75,
+      "min_nM": 1470.0,
+      "max_nM": 5827.5,
+      "documents": 2,
+      "values": 2,
+      "rows_read": 12,
+      "rows_total": 12
+    }
+  ]
+}

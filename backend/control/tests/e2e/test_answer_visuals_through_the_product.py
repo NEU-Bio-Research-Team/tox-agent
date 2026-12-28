@@ -68,6 +68,12 @@ async def test_a_run_that_checked_the_prediction_gets_its_figures(db):
     assert "45 µM" in drawn[KIND_STRIP]["alt_text"] or "45000" in drawn[KIND_STRIP]["alt_text"]
     assert drawn[KIND_STRIP]["svg"].startswith("<svg") and "<script" not in drawn[KIND_STRIP]["svg"]
     assert drawn[KIND_LADDER]["observation_id"] == drawn[KIND_STRIP]["observation_id"]
+    # the strip carries the data a client draws it from, every value tied to a stored record
+    chart = drawn[KIND_STRIP]["data"]
+    assert chart["type"] == "log_strip" and chart["cutoff"] == {"nm": 10000.0, "text": "10 µM"}
+    this = next(lane for lane in chart["lanes"] if lane["id"] == "this")
+    assert [p["nm"] for p in this["points"]] == [45000.0] and this["points"][0]["ref"].startswith("evd_")
+    assert drawn[KIND_LADDER]["data"] is None
     summary = response.json()["summary"]
     # 45 µM against a 10 µM cut-off, for a molecule the model calls a blocker: the other side.
     assert summary["verdict"] == "defer" and summary["observation_id"] == drawn[KIND_LADDER]["observation_id"]

@@ -26,8 +26,10 @@ from toxagent.report.answer_visuals import (
     STANDING_SCHEMA,
     compose_answer_visuals,
     compose_standing_visuals,
+    _reference_table,
     compose_summary,
     standing_observation,
+    strip_data,
 )
 
 NS = "{http://www.w3.org/2000/svg}"
@@ -418,3 +420,99 @@ def test_the_summary_and_the_figure_say_the_same_thing():
     p = payload([here("a", "0.2")])
     ladder = {v.kind: v for v in compose_standing_visuals(p, "obs_x", "vi")}[KIND_LADDER]
     assert compose_summary(p, "obs_x", "vi").sentence in ladder.alt_text
+
+
+# ── the chart as data ─────────────────────────────────────────────────────────
+
+CHEMBL_ROWS = [
+    {"ref": "evd_ac50", "kind": "chembl_ac50", "source": "chembl", "standard_type": "AC50",
+     "standard_units": "nM", "standard_value": "30000.0", "standard_relation": ">"},
+    {"ref": "evd_pot", "kind": "chembl_potency", "source": "chembl", "standard_type": "Potency",
+     "standard_units": "nM", "standard_value": "7943.3", "standard_relation": "="},
+    {"ref": "evd_ic50", "kind": "chembl_ic50", "source": "chembl", "standard_type": "IC50"},
+    {"ref": "evd_label", "kind": "label_passage", "source": "openfda", "label_section": "warnings"},
+]
+
+
+def chart(records, language="en", *, extra=None, **kw):
+    return strip_data({**payload(records, **kw), **(extra or {})}, language)
+
+
+def lanes(data):
+    return {lane["id"]: lane for lane in data["lanes"]}
+
+
+def test_the_chart_data_holds_each_measured_value_as_a_point_with_its_source():
+    data = chart([here("a", "0.2"), here("b", "3"), nearby("n", "60")])
+    assert data["type"] == "log_strip" and data["cutoff"] == {"nm": 10000.0, "text": "10 µM"}
+    assert [p["nm"] for p in lanes(data)["this"]["points"]] == [200.0, 3000.0]
+    assert lanes(data)["this"]["points"][0]["ref"] == "a"
+    near = lanes(data)["nearby"]["points"][0]
+    assert near["nm"] == 60000.0 and near["similarity"] == 0.8
+    assert data["prediction"]["active"] is True and data["prediction"]["label"] == "blocker"
+
+
+def test_the_other_readouts_of_this_molecule_are_points_when_they_have_a_number_and_a_list_when_not():
+    data = chart([nearby("n", "60")], extra={"recorded_here_detail": CHEMBL_ROWS})
+    other = lanes(data)["other"]
+    assert other["kind"] == "other_readout"
+    assert [(p["readout"], p["relation"], p["nm"]) for p in other["points"]] == [
+        ("Potency", "=", 7943.3), ("AC50", ">", 30000.0)]
+    assert other["points"][1]["stated"] == "AC50 > 30 µM"
+    assert [u["readout"] for u in other["unplaced"]] == ["IC50"]
+    # an openFDA passage has no number and is not a ChEMBL readout: it is not drawn at all
+    assert all("evd_label" != p["ref"] for p in other["points"])
+
+
+def test_known_drugs_are_a_lane_and_the_molecule_is_never_its_own_reference():
+    data = chart([here("a", "0.2")])
+    names = [p["name"] for p in lanes(data)["reference"]["points"]]
+    assert "Dofetilide" in names and names == sorted(names, key=lambda n: next(
+        p["nm"] for p in lanes(data)["reference"]["points"] if p["name"] == n))
+    terfenadine = next(c for c in _reference_table()["compounds"] if c["name"] == "Terfenadine")
+    own = chart([here("a", "0.2")], extra={"identity": {"inchikey": terfenadine["inchikey"]}})
+    assert "Terfenadine" not in [p["name"] for p in lanes(own)["reference"]["points"]]
+
+
+def test_there_is_no_chart_without_a_cutoff_or_without_anything_about_this_molecule():
+    assert chart([statement("s")]) is None
+    broken = {**payload([here("a", "0.2")]), "prediction": {"endpoint": "herg"}}
+    assert strip_data(broken) is None
+
+
+def test_a_molecule_with_only_other_readouts_still_gets_a_figure_that_says_so():
+    p = {**payload([nearby("n", "60")]), "recorded_here_detail": CHEMBL_ROWS}
+    p["rungs"]["measured_nearby"] = {"state": "empty"}
+    drawn = {v.kind: v for v in compose_standing_visuals(p, "obs_x", "en")}
+    strip = drawn[KIND_STRIP]
+    assert strip.data and lanes(strip.data)["this"]["points"] == []
+    assert "no comparable measurement" in all_text(strip.svg)
+
+
+def test_the_data_is_covered_by_the_hash_and_the_id():
+    base = {v.kind: v for v in compose_standing_visuals(payload([here("a", "0.2")]), "obs_x", "en")}[KIND_STRIP]
+    changed = {v.kind: v for v in compose_standing_visuals(
+        {**payload([here("a", "0.2")]), "recorded_here_detail": CHEMBL_ROWS}, "obs_x", "en")}[KIND_STRIP]
+    assert base.svg == changed.svg and base.content_sha256 != changed.content_sha256
+    assert base.visual_id != changed.visual_id
+
+
+def test_the_chart_words_follow_the_sessions_language_and_keep_the_templates_for_the_client():
+    vi = chart([here("a", "0.2")], "vi")["words"]
+    assert vi["side_below"] == "phía blocker" and "{below}" in vi["counts"] and "{cutoff}" in vi["counts"]
+    assert vi["slider"].endswith("vẫn dùng 10 µM)") and vi["reset"] == "Về 10 µM"
+    en = chart([here("a", "0.2")], "en")["words"]
+    assert en["reset"] == "Back to 10 µM" and "{unsettled}" in en["counts"]
+
+
+def test_the_reference_table_is_well_formed_and_says_where_it_came_from():
+    table = _reference_table()
+    assert table["schema_version"] == "reference-compounds-v1" and table["source"] == "ChEMBL"
+    assert table["chembl_release"].startswith("ChEMBL_") and table["endpoint"] == "herg"
+    compounds = table["compounds"]
+    assert len(compounds) >= 6 and len({c["name"] for c in compounds}) == len(compounds)
+    medians = [c["median_nM"] for c in compounds]
+    assert medians == sorted(medians)
+    for c in compounds:
+        assert 0 < c["min_nM"] <= c["median_nM"] <= c["max_nM"] and c["documents"] >= 1
+        assert c["chembl_id"].startswith("CHEMBL") and len(c["inchikey"]) == 27

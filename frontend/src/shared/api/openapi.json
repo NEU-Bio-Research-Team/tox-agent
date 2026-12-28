@@ -525,6 +525,18 @@
             "title": "Content Sha256",
             "type": "string"
           },
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
           "kind": {
             "title": "Kind",
             "type": "string"

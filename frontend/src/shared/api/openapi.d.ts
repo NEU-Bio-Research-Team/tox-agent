@@ -1382,6 +1382,10 @@ export interface components {
             caption: string;
             /** Content Sha256 */
             content_sha256: string;
+            /** Data */
+            data?: {
+                [key: string]: unknown;
+            } | null;
             /** Kind */
             kind: string;
             /** Media Type */
