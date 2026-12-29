@@ -41,7 +41,16 @@ dev = ["pytest>=8", "httpx", "ruff==0.13.3", "mypy>=1.11"]
 split = ["deepchem", "pytdc", "pandas", "scikit-learn"]
 # Offline-only SAIR profiling, ETL and baseline training.  Kept out of the
 # production image: serving consumes admitted artifacts, never raw parquet.
-sair = ["pyarrow>=17", "pandas", "scikit-learn"]
+sair = [
+    "pyarrow>=17",
+    "pandas",
+    "scikit-learn",
+    "scipy",
+    "lightgbm>=4.0",
+    "xgboost>=3.2,<4",
+    "catboost>=1.2,<2",
+    "joblib",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
