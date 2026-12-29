@@ -17,6 +17,7 @@ from typing import Any, Iterable
 import joblib
 import numpy as np
 
+from .dataset_io import file_sha256 as _file_sha256
 
 AMINO_ACIDS = tuple("ACDEFGHIKLMNPQRSTVWY")
 FEATURE_NAMES = (
@@ -252,14 +253,6 @@ def predict_with_baseline(
         "model_id": artifact["model_id"],
         "admitted": bool(artifact["admitted"]),
     }
-
-
-def _file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        while chunk := handle.read(1024 * 1024):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def main(argv: list[str] | None = None) -> int:

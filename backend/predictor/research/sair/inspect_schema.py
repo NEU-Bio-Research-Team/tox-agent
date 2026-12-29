@@ -17,11 +17,11 @@ service does not acquire a research-only parquet dependency.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
+from .dataset_io import file_sha256
 
 SCHEMA_REPORT_VERSION = "toxagent-sair-schema-report-v1"
 
@@ -51,14 +51,6 @@ KNOWN_STRUCTURE_FIELDS = frozenset(
         "internal_energy",
     }
 )
-
-
-def file_sha256(path: Path, *, chunk_size: int = 1024 * 1024) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        while chunk := handle.read(chunk_size):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def resolve_logical_columns(columns: Iterable[str]) -> dict[str, Any]:
