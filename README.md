@@ -214,6 +214,7 @@ account. Provider requests consume that account's quota.
 - [Architecture](docs/explanation/architecture.md)
 - [Model card](docs/reference/model-card.md)
 - [Development](docs/how-to/development.md)
+- [SAIR activity research](backend/predictor/research/sair/README.md)
 
 ClinTox is intentionally shown as unavailable: its release artifact lacks the
 tokenizer needed for reproducible inference. hERG and Tox21 are the served
