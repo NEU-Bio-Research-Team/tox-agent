@@ -142,7 +142,9 @@ async def test_the_checks_own_figures_can_be_left_out_and_shown_again(db):
         return first, second, third, hidden.json()["figure_id"], refused
 
     first, second, third, figure_id, refused = await _on_a_checked_answer(db, go)
-    kinds = lambda body: {v["kind"] for v in body["visuals"]}
+    def kinds(body):
+        return {v["kind"] for v in body["visuals"]}
+
     assert "standing_strip" in kinds(first) and "standing_strip" not in kinds(second)
     assert second["hidden_figures"] == [{"figure_id": figure_id, "target": "standing_strip"}]
     assert kinds(third) == kinds(first) and "hidden_figures" not in third
@@ -153,9 +155,7 @@ async def test_the_checks_own_figures_can_be_left_out_and_shown_again(db):
 
 async def test_a_figure_of_a_paper_is_shown_as_far_as_its_rights_go(db):
     async def go(client, session_id, answer_id):
-        out = {}
-        for name, ref in (("held", "K4:commons-caffeine"), ("link", "K4:PMID26811972:f4"),
-                          ("denied", "K4:fixture-denied")):
+        for ref in ("K4:commons-caffeine", "K4:PMID26811972:f4", "K4:fixture-denied"):
             await client.post(_url(session_id, answer_id), headers=AUTH,
                               json={"kind": "source_figure", "spec": {"asset_ref": ref}})
         shown = await _visuals(client, session_id, answer_id)

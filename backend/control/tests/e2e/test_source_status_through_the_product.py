@@ -1,7 +1,6 @@
 """A retraction takes a source out of use and lists what rested on it (M3, U22)."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
 
 import httpx
 import pytest

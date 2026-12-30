@@ -12,7 +12,7 @@ import re
 import pytest
 
 from tests.e2e.test_release_gate import (
-    ACCEPTED_HIT, NARROWED, OVERREACH, REPAIR_MARKER, SUPPORTED, _draft, _run,
+    NARROWED, OVERREACH, REPAIR_MARKER, SUPPORTED, _draft, _run,
 )
 from tests.support.research import StubResearchProvider  # noqa: F401  (the fixtures' provider)
 

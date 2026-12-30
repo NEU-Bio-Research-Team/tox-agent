@@ -27,7 +27,7 @@ only builds the draft. It is pure: no I/O, so each rule is testable on its own.
 from __future__ import annotations
 
 import copy
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Iterable, Mapping, Sequence
 
 from ...domain.errors import Violation
