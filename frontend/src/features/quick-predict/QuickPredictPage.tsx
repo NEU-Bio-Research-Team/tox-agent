@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ChevronRight, ImageIcon, Info, Loader2, Pencil, Type, Zap } from 'lucide-react';
+import { ChevronRight, ImageIcon, Info, Loader2, Pencil, Search, Type, Zap } from 'lucide-react';
 import { WorkspacePage } from '../../app/shell/WorkspacePage';
 import { PageHeader } from '../../shared/ui/page-header';
 import { StatusPill } from '../../shared/ui/status-pill';
@@ -31,12 +31,13 @@ import { EndpointPicker } from './EndpointPicker';
 import { ResultsPane } from './ResultsPane';
 import { SaveBar } from './SaveBar';
 import { SmilesField, type Validation } from './SmilesField';
+import { CompoundNameLookup } from '../compound-lookup/CompoundNameLookup';
 import { StructureImagePanel } from './StructureImagePanel';
 import { StructurePreview } from './StructurePreview';
 
 const StructureDrawPanel = lazy(() => import('./StructureDrawPanel').then((m) => ({ default: m.StructureDrawPanel })));
 
-type InputMode = 'text' | 'draw' | 'image';
+type InputMode = 'text' | 'name' | 'draw' | 'image';
 
 /** The value a preview is drawn for trails the input, so a structure is not
  * re-laid-out on every keystroke of a long SMILES. */
@@ -267,8 +268,9 @@ export function QuickPredictContent() {
       <div className="flex flex-wrap items-start gap-6">
         <section aria-label="Cấu trúc đầu vào" className="flex min-w-0 max-w-full flex-[0_0_440px] flex-col gap-5 rounded-xl border border-line bg-card p-5">
           <Tabs value={inputMode} onValueChange={(next) => setInputMode(next as InputMode)} className="gap-4">
-            <TabsList className="grid h-10 w-full grid-cols-3 overflow-visible">
+            <TabsList className="grid h-10 w-full grid-cols-4 overflow-visible">
               <TabsTrigger value="text" className="gap-1.5"><Type />SMILES</TabsTrigger>
+              <TabsTrigger value="name" className="gap-1.5"><Search />Tên</TabsTrigger>
               <TabsTrigger value="draw" className="gap-1.5"><Pencil />Vẽ</TabsTrigger>
               <TabsTrigger value="image" className="gap-1.5"><ImageIcon />Ảnh</TabsTrigger>
             </TabsList>
@@ -287,6 +289,11 @@ export function QuickPredictContent() {
                 loading={loading}
                 onSubmit={() => { if (!analyzeDisabled) void analyse(); }}
               />
+            </TabsContent>
+
+            <TabsContent value="name">
+              {/* Offers structures only: choosing one fills the SMILES tab, where it is read and sent as usual. */}
+              <CompoundNameLookup onUseSmiles={(chosen) => { changeSmiles(chosen); setInputMode('text'); }} />
             </TabsContent>
 
             <TabsContent value="draw">

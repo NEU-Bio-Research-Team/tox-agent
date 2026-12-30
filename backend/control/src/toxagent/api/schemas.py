@@ -338,6 +338,17 @@ class ExplainRequest(_Request):
         return self
 
 
+class ResolveNameRequest(_Request):
+    """Body for the stateless ``POST /v1/compounds/resolve-name``.
+
+    Only a name. ``clean_name`` (not this model) decides whether it is one: a structure
+    pasted here is refused, because the name is sent to a third party and a structure
+    belongs in the SMILES field.
+    """
+
+    name: str = Field(min_length=1, max_length=400)
+
+
 class RecognizeRequest(_Request):
     """Body for the stateless ``POST /v1/predict/recognize`` (plan section 4.1).
 

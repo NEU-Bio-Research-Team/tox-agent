@@ -2291,6 +2291,205 @@
         "title": "ComparedPassage",
         "type": "object"
       },
+      "CompoundCandidateView": {
+        "additionalProperties": false,
+        "description": "One record a name may mean. A suggestion: nothing is analysed until a person has\nread it and chosen it. ``name`` is the provider's own title, ``None`` when it has none.",
+        "properties": {
+          "canonical_url": {
+            "title": "Canonical Url",
+            "type": "string"
+          },
+          "caution_codes": {
+            "items": {
+              "enum": [
+                "charged",
+                "multi_component",
+                "very_small"
+              ],
+              "type": "string"
+            },
+            "title": "Caution Codes",
+            "type": "array"
+          },
+          "charge": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge"
+          },
+          "cid": {
+            "title": "Cid",
+            "type": "integer"
+          },
+          "formula": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formula"
+          },
+          "heavy_atoms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heavy Atoms"
+          },
+          "inchikey": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inchikey"
+          },
+          "matched_term": {
+            "title": "Matched Term",
+            "type": "string"
+          },
+          "molecular_weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Molecular Weight"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "smiles": {
+            "title": "Smiles",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cid",
+          "name",
+          "matched_term",
+          "smiles",
+          "formula",
+          "molecular_weight",
+          "inchikey",
+          "charge",
+          "heavy_atoms",
+          "caution_codes",
+          "canonical_url"
+        ],
+        "title": "CompoundCandidateView",
+        "type": "object"
+      },
+      "CompoundNameResult": {
+        "additionalProperties": false,
+        "description": "What a name led to. ``unavailable`` is \"could not ask\", never \"no such substance\".",
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CompoundCandidateView"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "not_found": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Found",
+            "type": "array"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompoundNameSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "found",
+              "not_found",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "terms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Terms",
+            "type": "array"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "query",
+          "terms",
+          "status",
+          "candidates",
+          "not_found",
+          "truncated",
+          "source"
+        ],
+        "title": "CompoundNameResult",
+        "type": "object"
+      },
+      "CompoundNameSource": {
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "retrieved_at": {
+            "title": "Retrieved At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "retrieved_at"
+        ],
+        "title": "CompoundNameSource",
+        "type": "object"
+      },
       "ConfigurationSnapshot": {
         "additionalProperties": true,
         "properties": {
@@ -7067,6 +7266,23 @@
         "title": "ReportTable",
         "type": "object"
       },
+      "ResolveNameRequest": {
+        "additionalProperties": false,
+        "description": "Body for the stateless ``POST /v1/compounds/resolve-name``.\n\nOnly a name. ``clean_name`` (not this model) decides whether it is one: a structure\npasted here is refused, because the name is sent to a third party and a structure\nbelongs in the SMILES field.",
+        "properties": {
+          "name": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ResolveNameRequest",
+        "type": "object"
+      },
       "RunDetail": {
         "additionalProperties": false,
         "properties": {
@@ -10364,6 +10580,48 @@
         "summary": "Get Metrics",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/v1/compounds/resolve-name": {
+      "post": {
+        "description": "Name in, candidate structures out. Stateless: nothing is stored and no run is made.\n\nTwo-step by design, like ``/predict/recognize``: this returns every record PubChem\nholds under the name, with its structure, and the person reads them and chooses one\ninto the SMILES field before anything is analysed. The server never chooses, because a\nname does not say which structure is meant. Only the name is sent to PubChem; anything\nshaped like a structure is refused first.",
+        "operationId": "resolve_compound_name_v1_compounds_resolve_name_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveNameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompoundNameResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resolve Compound Name",
+        "tags": [
+          "toxagent"
         ]
       }
     },

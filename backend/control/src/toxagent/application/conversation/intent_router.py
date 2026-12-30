@@ -29,6 +29,7 @@ from ...domain.run import Intent, Lane
 from . import research_scope
 from .clarification_text import say
 from .intent_matching import matched_terms, mentions
+from .substance_name import extract_substance_name
 
 INTENT_HINTS: Final[dict[str, Intent]] = {
     "analyze": Intent.ANALYSIS,
@@ -125,9 +126,17 @@ class Clarification:
     code: str
     question: str
     options: tuple[str, ...] = ()
+    #: The substance the request named, when a request that needed a structure named one.
+    #: Offered back to the person to look up on PubChem; the router looks nothing up.
+    name_hint: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {"code": self.code, "question": self.question, "options": list(self.options)}
+        body: dict[str, Any] = {
+            "code": self.code, "question": self.question, "options": list(self.options),
+        }
+        if self.name_hint:
+            body["name_hint"] = self.name_hint
+        return body
 
 
 @dataclass(frozen=True)
@@ -445,6 +454,7 @@ def route(request: RouteRequest) -> Route:
                     codes=("analysis_requested", "smiles_missing"),
                 ),
                 required_context=("molecule_smiles",),
+                name_hint=extract_substance_name(request.text),
             )
         return Route(
             Intent.ANALYSIS, Lane.DETERMINISTIC, "analysis requested for a SMILES",
@@ -575,6 +585,7 @@ def route(request: RouteRequest) -> Route:
                 codes=("text_without_subject",),
             ),
             required_context=("molecule_smiles",),
+            name_hint=extract_substance_name(request.text),
         )
 
     return _clarify(
@@ -614,6 +625,7 @@ def _clarify(
     *,
     decision: IntentDecision | None = None,
     required_context: tuple[str, ...] = (),
+    name_hint: str | None = None,
 ) -> Route:
     from dataclasses import replace as _replace
 
@@ -625,6 +637,6 @@ def _clarify(
         Intent.CLARIFICATION_REQUIRED,
         Lane.DETERMINISTIC,
         "the request is missing something the router will not guess at",
-        clarification=Clarification(code, question, options),
+        clarification=Clarification(code, question, options, name_hint),
         decision=decision,
     )

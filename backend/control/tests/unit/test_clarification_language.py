@@ -64,15 +64,14 @@ def test_a_language_the_catalogue_does_not_know_is_asked_in_english():
     assert unknown.clarification.question == english.clarification.question
 
 
-def test_a_missing_structure_says_why_a_name_is_not_enough():
-    """The product has no step that turns a substance name into a structure, so
-    the question must say so instead of simply demanding a SMILES a second time."""
-    vietnamese = route(RouteRequest(text="thế phân tích xyanua phát", language="vi"))
-    question = vietnamese.clarification.question
-    assert "SMILES" in question
-    assert "cấu trúc" in question
-    # and it names the other way forward: a question about the evidence
-    assert "bằng chứng" in question
+def test_a_missing_structure_says_how_to_get_from_a_name_to_one():
+    """The router cannot tell which structure a name means, so it says where the
+    person gets it: a SMILES, or the name looked up on PubChem and checked first."""
+    for language, words in (("vi", ("SMILES", "PubChem", "cấu trúc", "bằng chứng")),
+                            ("en", ("SMILES", "PubChem", "structure", "evidence"))):
+        question = route(RouteRequest(text="thế phân tích xyanua phát", language=language)).clarification.question
+        for word in words:
+            assert word in question, (language, word, question)
 
 
 def test_the_catalogue_has_every_text_in_every_language():

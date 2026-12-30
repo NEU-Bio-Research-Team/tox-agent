@@ -283,7 +283,11 @@ SMILES; "tell me" is one of the router's own question terms, so that input is re
 the example became "Please analyse that substance for me.".
 
 Result: unit 3383 + 1 skipped, contract 125, integration 295, e2e 266, p0 58 (4,127 plus the one
-skip); ruff clean on every touched file; `export_openapi.py --check` passes. Not decided here, and
-a call for the owner: resolving a substance name to a structure (for example through PubChem) would
-let "phân tích xyanua" run an analysis. It is a feature with a scientific risk (a wrong structure
-answers about the wrong compound), so it needs the confirmation step and the benchmark first.
+skip); ruff clean on every touched file; `export_openapi.py --check` passes.
+
+The one thing left to the owner here, resolving a substance name to a structure so that "phân tích
+xyanua" can run, was then decided and built the same day: [ADR 0018](../../adr/0018-compound-name-resolution.md).
+A name is looked up on PubChem only when the person presses a button, every record under it is
+listed with its structure, and the person chooses one into the ordinary SMILES field; no model can
+call it. It is not benchmarked: it adds no prediction, only a way to fill the field a person would
+otherwise fill by hand, and what it returns is PubChem's own record.

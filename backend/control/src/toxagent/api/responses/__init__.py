@@ -131,6 +131,11 @@ from .common import (
     PreferredLanguage,
     RunStatus,
 )
+from .compounds import (
+    CompoundCandidateView,
+    CompoundNameResult,
+    CompoundNameSource,
+)
 from .events import (
     EventListResponse,
     ToxAgentEvent,
@@ -356,4 +361,7 @@ __all__ = [
     "SkillDraft",
     "SkillDraftList",
     "SkillDraftPackage",
+    "CompoundCandidateView",
+    "CompoundNameResult",
+    "CompoundNameSource",
 ]

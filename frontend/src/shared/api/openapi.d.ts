@@ -99,6 +99,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/compounds/resolve-name": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve Compound Name
+         * @description Name in, candidate structures out. Stateless: nothing is stored and no run is made.
+         *
+         *     Two-step by design, like ``/predict/recognize``: this returns every record PubChem
+         *     holds under the name, with its structure, and the person reads them and chooses one
+         *     into the SMILES field before anything is analysed. The server never chooses, because a
+         *     name does not say which structure is meant. Only the name is sent to PubChem; anything
+         *     shaped like a structure is refused first.
+         */
+        post: operations["resolve_compound_name_v1_compounds_resolve_name_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/knowledge/assets": {
         parameters: {
             query?: never;
@@ -2188,6 +2214,64 @@ export interface components {
             /** Text */
             text: string;
         };
+        /**
+         * CompoundCandidateView
+         * @description One record a name may mean. A suggestion: nothing is analysed until a person has
+         *     read it and chosen it. ``name`` is the provider's own title, ``None`` when it has none.
+         */
+        CompoundCandidateView: {
+            /** Canonical Url */
+            canonical_url: string;
+            /** Caution Codes */
+            caution_codes: ("charged" | "multi_component" | "very_small")[];
+            /** Charge */
+            charge: number | null;
+            /** Cid */
+            cid: number;
+            /** Formula */
+            formula: string | null;
+            /** Heavy Atoms */
+            heavy_atoms: number | null;
+            /** Inchikey */
+            inchikey: string | null;
+            /** Matched Term */
+            matched_term: string;
+            /** Molecular Weight */
+            molecular_weight: number | null;
+            /** Name */
+            name: string | null;
+            /** Smiles */
+            smiles: string;
+        };
+        /**
+         * CompoundNameResult
+         * @description What a name led to. ``unavailable`` is "could not ask", never "no such substance".
+         */
+        CompoundNameResult: {
+            /** Candidates */
+            candidates: components["schemas"]["CompoundCandidateView"][];
+            /** Not Found */
+            not_found: string[];
+            /** Query */
+            query: string;
+            source: components["schemas"]["CompoundNameSource"] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "found" | "not_found" | "unavailable";
+            /** Terms */
+            terms: string[];
+            /** Truncated */
+            truncated: boolean;
+        };
+        /** CompoundNameSource */
+        CompoundNameSource: {
+            /** Provider */
+            provider: string;
+            /** Retrieved At */
+            retrieved_at: string;
+        };
         /** ConfigurationSnapshot */
         ConfigurationSnapshot: {
             /** Ai Model Id */
@@ -3888,6 +3972,18 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /**
+         * ResolveNameRequest
+         * @description Body for the stateless ``POST /v1/compounds/resolve-name``.
+         *
+         *     Only a name. ``clean_name`` (not this model) decides whether it is one: a structure
+         *     pasted here is refused, because the name is sent to a third party and a structure
+         *     belongs in the SMILES field.
+         */
+        ResolveNameRequest: {
+            /** Name */
+            name: string;
+        };
         /** RunDetail */
         RunDetail: {
             configuration_snapshot?: components["schemas"]["ConfigurationSnapshot"] | null;
@@ -5022,6 +5118,39 @@ export interface operations {
                 };
                 content: {
                     "text/plain": string;
+                };
+            };
+        };
+    };
+    resolve_compound_name_v1_compounds_resolve_name_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveNameRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompoundNameResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

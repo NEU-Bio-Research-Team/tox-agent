@@ -42,6 +42,9 @@ from .predict import (  # noqa: F401
 from .models import (  # noqa: F401
     list_workspace_models,
 )
+from .compounds import (  # noqa: F401
+    resolve_compound_name,
+)
 from .sessions import (  # noqa: F401
     list_sessions,
     create_session,

@@ -174,6 +174,30 @@ def test_a_command_naming_a_substance_still_asks_for_a_structure(text):
     assert decision.clarification.code == "molecule_missing"
 
 
+def test_a_clarification_offers_the_name_the_request_gave():
+    """The router does not look the name up (it is pure and nothing may leave the machine
+    unasked); it hands it on, so the person can say yes with one click."""
+    decision = route(RouteRequest(text="thế phân tích xyanua phát", language="vi"))
+    assert decision.clarification.code == "molecule_missing"
+    assert decision.clarification.name_hint == "xyanua"
+    assert decision.clarification.to_dict()["name_hint"] == "xyanua"
+    hinted = route(RouteRequest(text="Phân tích paracetamol", intent_hint="analyze"))
+    assert hinted.clarification.code == "smiles_missing"
+    assert hinted.clarification.name_hint == "paracetamol"
+
+
+@pytest.mark.parametrize("text", ["analyse this please", "phân tích chất này giúp tôi", "hello"])
+def test_a_clarification_offers_no_name_when_the_request_gave_none(text):
+    decision = route(RouteRequest(text=text))
+    assert decision.clarification.name_hint is None
+    assert "name_hint" not in decision.clarification.to_dict()
+
+
+def test_a_clarification_never_offers_a_structure_as_a_name():
+    decision = route(RouteRequest(text="analyse CC(=O)Oc1ccccc1C(=O)O"))
+    assert decision.clarification.name_hint is None
+
+
 def test_a_compound_name_is_not_silently_resolved():
     """Name resolution is explicitly post-MVP, so 'analyse aspirin' must ask for
     a SMILES rather than guessing which aspirin salt was meant."""

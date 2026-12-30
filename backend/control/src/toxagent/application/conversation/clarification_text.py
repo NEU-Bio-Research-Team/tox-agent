@@ -23,21 +23,21 @@ LANGUAGES: Final[tuple[str, ...]] = ("en", "vi")
 DEFAULT_LANGUAGE: Final = "en"
 
 _TEXT: Final[dict[str, dict[str, str]]] = {
-    # The router found text but no structure. The product has no step that turns
-    # a substance name into a structure (a wrong structure answers about the
-    # wrong compound), so say that, and name the other way forward.
+    # The router found text but no structure. A name does not say which structure is
+    # meant ("cyanide" is an ion, a gas and two salts), so the person is told where a
+    # structure comes from: a SMILES, or a name looked up on PubChem and checked by them
+    # before anything is analysed.
     "molecule_missing": {
         "en": (
-            "A toxicity analysis runs on a molecular structure, and I cannot turn a "
-            "substance name into one. Provide a SMILES string to analyse, or ask a "
-            "question about the evidence (for example, what the literature says about "
-            "this substance) and I will search the literature."
+            "A toxicity analysis runs on a molecular structure. Provide a SMILES string, or "
+            "give me the name of the substance and I will look its structure up on PubChem "
+            "for you to check before anything is analysed. To ask about the evidence "
+            "instead, just ask the question."
         ),
         "vi": (
-            "Phân tích độc tính chạy trên cấu trúc phân tử, và tôi chưa tự đổi tên một "
-            "chất thành cấu trúc được. Bạn hãy nhập SMILES của chất cần phân tích, hoặc "
-            "đặt câu hỏi về bằng chứng (ví dụ: tài liệu nói gì về độc tính của chất này) "
-            "để tôi tìm trong tài liệu."
+            "Phân tích độc tính chạy trên cấu trúc phân tử. Bạn hãy nhập SMILES, hoặc cho tôi "
+            "tên chất để tôi tra cấu trúc trên PubChem, bạn kiểm tra cấu trúc rồi mới phân "
+            "tích. Nếu muốn hỏi về bằng chứng, cứ đặt câu hỏi."
         ),
     },
     "empty_request": {

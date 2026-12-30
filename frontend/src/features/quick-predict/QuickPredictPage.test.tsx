@@ -11,12 +11,14 @@ const {
   quickPredictCapabilities,
   recognizeStructure,
   explainPrediction,
+  resolveCompoundName,
 } = vi.hoisted(() => ({
   quickPredict: vi.fn(),
   quickPredictBatch: vi.fn(),
   quickPredictCapabilities: vi.fn(),
   recognizeStructure: vi.fn(),
   explainPrediction: vi.fn(),
+  resolveCompoundName: vi.fn(),
 }));
 vi.mock('../../shared/api/endpoints', () => ({
   quickPredict,
@@ -24,6 +26,7 @@ vi.mock('../../shared/api/endpoints', () => ({
   quickPredictCapabilities,
   recognizeStructure,
   explainPrediction,
+  resolveCompoundName,
 }));
 
 const { getEndpointSelection, getExpertModeEnabled, setEndpointSelection } = vi.hoisted(() => ({ getEndpointSelection: vi.fn(), getExpertModeEnabled: vi.fn(), setEndpointSelection: vi.fn() }));
@@ -163,6 +166,35 @@ describe('QuickPredictPage', () => {
     fireEvent.click(tab);
     expect(await screen.findByText(/chưa bật nhận diện cấu trúc từ ảnh/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Chọn ảnh/ })).toBeDisabled();
+  });
+
+  it('looks a name up, and fills the SMILES tab only with the structure the person chooses', async () => {
+    getExpertModeEnabled.mockReturnValue(false);
+    quickPredictCapabilities.mockResolvedValue(CAPS);
+    resolveCompoundName.mockResolvedValue({
+      query: 'paracetamol', terms: ['paracetamol'], status: 'found', not_found: [], truncated: false,
+      source: { provider: 'pubchem', retrieved_at: '2026-12-30T09:00:00+00:00' },
+      candidates: [{
+        cid: 1983, name: 'Acetaminophen', matched_term: 'paracetamol', smiles: 'CC(=O)NC1=CC=C(O)C=C1',
+        formula: 'C8H9NO2', molecular_weight: 151.16, inchikey: 'RZVAJINKPMORJF-UHFFFAOYSA-N', charge: 0,
+        heavy_atoms: 11, caution_codes: [], canonical_url: 'https://pubchem.ncbi.nlm.nih.gov/compound/1983',
+      }],
+    });
+
+    renderPage();
+    const tab = screen.getByRole('tab', { name: 'Tên' });
+    fireEvent.mouseDown(tab);
+    fireEvent.click(tab);
+    fireEvent.change(await screen.findByLabelText('Tên chất'), { target: { value: 'paracetamol' } });
+    fireEvent.click(screen.getByRole('button', { name: /Tra trên PubChem/ }));
+    await screen.findByText('Acetaminophen');
+    // nothing is analysed or even filled in until a candidate is chosen
+    expect(quickPredict).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dùng cấu trúc Acetaminophen' }));
+    expect(await screen.findByLabelText('Chuỗi SMILES')).toHaveValue('CC(=O)NC1=CC=C(O)C=C1');
+    expect(screen.getByRole('button', { name: 'Phân tích' })).toBeEnabled();
+    expect(quickPredict).not.toHaveBeenCalled();
   });
 
   it('starts on the declared default model, not the first one listed, and names each release', async () => {

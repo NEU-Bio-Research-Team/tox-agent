@@ -144,6 +144,10 @@ export type PredictCapabilities = Schemas['PredictCapabilities'];
 /** `POST /v1/predict/recognize` — image → SMILES, stateless. */
 export type RecognizedStructure = Schemas['RecognizedStructure'];
 
+/** A name looked up on PubChem: every record it holds under the name, for the person to choose from. */
+export type CompoundNameResult = Schemas['CompoundNameResult'];
+export type CompoundCandidate = Schemas['CompoundCandidateView'];
+
 /** Body for `POST /v1/predict/explain`. One assay per call for tox21. */
 export interface ExplainRequest {
   smiles: string;
@@ -238,6 +242,8 @@ export interface ClarificationTextContent {
   question: string;
   options?: string[];
   message?: string;
+  /** The substance the request named, offered back to look up on PubChem. */
+  name_hint?: string;
   [key: string]: unknown;
 }
 

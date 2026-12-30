@@ -20,6 +20,7 @@ from .. import __version__
 from ..application.capabilities import CapabilityResolver
 from ..application.conversation.sessions import SessionService
 from ..application.conversation.submit_message import SubmitMessage
+from ..application.prediction.compound_names import ResolveCompoundName
 from ..application.prediction.create_analysis import CreateAnalysis, CreateAnalysisBatch
 from ..application.prediction.quick_predict import QuickPredict
 from ..application.prediction.recognize_structure import RecognizeStructure
@@ -37,6 +38,7 @@ from ..platform import observability
 from ..platform.config import Settings
 from ..predictor.client import PredictorClient
 from ..predictor.ocr_client import OcrClient
+from ..research.compound import CompoundNameResolver
 from ..research.interfaces import ResearchProvider
 from ..research.providers import build_compound_provider, build_provider
 from ..streaming.events import EventNotifier
@@ -302,6 +304,12 @@ def create_app(
         # Exposed for the stateless OCR proxy (Part B) and the capabilities
         # feature-detect; ``None`` when no OCR service is configured.
         app.state.ocr = ocr
+        # Looking a name up for a person who will choose (``POST /v1/compounds/resolve-name``);
+        # ``None`` when the configured compound provider cannot look names up, or there is none.
+        app.state.compound_names = (
+            ResolveCompoundName(compound_provider)
+            if isinstance(compound_provider, CompoundNameResolver) else None
+        )
         app.state.object_store = objects
         app.state.tool_registry = registry
         app.state.knowledge = knowledge

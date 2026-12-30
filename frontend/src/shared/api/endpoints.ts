@@ -26,6 +26,7 @@ import type {
   QuickPredictCompareResult,
   QuickPredictRequest,
   QuickPredictResult,
+  CompoundNameResult,
   RecognizedStructure,
   ReportArtifact,
   FigureCreated,
@@ -239,6 +240,13 @@ export function recognizeStructure(input: {
   data_base64: string;
 }): Promise<RecognizedStructure> {
   return apiRequest('/v1/predict/recognize', { method: 'POST', body: input });
+}
+
+/** A substance name → every structure PubChem holds under it. Two-step by design, like
+ * `recognizeStructure`: the person reads the candidates and chooses one into the SMILES
+ * field. Only the name leaves the server; a structure is refused with a 400. */
+export function resolveCompoundName(name: string): Promise<CompoundNameResult> {
+  return apiRequest('/v1/compounds/resolve-name', { method: 'POST', body: { name } });
 }
 
 /** Atom-level attribution for one served endpoint (one tox21 assay at a time).
