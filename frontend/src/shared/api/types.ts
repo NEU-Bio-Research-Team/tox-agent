@@ -306,7 +306,8 @@ export type LimitationCode =
   | 'activity_model_not_admitted'
   | 'policy_decision_not_a_measurement'
   | 'toxicity_not_run_not_negative'
-  | 'user_supplied_value_not_verified';
+  | 'user_supplied_value_not_verified'
+  | 'background_not_measurement';
 
 export type Limitation = Schemas['Limitation'];
 
@@ -316,6 +317,15 @@ export type GroundedAnswer = Schemas['GroundedAnswer'];
 export type AnswerVisual = Schemas['AnswerVisual'];
 export type AnswerVisualsResponse = Schemas['AnswerVisualsResponse'];
 export type AnswerSummary = Schemas['AnswerSummary'];
+
+/** The independent-evidence check with some sources set aside, on a copy; never stored. */
+export type StandingScenario = Schemas['StandingScenario'];
+export type FigureCreated = Schemas['FigureCreated'];
+export type SourceStatusResult = Schemas['SourceStatusResult'];
+export type PassageComparison = Schemas['PassageComparison'];
+export type KnowledgeAssetList = Schemas['KnowledgeAssetList'];
+export type KnowledgeAssetView = Schemas['KnowledgeAssetView'];
+export type ScenarioSource = Schemas['ScenarioSource'];
 
 // -- evidence -----------------------------------------------------------------
 

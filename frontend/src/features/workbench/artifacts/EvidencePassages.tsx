@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { getEvidencePassages, type EvidencePassagesView, type PassageTable } from '../../../shared/api/endpoints';
 import { artifactPath } from '../hooks/useArtifactSelection';
+import { PassageCompare } from './PassageCompare';
 
 /**
  * Đối chiếu một trích dẫn với đoạn nguồn nó nêu (AG-UI, §10.2): trạng thái
@@ -126,10 +127,26 @@ function Focus({ view, sessionId }: { view: EvidencePassagesView; sessionId: str
   }
   const passage = (focus.passage ?? {}) as Record<string, unknown>;
   return (
+    <FocusBody view={view} focus={focus} sessionId={sessionId} passage={passage} />
+  );
+}
+
+function FocusBody({ view, focus, sessionId, passage }: {
+  view: EvidencePassagesView; focus: NonNullable<EvidencePassagesView['focus']>; sessionId: string; passage: Record<string, unknown>;
+}) {
+  const [comparing, setComparing] = useState(false);
+  const outlineLink = artifactPath(sessionId, { kind: 'evidence', entityId: view.evidence_id });
+  return (
     <div className="space-y-2">
       <p className="text-xs font-semibold text-ink">
         Đoạn được trích <span className="font-mono font-normal text-ink-tertiary">{focus.locator}</span>
+        {focus.locator !== 'abstract' && (
+          <button type="button" className="ml-2 font-normal text-link underline print:hidden" onClick={() => setComparing((v) => !v)}>
+            {comparing ? 'Ẩn so sánh' : 'So sánh với tóm tắt'}
+          </button>
+        )}
       </p>
+      {comparing && <PassageCompare sessionId={sessionId} evidenceId={view.evidence_id} a="abstract" b={focus.locator} />}
       {focus.table ? (
         <TableFocus table={focus.table} />
       ) : (

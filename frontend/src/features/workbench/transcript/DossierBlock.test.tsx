@@ -26,9 +26,19 @@ const DOSSIER: DecisionDossier = {
   next_tests: [],
   conclusion: { can_say: [{ text: 'In-house block is weak', evidence_ids: ['e2'], sources: ['context:c1'] }],
     cannot_say: ['whether A blocks at exposure'], what_would_change: ['a free Cmax'], approver: '', run_id: 'run_1' },
+  trusted_conclusion: { basis: 'released', unpublished_proposal_present: false,
+    can_say: [{ text: 'In-house block is weak', evidence_ids: ['e2'], sources: ['context:c1'] }],
+    cannot_say: ['whether A blocks at exposure'], what_would_change: ['a free Cmax'] },
   coverage: { hypotheses: 1, with_any_source: 1, with_independent_direct_evidence: 1,
     with_counterevidence_considered: 0, open_uncertainties: 1, blocking_uncertainties: 1 },
   stop_reason: 'sufficient',
+};
+
+const PROPOSED_ONLY: DecisionDossier = {
+  ...DOSSIER,
+  conclusion: { ...DOSSIER.conclusion, status: 'proposed',
+    can_say: [{ text: 'The block is strong and clinically relevant', evidence_ids: ['e1'], sources: ['obs_1'] }] },
+  trusted_conclusion: { basis: 'none', unpublished_proposal_present: true, can_say: [], cannot_say: [], what_would_change: [] },
 };
 
 function renderBlock() {
@@ -55,9 +65,30 @@ describe('DossierBlock', () => {
 
   it('renders nothing for a dossier with nothing to show', async () => {
     getRunDossier.mockResolvedValue({ ...DOSSIER, hypotheses: [],
-      conclusion: { ...DOSSIER.conclusion, can_say: [], cannot_say: [] } });
+      trusted_conclusion: { ...DOSSIER.trusted_conclusion, can_say: [], cannot_say: [] } });
     const { container } = renderBlock();
     await vi.waitFor(() => expect(getRunDossier).toHaveBeenCalled());
     expect(container.querySelector('section')).toBeNull();
+  });
+
+  it('never presents a withheld proposal as what the case can say', async () => {
+    getRunDossier.mockResolvedValue(PROPOSED_ONLY);
+    renderBlock();
+    expect(await screen.findByTestId('conclusion-basis')).toHaveTextContent('Chưa có kết luận được duyệt');
+    expect(screen.queryByText('Có thể nói')).toBeNull();
+    expect(screen.queryByText(/clinically relevant/)).toBeNull();
+  });
+
+  it('says when it shows an earlier published conclusion instead of the newest proposal', async () => {
+    getRunDossier.mockResolvedValue({
+      ...PROPOSED_ONLY,
+      trusted_conclusion: { basis: 'earlier_release', unpublished_proposal_present: true,
+        can_say: [{ text: 'The model scores A above its cut-off', evidence_ids: ['e0'], sources: ['obs_1'] }],
+        cannot_say: [], what_would_change: [] },
+    });
+    renderBlock();
+    expect(await screen.findByText('The model scores A above its cut-off', { exact: false })).toBeInTheDocument();
+    expect(screen.getByTestId('conclusion-basis')).toHaveTextContent('đã được duyệt trước đó');
+    expect(screen.queryByText(/clinically relevant/)).toBeNull();
   });
 });
