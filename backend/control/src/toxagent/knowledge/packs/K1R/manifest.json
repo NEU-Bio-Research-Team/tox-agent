@@ -1,0 +1,16 @@
+{
+  "pack_id": "K1R",
+  "version": "2026-12-30-seed1",
+  "title": "hERG direct evidence (real ChEMBL records)",
+  "owner": "science + data (to be assigned)",
+  "description": "hERG IC50 records of about thirty compounds, one passage per paper, with the paper named.",
+  "approval": {
+    "status": "proposed",
+    "approver": "",
+    "on": ""
+  },
+  "content_sha256": "382a07c6e224750d72892df50cadff9627bd43b8e329c2f583f8fbd253a91aaa",
+  "created_on": "2026-12-30",
+  "origin": "curated",
+  "notes": "Real records from ChEMBL (CC BY-SA 3.0), selected by rule for agreement, disagreement, bounds and single-document cases. Proposed, not approved; a record is what its paper reported, not a verdict."
+}

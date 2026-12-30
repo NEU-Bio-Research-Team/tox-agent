@@ -1,0 +1,16 @@
+{
+  "pack_id": "K1",
+  "version": "2026-12-30-seed1",
+  "title": "hERG direct evidence (SYNTHETIC FIXTURE)",
+  "owner": "science + data (to be assigned)",
+  "description": "Four synthetic profiles for tests. Not evidence about any molecule.",
+  "approval": {
+    "status": "proposed",
+    "approver": "",
+    "on": ""
+  },
+  "content_sha256": "1a97b9b0b9efca9090f17987a16ef6f39b433713df073f1a21c01423f4bde0a0",
+  "created_on": "2026-12-30",
+  "origin": "fixture",
+  "notes": "Replace with about thirty curated profiles with their original papers."
+}
