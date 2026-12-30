@@ -94,7 +94,7 @@ Rules the router will not break:
 Routing decisions carry reason codes, and the benchmark reports routes and
 their cost separately from task success.
 
-Code: `application/investigation/router.py`.
+Code: `application/investigation/investigation_router.py`.
 
 ## The goal contract
 

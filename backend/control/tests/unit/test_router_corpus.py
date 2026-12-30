@@ -16,7 +16,7 @@ from toxagent.application.conversation.intent_matching import (
     normalize,
     tokenize,
 )
-from toxagent.application.conversation.router import (
+from toxagent.application.conversation.intent_router import (
     ATTRIBUTION_TERMS,
     OUT_OF_SCOPE_TERMS,
     RESEARCH_TERMS,
@@ -230,9 +230,18 @@ def test_an_empty_request_clarifies() -> None:
 
 
 def test_text_with_no_molecule_asks_for_one() -> None:
-    decision = route(_req("Tell me about toxicity."))
+    # A command, not a question. router-5 (2026-12-30): "Tell me about toxicity."
+    # used to be the example here; "tell me" is one of the router's own question
+    # terms, so it is subjectless research now, like "Is this compound safe?".
+    decision = route(_req("Please analyse that substance for me."))
     assert decision.intent is Intent.CLARIFICATION_REQUIRED
     assert decision.decision.clarification_options == ("submit_smiles",)
+
+
+def test_an_open_request_phrased_as_a_question_is_researched_not_refused() -> None:
+    decision = route(_req("Tell me about toxicity."))
+    assert decision.intent is Intent.DECISION_SUPPORT
+    assert "subject_absent" in decision.decision.reason_codes
 
 
 # --- the hint is a request, not a decision ----------------------------------

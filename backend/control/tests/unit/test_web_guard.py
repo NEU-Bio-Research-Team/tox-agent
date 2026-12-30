@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from toxagent.tools.web_guard import looks_like_a_structure, names_the_subject
+from toxagent.research.web_guard import looks_like_a_structure, names_the_subject
 
 ASPIRIN = "CC(=O)Oc1ccccc1C(=O)O"
 TYPED = "O=C(C)Oc1ccccc1C(=O)O"          # the same molecule as the user typed it

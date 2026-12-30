@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 from ..conversation.intent_matching import mentions
-from ..conversation.router import RESEARCH_TERMS
+from ..conversation.intent_router import RESEARCH_TERMS
 
 VERSION = "research-effort-v1"
 _SYNTHESIS = (

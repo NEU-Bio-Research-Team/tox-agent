@@ -37,7 +37,7 @@ from dataclasses import dataclass, field
 from typing import Any, Mapping, Sequence
 
 from ..conversation.intent_matching import matched_terms, normalize
-from ..conversation.router import RESEARCH_TERMS
+from ..conversation.intent_router import RESEARCH_TERMS
 
 ROUTE_SCHEMA_VERSION = "serving-route-v1"
 

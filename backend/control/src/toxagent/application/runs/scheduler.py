@@ -33,7 +33,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from typing import Any, Awaitable, Callable, Mapping
 
@@ -42,8 +42,10 @@ from ...domain.events import EventType
 from ...domain.message import Message, PartType, Role
 from ...domain.report import BuildStage
 from ...domain.run import Intent, Lane, Run, RunStatus
+from ...domain.subject import RunSubjectBinding
 from ...platform import metrics
-from ..policy import Actor
+from .context import RunContext
+from .envelope import UnreadableEnvelope, from_envelope, to_envelope
 from .queues import PRIORITY, queue_for_intent, queue_of_job
 from .transitions import advance
 
@@ -53,46 +55,6 @@ log = logging.getLogger("toxagent.runs")
 def _now() -> datetime:
     return datetime.now(timezone.utc)
 
-
-@dataclass(frozen=True)
-class RunContext:
-    actor: Actor
-    session_id: str
-    run_id: str
-    intent: Intent
-    text: str = ""
-    smiles: str | None = None
-    batch_smiles: tuple[str, ...] = ()
-    endpoints: tuple[str, ...] | None = None
-    model_selection: Mapping[str, str] | None = None
-    #: The workspace model the user picked for the session; None: the default.
-    ai_model_id: str | None = None
-    threshold_overrides: Mapping[str, Any] | None = None
-    explanation_mode: str = "on_demand"
-    explanation_targets: tuple[tuple[str, str | None], ...] = ()
-    analysis_id: str | None = None
-    needs_snapshot_first: bool = False
-    language: str = "en"
-    #: remaining-plan W4-07: the uploaded image's bytes now live in the
-    #: object store, addressed by this attachment row — never carried here
-    #: in memory. RecognizeStructure reads them back through
-    #: AttachmentStore + ObjectStore, scoped to this same actor, so a
-    #: recovery run (a fresh RunContext, same attachment_id) can still reach
-    #: them after a control-plane restart, unlike the old in-memory bytes.
-    attachment_id: str | None = None
-    report_language: str = "en"
-    report_audience: str = "technical_r_and_d"
-    include_external_evidence: bool = True
-    report_output_formats: tuple[str, ...] = ("markdown", "html")
-    report_build_id: str | None = None
-    #: #44 (subject_binding_v1): the RunSubjectBinding fixed when the message
-    #: was accepted, as its wire dict. ``None`` for a run admitted without one.
-    subject: Mapping[str, Any] | None = None
-
-
-# Imported after `RunContext`: the codec is defined in terms of it, and takes
-# the reverse import lazily so either module can be imported first.
-from .envelope import UnreadableEnvelope, from_envelope, to_envelope  # noqa: E402
 
 RunHandler = Callable[[RunContext], Awaitable[None]]
 
@@ -467,16 +429,7 @@ class RunScheduler:
                     context.intent is Intent.BUILD_REPORT
                     and not _can_recover_runtime_loss(run, status=status, failure_code=code)
                 ):
-                    builds = await uow.reports.list_builds_for_session(
-                        context.session_id, limit=50
-                    )
-                    build = next(
-                        (
-                            item for item in builds
-                            if item.id == context.report_build_id or item.run_id == context.run_id
-                        ),
-                        None,
-                    )
+                    build = await _build_of_run(uow, context)
                     if build is not None and not build.is_terminal:
                         report_stage = (
                             BuildStage.CANCELLED
@@ -555,47 +508,7 @@ class RunScheduler:
                 if recovery is None:
                     await uow.commit()
                     return None
-                if context.intent is Intent.BUILD_REPORT and context.report_build_id:
-                    build = await uow.reports.get_build(
-                        context.report_build_id, session_id=context.session_id
-                    )
-                    if build is not None and not build.is_terminal:
-                        from dataclasses import replace
-                        state = dict(build.stage_state)
-                        state.setdefault("prior_run_ids", []).append(run.id)
-                        await uow.reports.save_build(
-                            replace(build, run_id=recovery.id, stage_state=state, updated_at=_now())
-                        )
-                recovery_context = RunContext(
-                    actor=context.actor,
-                    session_id=context.session_id,
-                    run_id=recovery.id,
-                    intent=context.intent,
-                    text=context.text,
-                    smiles=context.smiles,
-                    batch_smiles=context.batch_smiles,
-                    endpoints=context.endpoints,
-                    model_selection=context.model_selection,
-                    ai_model_id=context.ai_model_id,
-                    threshold_overrides=context.threshold_overrides,
-                    explanation_mode=context.explanation_mode,
-                    explanation_targets=context.explanation_targets,
-                    analysis_id=context.analysis_id,
-                    # Any deterministic snapshot/observation work completed
-                    # before the loss remains product-owned.  A recovery must
-                    # look it up rather than dispatching it again.
-                    needs_snapshot_first=False,
-                    language=context.language,
-                    attachment_id=context.attachment_id,
-                    report_language=context.report_language,
-                    report_audience=context.report_audience,
-                    include_external_evidence=context.include_external_evidence,
-                    report_output_formats=context.report_output_formats,
-                    report_build_id=context.report_build_id,
-                    # #44: a recovery answers about the subject the original
-                    # was bound to, not whatever the session selects now.
-                    subject=context.subject,
-                )
+                recovery_context = await _recovery_context(uow, context, run, recovery)
                 # In the same transaction as the recovery run itself: a
                 # recovery created but never enqueued would be the original
                 # loss again, one run further along (I18).
@@ -704,6 +617,71 @@ class RunScheduler:
 
 #: A recovery with less of the original's clock left than this is not started.
 MIN_RECOVERY_S = 30.0
+
+
+async def _build_of_run(uow, context: RunContext):
+    """The report build this run carries, read from the database.
+
+    ``context`` is what the run was admitted with. The handler that creates the
+    build keeps its id in a local copy, so the scheduler's object may not know it.
+    """
+    if context.report_build_id:
+        build = await uow.reports.get_build(context.report_build_id, session_id=context.session_id)
+        if build is not None:
+            return build
+    return await uow.reports.get_build_for_run(context.session_id, context.run_id)
+
+
+async def _recovery_context(uow, context: RunContext, original: Run, recovery: Run) -> RunContext:
+    """The context a recovery run executes with: the original's, plus what it settled.
+
+    Handlers settle things after admission and the scheduler's copy of the
+    context never sees them: a report handler creates its build and keeps the id
+    in a ``dataclasses.replace`` copy, and the snapshot step resolves a new
+    molecule's pending subject in the database. Copying the admitted context
+    therefore gave the recovery a second report build, or a subject that was
+    still "pending" for a snapshot that already existed. Both are read back here,
+    in the transaction that creates the recovery -- not from what the session
+    selects now (#44).
+    """
+    settled: dict[str, Any] = {}
+    if context.intent is Intent.BUILD_REPORT:
+        build = await _build_of_run(uow, context)
+        if build is not None and not build.is_terminal:
+            state = dict(build.stage_state)
+            state.setdefault("prior_run_ids", []).append(original.id)
+            await uow.reports.save_build(
+                replace(build, run_id=recovery.id, stage_state=state, updated_at=_now())
+            )
+            settled["report_build_id"] = build.id
+
+    stored = await uow.run_configuration_snapshots.get(original.id)
+    if stored is not None:
+        binding = stored.get("subject_binding")
+        if binding and not binding.get("pending_snapshot"):
+            settled["subject"] = binding
+            analysis_id = RunSubjectBinding.from_dict(binding).analysis_id
+            if analysis_id:
+                settled["analysis_id"] = analysis_id
+        # The recovery answers under the same configuration record, so the
+        # release gate and the run view find its subject. The budget is not
+        # carried: a recovery's budget is stated again by its own accounting (#46).
+        await uow.run_configuration_snapshots.add(
+            recovery.id,
+            predictor_bindings=stored["predictor_bindings"],
+            now=_now(),
+            ai_model_id=stored["ai_model_id"],
+            intent_decision=stored["intent_decision"] or None,
+            subject_binding=settled.get("subject", binding),
+        )
+    return replace(
+        context, run_id=recovery.id,
+        # Any deterministic snapshot/observation work completed before the loss
+        # remains product-owned. A recovery must look it up rather than
+        # dispatching it again.
+        needs_snapshot_first=False,
+        **settled,
+    )
 
 
 def _inherited_deadline(run: Run) -> timedelta | None:

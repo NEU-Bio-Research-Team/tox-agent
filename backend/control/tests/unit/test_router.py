@@ -7,7 +7,7 @@ becomes a structured clarification rather than a guess.
 from __future__ import annotations
 
 import pytest
-from toxagent.application.conversation.router import RouteRequest, route
+from toxagent.application.conversation.intent_router import RouteRequest, route
 from toxagent.domain.run import Intent, Lane
 
 ASPIRIN = "CC(=O)Oc1ccccc1C(=O)O"
@@ -140,6 +140,38 @@ def test_a_question_with_no_molecule_and_no_analysis_is_subjectless_research():
     decision = route(RouteRequest(text="Is this compound safe?"))
     assert decision.intent is Intent.DECISION_SUPPORT
     assert "subject_absent" in decision.decision.reason_codes
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "xyanua độc như thế nào",
+        "độc tính của xyanua là gì",
+        "tại sao xyanua gây độc",
+        "how toxic is cyanide",
+        "what does cyanide do to cells",
+    ],
+)
+def test_a_question_about_a_named_substance_needs_no_question_mark(text):
+    """Live, 2026-12-30: the same question with "?" went to subjectless research
+    and without it was told to provide a SMILES. A question is a question; the
+    router already knows the words (QUESTION_TERMS) and used them only when a
+    molecule was attached."""
+    for language in ("vi", "en"):
+        decision = route(RouteRequest(text=text, language=language))
+        assert decision.intent is Intent.DECISION_SUPPORT, (language, text)
+        assert decision.lane is Lane.AGENTIC
+        assert "subject_absent" in decision.decision.reason_codes
+        assert decision.clarification is None
+
+
+@pytest.mark.parametrize("text", ["thế phân tích xyanua phát", "analyse cyanide", "CCO"])
+def test_a_command_naming_a_substance_still_asks_for_a_structure(text):
+    """Not a question, so nothing to research: it is a request to analyse, and
+    an analysis needs a structure (name resolution stays out, see below)."""
+    decision = route(RouteRequest(text=text))
+    assert decision.intent is Intent.CLARIFICATION_REQUIRED
+    assert decision.clarification.code == "molecule_missing"
 
 
 def test_a_compound_name_is_not_silently_resolved():

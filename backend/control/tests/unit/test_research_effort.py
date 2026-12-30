@@ -4,8 +4,9 @@ from __future__ import annotations
 import unicodedata
 
 import pytest
-from toxagent.application.conversation.router import RouteRequest, route
-from toxagent.application.investigation import effort, router
+from toxagent.application.conversation.intent_router import RouteRequest, route
+from toxagent.application.investigation import effort
+from toxagent.application.investigation import investigation_router as router
 from toxagent.application.runs.budget import budget_matrix, effective_run_budget
 from toxagent.domain.run import Intent
 from toxagent.harness.context import SessionCheckpoint, build_system_prompt

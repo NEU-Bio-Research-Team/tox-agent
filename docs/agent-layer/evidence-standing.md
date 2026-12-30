@@ -2,7 +2,8 @@
 
 Written for the people who read the agent's answers and the engineers who maintain
 it. Decision record: [ADR 0017](../adr/0017-evidence-ladder.md). Code:
-`domain/standing.py`, `tools/definitions/standing.py`,
+`domain/standing.py`, `application/investigation/standing_assessment.py` (the workflow),
+`tools/definitions/standing.py` (the tool's schema and the view the model is shown),
 `research/providers/chembl.py`, `research/providers/openfda.py`.
 
 ## The question it answers

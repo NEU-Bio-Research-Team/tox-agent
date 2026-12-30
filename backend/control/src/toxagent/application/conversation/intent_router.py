@@ -27,6 +27,7 @@ from typing import Any, Final
 
 from ...domain.run import Intent, Lane
 from . import research_scope
+from .clarification_text import say
 from .intent_matching import matched_terms, mentions
 
 INTENT_HINTS: Final[dict[str, Intent]] = {
@@ -113,7 +114,10 @@ QUESTION_TERMS: Final[tuple[str, ...]] = (
 #: configuration snapshot. A routing complaint six weeks old is unanswerable
 #: without knowing which rules were in force. router-3 (#44): an attached
 #: activity screening is a subject, so a question about it needs no molecule.
-ROUTER_VERSION: Final = "router-4"
+#: router-5 (2026-12-30): a question with no molecule is subjectless research
+#: whether or not it ends in "?"; and the questions the router asks are written
+#: in the session's language.
+ROUTER_VERSION: Final = "router-5"
 
 
 @dataclass(frozen=True)
@@ -319,7 +323,7 @@ def route(request: RouteRequest) -> Route:
         if missing:
             return _clarify(
                 "report_subject_missing",
-                "Which molecule or analysis should the report be about?",
+                say("report_subject_missing", request.language),
                 decision=decide(
                     Intent.CLARIFICATION_REQUIRED,
                     confidence="low",
@@ -362,7 +366,7 @@ def route(request: RouteRequest) -> Route:
         if missing:
             return _clarify(
                 "attribution_target_missing",
-                "Which analysis and endpoint should the attribution explain?",
+                say("attribution_target_missing", request.language),
                 decision=decide(
                     Intent.CLARIFICATION_REQUIRED,
                     confidence="low",
@@ -434,7 +438,7 @@ def route(request: RouteRequest) -> Route:
         if not request.molecule_smiles:
             return _clarify(
                 "smiles_missing",
-                "Which SMILES should be analysed?",
+                say("smiles_missing", request.language),
                 decision=decide(
                     Intent.CLARIFICATION_REQUIRED,
                     confidence="low",
@@ -454,7 +458,7 @@ def route(request: RouteRequest) -> Route:
         if missing:
             return _clarify(
                 "report_subject_missing",
-                "Which analysis is the question about? Submit a SMILES or select one.",
+                say("question_subject_missing", request.language),
                 decision=decide(
                     Intent.CLARIFICATION_REQUIRED,
                     confidence="low",
@@ -512,7 +516,7 @@ def route(request: RouteRequest) -> Route:
         if not request.text.strip():
             return _clarify(
                 "question_missing",
-                "What would you like to know about this analysis?",
+                say("question_missing", request.language),
                 decision=decide(
                     Intent.CLARIFICATION_REQUIRED,
                     confidence="low",
@@ -527,9 +531,18 @@ def route(request: RouteRequest) -> Route:
             ),
         )
 
-    if _is_general_question(request.text) or research_scope.confusion_question(request.text) or (
-        request.mentions(("hERG", "Tox21", "ClinTox", "SMILES", "IC50", "QSAR"))
-        and request.mentions(("là gì", "what is", "what does", "nghĩa là gì"))
+    if (
+        _is_general_question(request.text)
+        # Live, 2026-12-30: "xyanua độc như thế nào" was told to provide a SMILES
+        # while the same sentence with a "?" was researched. The words that mark
+        # a question are already known (QUESTION_TERMS); a command that merely
+        # names a substance ("phân tích xyanua") has none and still asks.
+        or request.looks_like_a_question
+        or research_scope.confusion_question(request.text)
+        or (
+            request.mentions(("hERG", "Tox21", "ClinTox", "SMILES", "IC50", "QSAR"))
+            and request.mentions(("là gì", "what is", "what does", "nghĩa là gì"))
+        )
     ):
         # Live e2e, 2026-09-26: "Những yếu tố nào làm một chất ức chế hERG in
         # vitro không gây kéo dài QT trên lâm sàng?" was asked for a SMILES
@@ -554,7 +567,7 @@ def route(request: RouteRequest) -> Route:
         # it with), which is exactly what made this button loop in practice.
         return _clarify(
             "molecule_missing",
-            "Provide a SMILES string to analyse.",
+            say("molecule_missing", request.language),
             options=("submit_smiles",),
             decision=decide(
                 Intent.CLARIFICATION_REQUIRED,
@@ -566,7 +579,7 @@ def route(request: RouteRequest) -> Route:
 
     return _clarify(
         "empty_request",
-        "The request contained neither a molecule nor a question.",
+        say("empty_request", request.language),
         decision=decide(
             Intent.CLARIFICATION_REQUIRED, confidence="low", codes=("empty_request",)
         ),
@@ -574,15 +587,16 @@ def route(request: RouteRequest) -> Route:
     )
 
 
-def clarify_subject(options: tuple[str, ...], *, intent_hint: str = "auto") -> Route:
+def clarify_subject(
+    options: tuple[str, ...], *, intent_hint: str = "auto", language: str = "en",
+) -> Route:
     """#44 (flag subject_binding_v1): the session holds more than one subject
     and the request named none. The router never picks one for the caller --
     not the first screening, not the active analysis -- because answering
     about the wrong target is a critical error and asking costs one turn."""
     return _clarify(
         "subject_ambiguous",
-        "This session holds more than one analysis or screening. Which one is this "
-        "question about?",
+        say("subject_ambiguous", language),
         options=options,
         decision=IntentDecision(
             intent=Intent.CLARIFICATION_REQUIRED, confidence="low",

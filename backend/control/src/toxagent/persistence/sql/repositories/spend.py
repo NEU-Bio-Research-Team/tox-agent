@@ -11,11 +11,10 @@ from __future__ import annotations
 from sqlalchemy import and_, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from ....domain.spend import WORKSPACE
 from ...schema import ai_usage_daily
 
-#: The workspace's own row. ``*`` cannot be a user's subject id: an identity
-#: provider's subject and a static token's name are never this.
-WORKSPACE = "*"
+__all__ = ["SqlSpendLedger", "WORKSPACE"]
 
 
 class SqlSpendLedger:

@@ -1,0 +1,605 @@
+{
+  "an_analysis_that_is_not_in_the_session": {
+    "call_id": "<call>",
+    "error": {
+      "code": "analysis_not_found",
+      "details": {
+        "analysis_id": "<ana>"
+      },
+      "message": "no such analysis in this session",
+      "retryable": false
+    },
+    "schema_version": "tool-result-v1",
+    "status": "error",
+    "tool_name": "search_toxicology_evidence"
+  },
+  "assessed_against_an_endpoint": {
+    "attachments": [],
+    "call_id": "<call>",
+    "canonical": {
+      "note": "No result was about this compound and endpoint. That is a valid outcome; do not cite a rejected record.",
+      "promoted": 0,
+      "promotion_budget": 5,
+      "provider": "stub",
+      "query": "hERG blockade",
+      "rejected": 3,
+      "relevance_policy": "evidence-relevance-1",
+      "results": [],
+      "returned": 0,
+      "reused_from_this_session": 0
+    },
+    "model_view": {
+      "note": "No result was about this compound and endpoint. That is a valid outcome; do not cite a rejected record.",
+      "promoted": 0,
+      "promotion_budget": 5,
+      "provider": "stub",
+      "query": "hERG blockade",
+      "rejected": 3,
+      "relevance_policy": "evidence-relevance-1",
+      "results": [],
+      "returned": 0,
+      "reused_from_this_session": 0
+    },
+    "observation_ids": [],
+    "provenance": {
+      "analysis_id": "<ana>",
+      "provider": "stub",
+      "query": "hERG blockade",
+      "trust_signals": {}
+    },
+    "schema_version": "tool-result-v1",
+    "status": "completed",
+    "tool_name": "search_toxicology_evidence",
+    "ui_view": {
+      "note": "No result was about this compound and endpoint. That is a valid outcome; do not cite a rejected record.",
+      "promoted": 0,
+      "promotion_budget": 5,
+      "provider": "stub",
+      "query": "hERG blockade",
+      "rejected": 3,
+      "relevance_policy": "evidence-relevance-1",
+      "results": [],
+      "returned": 0,
+      "reused_from_this_session": 0
+    }
+  },
+  "first_search_inside_a_budget_of_one": {
+    "attachments": [],
+    "call_id": "<call>",
+    "canonical": {
+      "provider": "stub",
+      "query": "one",
+      "rejected": 0,
+      "results": [
+        {
+          "authors": [
+            "Doe J",
+            "Roe R"
+          ],
+          "canonical_url": "https://europepmc.org/article/MED/11111111",
+          "evidence_id": "<evd>",
+          "identifier": {
+            "cid": null,
+            "doi": "10.1000/example.doi",
+            "other": null,
+            "pmcid": null,
+            "pmid": "11111111"
+          },
+          "published_at": "2025-06-01",
+          "source_quality_tier": "authoritative_secondary",
+          "source_type": "article",
+          "status": "accepted",
+          "title": "hERG blockade screening of a marine natural product series",
+          "untrusted_external_content": true
+        }
+      ],
+      "returned": 1,
+      "reused_from_this_session": 0
+    },
+    "model_view": {
+      "provider": "stub",
+      "query": "one",
+      "rejected": 0,
+      "results": [
+        {
+          "canonical_url": "https://europepmc.org/article/MED/11111111",
+          "evidence_id": "<evd>",
+          "has_excerpt": true,
+          "has_measurement": false,
+          "identifier": {
+            "cid": null,
+            "doi": "10.1000/example.doi",
+            "other": null,
+            "pmcid": null,
+            "pmid": "11111111"
+          },
+          "published_at": "2025-06-01",
+          "source_quality_tier": "authoritative_secondary",
+          "source_type": "article",
+          "status": "accepted",
+          "text_access": "not_assessed",
+          "trust_envelope": "trust-envelope-v1",
+          "untrusted": [
+            {
+              "content": "hERG blockade screening of a marine natural product series",
+              "content_type": "title",
+              "field": "title",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "stub",
+                "record_id": "MED:11111111"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            },
+            {
+              "content": [
+                "Doe J",
+                "Roe R"
+              ],
+              "content_type": "author_list",
+              "field": "authors",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "stub",
+                "record_id": "MED:11111111"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            }
+          ]
+        }
+      ],
+      "returned": 1,
+      "reused_from_this_session": 0
+    },
+    "observation_ids": [],
+    "provenance": {
+      "analysis_id": "<ana>",
+      "provider": "stub",
+      "query": "one",
+      "trust_signals": {}
+    },
+    "schema_version": "tool-result-v1",
+    "status": "completed",
+    "tool_name": "search_toxicology_evidence",
+    "ui_view": {
+      "provider": "stub",
+      "query": "one",
+      "rejected": 0,
+      "results": [
+        {
+          "authors": [
+            "Doe J",
+            "Roe R"
+          ],
+          "canonical_url": "https://europepmc.org/article/MED/11111111",
+          "evidence_id": "<evd>",
+          "identifier": {
+            "cid": null,
+            "doi": "10.1000/example.doi",
+            "other": null,
+            "pmcid": null,
+            "pmid": "11111111"
+          },
+          "published_at": "2025-06-01",
+          "source_quality_tier": "authoritative_secondary",
+          "source_type": "article",
+          "status": "accepted",
+          "title": "hERG blockade screening of a marine natural product series",
+          "untrusted_external_content": true
+        }
+      ],
+      "returned": 1,
+      "reused_from_this_session": 0
+    }
+  },
+  "mixed_hits_with_an_analysis": {
+    "attachments": [],
+    "call_id": "<call>",
+    "canonical": {
+      "provider": "stub",
+      "query": "hERG blockade",
+      "rejected": 2,
+      "results": [
+        {
+          "authors": [
+            "Doe J",
+            "Roe R"
+          ],
+          "canonical_url": "https://europepmc.org/article/MED/11111111",
+          "evidence_id": "<evd>",
+          "identifier": {
+            "cid": null,
+            "doi": "10.1000/example.doi",
+            "other": null,
+            "pmcid": null,
+            "pmid": "11111111"
+          },
+          "published_at": "2025-06-01",
+          "source_quality_tier": "authoritative_secondary",
+          "source_type": "article",
+          "status": "accepted",
+          "title": "hERG blockade screening of a marine natural product series",
+          "untrusted_external_content": true
+        }
+      ],
+      "returned": 1,
+      "reused_from_this_session": 0
+    },
+    "model_view": {
+      "provider": "stub",
+      "query": "hERG blockade",
+      "rejected": 2,
+      "results": [
+        {
+          "canonical_url": "https://europepmc.org/article/MED/11111111",
+          "evidence_id": "<evd>",
+          "has_excerpt": true,
+          "has_measurement": false,
+          "identifier": {
+            "cid": null,
+            "doi": "10.1000/example.doi",
+            "other": null,
+            "pmcid": null,
+            "pmid": "11111111"
+          },
+          "published_at": "2025-06-01",
+          "source_quality_tier": "authoritative_secondary",
+          "source_type": "article",
+          "status": "accepted",
+          "text_access": "not_assessed",
+          "trust_envelope": "trust-envelope-v1",
+          "untrusted": [
+            {
+              "content": "hERG blockade screening of a marine natural product series",
+              "content_type": "title",
+              "field": "title",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "stub",
+                "record_id": "MED:11111111"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            },
+            {
+              "content": [
+                "Doe J",
+                "Roe R"
+              ],
+              "content_type": "author_list",
+              "field": "authors",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "stub",
+                "record_id": "MED:11111111"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            }
+          ]
+        }
+      ],
+      "returned": 1,
+      "reused_from_this_session": 0
+    },
+    "observation_ids": [],
+    "provenance": {
+      "analysis_id": "<ana>",
+      "provider": "stub",
+      "query": "hERG blockade",
+      "trust_signals": {}
+    },
+    "schema_version": "tool-result-v1",
+    "status": "completed",
+    "tool_name": "search_toxicology_evidence",
+    "ui_view": {
+      "provider": "stub",
+      "query": "hERG blockade",
+      "rejected": 2,
+      "results": [
+        {
+          "authors": [
+            "Doe J",
+            "Roe R"
+          ],
+          "canonical_url": "https://europepmc.org/article/MED/11111111",
+          "evidence_id": "<evd>",
+          "identifier": {
+            "cid": null,
+            "doi": "10.1000/example.doi",
+            "other": null,
+            "pmcid": null,
+            "pmid": "11111111"
+          },
+          "published_at": "2025-06-01",
+          "source_quality_tier": "authoritative_secondary",
+          "source_type": "article",
+          "status": "accepted",
+          "title": "hERG blockade screening of a marine natural product series",
+          "untrusted_external_content": true
+        }
+      ],
+      "returned": 1,
+      "reused_from_this_session": 0
+    }
+  },
+  "second_search_past_a_budget_of_one": {
+    "call_id": "<call>",
+    "error": {
+      "code": "tool_denied",
+      "details": {
+        "max_searches": 1,
+        "searches_used": 1
+      },
+      "message": "this run has reached its budget of 1 evidence searches. Broadening or repeating the query further will not be admitted — synthesize an answer from what has already been read, and say what remains unsearched as a scope limitation rather than a negative finding.",
+      "retryable": false
+    },
+    "schema_version": "tool-result-v1",
+    "status": "error",
+    "tool_name": "search_toxicology_evidence"
+  },
+  "subjectless_search": {
+    "attachments": [],
+    "call_id": "<call>",
+    "canonical": {
+      "provider": "stub",
+      "query": "terfenadine hERG",
+      "rejected": 0,
+      "results": [
+        {
+          "authors": [
+            "Doe J",
+            "Roe R"
+          ],
+          "canonical_url": "https://europepmc.org/article/MED/11111111",
+          "evidence_id": "<evd>",
+          "identifier": {
+            "cid": null,
+            "doi": "10.1000/example.doi",
+            "other": null,
+            "pmcid": null,
+            "pmid": "11111111"
+          },
+          "published_at": "2025-06-01",
+          "source_quality_tier": "authoritative_secondary",
+          "source_type": "article",
+          "status": "accepted",
+          "title": "hERG blockade screening of a marine natural product series",
+          "untrusted_external_content": true
+        }
+      ],
+      "returned": 1,
+      "reused_from_this_session": 0
+    },
+    "model_view": {
+      "provider": "stub",
+      "query": "terfenadine hERG",
+      "rejected": 0,
+      "results": [
+        {
+          "canonical_url": "https://europepmc.org/article/MED/11111111",
+          "evidence_id": "<evd>",
+          "has_excerpt": true,
+          "has_measurement": false,
+          "identifier": {
+            "cid": null,
+            "doi": "10.1000/example.doi",
+            "other": null,
+            "pmcid": null,
+            "pmid": "11111111"
+          },
+          "published_at": "2025-06-01",
+          "source_quality_tier": "authoritative_secondary",
+          "source_type": "article",
+          "status": "accepted",
+          "text_access": "not_assessed",
+          "trust_envelope": "trust-envelope-v1",
+          "untrusted": [
+            {
+              "content": "hERG blockade screening of a marine natural product series",
+              "content_type": "title",
+              "field": "title",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "stub",
+                "record_id": "MED:11111111"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            },
+            {
+              "content": [
+                "Doe J",
+                "Roe R"
+              ],
+              "content_type": "author_list",
+              "field": "authors",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "stub",
+                "record_id": "MED:11111111"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            }
+          ]
+        }
+      ],
+      "returned": 1,
+      "reused_from_this_session": 0
+    },
+    "observation_ids": [],
+    "provenance": {
+      "analysis_id": null,
+      "provider": "stub",
+      "query": "terfenadine hERG",
+      "trust_signals": {}
+    },
+    "schema_version": "tool-result-v1",
+    "status": "completed",
+    "tool_name": "search_toxicology_evidence",
+    "ui_view": {
+      "provider": "stub",
+      "query": "terfenadine hERG",
+      "rejected": 0,
+      "results": [
+        {
+          "authors": [
+            "Doe J",
+            "Roe R"
+          ],
+          "canonical_url": "https://europepmc.org/article/MED/11111111",
+          "evidence_id": "<evd>",
+          "identifier": {
+            "cid": null,
+            "doi": "10.1000/example.doi",
+            "other": null,
+            "pmcid": null,
+            "pmid": "11111111"
+          },
+          "published_at": "2025-06-01",
+          "source_quality_tier": "authoritative_secondary",
+          "source_type": "article",
+          "status": "accepted",
+          "title": "hERG blockade screening of a marine natural product series",
+          "untrusted_external_content": true
+        }
+      ],
+      "returned": 1,
+      "reused_from_this_session": 0
+    }
+  },
+  "the_same_search_again_reuses_what_was_stored": {
+    "attachments": [],
+    "call_id": "<call>",
+    "canonical": {
+      "provider": "stub",
+      "query": "hERG blockade",
+      "rejected": 2,
+      "results": [
+        {
+          "authors": [
+            "Doe J",
+            "Roe R"
+          ],
+          "canonical_url": "https://europepmc.org/article/MED/11111111",
+          "evidence_id": "<evd>",
+          "identifier": {
+            "cid": null,
+            "doi": "10.1000/example.doi",
+            "other": null,
+            "pmcid": null,
+            "pmid": "11111111"
+          },
+          "published_at": "2025-06-01",
+          "source_quality_tier": "authoritative_secondary",
+          "source_type": "article",
+          "status": "accepted",
+          "title": "hERG blockade screening of a marine natural product series",
+          "untrusted_external_content": true
+        }
+      ],
+      "returned": 1,
+      "reused_from_this_session": 3
+    },
+    "model_view": {
+      "provider": "stub",
+      "query": "hERG blockade",
+      "rejected": 2,
+      "results": [
+        {
+          "canonical_url": "https://europepmc.org/article/MED/11111111",
+          "evidence_id": "<evd>",
+          "has_excerpt": true,
+          "has_measurement": false,
+          "identifier": {
+            "cid": null,
+            "doi": "10.1000/example.doi",
+            "other": null,
+            "pmcid": null,
+            "pmid": "11111111"
+          },
+          "published_at": "2025-06-01",
+          "source_quality_tier": "authoritative_secondary",
+          "source_type": "article",
+          "status": "accepted",
+          "text_access": "not_assessed",
+          "trust_envelope": "trust-envelope-v1",
+          "untrusted": [
+            {
+              "content": "hERG blockade screening of a marine natural product series",
+              "content_type": "title",
+              "field": "title",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "stub",
+                "record_id": "MED:11111111"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            },
+            {
+              "content": [
+                "Doe J",
+                "Roe R"
+              ],
+              "content_type": "author_list",
+              "field": "authors",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "stub",
+                "record_id": "MED:11111111"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            }
+          ]
+        }
+      ],
+      "returned": 1,
+      "reused_from_this_session": 3
+    },
+    "observation_ids": [],
+    "provenance": {
+      "analysis_id": "<ana>",
+      "provider": "stub",
+      "query": "hERG blockade",
+      "trust_signals": {}
+    },
+    "schema_version": "tool-result-v1",
+    "status": "completed",
+    "tool_name": "search_toxicology_evidence",
+    "ui_view": {
+      "provider": "stub",
+      "query": "hERG blockade",
+      "rejected": 2,
+      "results": [
+        {
+          "authors": [
+            "Doe J",
+            "Roe R"
+          ],
+          "canonical_url": "https://europepmc.org/article/MED/11111111",
+          "evidence_id": "<evd>",
+          "identifier": {
+            "cid": null,
+            "doi": "10.1000/example.doi",
+            "other": null,
+            "pmcid": null,
+            "pmid": "11111111"
+          },
+          "published_at": "2025-06-01",
+          "source_quality_tier": "authoritative_secondary",
+          "source_type": "article",
+          "status": "accepted",
+          "title": "hERG blockade screening of a marine natural product series",
+          "untrusted_external_content": true
+        }
+      ],
+      "returned": 1,
+      "reused_from_this_session": 3
+    }
+  }
+}

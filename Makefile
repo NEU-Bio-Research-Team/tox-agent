@@ -93,7 +93,7 @@ lock:
 		--override overrides.txt --no-emit-package torch -o requirements.lock \
 		&& sed -i 's/^torchvision==\(.*\)+cpu$$/torchvision==\1/' requirements.lock
 
-## The control plane's response models (api/responses.py) -> openapi.json ->
+## The control plane's response models (api/responses/) -> openapi.json ->
 ## the frontend's generated types. CI fails when either file is stale.
 openapi:
 	$(PYTHON) backend/control/scripts/export_openapi.py

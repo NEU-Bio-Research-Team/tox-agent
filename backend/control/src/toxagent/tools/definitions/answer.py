@@ -15,7 +15,7 @@ from pydantic import ValidationError
 
 from ...application.conversation.submit_answer import SubmitAnswer, release_gated
 from ...application.investigation import claim_patch, release_gate, scientific_case_service
-from ...application.investigation.router import LITERATURE_PROFILE, LITERATURE_REPAIR_PROFILE
+from ...application.investigation.investigation_router import LITERATURE_PROFILE, LITERATURE_REPAIR_PROFILE
 from ...domain.errors import AnswerValidationFailed, InvalidRequest, Violation
 from ...platform.config import PolicySettings
 from ...validation.answer.draft_wire import draft_model

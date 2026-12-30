@@ -16,7 +16,7 @@ from typing import Any, Awaitable, Callable, Final
 
 from pydantic import BaseModel
 
-from ..application.investigation.router import LITERATURE_PROFILE, LITERATURE_REPAIR_PROFILE
+from ..application.investigation.investigation_router import LITERATURE_PROFILE, LITERATURE_REPAIR_PROFILE
 from ..application.tool_context import ToolContext
 from ..application.tool_profiles import manifest as load_profile_manifest
 from ..domain.provenance import content_sha256

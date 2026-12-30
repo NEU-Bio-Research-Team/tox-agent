@@ -15,16 +15,14 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from ...application.conversation import projections
+from ...application.prediction.attribution import GetAttribution
 from ...application.prediction.create_analysis import CreateAnalysis
 from ...domain import explainer_validation
 from ...domain.explanation_binding import ExplanationBinding, assess_binding
 from ...domain.analysis import AnalysisSnapshot
-from ...domain.errors import AnalysisNotFound, InvalidRequest, ToolDenied
-from ...domain.events import EventType
-from ...domain.observation import Observation, ObservationKind, Producer
-from ...domain.provenance import idempotency_key
+from ...domain.errors import AnalysisNotFound, ToolDenied
+from ...domain.observation import Observation, ObservationKind
 from ...predictor.client import PredictorClient
-from ...predictor.contract import TOX21_TASKS
 from ..registry import ToolContext, ToolDefinition, ToolOutput
 
 Endpoint = Literal["clintox", "herg", "tox21"]
@@ -191,102 +189,23 @@ def build(
             provenance={"analysis_id": snapshot.id, "content_sha256": snapshot.content_sha256},
         )
 
+    get_attribution = GetAttribution(database, predictor)
+
     async def attribution(context: ToolContext, payload: AttributionInput) -> ToolOutput:
-        snapshot = await _load(database, context, payload.analysis_id)
-        if payload.endpoint == "tox21" and not payload.task:
-            raise InvalidRequest(
-                "attributing tox21 requires a task: the twelve assays are independent and a "
-                "combined attribution would not mean anything",
-                allowed=list(TOX21_TASKS),
-            )
-        if payload.endpoint != "tox21" and payload.task:
-            raise InvalidRequest(f"task is only meaningful for tox21, not {payload.endpoint}")
-        if payload.endpoint not in snapshot.served_endpoints:
-            raise InvalidRequest(
-                f"this analysis has no {payload.endpoint} section",
-                served=list(snapshot.served_endpoints),
-            )
-
-        # The model that produced this snapshot's numbers for this endpoint —
-        # the only one an attribution about them can be computed with (I10).
-        model_id = snapshot.model_for(payload.endpoint)
-        # `model_id` is part of the key: without it, an attribution cached for
-        # model A would be served for a request about model B, since every
-        # other component of the key is identical (I11).
-        cache_key = idempotency_key(
-            "attribution", snapshot.canonical_smiles, payload.endpoint, payload.task,
-            model_id or "unknown-model",
-            sorted(snapshot.provenance.artifact_hashes),
+        result = await get_attribution.execute(
+            session_id=context.session_id, run_id=context.run_id,
+            analysis_id=payload.analysis_id, endpoint=payload.endpoint, task=payload.task,
         )
-        async with database.unit_of_work() as uow:
-            for existing in await uow.observations.list_for_analysis(snapshot.id):
-                if (
-                    existing.kind is ObservationKind.ATTRIBUTION
-                    and existing.provenance.get("cache_key") == cache_key
-                ):
-                    return ToolOutput(
-                        canonical=existing.canonical_payload,
-                        model_view=_validated(existing.model_projection, existing),
-                        ui_view=_validated(existing.canonical_payload, existing, ui=True),
-                        observation_ids=(existing.id,),
-                        provenance={**existing.provenance, "cached": True},
-                    )
-
-        response = await predictor.attribution(
-            snapshot.canonical_smiles, payload.endpoint, payload.task, model_id=model_id
-        )
-        if response.status == "failed":
-            raise InvalidRequest(
-                f"attribution failed: {response.message or response.error}",
-                endpoint=payload.endpoint, task=payload.task,
-            )
-
-        canonical = response.model_dump(mode="json")
-        model_view = {
-            "analysis_id": snapshot.id,
-            "endpoint": payload.endpoint,
-            "task": payload.task,
-            "status": response.status,
-            "method": response.metadata.get("method"),
-            "model_id": response.metadata.get("model_id"),
-            # Top contributions only. The full token list is unbounded and the
-            # tail is noise a model would spend budget reading.
-            "top_tokens": sorted(
-                response.tokens, key=lambda t: abs(float(t.get("importance", t.get("score", 0.0)))), reverse=True
-            )[:12],
-            "required_limitations": ["attribution_not_causality"],
-        }
-        observation = Observation.create(
-            session_id=context.session_id,
-            run_id=context.run_id,
-            producer=Producer.ATTRIBUTION,
-            kind=ObservationKind.ATTRIBUTION,
-            schema_version="toxpred-attribution-v1",
-            canonical_payload=canonical,
-            model_projection=model_view,
-            provenance={
-                "analysis_id": snapshot.id,
-                "cache_key": cache_key,
-                "method": response.metadata.get("method"),
-                "model_id": response.metadata.get("model_id"),
-                **snapshot.provenance.to_dict(),
-            },
-            now=_now(),
-            required_limitations=("attribution_not_causality",),
-        )
-        async with database.unit_of_work() as uow:
-            await uow.observations.add(observation, analysis_id=snapshot.id)
-            uow.emit(
-                session_id=context.session_id, type=EventType.OBSERVATION_CREATED,
-                entity_type="observation", entity_id=observation.id, run_id=context.run_id,
-                payload={"kind": "attribution", "endpoint": payload.endpoint},
-            )
-            await uow.commit()
-
+        observation = result.observation
         return ToolOutput(
-            canonical=canonical, model_view=_validated(observation.model_projection, observation),
-            ui_view=_validated(canonical, observation, ui=True),
-            observation_ids=(observation.id,), provenance=observation.provenance,
+            canonical=result.canonical,
+            model_view=_validated(observation.model_projection, observation),
+            ui_view=_validated(result.canonical, observation, ui=True),
+            observation_ids=(observation.id,),
+            provenance=(
+                {**observation.provenance, "cached": True} if result.cached
+                else observation.provenance
+            ),
         )
 
     async def analysis_bundle(context: ToolContext, payload: BundleInput) -> ToolOutput:

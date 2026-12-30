@@ -108,7 +108,9 @@ def build_registry(
     # profile's tool list or schema hash.
     for definition in report_synthesis_tools.build(database):
         add(definition)
-    # Gated by decision_state_plan_tool / scientific_case_v1 through FLAG_GATED_TOOLS.
+    # Always registered. The flags that used to gate these (decision_state_plan_tool,
+    # scientific_case_v1) were retired on 2026-12-21 and ``flag_gated_tools`` in
+    # tool_profiles.json is empty; which profile offers a tool is the profile's decision.
     for definition in decision_plan_tools.build(database):
         add(definition)
     for definition in scientific_case_tools.build(database):
@@ -118,14 +120,15 @@ def build_registry(
         from ..platform.config import PACKAGE_ROOT
 
         skill_catalog = load_catalog(PACKAGE_ROOT / "agent_profiles")
-    # Gated by scientific_skills_v1. Visibility is read at call time, from the
-    # finished registry: a skill is readable only if its required tools are.
+    # Always registered (scientific_skills_v1 retired 2026-12-21). Visibility is read
+    # at call time, from the finished registry: a skill is readable only if its
+    # required tools are.
     for definition in scientific_skill_tools.build(
         database, skill_catalog,
         lambda profile: [tool.name for tool in registry.visible_for(profile)],
     ):
         add(definition)
-    # Gated by scientific_primitives_v1 (W9-13).
+    # Always registered (scientific_primitives_v1, W9-13, retired 2026-12-21).
     for definition in primitive_tools.build(database):
         add(definition)
     if pubchem_assay_provider is not None:
@@ -154,11 +157,12 @@ def build_registry(
     # Gated by decision_loop_v1 (#70/#71): records the gap ledger, fetches nothing.
     for definition in decision_loop_tools.build(database):
         add(definition)
-    # Gated by claim_reviewer_v1 (W9-12); visible only under claim_review.
+    # Always registered (claim_reviewer_v1, W9-12, retired 2026-12-21); visible only
+    # under claim_review.
     for definition in claim_review_tools.build(database):
         add(definition)
-    # Gated by skill_drafts_v1 (W9-11): a proposal for expert review, never a
-    # change to the catalog this or any run is offered.
+    # Always registered (skill_drafts_v1, W9-11, retired 2026-12-21): a proposal for
+    # expert review, never a change to the catalog this or any run is offered.
     for definition in skill_draft_tools.build(database, skill_catalog):
         add(definition)
     if compound_provider is not None:

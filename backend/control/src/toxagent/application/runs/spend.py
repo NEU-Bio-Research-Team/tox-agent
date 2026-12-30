@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 from ...domain.errors import SpendCapReached
-from ...persistence.sql.repositories.spend import WORKSPACE
+from ...domain.spend import WORKSPACE
 from ...platform.config import SpendSettings
 
 

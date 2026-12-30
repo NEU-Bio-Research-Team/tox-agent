@@ -5,11 +5,12 @@ from datetime import datetime
 from typing import Any, Sequence
 
 from sqlalchemy import and_, func, insert, literal, select, update
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from ....domain.answer import Claim, GroundedAnswer
 from ....domain.attachment import Attachment
-from ....domain.errors import Conflict
+from ....domain.errors import AdmissionBusy, Conflict
 from ....domain.message import Message
 from ....domain.session import Session
 from ...schema import (
@@ -102,7 +103,20 @@ class SqlSessionStore:
                 select(func.set_config("lock_timeout", f"{max(1, lock_timeout_ms)}ms", True))
             )
             query = query.with_for_update(key_share=True)
-        row = (await self._conn.execute(query)).mappings().first()
+        try:
+            row = (await self._conn.execute(query)).mappings().first()
+        except DBAPIError as exc:
+            # PostgreSQL's lock_timeout has SQLSTATE 55P03. It is a transient
+            # hot-session condition, not a 500; a client can retry the exact
+            # idempotency key safely after the other process commits its
+            # admission decision. Knowing how the driver reports it is this
+            # store's business, so callers see only the domain error.
+            if getattr(exc.orig, "sqlstate", None) == "55P03":
+                raise AdmissionBusy(
+                    "another request is being admitted for this session; retry shortly",
+                    retry_after_ms=lock_timeout_ms,
+                ) from exc
+            raise
         return m.row_to_session(row) if row else None
 
     async def find_by_client_id(self, owner_id: str, client_session_id: str) -> Session | None:
@@ -200,6 +214,30 @@ class SqlMessageStore:
                 .limit(limit)
             )
         ).mappings().all()
+        return await self._with_parts(rows)
+
+    async def list_before(
+        self, session_id: str, *, before_sequence: int, limit: int
+    ) -> Sequence[Message]:
+        """The ``limit`` messages immediately before ``before_sequence``, oldest first.
+
+        The question "what was said just before this turn" is answered from the
+        end of the conversation. Paging forward from the start and keeping the
+        tail of the first page answers it only for sessions shorter than a page.
+        """
+        rows = (
+            await self._conn.execute(
+                select(messages)
+                .where(
+                    and_(messages.c.session_id == session_id, messages.c.sequence < before_sequence)
+                )
+                .order_by(messages.c.sequence.desc())
+                .limit(limit)
+            )
+        ).mappings().all()
+        return await self._with_parts(list(reversed(rows)))
+
+    async def _with_parts(self, rows) -> list[Message]:
         if not rows:
             return []
         ids = [r["id"] for r in rows]

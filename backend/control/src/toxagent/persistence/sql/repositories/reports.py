@@ -67,6 +67,25 @@ class SqlReportStore:
         if result.rowcount == 0:
             await self._conn.execute(insert(report_builds).values(row))
 
+    async def get_build_for_run(self, session_id: str, run_id: str):
+        """The build a run is carrying, by key.
+
+        Not ``list_builds_for_session`` plus a filter: that is a page of the
+        newest N builds, and a long session's older build falls out of it.
+        """
+        row = (
+            await self._conn.execute(
+                select(report_builds)
+                .where(and_(
+                    report_builds.c.session_id == session_id,
+                    report_builds.c.run_id == run_id,
+                ))
+                .order_by(report_builds.c.created_at.desc())
+                .limit(1)
+            )
+        ).mappings().first()
+        return m.row_to_report_build(row) if row else None
+
     async def list_builds_for_session(self, session_id: str, *, limit: int = 50):
         rows = (
             await self._conn.execute(

@@ -20,7 +20,7 @@ from __future__ import annotations
 import unicodedata
 
 import pytest
-from toxagent.application.investigation import router
+from toxagent.application.investigation import investigation_router as router
 
 READS = [
     "Xác suất ức chế hERG của phân tử này là bao nhiêu?",

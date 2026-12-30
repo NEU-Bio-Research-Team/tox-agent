@@ -7,9 +7,9 @@ never an evaluator agent grading the model's own work (plan section 9.5).
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
-from typing import Mapping
+from typing import Any, Mapping
 
 from ...domain.answer import GroundedAnswer
 from ...domain.development_posture import DevelopmentPosture, DevelopmentScope, PostureValue
@@ -205,6 +205,51 @@ class SubmitOutcome:
     development_posture: DevelopmentPosture | None = None
 
 
+@dataclass(frozen=True)
+class _Attempt:
+    """Where a run stands when a draft arrives: which submission this is, and what it may do."""
+
+    session: Any
+    #: The run is under the release gate: an accepted answer is a candidate, not yet the run's.
+    gated: bool
+    #: This submission is the one repair turn replacing a candidate (#47).
+    repairing: bool
+    #: The most submissions this run may make; the literature gate can lower it.
+    cap: int
+    #: 1-indexed number of this submission among the run's calls to the tool.
+    generation: int
+    phase: str
+
+
+@dataclass
+class _Draft:
+    """A submitted draft on its way through validation; each step records what it learns."""
+
+    candidate: Any
+    #: ``(schema_version, body)`` exactly as the model sent it (#47).
+    raw: tuple
+    observations_by_id: Mapping[str, Observation]
+    evidence_by_id: Mapping[str, EvidenceRecord]
+    read_evidence_ids: frozenset[str]
+    proposed_relations: list
+    proposed_posture: Any
+    declared_stop: Any
+    research_issues: list[Violation] = field(default_factory=list)
+    uncorroborated: bool = False
+    issued_ids: Mapping[str, str] = field(default_factory=dict)
+    claimed_values: tuple[float, ...] = ()
+    span_violations: list[Violation] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class _Checked:
+    """A draft after validation, with the relations and posture that were resolved for it."""
+
+    result: AnswerValidationResult
+    relations: list[EvidenceRelationAssessment]
+    posture: DevelopmentPosture | None
+
+
 class SubmitAnswer:
     def __init__(self, database, settings: PolicySettings) -> None:
         self._db = database
@@ -214,193 +259,252 @@ class SubmitAnswer:
         self, *, session_id: str, run_id: str, candidate: GroundedAnswerCandidate, language: str = "en",
         requires_literature: bool = False,
     ) -> SubmitOutcome:
-        async with self._db.unit_of_work() as uow:
-            session = await uow.sessions.get_unscoped(session_id)
-            if session is None:
-                raise SessionNotFound("no such session", session_id=session_id)
+        """Take one submission of an answer: validate it, then accept it or reject it.
 
-            gated = await release_gated(uow, run_id)
-            repairing = False
-            existing = await uow.answers.get_for_run(run_id)
-            if existing is not None:
-                # #47: under the release gate, an accepted answer is a
-                # candidate, and the one repair turn may replace it -- only
-                # that turn, only before release, only once.
-                repairing = gated and await repair_open(uow, run_id, existing)
-                if not repairing:
-                    raise Conflict(
-                        "this run has already committed an answer; it cannot be overwritten",
-                        run_id=run_id,
-                    )
-            cap = self._settings.max_answer_candidates_per_run + (
-                REPAIR_SUBMISSIONS if repairing else 0
+        Everything happens in one transaction. The steps run in a fixed order and the
+        order matters: the server reads what the draft cites and issues its identifiers
+        before anything is validated, so every later check runs against facts the model
+        could not have got wrong (P1-4); a rejection ends the transaction itself, either
+        with a fallback answer or with the violations for one more attempt.
+        """
+        async with self._db.unit_of_work() as uow:
+            attempt = await self._open_attempt(uow, session_id, run_id)
+            draft = await self._read_draft(uow, session_id, run_id, candidate)
+            state = await uow.decision_states.get(run_id) if attempt.gated else None
+            cap = self._gate_on_literature(
+                draft, state=state, attempt=attempt, language=language, run_id=run_id,
+                requires_literature=requires_literature,
             )
 
-            generation = await self._attempt_number(uow, run_id)
+            refused = await self._resolve_draft(
+                uow, draft, session_id=session_id, run_id=run_id, language=language,
+            )
+            if refused is not None:
+                # Report what the limitations owe now as well: they follow from which
+                # observations the claims cite, not from their values, and a draft
+                # refused first for a field path and then for a limitation spends both
+                # of its attempts on what one message could have said (live run
+                # 2026-10-21).
+                return await self._reject(
+                    uow, attempt.session, session_id, run_id, attempt.generation, refused,
+                    language, raw_draft=draft.raw, cap=cap, phase=attempt.phase,
+                )
+
+            checked = await self._validate_draft(
+                uow, draft, attempt, session_id=session_id, run_id=run_id, language=language,
+            )
+            if checked.result.ok:
+                return await self._accept(
+                    uow, draft, attempt, checked, session_id=session_id, run_id=run_id,
+                )
+            return await self._reject(
+                uow, attempt.session, session_id, run_id, attempt.generation,
+                list(checked.result.violations), language,
+                raw_draft=draft.raw, cap=cap, phase=attempt.phase,
+            )
+
+    async def _open_attempt(self, uow, session_id: str, run_id: str) -> "_Attempt":
+        """Whether this run may take another submission, and which one it is."""
+        session = await uow.sessions.get_unscoped(session_id)
+        if session is None:
+            raise SessionNotFound("no such session", session_id=session_id)
+
+        gated = await release_gated(uow, run_id)
+        repairing = False
+        existing = await uow.answers.get_for_run(run_id)
+        if existing is not None:
+            # #47: under the release gate, an accepted answer is a
+            # candidate, and the one repair turn may replace it -- only
+            # that turn, only before release, only once.
+            repairing = gated and await repair_open(uow, run_id, existing)
+            if not repairing:
+                raise Conflict(
+                    "this run has already committed an answer; it cannot be overwritten",
+                    run_id=run_id,
+                )
+        cap = self._settings.max_answer_candidates_per_run + (
+            REPAIR_SUBMISSIONS if repairing else 0
+        )
+        generation = await self._attempt_number(uow, run_id)
+        phase = "semantic_repair" if repairing else (
+            "initial" if generation == 1 else "hard_correction"
+        )
+        return _Attempt(
+            session=session, gated=gated, repairing=repairing, cap=cap,
+            generation=generation, phase=phase,
+        )
+
+    async def _read_draft(
+        self, uow, session_id: str, run_id: str, candidate: GroundedAnswerCandidate
+    ) -> "_Draft":
+        """Read what the draft cites, and keep the draft exactly as the model sent it."""
+        v2 = isinstance(candidate, GroundedAnswerDraftV2)
+        return _Draft(
+            candidate=candidate,
             # #47: the draft exactly as the model sent it, before resolution
             # replaces ``candidate`` with the internal form.
-            raw_draft = (candidate.schema_version, candidate.model_dump(mode="json"))
-            observations_by_id = await self._resolve_observations(uow, session_id, candidate)
-            evidence_by_id = await self._resolve_evidence(uow, session_id, candidate)
-            read_evidence_ids = await self._resolve_read_evidence_ids(uow, run_id)
-            # Captured before v2 resolution reassigns ``candidate`` below: v1
+            raw=(candidate.schema_version, candidate.model_dump(mode="json")),
+            observations_by_id=await self._resolve_observations(uow, session_id, candidate),
+            evidence_by_id=await self._resolve_evidence(uow, session_id, candidate),
+            read_evidence_ids=await self._resolve_read_evidence_ids(uow, run_id),
+            # Captured before v2 resolution reassigns ``candidate``: v1
             # (GroundedAnswerCandidate) carries no evidence_relations field at
             # all, so this is empty on that path.
-            proposed_relations = (
-                candidate.evidence_relations
-                if isinstance(candidate, GroundedAnswerDraftV2) else []
-            )
-            proposed_posture = (
-                candidate.development_posture
-                if isinstance(candidate, GroundedAnswerDraftV2) else None
-            )
+            proposed_relations=candidate.evidence_relations if v2 else [],
+            proposed_posture=candidate.development_posture if v2 else None,
             # typed_stop_v1 (#46): the stop the draft declares, if its schema has one.
-            declared_stop = getattr(candidate, "stop", None)
-            phase = "semantic_repair" if repairing else (
-                "initial" if generation == 1 else "hard_correction"
-            )
-            state = await uow.decision_states.get(run_id) if gated else None
-            if requires_literature and not (
-                state and state.budget_snapshot.get("literature_only")
-                and isinstance(candidate, GroundedAnswerDraftV2)
-            ):
-                # Never downgrade to the historical validation path if the
-                # server lost the record of which sources reached the model.
-                raise Conflict("cannot establish this literature run's evidence access", run_id=run_id)
-            research_issues: list[Violation] = []
-            uncorroborated = False
-            if state is not None and isinstance(candidate, GroundedAnswerDraftV2):
-                gap = literature.check_draft(
-                    candidate, state=state, evidence=evidence_by_id, generation=generation,
-                    repairing=repairing,
-                )
-                if gap and gap.limited_scope:
-                    # Keep a useful narrow finding, not an assertion of a
-                    # completed synthesis. Validate the final text including
-                    # this server caveat; preserve the submitted draft above.
-                    uncorroborated = True
-                    candidate = candidate.model_copy(update={
-                        "answer_markdown": f"{candidate.answer_markdown}\n\n{literature.scope_note(language)}"
-                    })
-                elif gap:
-                    research_issues.append(gap.violation)
-                    if not gap.retry:
-                        cap = generation
+            declared_stop=getattr(candidate, "stop", None),
+        )
 
-            issued_ids: Mapping[str, str] = {}
-            claimed_values: tuple[float, ...] = ()
-            span_violations: list[Violation] = []
-            if isinstance(candidate, GroundedAnswerDraftV2):
-                # The server issues the identifiers and reads the values before
-                # anything is validated, so every check below runs against
-                # facts the model could not have got wrong (P1-4).
-                resolved = resolve_draft(
-                    candidate,
-                    observations_by_id=observations_by_id,
-                    language=language,
-                )
-                if resolved.candidate is None:
-                    # Report what the limitations owe now as well: they follow
-                    # from which observations the claims cite, not from their
-                    # values, and a draft refused first for a field path and
-                    # then for a limitation spends both of its attempts on
-                    # what one message could have said (live run 2026-10-21).
-                    return await self._reject(
-                        uow, session, session_id, run_id, generation,
-                        [*research_issues, *resolved.violations, *limitation_violations(
-                            candidate, observations_by_id=observations_by_id,
-                            background_evidence_ids=self._background_ids(evidence_by_id),
-                        )],
-                        language, raw_draft=raw_draft, cap=cap,
-                        phase=phase,
-                    )
-                candidate = resolved.candidate
-                issued_ids = resolved.issued_ids
-                claimed_values = resolved.claimed_values
-                span_values, span_violations = await self._resolve_evidence_spans(
-                    uow, session_id=session_id, run_id=run_id, candidate=candidate,
-                )
-                claimed_values = (*claimed_values, *span_values)
-
-            result = validate_candidate(
-                candidate,
-                session_id=session_id, run_id=run_id, candidate_generation=generation,
-                observations_by_id=observations_by_id, evidence_by_id=evidence_by_id,
-                language=language, now=_now(), read_evidence_ids=read_evidence_ids,
-                claimed_values=claimed_values,
-                unread_article_ids=await self._unread_articles(
-                    uow, session_id=session_id, evidence_by_id=evidence_by_id,
-                ),
-                background_evidence_ids=self._background_ids(evidence_by_id),
+    def _gate_on_literature(
+        self, draft: "_Draft", *, state, attempt: "_Attempt", language: str, run_id: str,
+        requires_literature: bool,
+    ) -> int:
+        """The literature gate. Returns the cap on attempts, which it may lower."""
+        candidate = draft.candidate
+        if requires_literature and not (
+            state and state.budget_snapshot.get("literature_only")
+            and isinstance(candidate, GroundedAnswerDraftV2)
+        ):
+            # Never downgrade to the historical validation path if the
+            # server lost the record of which sources reached the model.
+            raise Conflict("cannot establish this literature run's evidence access", run_id=run_id)
+        cap = attempt.cap
+        if state is not None and isinstance(candidate, GroundedAnswerDraftV2):
+            gap = literature.check_draft(
+                candidate, state=state, evidence=draft.evidence_by_id,
+                generation=attempt.generation, repairing=attempt.repairing,
             )
-            result = await self._reject_claim_id_collisions(uow, candidate, result)
-            if research_issues or span_violations:
+            if gap and gap.limited_scope:
+                # Keep a useful narrow finding, not an assertion of a
+                # completed synthesis. Validate the final text including
+                # this server caveat; preserve the submitted draft above.
+                draft.uncorroborated = True
+                draft.candidate = candidate.model_copy(update={
+                    "answer_markdown": f"{candidate.answer_markdown}\n\n{literature.scope_note(language)}"
+                })
+            elif gap:
+                draft.research_issues.append(gap.violation)
+                if not gap.retry:
+                    cap = attempt.generation
+        return cap
+
+    async def _resolve_draft(
+        self, uow, draft: "_Draft", *, session_id: str, run_id: str, language: str
+    ) -> list[Violation] | None:
+        """The server issues the identifiers and reads the values before anything is
+        validated, so every check after this runs against facts the model could not
+        have got wrong (P1-4). Returns the violations when the draft cannot be
+        resolved at all, else ``None`` with ``draft`` updated."""
+        candidate = draft.candidate
+        if not isinstance(candidate, GroundedAnswerDraftV2):
+            return None
+        resolved = resolve_draft(
+            candidate,
+            observations_by_id=draft.observations_by_id,
+            language=language,
+        )
+        if resolved.candidate is None:
+            return [*draft.research_issues, *resolved.violations, *limitation_violations(
+                candidate, observations_by_id=draft.observations_by_id,
+                background_evidence_ids=self._background_ids(draft.evidence_by_id),
+            )]
+        draft.candidate = resolved.candidate
+        draft.issued_ids = resolved.issued_ids
+        draft.claimed_values = resolved.claimed_values
+        span_values, draft.span_violations = await self._resolve_evidence_spans(
+            uow, session_id=session_id, run_id=run_id, candidate=draft.candidate,
+        )
+        draft.claimed_values = (*draft.claimed_values, *span_values)
+        return None
+
+    async def _validate_draft(
+        self, uow, draft: "_Draft", attempt: "_Attempt", *, session_id: str, run_id: str,
+        language: str,
+    ) -> "_Checked":
+        """Validate the resolved draft, then its evidence relations and development posture."""
+        candidate = draft.candidate
+        result = validate_candidate(
+            candidate,
+            session_id=session_id, run_id=run_id, candidate_generation=attempt.generation,
+            observations_by_id=draft.observations_by_id, evidence_by_id=draft.evidence_by_id,
+            language=language, now=_now(), read_evidence_ids=draft.read_evidence_ids,
+            claimed_values=draft.claimed_values,
+            unread_article_ids=await self._unread_articles(
+                uow, session_id=session_id, evidence_by_id=draft.evidence_by_id,
+            ),
+            background_evidence_ids=self._background_ids(draft.evidence_by_id),
+        )
+        result = await self._reject_claim_id_collisions(uow, candidate, result)
+        if draft.research_issues or draft.span_violations:
+            result = replace(
+                result,
+                violations=(*draft.research_issues, *result.violations, *draft.span_violations),
+                answer=None,
+            )
+
+        resolved_relations: list[EvidenceRelationAssessment] = []
+        if result.ok and draft.proposed_relations:
+            resolved_relations, relation_violations = await self._resolve_evidence_relations(
+                uow, session_id=session_id, run_id=run_id, proposed=draft.proposed_relations,
+                read_evidence_ids=draft.read_evidence_ids,
+            )
+            if relation_violations:
                 result = replace(
-                    result, violations=(*research_issues, *result.violations, *span_violations), answer=None
+                    result, violations=(*result.violations, *relation_violations), answer=None
                 )
 
-            resolved_relations: list[EvidenceRelationAssessment] = []
-            if result.ok and proposed_relations:
-                resolved_relations, relation_violations = await self._resolve_evidence_relations(
-                    uow, session_id=session_id, run_id=run_id, proposed=proposed_relations,
-                    read_evidence_ids=read_evidence_ids,
-                )
-                if relation_violations:
-                    result = replace(
-                        result, violations=(*result.violations, *relation_violations), answer=None
-                    )
-
-            posture: DevelopmentPosture | None = None
-            if result.ok and proposed_posture is not None:
-                posture, posture_violations = self._build_development_posture(
-                    proposed_posture, issued_ids=issued_ids,
-                )
-                if posture is not None:
-                    posture_violations = posture_violations + validate_posture_wording(
-                        candidate.answer_markdown, posture
-                    ) + _synthesis_only_posture(posture, proposed_relations)
-                if posture_violations:
-                    posture = None
-                    result = replace(
-                        result, violations=(*result.violations, *posture_violations), answer=None
-                    )
-
-            if result.ok:
-                await uow.answers.add(result.answer)
-                await self._record_draft(
-                    uow, run_id=run_id, session_id=session_id, generation=generation,
-                    raw_draft=raw_draft, outcome="candidate" if gated else "accepted",
-                    answer_id=result.answer.id, violations=(), phase=phase,
-                )
-                for assessment in resolved_relations:
-                    await uow.evidence_relations.add(assessment, answer_id=result.answer.id)
-                if posture is not None:
-                    await uow.development_postures.add(
-                        posture, answer_id=result.answer.id, session_id=session_id,
-                        run_id=run_id, now=_now(),
-                    )
-                uow.emit(
-                    session_id=session_id,
-                    # Under the gate the answer is not the run's yet: the
-                    # gateway emits answer.accepted when it releases it.
-                    type=EventType.ANSWER_CANDIDATE if gated else EventType.ANSWER_ACCEPTED,
-                    entity_type="answer", entity_id=result.answer.id, run_id=run_id,
-                    payload={"is_fallback": False, "candidate_generation": generation},
-                )
-                await _record_answer_in_state(
-                    uow, run_id, relations=proposed_relations, is_fallback=False,
-                    generation=generation, answer=result.answer, declared_stop=declared_stop,
-                    uncorroborated=uncorroborated,
-                )
-                await uow.commit()
-                return SubmitOutcome(
-                    result.answer, is_fallback=False, development_posture=posture
-                )
-
-            return await self._reject(
-                uow, session, session_id, run_id, generation, list(result.violations), language,
-                raw_draft=raw_draft, cap=cap, phase=phase,
+        posture: DevelopmentPosture | None = None
+        if result.ok and draft.proposed_posture is not None:
+            posture, posture_violations = self._build_development_posture(
+                draft.proposed_posture, issued_ids=draft.issued_ids,
             )
+            if posture is not None:
+                posture_violations = posture_violations + validate_posture_wording(
+                    candidate.answer_markdown, posture
+                ) + _synthesis_only_posture(posture, draft.proposed_relations)
+            if posture_violations:
+                posture = None
+                result = replace(
+                    result, violations=(*result.violations, *posture_violations), answer=None
+                )
+        return _Checked(result=result, relations=resolved_relations, posture=posture)
+
+    async def _accept(
+        self, uow, draft: "_Draft", attempt: "_Attempt", checked: "_Checked", *,
+        session_id: str, run_id: str,
+    ) -> SubmitOutcome:
+        """Write the accepted answer, its relations and posture, and the events that say so."""
+        result = checked.result
+        generation = attempt.generation
+        await uow.answers.add(result.answer)
+        await self._record_draft(
+            uow, run_id=run_id, session_id=session_id, generation=generation,
+            raw_draft=draft.raw, outcome="candidate" if attempt.gated else "accepted",
+            answer_id=result.answer.id, violations=(), phase=attempt.phase,
+        )
+        for assessment in checked.relations:
+            await uow.evidence_relations.add(assessment, answer_id=result.answer.id)
+        if checked.posture is not None:
+            await uow.development_postures.add(
+                checked.posture, answer_id=result.answer.id, session_id=session_id,
+                run_id=run_id, now=_now(),
+            )
+        uow.emit(
+            session_id=session_id,
+            # Under the gate the answer is not the run's yet: the
+            # gateway emits answer.accepted when it releases it.
+            type=EventType.ANSWER_CANDIDATE if attempt.gated else EventType.ANSWER_ACCEPTED,
+            entity_type="answer", entity_id=result.answer.id, run_id=run_id,
+            payload={"is_fallback": False, "candidate_generation": generation},
+        )
+        await _record_answer_in_state(
+            uow, run_id, relations=draft.proposed_relations, is_fallback=False,
+            generation=generation, answer=result.answer, declared_stop=draft.declared_stop,
+            uncorroborated=draft.uncorroborated,
+        )
+        await uow.commit()
+        return SubmitOutcome(result.answer, is_fallback=False, development_posture=checked.posture)
 
     async def _record_draft(
         self, uow, *, run_id: str, session_id: str, generation: int, raw_draft,

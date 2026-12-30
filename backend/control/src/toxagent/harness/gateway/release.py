@@ -48,6 +48,7 @@ from ...domain.run_result import ReleasePolicy
 from ...validation.public_facts import fact_from_claim
 from ..context import build_repair_prompt
 from ._common import _no_commit, _now, log
+from .turn import PreparedTurn
 
 #: A repair is one more turn of the answering agent; it is not started with
 #: less than this left on the run's clock.
@@ -110,7 +111,8 @@ class ReleaseGateMixin:
     """Review, at most one repair, and the release record, for a gated run."""
 
     def _with_publication(self, commit, *, system_prompt: str,
-                          repair_profile: str = "decision_support", prompt_for=None):
+                          repair_profile: str = "decision_support", prompt_for=None,
+                          turn: PreparedTurn | None = None):
         """#47 under a declared policy: the server decides what is published
         and records a run result, then the run commits. strict-reviewed-v1
         reviews (and repairs once) first; hard-only-v1 publishes the
@@ -135,7 +137,7 @@ class ReleaseGateMixin:
                     await self._release_through_review(
                         context,
                         system_prompt=prompt_for(context) if prompt_for else system_prompt,
-                        repair_profile=repair_profile,
+                        repair_profile=repair_profile, turn=turn,
                     )
             except Exception:  # noqa: BLE001 - a result is recorded, whatever the gate did
                 log.exception("the release gate failed", extra={"run_id": context.run_id})
@@ -148,7 +150,8 @@ class ReleaseGateMixin:
         return published
 
     def _with_release_gate(self, commit, *, system_prompt: str,
-                           repair_profile: str = "decision_support", prompt_for=None):
+                           repair_profile: str = "decision_support", prompt_for=None,
+                           turn: PreparedTurn | None = None):
         """``prompt_for(context)`` gives the repair turn's base prompt when it
         is only known once the run has started (arm B's synthesis material)."""
         async def gated(context: RunContext) -> None:
@@ -156,7 +159,7 @@ class ReleaseGateMixin:
                 await self._release_through_review(
                     context,
                     system_prompt=prompt_for(context) if prompt_for else system_prompt,
-                    repair_profile=repair_profile,
+                    repair_profile=repair_profile, turn=turn,
                 )
             except Exception:  # noqa: BLE001 - an answer is released, whatever the gate did
                 log.exception("the release gate failed", extra={"run_id": context.run_id})
@@ -174,7 +177,7 @@ class ReleaseGateMixin:
 
     async def _release_through_review(
         self, context: RunContext, *, system_prompt: str,
-        repair_profile: str = "decision_support",
+        repair_profile: str = "decision_support", turn: PreparedTurn | None = None,
     ) -> None:
         async with self._db.unit_of_work() as uow:
             if await uow.answer_releases.get_for_run(context.run_id) is not None:
@@ -186,7 +189,7 @@ class ReleaseGateMixin:
             await self._release(context, candidate, outcome=ReleaseOutcome.FALLBACK)
             return
 
-        first, decision = await self._review_and_decide(context, candidate)
+        first, decision = await self._review_and_decide(context, candidate, turn=turn)
         reviews = [first]
         settled = self._settled(first, decision)
         if settled is not None:
@@ -197,7 +200,7 @@ class ReleaseGateMixin:
 
         # A blocking verdict: one repair.
         repaired = await self._repair(context, candidate, decision, system_prompt=system_prompt,
-                                      profile=repair_profile)
+                                      profile=repair_profile, turn=turn)
         if repaired is None or repaired.id == candidate.id:
             await self._release(
                 context, candidate, outcome=ReleaseOutcome.RELEASED_WITH_UNRESOLVED_REVIEW,
@@ -235,6 +238,7 @@ class ReleaseGateMixin:
                 )
         second, decision = await self._review_and_decide(
             context, repaired, phase="review_final", only_claim_ids=only, carried=carried,
+            turn=turn,
         )
         reviews.append(second)
         settled = self._settled(second, decision)
@@ -272,7 +276,8 @@ class ReleaseGateMixin:
     async def _review_and_decide(self, context: RunContext, answer, *,
                                  phase: str = "review_initial",
                                  only_claim_ids: list[str] | None = None,
-                                 carried: Sequence[dict] = ()):
+                                 carried: Sequence[dict] = (),
+                                 turn: PreparedTurn | None = None):
         """One reviewer turn over ``answer``, and what it decides.
 
         ``only_claim_ids`` puts only those claims in front of the reviewer, and ``carried``
@@ -286,7 +291,7 @@ class ReleaseGateMixin:
                     state, answer_id=answer.id, claim_ids=only_claim_ids),
             )
         review = await self._review_round(context, answer, phase=phase,
-                                          only_claim_ids=only_claim_ids)
+                                          only_claim_ids=only_claim_ids, turn=turn)
         from ...application.investigation import claim_verification
 
         async with self._db.unit_of_work() as uow:
@@ -338,7 +343,8 @@ class ReleaseGateMixin:
 
     async def _review_round(self, context: RunContext, answer, *,
                             phase: str = "review_initial",
-                            only_claim_ids: list[str] | None = None) -> dict[str, Any]:
+                            only_claim_ids: list[str] | None = None,
+                            turn: PreparedTurn | None = None) -> dict[str, Any]:
         """Dispatch the reviewer over ``answer`` and return what it recorded:
         ``completed`` with its reviews, or ``skipped``/``failed`` with why."""
         async with self._db.unit_of_work() as uow:
@@ -356,7 +362,7 @@ class ReleaseGateMixin:
         if remaining < self.CLAIM_REVIEW_FLOOR_S:
             return {"status": "skipped", "reason": "not enough run budget left",
                     "remaining_s": int(remaining)}
-        budget = self._contracts.get(context.run_id, {}).get("budget", {})
+        budget = turn.budget if turn is not None else {}
         seconds = min(self.CLAIM_REVIEW_BUDGET_S, budget.get("turn_deadline_s", self.CLAIM_REVIEW_BUDGET_S))
         deadline = min(run.deadline_at, now + timedelta(seconds=seconds))
         prompt = (
@@ -377,7 +383,7 @@ class ReleaseGateMixin:
                 replace(context, text="Review the claims listed in your instructions."),
                 system_prompt=prompt, profile="claim_review", deadline=deadline,
                 instructions_hash=content_sha256(claim_review.REVIEW_INSTRUCTIONS),
-                has_product=reviewed, commit=_no_commit, phase=phase,
+                has_product=reviewed, commit=_no_commit, phase=phase, turn=turn,
             )
         except Exception as exc:  # noqa: BLE001 - a failed review is an outcome, not a crash
             log.exception("claim review turn failed", extra={"run_id": context.run_id})
@@ -390,7 +396,7 @@ class ReleaseGateMixin:
         return {"status": "failed", "reason": "the reviewer submitted no verdicts"}
 
     async def _repair(self, context: RunContext, candidate, decision, *, system_prompt: str,
-                      profile: str = "decision_support"):
+                      profile: str = "decision_support", turn: PreparedTurn | None = None):
         """One more turn of the answering agent, told what the review blocked.
         Returns the run's latest answer afterwards (the candidate itself if
         nothing new was accepted), or ``None`` with no budget for the turn.
@@ -407,7 +413,7 @@ class ReleaseGateMixin:
         # A repair cannot search for new material. Give it a bounded edit
         # window, not the rest of a potentially half-hour run. Keep the final
         # review's minimum time available even when investigation ran late.
-        budget = self._contracts.get(context.run_id, {}).get("budget", {})
+        budget = turn.budget if turn is not None else {}
         deadline = run.deadline_at
         if "repair_deadline_s" in budget:
             deadline = min(
@@ -448,7 +454,7 @@ class ReleaseGateMixin:
             )
             prompt = (
                 self._repair_base_prompt(context, system_prompt, used=len(drafts), scoped=True,
-                                         profile=profile)
+                                         profile=profile, turn=turn)
                 + "\n\n" + SCOPED_REPAIR_INSTRUCTIONS
                 + "\n\nYour answer, and what was refused:\n```json\n"
                 + json.dumps(brief, sort_keys=True, ensure_ascii=False, default=str)
@@ -459,7 +465,8 @@ class ReleaseGateMixin:
             # The draft as the model sent it, not the server's rendering of it.
             answer_view = submitted or release_gate.repair_answer_view(candidate)
             prompt = (
-                self._repair_base_prompt(context, system_prompt, used=len(drafts)) + "\n\n"
+                self._repair_base_prompt(context, system_prompt, used=len(drafts), turn=turn)
+                + "\n\n"
                 + REPAIR_INSTRUCTIONS
                 + "\n\nYour answer:\n```json\n"
                 + json.dumps(answer_view, sort_keys=True, ensure_ascii=False, default=str)
@@ -478,21 +485,22 @@ class ReleaseGateMixin:
                 replace(context, text="Repair your answer as your instructions describe."),
                 system_prompt=prompt, profile=profile, deadline=deadline,
                 instructions_hash=content_sha256(instructions),
-                has_product=repaired, commit=_no_commit, phase="semantic_repair",
+                has_product=repaired, commit=_no_commit, phase="semantic_repair", turn=turn,
             )
         except Exception:  # noqa: BLE001 - a failed repair leaves the candidate
             log.exception("repair turn failed", extra={"run_id": context.run_id})
         return await self._latest_answer(context) or candidate
 
     def _repair_base_prompt(self, context: RunContext, fallback: str, *, used: int,
-                            scoped: bool = False, profile: str = "decision_support_repair") -> str:
+                            scoped: bool = False, profile: str = "decision_support_repair",
+                            turn: PreparedTurn | None = None) -> str:
         """The repair turn's own prompt, not the investigator's.
 
         Only a run that prepared one (decision support) has it; a report build keeps the
         prompt it was handed. The corrections left are what the cap allows after what the
         run has already submitted, so the prompt does not promise one that is gone.
         """
-        pins = self._repair_pins.get(context.run_id)
+        pins = turn.repair_pins if turn is not None else None
         if pins is None and not scoped:
             return fallback
         # A scoped repair never reuses the handed prompt: it names the answer tool the

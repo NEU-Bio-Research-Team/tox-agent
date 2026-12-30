@@ -45,7 +45,7 @@ def _responses_match_their_declared_models():
     if violations:
         pytest.fail(
             "responses that do not match their route's declared model "
-            "(toxagent/api/responses.py):\n"
+            "(toxagent/api/responses/):\n"
             + "\n".join(f"  {route} -> {status}: {problems}" for route, status, problems in violations)
         )
 

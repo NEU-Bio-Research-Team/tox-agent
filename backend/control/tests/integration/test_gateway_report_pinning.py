@@ -134,7 +134,7 @@ async def test_decision_support_turn_pins_the_latest_report(db):
         actor=ACTOR, session_id=session.id, run_id=run.id, intent=Intent.DECISION_SUPPORT,
         analysis_id=analysis_id,
     )
-    system_prompt, _profile, _deadline, _hash = await gateway._prepare_context(context)
+    system_prompt = (await gateway._prepare_context(context)).system_prompt
 
     assert f"- report {report.id}:" in system_prompt
     assert "1 open gap(s), 1 recommendation(s)" in system_prompt
@@ -168,6 +168,6 @@ async def test_decision_support_turn_with_no_report_yet_pins_nothing_report_shap
         actor=ACTOR, session_id=session.id, run_id=run.id, intent=Intent.DECISION_SUPPORT,
         analysis_id=result.snapshot.id,
     )
-    system_prompt, _profile, _deadline, _hash = await gateway._prepare_context(context)
+    system_prompt = (await gateway._prepare_context(context)).system_prompt
 
     assert "- report " not in system_prompt

@@ -132,7 +132,7 @@ class WebAwareLane(EuropePmcLike):
 async def test_a_request_that_goes_to_the_web_lane_asks_nothing_but_what_the_model_wrote(db, monkeypatch):
     """The compound plan holds the names the server has for the compound; the ranked plan is Europe PMC
     syntax. Neither may follow a request onto the web, where only the model's own words are checked."""
-    monkeypatch.setattr("toxagent.tools.definitions.evidence._server_held_names", lambda observations: ["terfenadine"])
+    monkeypatch.setattr("toxagent.application.investigation.evidence_search._server_held_names", lambda observations: ["terfenadine"])
     provider = WebAwareLane()
     await _run(db, provider, "Tox21 assay interference guidance for reporter assays",
                endpoint="herg", source_types=["regulatory"])
@@ -140,7 +140,7 @@ async def test_a_request_that_goes_to_the_web_lane_asks_nothing_but_what_the_mod
 
 
 async def test_the_same_request_to_the_literature_index_still_gets_both_plans(db, monkeypatch):
-    monkeypatch.setattr("toxagent.tools.definitions.evidence._server_held_names", lambda observations: ["terfenadine"])
+    monkeypatch.setattr("toxagent.application.investigation.evidence_search._server_held_names", lambda observations: ["terfenadine"])
     provider = WebAwareLane()
     await _run(db, provider, "Tox21 assay interference guidance for reporter assays", endpoint="herg")
     queries = [c["query"] for c in provider.calls]

@@ -32,7 +32,7 @@ from ...domain.observation import Observation, ObservationKind
 from ...predictor.contract import TOX21_TASKS
 from ...validation.limitations import required_for_answer, text_for
 from ...validation.public_facts import PublicFact, compose, field_label, prediction_facts
-from ..investigation import router as serving_router
+from ..investigation import investigation_router as serving_router
 from .intent_matching import normalize
 
 #: A lookup is one short request. Past this many words there is a second thing

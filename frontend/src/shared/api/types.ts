@@ -2,7 +2,7 @@
  * The control-plane API contract, for the browser.
  *
  * Response shapes are generated: `openapi.d.ts` comes from the control plane's
- * OpenAPI document (`backend/control/src/toxagent/api/responses.py` ->
+ * OpenAPI document (`backend/control/src/toxagent/api/responses/` ->
  * `backend/control/scripts/export_openapi.py` -> `openapi.json` ->
  * `npm run openapi:types`), and each response type below is an alias into it.
  * A field renamed on the server is a type error here, not a silent undefined.

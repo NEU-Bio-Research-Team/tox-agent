@@ -7,7 +7,8 @@ able to replay a routing decision and a contract without a runtime.
 import inspect
 
 import pytest
-from toxagent.application.investigation import case_view, goal_contract, router
+from toxagent.application.investigation import case_view, goal_contract
+from toxagent.application.investigation import investigation_router as router
 from toxagent.domain import decision_state as ds
 from toxagent.domain import scientific_case as sc
 from toxagent.domain.investigation_gap import Gap

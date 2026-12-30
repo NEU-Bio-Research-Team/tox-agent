@@ -1,12 +1,18 @@
 """Preparing a turn: the prompt context, the AI profile, the pre-runtime snapshot."""
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import Any, Mapping, Sequence
 
 from ...application.conversation import research_scope
 from ...application.conversation.subject_resolution import binding_of, subject_summary
-from ...application.investigation import case_view, effort, goal_contract, router, scientific_case_service
+from ...application.investigation import (
+    case_view,
+    effort,
+    goal_contract,
+    scientific_case_service,
+)
+from ...application.investigation import investigation_router as router
 from ...application.investigation.skill_catalog import render_index
 from ...application.runs.scheduler import RunContext
 from ...domain import decision_state, scientific_case
@@ -20,12 +26,14 @@ from ...domain.observation import ObservationKind
 from ...domain.run import Intent
 from ...domain.subject import SubjectKind
 from ..context import (
+    RECENT_MESSAGE_WINDOW,
     REPAIR_PINNED_KINDS,
     PinnedReference,
     SessionCheckpoint,
     build_system_prompt,
 )
 from ._common import _now
+from .turn import PreparedTurn
 
 
 class ContextMixin:
@@ -102,10 +110,11 @@ class ContextMixin:
         """#69/#63/#68: the route, the contract and the six-group view.
 
         Built here because this is where the subject, the case, the carried
-        propositions and the registered tools are all in scope. Stashed for
-        ``_begin_decision_state`` to record, because the state is opened after
-        the prompt -- the contract has to be the one the turn actually read,
-        not one rebuilt later from the same inputs.
+        propositions and the registered tools are all in scope. The contract is
+        returned (as its stored dict) for the turn to carry to
+        ``_begin_decision_state``, because the state is opened after the prompt
+        -- the contract has to be the one the turn actually read, not one
+        rebuilt later from the same inputs.
         """
         from ...application.runs.budget import effective_run_budget
         from ...domain.scientific_case import current_values, needs_reassessment
@@ -190,8 +199,7 @@ class ContextMixin:
                          if k in ("deadline_s", "max_tool_calls", "max_searches",
                                   "max_evidence_reads") and v is not None},
         )
-        self._contracts[context.run_id] = contract.to_dict()
-        return view.render(), decision, profile
+        return view.render(), decision, profile, contract.to_dict()
 
     async def snapshot_before_runtime(self, context: RunContext) -> None:
         """The mixed-run snapshot, for a caller that drives its own workflow."""
@@ -265,7 +273,7 @@ class ContextMixin:
         """
         return self._settings.resolve_model_id(context.ai_model_id)
 
-    async def _prepare_context(self, context: RunContext) -> tuple[str, str, datetime, str | None]:
+    async def _prepare_context(self, context: RunContext) -> PreparedTurn:
         """Load product-owned state and construct a bounded prompt projection."""
         async with self._db.unit_of_work() as uow:
             run = await uow.runs.get(context.run_id)
@@ -277,10 +285,14 @@ class ContextMixin:
             if session is None:
                 raise RuntimeProtocolError("the runtime session does not exist")
             config = await uow.run_configuration_snapshots.get(context.run_id)
-            messages = list(await uow.messages.list_for_session(context.session_id, limit=100))
             # The current user message is the RuntimeTurn payload (step seven
-            # in §10.4), not part of the prefix transcript.
-            recent = [message for message in messages if message.id != run.trigger_message_id]
+            # in §10.4), not part of the prefix transcript: the history is what
+            # was said just before it, read from the end of the conversation.
+            trigger = await uow.messages.get(run.trigger_message_id)
+            recent = [] if trigger is None else list(await uow.messages.list_before(
+                context.session_id, before_sequence=trigger.sequence,
+                limit=RECENT_MESSAGE_WINDOW,
+            ))
             pinned: list[PinnedReference] = []
             binding = binding_of(context)
             # The run's own resolved target wins over whatever the session
@@ -444,17 +456,17 @@ class ContextMixin:
 
         profile = self._registry.profile_for_intent(context.intent.value)
         route_decision = None
+        contract: dict[str, Any] = {}
         if context.intent is Intent.DECISION_SUPPORT:
             researcher_observations = await self._researcher_observations(context, run_case)
-            case_summary, route_decision, profile = self._contract_and_view(
+            case_summary, route_decision, profile, contract = self._contract_and_view(
                 context, case=run_case, pinned=pinned,
                 admitted_budget=(config or {}).get("effective_budget"),
                 carried_over=carried_over, researcher_observations=researcher_observations,
                 previous_contract=previous_contract,
                 candidates=await self._session_candidates(context),
             )
-        self._routes[context.run_id] = route_decision
-        budget = self._contracts.get(context.run_id, {}).get("budget", {})
+        budget = contract.get("budget", {})
         turn_seconds = min(self._settings.turn_deadline_s,
                            budget.get("turn_deadline_s", self._settings.turn_deadline_s))
         deadline = min(
@@ -475,9 +487,7 @@ class ContextMixin:
         if deadline <= _now():
             raise DeadlineExceeded("the run deadline elapsed before runtime dispatch")
         skills_mode, offered_skills = self._skills_for(profile)
-        self._repair_pins[context.run_id] = tuple(
-            p for p in pinned if p.kind in REPAIR_PINNED_KINDS
-        )
+        repair_pins = tuple(p for p in pinned if p.kind in REPAIR_PINNED_KINDS)
         from ...platform.config import PolicySettings
 
         prompt = build_system_prompt(
@@ -489,7 +499,7 @@ class ContextMixin:
             scientific_skills=render_index(offered_skills) if skills_mode == "dynamic" else "",
             effort=budget.get("research_effort", ""),
             language=context.language,
-            available_tools=self._contracts.get(context.run_id, {}).get("admissible_actions", ()),
+            available_tools=contract.get("admissible_actions", ()),
             subjectless=(
                 context.intent is Intent.DECISION_SUPPORT
                 and not any(p.kind in ("analysis", "screening") for p in pinned)
@@ -499,5 +509,7 @@ class ContextMixin:
                 0, (self._policy or PolicySettings()).max_answer_candidates_per_run - 1
             ),
         )
-        instructions_hash = None
-        return prompt, profile, deadline, instructions_hash
+        return PreparedTurn(
+            system_prompt=prompt, profile=profile, deadline=deadline, instructions_hash=None,
+            contract=contract, route=route_decision, repair_pins=repair_pins,
+        )

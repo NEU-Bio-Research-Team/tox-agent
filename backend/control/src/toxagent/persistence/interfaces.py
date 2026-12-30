@@ -36,6 +36,17 @@ class SessionStore(Protocol):
     async def get(self, session_id: str, *, owner_id: str) -> Session | None: ...
     async def get_unscoped(self, session_id: str) -> Session | None:
         """For internal callers that already hold an authorised capability."""
+    async def get_for_admission(
+        self, session_id: str, *, owner_id: str, lock_timeout_ms: int
+    ) -> Session | None:
+        """Read an owned session while serializing message admissions for it.
+
+        Holds the session until the transaction ends, so a second process
+        re-checks idempotency and the active-run cap only after the first has
+        made its decision durable. Raises ``AdmissionBusy`` (retryable) when the
+        session stays held past ``lock_timeout_ms``; how the database reports
+        that is the store's business, never the caller's.
+        """
     async def find_by_client_id(self, owner_id: str, client_session_id: str) -> Session | None: ...
     async def update(self, session: Session, *, expected_version: int) -> None:
         """Optimistic update. Raises ``Conflict`` if the version moved."""
@@ -50,6 +61,10 @@ class MessageStore(Protocol):
     async def list_for_session(
         self, session_id: str, *, after_sequence: int = 0, limit: int = 100
     ) -> Sequence[Message]: ...
+    async def list_before(
+        self, session_id: str, *, before_sequence: int, limit: int
+    ) -> Sequence[Message]:
+        """The ``limit`` messages immediately before ``before_sequence``, oldest first."""
     async def next_sequence(self, session_id: str) -> int: ...
     async def append_part(
         self, message_id: str, index: int, part_type: str, content: dict[str, Any]
@@ -63,6 +78,10 @@ class RunStore(Protocol):
     async def get(self, run_id: str) -> Run | None: ...
     async def update(self, run: Run, *, expected_version: int) -> None: ...
     async def list_for_session(self, session_id: str, *, limit: int = 50) -> Sequence[Run]: ...
+    async def find_admitted_for_message(
+        self, session_id: str, trigger_message_id: str
+    ) -> Run | None:
+        """The run a message was admitted as (not a recovery of it), by key."""
     async def list_non_terminal(self, *, limit: int = 1000) -> Sequence[Run]: ...
     async def request_cancel(self, run_id: str) -> bool: ...
     async def cancel_requested(self, run_id: str) -> bool: ...

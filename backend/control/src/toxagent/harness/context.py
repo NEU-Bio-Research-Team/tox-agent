@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Sequence
 
-from ..application.investigation.router import FULL_PROFILE, LITERATURE_PROFILE
+from ..application.investigation.investigation_router import FULL_PROFILE, LITERATURE_PROFILE
 from ..domain.message import Message, PartType
 
 #: Plan section 2.2. Restated to every runtime turn because these are the
@@ -346,6 +346,11 @@ def answer_format_for(correction_attempts: int) -> str:
 #: evidence record, and nothing else a pinned reference points at (decision_support_repair).
 REPAIR_PINNED_KINDS = ("analysis", "evidence")
 
+#: How many messages before the turn's own the prompt carries. The gateway reads
+#: exactly this many from the end of the conversation and the renderer keeps all
+#: of them; the two used to agree only by coincidence (a page of 100 and a slice of 12).
+RECENT_MESSAGE_WINDOW = 12
+
 REPAIR_PROFILE_NAME = "decision_support_repair"
 
 
@@ -466,7 +471,9 @@ def _render_ref_parts(message: Message) -> list[str]:
     return refs
 
 
-def render_recent_messages(messages: Sequence[Message], *, limit: int = 12) -> str:
+def render_recent_messages(
+    messages: Sequence[Message], *, limit: int = RECENT_MESSAGE_WINDOW
+) -> str:
     lines: list[str] = []
     for message in messages[-limit:]:
         speaker = {"user": "User", "assistant": "Assistant", "system_event": "System"}[
