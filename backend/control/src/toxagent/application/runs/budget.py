@@ -194,11 +194,16 @@ def _v2_fields() -> dict[str, Any]:
 
 def budget_matrix(policy: PolicySettings, runtime: RuntimeSettings) -> dict[str, dict[str, Any]]:
     """Every live intent's budget, for a manifest."""
-    return {
+    from ..investigation import effort
+
+    matrix = {
         intent.value: effective_run_budget(intent.value, policy, runtime).to_dict()
         for intent in Intent
         if intent not in (Intent.REPORT_QA, Intent.EVIDENCE_RESEARCH, Intent.ATTRIBUTION)
     }
+    decision = matrix[Intent.DECISION_SUPPORT.value]
+    decision["adaptive_limits"] = effort.policy_summary(decision)
+    return matrix
 
 
 def _preset_name() -> str | None:

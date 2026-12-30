@@ -57,6 +57,26 @@ describe('ReleaseBanner', () => {
     expect(detail.textContent).toContain('free plasma Cmax ở liều dự kiến');
   });
 
+  it.each([null, 'ans_coverage'])('does not mark an empty result as published (public ref: %s)', (id) => {
+    render(<ReleaseBanner result={result({
+      disposition: 'partial_facts', review_status: id ? 'not_applicable' : 'blocked',
+      public_answer_id: id, detail: { confirmed_facts: [] },
+    })} />);
+    expect(screen.getByText('Chưa có dữ kiện đủ căn cứ để công bố')).toBeInTheDocument();
+    const steps = screen.getByRole('list', { name: 'Các bước kiểm tra' });
+    expect(steps).toHaveTextContent('Công bố (chưa tới)');
+    expect(steps).not.toHaveTextContent('Công bố phần đã xác nhận');
+    expect(steps).toHaveTextContent(id ? 'Đối chiếu nguồn (bỏ qua)' : 'Đối chiếu nguồn (chưa đạt)');
+  });
+
+  it('does not call provider failure a negative finding', () => {
+    render(<ReleaseBanner result={result({
+      disposition: 'partial_facts', execution_outcome: 'provider_failed',
+      review_status: 'not_applicable', detail: { confirmed_facts: [] },
+    })} />);
+    expect(screen.getByText(/Không truy cập được nguồn cần kiểm tra/)).toBeInTheDocument();
+  });
+
   it('does not call a reviewer that could not judge a pass', () => {
     render(
       <ReleaseBanner result={result({ disposition: 'withhold', review_status: 'cannot_judge' })} />,

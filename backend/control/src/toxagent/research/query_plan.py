@@ -93,15 +93,9 @@ PRINCIPLE_WORDS: Final = 4
 PRINCIPLE_MIN_WORDS: Final = 2
 
 
-def principle_query(text: str) -> str | None:
-    """The Europe PMC query for a plain-text question about a method or principle, or ``None``.
-
-    The ``PRINCIPLE_WORDS`` longest content words (a rough stand-in for the most specific), all required
-    in the title or abstract, most cited first. ``None`` when the text is already in Europe PMC syntax or
-    holds too few words to ask a narrower question than the one asked.
-    """
+def _content_words(text: str) -> list[str]:
     if not text or _SYNTAX.search(text):
-        return None
+        return []
     seen: set[str] = set()
     words: list[str] = []
     for word in _WORD.findall(text):
@@ -110,6 +104,31 @@ def principle_query(text: str) -> str | None:
             continue
         seen.add(lowered)
         words.append(word)
+    return words
+
+
+def topic_query(text: str) -> str | None:
+    """A second chance for a long, plain topic query that returned no abstracts.
+
+    Keep the leading concept (often shorter than the qualifiers), require it
+    in the title/abstract with at least one qualifier. Replaces, never adds to,
+    the second Europe PMC request. Never derive terms from the session.
+    """
+    words = _content_words(text)
+    if len(words) <= PRINCIPLE_WORDS or not text.isascii():
+        return None
+    lead, *others = [f'"{w}"' if "-" in w else w for w in words[:6]]
+    return f"TITLE_ABS:({lead} AND ({' OR '.join(others)})) sort_cited:y"
+
+
+def principle_query(text: str) -> str | None:
+    """The Europe PMC query for a plain-text question about a method or principle, or ``None``.
+
+    The ``PRINCIPLE_WORDS`` longest content words (a rough stand-in for the most specific), all required
+    in the title or abstract, most cited first. ``None`` when the text is already in Europe PMC syntax or
+    holds too few words to ask a narrower question than the one asked.
+    """
+    words = _content_words(text)
     if len(words) < PRINCIPLE_MIN_WORDS:
         return None
     # Acronyms and codes (hERG, QSAR, Tox21) are short and the most specific words a question has;

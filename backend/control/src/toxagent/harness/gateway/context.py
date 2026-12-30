@@ -4,8 +4,9 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Any, Mapping, Sequence
 
+from ...application.conversation import research_scope
 from ...application.conversation.subject_resolution import binding_of, subject_summary
-from ...application.investigation import case_view, goal_contract, router, scientific_case_service
+from ...application.investigation import case_view, effort, goal_contract, router, scientific_case_service
 from ...application.investigation.skill_catalog import render_index
 from ...application.runs.scheduler import RunContext
 from ...domain import decision_state, scientific_case
@@ -92,7 +93,8 @@ class ContextMixin:
         return projected
 
     def _contract_and_view(
-        self, context: RunContext, *, case, profile: str, pinned, carried_over,
+        self, context: RunContext, *, case, pinned, carried_over,
+        admitted_budget: Mapping[str, Any] | None = None,
         researcher_observations: dict[str, str] | None = None,
         previous_contract: Mapping[str, Any] | None = None,
         candidates: Sequence[Mapping[str, Any]] = (),
@@ -120,9 +122,10 @@ class ContextMixin:
             {"ref": v.ref, "key": v.key, "value": v.value, "unit": v.unit}
             for v in in_force if v.ref not in seen
         ]
+        has_subject = any(p.kind in ("analysis", "screening") for p in pinned)
         decision = router.classify(
             question=context.text or "",
-            has_subject=any(p.kind in ("analysis", "screening") for p in pinned),
+            has_subject=has_subject,
             artifact_refs=artifact_refs,
             stale_claims=stale,
             new_researcher_input=bool(new_values),
@@ -130,10 +133,14 @@ class ContextMixin:
         )
         # §4.1 "Cách chạy": the route decides the capability profile, so a
         # read is cheaper in fact -- fewer tools, no search, no skills.
-        profile = router.profile_for(decision.route)
-        budget = effective_run_budget(
+        profile = router.profile_for(decision.route, subjectless=not has_subject)
+        # Prefer the immutable admission record over the worker's defaults. Older
+        # jobs and directly constructed gateway contexts have no effort decision.
+        budget = dict(admitted_budget or effective_run_budget(
             context.intent.value, self._policy or PolicySettings(), self._settings
-        ).to_dict()
+        ).to_dict())
+        if "research_effort" not in budget:
+            budget = effort.for_question(budget, context.text, subjectless=not has_subject)
         needs, gap = goal_contract.requirements(
             context.text or "",
             has_measurement=any(
@@ -147,6 +154,11 @@ class ContextMixin:
                 for version in (current_values(case) if case else ())
             ),
         )
+        if not has_subject:
+            # A literature claim needs evidence, not an analysis, a potency
+            # calculation or a verdict about a non-existent predictor output.
+            needs, gap = ("evidence",), ""
+            carried_over = [*research_scope.branches(context.text or "", context.language), *carried_over]
         contract = goal_contract.build(
             route=decision.route,
             question=context.text or "",
@@ -264,6 +276,7 @@ class ContextMixin:
             session = await uow.sessions.get_unscoped(context.session_id)
             if session is None:
                 raise RuntimeProtocolError("the runtime session does not exist")
+            config = await uow.run_configuration_snapshots.get(context.run_id)
             messages = list(await uow.messages.list_for_session(context.session_id, limit=100))
             # The current user message is the RuntimeTurn payload (step seven
             # in §10.4), not part of the prefix transcript.
@@ -434,15 +447,19 @@ class ContextMixin:
         if context.intent is Intent.DECISION_SUPPORT:
             researcher_observations = await self._researcher_observations(context, run_case)
             case_summary, route_decision, profile = self._contract_and_view(
-                context, case=run_case, profile=profile, pinned=pinned,
+                context, case=run_case, pinned=pinned,
+                admitted_budget=(config or {}).get("effective_budget"),
                 carried_over=carried_over, researcher_observations=researcher_observations,
                 previous_contract=previous_contract,
                 candidates=await self._session_candidates(context),
             )
         self._routes[context.run_id] = route_decision
+        budget = self._contracts.get(context.run_id, {}).get("budget", {})
+        turn_seconds = min(self._settings.turn_deadline_s,
+                           budget.get("turn_deadline_s", self._settings.turn_deadline_s))
         deadline = min(
             run.deadline_at,
-            _now() + timedelta(seconds=self._settings.turn_deadline_s),
+            _now() + timedelta(seconds=turn_seconds),
         )
         reserve = self._review_reserve_s(context)
         if reserve:
@@ -470,6 +487,9 @@ class ContextMixin:
             recent_messages=recent,
             scientific_case=case_summary,
             scientific_skills=render_index(offered_skills) if skills_mode == "dynamic" else "",
+            effort=budget.get("research_effort", ""),
+            language=context.language,
+            available_tools=self._contracts.get(context.run_id, {}).get("admissible_actions", ()),
             subjectless=(
                 context.intent is Intent.DECISION_SUPPORT
                 and not any(p.kind in ("analysis", "screening") for p in pinned)

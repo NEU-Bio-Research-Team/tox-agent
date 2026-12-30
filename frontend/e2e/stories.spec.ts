@@ -156,6 +156,66 @@ const us3Routes: Routes = {
   [`GET ${S}/runs/${RUN_3}`]: runWithheld,
 };
 
+for (const reply of ['2', 'cả ba']) {
+  test(`a research scope selection reaches the API as text: ${reply}`, async ({ page }) => {
+    const question = 'Bạn muốn tìm hiểu kiểu nhầm lẫn nào? Trả lời 1, 2, 3 hoặc “cả ba”.';
+    const clarification: ReturnType<typeof userMessage> = {
+      sequence: 2, message_id: 'msg_scope', role: 'assistant', created_at: '2026-12-30T05:45:00Z',
+      client_message_id: null, parts: [{ index: 0, part_id: 'prt_scope', type: 'text',
+        content: { code: 'research_scope_missing', reason: 'scope', question } }],
+    };
+    const api = await open(page, {
+      ...us3Routes,
+      [`GET ${S}/messages`]: messages([userMessage(1, 'Có chất nào dễ bị nhầm với X không?'), clarification]),
+      [`POST ${S}/messages`]: [202, { message_id: 'msg_selection', run_id: RUN_1, run_status: 'queued',
+        selected_intent: 'decision_support', lane: 'agentic', events_url: `${S}/events` }],
+    });
+    await expect(page.getByText(question)).toBeVisible();
+    await page.getByPlaceholder(/Nhập SMILES hoặc mô tả yêu cầu/i).fill(reply);
+    await page.getByRole('button', { name: 'Gửi' }).click();
+    await expect.poll(() => api.posts.length).toBe(1);
+    expect(api.posts[0].body.content).toEqual([{ type: 'text', text: reply }]);
+    expect(api.posts[0].body.molecule).toBeUndefined();
+  });
+}
+
+for (const width of [1280, 375]) {
+  test(`no confirmed facts: chat and the release tab agree at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' && !msg.text().includes('404')) errors.push(msg.text());
+    });
+    const api = await open(page, {
+      ...us3Routes,
+      [`GET ${S}/messages`]: messages([
+        userMessage(1, 'Is there corroborating evidence?'),
+        withheldReply(2, 'No claim could be verified.', RUN_3),
+      ]),
+      [`GET ${S}/runs/${RUN_3}/result`]: result(RUN_3, {
+        disposition: 'partial_facts', review_status: 'blocked', knowledge_outcome: 'evidence_insufficient',
+        detail: { confirmed_facts: [], unresolved_claim_ids: ['clm_x'] },
+      }),
+      [`GET ${S}/runs/${RUN_3}/lineage`]: {
+        ...lineageWithheld,
+        missing: { ...lineageWithheld.missing, confirmed_fact_count: 0, needed_inputs: [] },
+      },
+    });
+    const label = 'Chưa có dữ kiện đủ căn cứ để công bố';
+    const banner = page.getByRole('status', { name: 'Trạng thái phát hành' });
+    await expect(banner).toContainText(label);
+    await expect(banner).toContainText('Công bố (chưa tới)');
+    await expect(page.getByText(OVERREACH)).toHaveCount(0);
+    await page.getByRole('link', { name: 'Xem vì sao →' }).click();
+    await expect(page.getByRole('tabpanel', { name: 'Phát hành' })).toContainText(label);
+    await expect(page.getByText('Công bố phần đã xác nhận')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    expect(api.unmocked).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
+
 test('US3: a repaired answer, a withheld result and a legacy answer each say what was checked, and the audit shows why', async ({ page }) => {
   const api = await open(page, us3Routes);
 

@@ -34,6 +34,7 @@ from ...application.investigation import (
     claim_patch,
     claim_review,
     decision_state_service,
+    literature,
     release_gate,
     scientific_case_service,
 )
@@ -355,7 +356,9 @@ class ReleaseGateMixin:
         if remaining < self.CLAIM_REVIEW_FLOOR_S:
             return {"status": "skipped", "reason": "not enough run budget left",
                     "remaining_s": int(remaining)}
-        deadline = min(run.deadline_at, now + timedelta(seconds=self.CLAIM_REVIEW_BUDGET_S))
+        budget = self._contracts.get(context.run_id, {}).get("budget", {})
+        seconds = min(self.CLAIM_REVIEW_BUDGET_S, budget.get("turn_deadline_s", self.CLAIM_REVIEW_BUDGET_S))
+        deadline = min(run.deadline_at, now + timedelta(seconds=seconds))
         prompt = (
             claim_review.REVIEW_INSTRUCTIONS
             + "\n\nThe claims under review, each with the sources it cites:\n```json\n"
@@ -401,6 +404,16 @@ class ReleaseGateMixin:
             drafts = await uow.answer_drafts.list_for_run(context.run_id)
         if run is None or (run.deadline_at - _now()).total_seconds() < REPAIR_FLOOR_S:
             return None
+        # A repair cannot search for new material. Give it a bounded edit
+        # window, not the rest of a potentially half-hour run. Keep the final
+        # review's minimum time available even when investigation ran late.
+        budget = self._contracts.get(context.run_id, {}).get("budget", {})
+        deadline = run.deadline_at
+        if "repair_deadline_s" in budget:
+            deadline = min(
+                run.deadline_at - timedelta(seconds=self.CLAIM_REVIEW_FLOOR_S),
+                _now() + timedelta(seconds=budget["repair_deadline_s"]),
+            )
         by_id = {c.claim_id: c for c in candidate.claims}
         blocking = [
             {"local_ref": getattr(by_id.get(cid), "local_ref", None) or cid,
@@ -434,7 +447,8 @@ class ReleaseGateMixin:
                 submitted, blocking=blocking, sources=sources,
             )
             prompt = (
-                self._repair_base_prompt(context, system_prompt, used=len(drafts), scoped=True)
+                self._repair_base_prompt(context, system_prompt, used=len(drafts), scoped=True,
+                                         profile=profile)
                 + "\n\n" + SCOPED_REPAIR_INSTRUCTIONS
                 + "\n\nYour answer, and what was refused:\n```json\n"
                 + json.dumps(brief, sort_keys=True, ensure_ascii=False, default=str)
@@ -462,7 +476,7 @@ class ReleaseGateMixin:
         try:
             await self._dispatch(
                 replace(context, text="Repair your answer as your instructions describe."),
-                system_prompt=prompt, profile=profile, deadline=run.deadline_at,
+                system_prompt=prompt, profile=profile, deadline=deadline,
                 instructions_hash=content_sha256(instructions),
                 has_product=repaired, commit=_no_commit, phase="semantic_repair",
             )
@@ -471,7 +485,7 @@ class ReleaseGateMixin:
         return await self._latest_answer(context) or candidate
 
     def _repair_base_prompt(self, context: RunContext, fallback: str, *, used: int,
-                            scoped: bool = False) -> str:
+                            scoped: bool = False, profile: str = "decision_support_repair") -> str:
         """The repair turn's own prompt, not the investigator's.
 
         Only a run that prepared one (decision support) has it; a report build keeps the
@@ -489,7 +503,7 @@ class ReleaseGateMixin:
         cap = (self._policy or PolicySettings()).max_answer_candidates_per_run + REPAIR_SUBMISSIONS
         return build_repair_prompt(
             question=context.text or "", pinned=pins, correction_attempts=max(0, cap - used - 1),
-            scoped=scoped,
+            scoped=scoped, capability_profile=profile, language=context.language,
         )
 
     async def _release_latest(self, context: RunContext, *, outcome, ungated_reason=None) -> None:
@@ -576,6 +590,7 @@ class ReleaseGateMixin:
                 disposition=decision.disposition, review_status=decision.review_status,
                 execution_outcome=(
                     ExecutionOutcome.BUDGET_EXHAUSTED if stop == "budget_exhausted"
+                    else ExecutionOutcome.PROVIDER_FAILED if stop == "provider_failure"
                     else ExecutionOutcome.COMPLETED
                 ),
                 knowledge_outcome=knowledge_outcome_of(
@@ -593,6 +608,8 @@ class ReleaseGateMixin:
                     "ungated_reason": ungated_reason,
                     "replaced_answer_id": replaced,
                     "confirmed_facts": confirmed_facts(answer),
+                    **({"research": literature.summary(state)}
+                       if state is not None and state.budget_snapshot.get("literature_only") else {}),
                     "needed_inputs": list(
                         (preview.declared_stop if preview is not None else {})
                         .get("needed_inputs") or ()

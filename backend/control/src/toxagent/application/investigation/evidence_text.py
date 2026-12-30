@@ -138,23 +138,27 @@ def select(
     locators: Sequence[str] | None = None,
     kinds: Iterable[str] | None = None,
     section: str | None = None,
+    contains: str | None = None,
     offset: int = 0,
     limit: int = 20,
 ) -> Selection:
     """A page of passages. Named ``locators`` come back in the order asked
     (a cell locator resolves to that one cell); otherwise passages are
-    filtered by kind and by a case-insensitive section substring, in document
-    order."""
+    filtered by kind, section and a literal passage substring, in document
+    order. Match before pagination so a finding late in a long paper costs
+    one read, not a page-by-page scan."""
     if locators:
         found = [full_text.passage(locator) for locator in locators]
         chosen = [p for p in found if p is not None]
     else:
         wanted_kinds = set(kinds or ())
         needle = (section or "").strip().casefold()
+        phrase = (contains or "").strip().casefold()
         chosen = [
             p for p in full_text.passages
             if (not wanted_kinds or p.kind in wanted_kinds)
             and (not needle or needle in p.section.casefold())
+            and (not phrase or phrase in p.text.casefold())
         ]
     start = max(0, offset)
     page = chosen[start:start + limit]

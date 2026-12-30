@@ -74,6 +74,8 @@ type Calls = { paths: string[]; posts: Array<{ path: string; body: Record<string
 async function installApi(page: Page): Promise<Calls> {
   const calls: Calls = { paths: [], posts: [] };
   await page.addInitScript(() => localStorage.setItem('toxagent.bearer_token', 'e2e-token'));
+  await page.route('**/health/ready', (route) =>
+    route.fulfill({ json: { ready: true, capabilities: { structure_recognition: true } } }));
   await page.route('**/v1/**', async (route) => {
     const request = route.request();
     const url = new URL(request.url());

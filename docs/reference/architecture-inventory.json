@@ -49,6 +49,18 @@
       "submit_theory_brief",
       "update_scientific_case"
     ],
+    "decision_support_literature": [
+      "get_evidence_record",
+      "read_evidence_text",
+      "search_knowledge",
+      "search_toxicology_evidence",
+      "submit_grounded_answer"
+    ],
+    "decision_support_literature_repair": [
+      "get_evidence_record",
+      "read_evidence_text",
+      "submit_answer_repair"
+    ],
     "decision_support_read": [
       "get_activity_snapshot",
       "get_analysis_bundle",

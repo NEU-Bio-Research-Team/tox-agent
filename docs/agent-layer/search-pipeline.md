@@ -56,6 +56,15 @@ title or abstract, most cited first, and puts what that finds ahead of the model
 the agent wrote in Europe PMC's syntax, or with its own `sort_`, is asked once as written; a ranked query
 that fails or finds nothing leaves the model's own search untouched.
 
+For an unbound literature turn, when a long plain query yields no abstracts,
+`topic_query` replaces the ranked query with the leading concept plus at least
+one qualifier. It does not add a request. The tool counts new records per run
+and stops repeated searches without progress. Read an abstract, measurement or
+an actual passage before citing findings. `contains` filters a cached full text
+locally before paging; it is not a network search or an absence test. A citation
+to a passage must identify a locator shown to this run, not merely a locator
+that exists somewhere in the cached document.
+
 ### The SearXNG lane
 
 SearXNG is a free metasearch engine the deployment runs itself. What matters about it:

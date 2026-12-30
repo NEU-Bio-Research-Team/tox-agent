@@ -149,6 +149,8 @@ class ToolRunner:
         await self._record_finish(context, tool_name, output.observation_ids, duration_ms)
         await self._observe_decision_state(
             context, tool_name, status="completed", observation_ids=output.observation_ids,
+            read_basis=output.provenance.get("read_basis", ""),
+            passage_locators=tuple(output.provenance.get("passage_locators") or ()),
             found_evidence_ids=tuple(
                 item["evidence_id"] for item in (output.model_view or {}).get("results", ())
                 if isinstance(item, dict) and item.get("evidence_id")
@@ -259,7 +261,10 @@ class ToolRunner:
                 payload={"tool_name": tool_name, "error_code": denial.code},
             )
             await uow.commit()
-        await self._observe_decision_state(context, tool_name, status="denied", error_code=denial.code)
+        await self._observe_decision_state(
+            context, tool_name, status="denied", error_code=denial.code,
+            budget_denial=("max_calls" in denial.detail or denial.detail.get("reason") == "invalid_call_budget"),
+        )
         raise denial
 
     def _budget_for(self, context: ToolContext, tool_name: str) -> int | None:
@@ -275,9 +280,11 @@ class ToolRunner:
         less the reserved submission slots -- so gathering can never spend
         the calls the answer, its review and its one repair need.
         """
-        if total_call_accounting() and context.intent == Intent.DECISION_SUPPORT.value:
+        decision = context.intent == Intent.DECISION_SUPPORT.value
+        limit = min(self._max_calls, (context.budget or {}).get("max_tool_calls", self._max_calls))
+        if total_call_accounting() and decision:
             _, preset = run_budget_preset()
-            total = int(preset.get("max_tool_calls", self._max_calls))
+            total = min(limit, int(preset.get("max_tool_calls", self._max_calls)))
             if tool_name in _SUBMISSION_TOOLS:
                 return total
             return max(0, total - int(preset.get("reserved_submission_slots") or 0))
@@ -285,7 +292,7 @@ class ToolRunner:
             return None
         if context.intent == Intent.BUILD_REPORT.value:
             return self._max_calls_report
-        return self._max_calls
+        return limit if decision else self._max_calls
 
     async def _chain_calls(self, uow, run) -> int:
         """Calls the runs this one recovers spent (#46): a recovery continues
@@ -359,7 +366,8 @@ class ToolRunner:
     async def _observe_decision_state(
         self, context: ToolContext, tool_name: str, *, status: str,
         observation_ids: tuple[str, ...] = (), error_code: str | None = None,
-        found_evidence_ids: tuple[str, ...] = (),
+        found_evidence_ids: tuple[str, ...] = (), read_basis: str = "",
+        passage_locators: tuple[str, ...] = (), budget_denial: bool = False,
     ) -> None:
         """Advance the run's DecisionSupportStateV1 (TAB-Suite Wave 2).
 
@@ -378,7 +386,8 @@ class ToolRunner:
             lambda state: ds.apply_tool_result(
                 state, tool_name=tool_name, status=status,
                 observation_ids=observation_ids, error_code=error_code,
-                found_evidence_ids=found_evidence_ids,
+                found_evidence_ids=found_evidence_ids, read_basis=read_basis,
+                passage_locators=passage_locators, budget_denial=budget_denial,
             ),
         )
 
@@ -437,7 +446,10 @@ class ToolRunner:
                 payload=activity_for_tool(tool_name, status="failed", intent=context.intent),
             )
             await uow.commit()
-        await self._observe_decision_state(context, tool_name, status="error", error_code=code)
+        await self._observe_decision_state(
+            context, tool_name, status="error", error_code=code,
+            budget_denial=bool({"max_searches", "max_records", "max_pages"}.intersection(details or {})),
+        )
         return envelope.failed(
             call_id=context.call_id, tool_name=tool_name, code=code, message=message,
             retryable=retryable, details=details, retry_after_ms=retry_after_ms,

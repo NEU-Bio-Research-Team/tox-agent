@@ -53,8 +53,8 @@
           "estimated_tokens": 836
         },
         "decision_support_policy": {
-          "characters": 2850,
-          "estimated_tokens": 762
+          "characters": 2863,
+          "estimated_tokens": 766
         },
         "product_role": {
           "characters": 874,
@@ -69,7 +69,7 @@
           "estimated_tokens": 228
         }
       },
-      "estimated_tokens_total": 2248,
+      "estimated_tokens_total": 2252,
       "loading": "static: every component is composed into every decision_support turn"
     }
   },
@@ -303,6 +303,24 @@
         "submit_grounded_answer",
         "submit_theory_brief",
         "update_scientific_case"
+      ],
+      "flag_gated": {}
+    },
+    "decision_support_literature": {
+      "default": [
+        "get_evidence_record",
+        "read_evidence_text",
+        "search_knowledge",
+        "search_toxicology_evidence",
+        "submit_grounded_answer"
+      ],
+      "flag_gated": {}
+    },
+    "decision_support_literature_repair": {
+      "default": [
+        "get_evidence_record",
+        "read_evidence_text",
+        "submit_answer_repair"
       ],
       "flag_gated": {}
     },

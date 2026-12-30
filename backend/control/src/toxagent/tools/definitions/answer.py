@@ -15,6 +15,7 @@ from pydantic import ValidationError
 
 from ...application.conversation.submit_answer import SubmitAnswer, release_gated
 from ...application.investigation import claim_patch, release_gate, scientific_case_service
+from ...application.investigation.router import LITERATURE_PROFILE, LITERATURE_REPAIR_PROFILE
 from ...domain.errors import AnswerValidationFailed, InvalidRequest, Violation
 from ...platform.config import PolicySettings
 from ...validation.answer.draft_wire import draft_model
@@ -99,6 +100,7 @@ def build(database, settings: PolicySettings) -> list[ToolDefinition]:
         outcome = await submit_answer.execute(
             session_id=context.session_id, run_id=context.run_id, candidate=payload,
             language=context.language,
+            requires_literature=context.profile in (LITERATURE_PROFILE, LITERATURE_REPAIR_PROFILE),
         )
         async with database.unit_of_work() as uow:
             gated = await release_gated(uow, context.run_id)

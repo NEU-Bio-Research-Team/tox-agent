@@ -55,6 +55,8 @@ Any other target, or any other method, is `not_measured`.
 | `audit_readonly` | `get_analysis_slice`, `get_evidence_record`, `get_explanation_slice` | — |
 | `claim_review` | `submit_claim_review` | — |
 | `decision_support` | `assess_prediction_standing`, `compute_exposure_margin`, `get_activity_snapshot`, `get_analysis_bundle`, `get_analysis_slice`, `get_artifact_inventory`, `get_attribution`, `get_evidence_record`, `get_explanation_slice`, `get_prioritisation_decision`, `get_pubchem_bioassays`, `get_report_summary`, `get_scientific_case`, `get_screening_state`, `plan_next_action`, `propose_skill_draft`, `read_evidence_text`, `read_scientific_skill`, `read_skill_reference`, `record_decision_plan`, `run_scientific_procedure`, `search_knowledge`, `search_toxicology_evidence`, `submit_grounded_answer`, `submit_theory_brief`, `update_scientific_case` | — |
+| `decision_support_literature` | `get_evidence_record`, `read_evidence_text`, `search_knowledge`, `search_toxicology_evidence`, `submit_grounded_answer` | — |
+| `decision_support_literature_repair` | `get_evidence_record`, `read_evidence_text`, `submit_answer_repair` | — |
 | `decision_support_read` | `get_activity_snapshot`, `get_analysis_bundle`, `get_analysis_slice`, `get_artifact_inventory`, `get_attribution`, `get_evidence_record`, `get_explanation_slice`, `get_prioritisation_decision`, `get_report_summary`, `get_scientific_case`, `get_screening_state`, `read_evidence_text`, `submit_grounded_answer` | — |
 | `decision_support_repair` | `get_analysis_slice`, `get_evidence_record`, `read_evidence_text`, `submit_answer_repair` | — |
 | `evidence_research` | `get_analysis_slice`, `get_evidence_record`, `plan_next_action`, `read_evidence_text`, `run_scientific_procedure`, `search_toxicology_evidence`, `submit_grounded_answer` | — |
@@ -72,7 +74,7 @@ Any other target, or any other method, is `not_measured`.
 Token counts are the deterministic estimate of `harness/prompt_budget.py`, never a
 provider count.
 
-**decision_support** — static: every component is composed into every decision_support turn; about 2248 tokens before any session context.
+**decision_support** — static: every component is composed into every decision_support turn; about 2252 tokens before any session context.
 
 | Component | Estimated tokens |
 |---|---|
@@ -80,7 +82,7 @@ provider count.
 | `scientific_invariants` | 228 |
 | `answer_format` | 836 |
 | `required_limitations_guide` | 182 |
-| `decision_support_policy` | 762 |
+| `decision_support_policy` | 766 |
 
 ## Scientific skills (ADR 0012)
 

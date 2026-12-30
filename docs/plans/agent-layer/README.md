@@ -8,6 +8,7 @@
 
 | Bạn cần gì? | Mở tài liệu |
 |---|---|
+| Hiểu vì sao chạy lâu nhưng không phát hành, kiểm tra luồng ngắn và sâu | [Điều tra và thiết kế phân bổ công sức](adaptive-research-2026-12-30.md) |
 | Thống nhất mục tiêu, phạm vi và phân công trong buổi họp | [Tóm tắt điều hành cho nhóm](executive-summary.md) |
 | Hình dung người dùng sẽ hỏi gì, xem gì và làm gì tiếp theo | [72 tình huống và thiết kế agent sau dự đoán](design-and-use-cases.md) |
 | Xác định chỗ dễ hiểu sai trong chat, trích dẫn, hồ sơ và bản xuất | [Kiểm toán kiến trúc agent và trải nghiệm đầu ra](../../internal/audit/agent-layer-2026-12-29/architecture-audit.md) |

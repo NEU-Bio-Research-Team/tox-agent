@@ -36,6 +36,7 @@ from pydantic_ai.messages import (
     ThinkingPartDelta,
 )
 
+from ...application.tool_profiles import FINISHING_TOOLS
 from ...domain.runtime import RuntimeCapabilities
 from ...platform.config import RuntimeSettings
 from ...tools import envelope
@@ -83,6 +84,7 @@ class _Turn:
     tools: list[Tool]
     request_limit: int
     deadline_at: datetime
+    submitted: bool = False
     queue: "asyncio.Queue[RuntimeEvent]" = field(default_factory=asyncio.Queue)
     task: "asyncio.Task[None] | None" = None
 
@@ -179,16 +181,16 @@ class InProcessProvider:
     async def create_session(self, spec: RuntimeSessionSpec) -> RuntimeSession:
         context = spec.tool_context
         session_id = f"inproc-{spec.run_id}-{len(self._turns)}-{id(spec):x}"
-        self._turns[session_id] = _Turn(
+        state = _Turn(
             model=self._model(spec.model_id),
             system_prompt=spec.system_prompt,
-            tools=[
-                self._tool(definition, context)
-                for definition in self._registry.visible_for(spec.profile)
-            ],
+            tools=[],
             request_limit=spec.max_steps,
             deadline_at=spec.deadline_at,
         )
+        state.tools = [self._tool(definition, context, state)
+                       for definition in self._registry.visible_for(spec.profile)]
+        self._turns[session_id] = state
         return RuntimeSession(
             runtime_session_id=session_id, provider_id=spec.provider_id, model_id=spec.model_id,
         )
@@ -203,10 +205,22 @@ class InProcessProvider:
             self._models[model_id] = factory(model_id)
         return self._models[model_id]
 
-    def _tool(self, definition: ToolDefinition, context: ToolContext) -> Tool:
+    def _tool(self, definition: ToolDefinition, context: ToolContext, state: _Turn) -> Tool:
         async def call(**arguments: Any) -> dict[str, Any]:
+            # Tools are sequential. Drain the SDK's batch but never perform a
+            # write or a second search queued *after* the accepted submission.
+            if state.submitted:
+                return {"status": "error", "tool_name": definition.name,
+                        "error": {"code": "tool_denied", "message": "Turn already submitted."}}
             result = await self._runner.call(context, definition.name, arguments)
-            return envelope.model_payload(result)
+            payload = envelope.model_payload(result)
+            state.submitted = (
+                definition.name in FINISHING_TOOLS and payload.get("status") == "completed"
+                and payload.get("tool_name") == definition.name
+                and isinstance(payload.get("result"), dict)
+                and payload["result"].get("accepted") is True
+            )
+            return payload
 
         # Sequential: the runner's budget reservation is atomic, but the phase
         # label of a correction and the decision-state updates are ordered.
@@ -323,6 +337,11 @@ class InProcessProvider:
                     async with node.stream(run.ctx) as stream:
                         async for event in stream:
                             self._relay_tool_event(state, event, turn.turn_id)
+                    # Drain the current batch and close its stream normally. The next
+                    # request would only narrate a submission the gateway already has.
+                    # A validation error is NOT terminal: keep its correction turn.
+                    if state.submitted:
+                        return
 
     @staticmethod
     async def _relay_response(state: _Turn, stream: Any, response: int) -> None:

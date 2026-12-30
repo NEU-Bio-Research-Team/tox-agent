@@ -42,7 +42,10 @@ and nothing else: each tool call goes through `ToolRunner`, the model sees the
 result's model view only, and the turn's final text is not product state. The
 step cap and the per-turn token ceiling are the loop's limits; the run deadline
 is the gateway's. Model access is one operator-set key, and agent runs are capped
-per user and per workspace per day (`application/runs/spend.py`).
+per user and per workspace per day (`application/runs/spend.py`). An accepted
+terminal submission ends that phase immediately: the adapter drains the batch
+without executing later calls or asking the model for a closing narration.
+Validation errors still allow correction, and a candidate still needs review.
 
 ## Subject binding
 
@@ -64,12 +67,17 @@ call.
 | Route | Taken when | Runs as |
 |---|---|---|
 | `read_explain` | The subject and its artifact are bound, the question is shaped as a read (a value, a status, or which of the artifact's readings stand out), and nothing in it asks for a judgement or names an outside source | Profile `decision_support_read`: artifact reads and the answer. No search, no case writes, no skills, no calculations |
-| `investigate` | Anything asking for a judgement, and the default | The full loop, profile `decision_support` |
+| `investigate` | Judgement or research, including comparisons of papers without a bound subject | Bound: `decision_support`. Unbound: `decision_support_literature`, up to five tools for retrieval, reading and submission |
 | `update` | A researcher value is in force that the previous run of this subject did not see, or a changed premise left claims stale | The full loop; the contract names each new value and asks what it changes *and* what it leaves unchanged |
 | `compare_batch` | Comparison wording **and** more than one candidate | The full loop plus `compare_candidates`; one row per candidate, from that candidate's own artifact |
-| `undetermined` | No subject bound, or a comparison asked for with one candidate | Profile `decision_support_read`; the contract asks the clarifying question first |
+| `undetermined` | A comparison of session candidates with only one candidate | Profile `decision_support_read`; the contract asks the clarifying question first |
 
-Two rules the router will not break:
+An open question about possible confusion can have different evidence targets.
+If the context is missing, the message router asks for the scope before reserving
+a model run. Only an immediate selection resumes the question. Selecting all
+three scopes adds separate obligations to the goal contract.
+
+Rules the router will not break:
 
 - **A keyword never decides a research question.** Any assessment marker
   ("contradict", "margin", "should we", "why") outranks every read marker, so
@@ -293,17 +301,23 @@ If a model spends both attempts and still fails validation, the server writes a
 **deterministic fallback** containing no model text at all — only facts read
 from the run's own bound subject, each with its field path. It answers about
 *that* subject, never whichever analysis the session touched last.
+An unbound literature fallback instead reports retrieval and access counts and
+the next useful input. A title, unread page or empty selection is not a finding.
+If `partial_facts` contains zero confirmed facts, neither the chat banner nor the
+release inspector marks a scientific finding as published.
 
 ## Budget
 
-One effective budget per run, named by a preset so it is a recorded fact rather
-than whatever the environment happened to say. It counts every logical tool
-invocation, reserves slots for the submission, the review and the repair, and
-caps invalid calls so a malformed-call loop cannot spend a run. Each call is
+Admission fixes the effective limits and reason in the run snapshot. The
+unbound literature route has focused, standard and deep ceilings. A preset or
+operator cap may lower them. The v1 action/read ceiling exempts submissions;
+the v2 preset counts all calls, reserves submission slots and caps invalid calls.
+Each call is
 recorded under its phase: `investigator`, `hard_correction`, `review_initial`,
 `semantic_repair`, `review_final`.
 
-Code: `application/runs/budget.py`, `tools/runner.py`.
+Code: `application/investigation/effort.py`, `application/runs/budget.py`,
+`tools/runner.py`. The incident analysis and the derivation of the ceilings are in the internal plan `agent-layer/adaptive-research-2026-12-30` (not shipped).
 
 ## State ownership
 
@@ -378,4 +392,3 @@ anything the server can say from a stored value it says without a model.
   makes a passage an accepted, contextual evidence record; a principle is never direct evidence and
   never changes the verdict. `submit_theory_brief` is the contract for a compound with no
   measurement. See [knowledge packs](knowledge-packs.md).
-

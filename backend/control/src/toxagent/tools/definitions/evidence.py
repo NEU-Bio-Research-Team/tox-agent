@@ -19,7 +19,13 @@ from typing import Any, Literal, Mapping
 from pydantic import BaseModel, ConfigDict, Field
 
 from ...application.conversation.subject_resolution import binding_of
-from ...application.investigation import evidence_text, scientific_case_service
+from ...application.investigation import effort, evidence_text, scientific_case_service
+from ...application.investigation.literature import has_excerpt
+from ...application.investigation.router import (
+    FULL_PROFILE,
+    LITERATURE_PROFILE,
+    LITERATURE_REPAIR_PROFILE,
+)
 
 #: ADS plan section 9.2 initial budgets (W4-04), enforced below only for
 #: decision_support: evidence_research exists for intensive search, and
@@ -37,9 +43,10 @@ from ...domain.evidence import EvidenceStatus
 from ...platform.config import ResearchSettings
 from ...research import target_catalog
 from ...research.interfaces import FullTextCapableProvider, ResearchProvider
+from ...research.measurement import is_measured_value
 from ...research.normalization import hit_to_evidence
 from ...research.policy import decide_acceptance, filter_source_types
-from ...research.query_plan import fielded_query, principle_query, ranked_first
+from ...research.query_plan import fielded_query, principle_query, ranked_first, topic_query
 from ...research.relevance import (
     RELEVANCE_POLICY_VERSION,
     TARGET_RELEVANCE_POLICY_VERSION,
@@ -48,6 +55,7 @@ from ...research.relevance import (
     RetrievalBudget,
     assess,
 )
+from ...research.text_access import access_of
 from .. import trust
 from ..registry import ToolContext, ToolDefinition, ToolOutput
 from ..web_guard import names_the_subject
@@ -64,6 +72,22 @@ _SEARCH_RESULT_FIELDS = (
     "identifier", "canonical_url",
 )
 
+
+def _limit(context: ToolContext, name: str) -> int | None:
+    """One budget across investigation, a read profile and its repair."""
+    if context.budget and context.budget.get(name) is not None:
+        return int(context.budget[name])
+    if context.profile in (FULL_PROFILE, LITERATURE_PROFILE, LITERATURE_REPAIR_PROFILE):
+        return decision_support_limit(name)
+    return None
+
+
+def _access(record) -> dict[str, Any]:
+    return {
+        "has_excerpt": has_excerpt(record),
+        "has_measurement": is_measured_value(record.normalized_facts),
+        "text_access": access_of(record.normalized_facts).value,
+    }
 
 
 def _now() -> datetime:
@@ -230,7 +254,8 @@ async def _search_subject(database, context: ToolContext, payload, binding) -> _
 class GetEvidenceInput(_Input):
     evidence_id: str
     fields: list[str] | None = Field(
-        default=None, description="Declared field names to return. Omit for all of them."
+        default=None, description="Fields such as title, abstract_or_excerpt, normalized_facts, "
+                                  "published_at or source_type. Omit for all."
     )
 
 
@@ -257,6 +282,11 @@ class ReadEvidenceTextInput(_Input):
         default=None, max_length=120,
         description="Only passages under a section or table whose title contains this text "
                     "(case-insensitive), e.g. 'Results' or 'Table 2'.",
+    )
+    contains: str | None = Field(
+        default=None, min_length=2, max_length=100,
+        description="Literal phrase in a passage, case-insensitive. Applied locally before "
+                    "paging; ignored when locators are given. No match is not proof of absence.",
     )
     offset: int = Field(default=0, ge=0, description="From next_offset of the previous page.")
     limit: int = Field(default=20, ge=1, le=40)
@@ -307,13 +337,19 @@ def build(
 
     async def search_evidence(context: ToolContext, payload: SearchEvidenceInput) -> ToolOutput:
         binding = binding_of(context)
+        literature = context.profile == LITERATURE_PROFILE
+        if literature and (payload.analysis_id or payload.screening_id):
+            raise ToolDenied("This literature turn has no bound analysis or screening.",
+                             reason="subject_mismatch")
         subject = await _search_subject(database, context, payload, binding)
+        max_searches = _limit(context, "max_searches")
+        used = 0
         async with database.unit_of_work() as uow:
             snapshot = (
                 await uow.analyses.get(subject.analysis_id, session_id=context.session_id)
                 if subject.analysis_id else None
             )
-            if context.profile == "decision_support":
+            if max_searches is not None:
                 # Counted *including* this call: ToolRunner._reserve already
                 # inserted this call's own "running" row before the handler
                 # ran, so on the Nth search this count is already N — the
@@ -322,6 +358,7 @@ def build(
                 used = await uow.tool_calls.count_for_run_and_tool(
                     context.run_id, "search_toxicology_evidence"
                 )
+            state = await uow.decision_states.get(context.run_id) if literature else None
         if snapshot is None and subject.analysis_id:
             raise AnalysisNotFound("no such analysis in this session",
                                    analysis_id=subject.analysis_id)
@@ -348,17 +385,20 @@ def build(
                 "not searched at the researcher's request.",
                 reason="case_data_scope",
             )
-        max_searches = decision_support_limit("max_searches")
-        if (
-            context.profile == "decision_support"
-            and used > max_searches
-        ):
+        if max_searches is not None and used > max_searches:
             raise ToolDenied(
                 f"this run has reached its budget of {max_searches} "
                 "evidence searches. Broadening or repeating the query further will not be "
                 "admitted — synthesize an answer from what has already been read, and say "
                 "what remains unsearched as a scope limitation rather than a negative finding.",
                 searches_used=used - 1, max_searches=max_searches,
+            )
+        stalled = effort.stall_limit(context.budget or {})
+        if state and state.usage.get("searches_without_gain", 0) >= stalled:
+            raise ToolDenied(
+                "Consecutive queries added no records. Read a new excerpt or passage from the "
+                "existing leads before searching again, or stop with sources_do_not_resolve. "
+                "Do not repeat the searches.", reason="no_search_progress",
             )
 
         routes_to_web = getattr(provider, "routes_to_web", None)
@@ -454,6 +494,11 @@ def build(
         # model's own query found, up to the limit. If it finds nothing the model's own results stand.
         principle_q = (principle_query(payload.query)
                        if provider.name == "europepmc" and not web_routed else None)
+        if (literature and principle_q and not any(
+                has_excerpt(h) for h in hits)):
+            # Same request count. Avoid dropping the topic from a long query
+            # when even the most recent results have no readable abstract.
+            principle_q = topic_query(payload.query) or principle_q
         if principle_q:
             search_limit = budget.max_reads if assessment_target is not None else payload.limit
             try:
@@ -534,6 +579,11 @@ def build(
                 if final.status is EvidenceStatus.ACCEPTED:
                     result_view = final.model_view(fields=_SEARCH_RESULT_FIELDS)
                     result_views.append(result_view)
+                    # Only the model gets this compact discovery view. Access
+                    # flags describe the record, not the truth of any claim.
+                    if literature:
+                        result_view = final.model_view(fields=("title", "published_at", "source_type"))
+                    result_view = {**result_view, **_access(final)}
                     model_results.append(
                         trust.wrap_evidence_view(
                             result_view, provider=final.provider,
@@ -553,6 +603,27 @@ def build(
             "reused_from_this_session": reused,
             "results": result_views,
         }
+        if literature and max_searches is not None:
+            previous = set(state.found_refs) if state else set()
+            new = {r["evidence_id"] for r in model_results
+                   if f"evidence:{r['evidence_id']}" not in previous}
+            misses = 0 if new else 1 + (state.usage.get("searches_without_gain", 0) if state else 0)
+            model_view["searches_left"] = max(0, max_searches - used)
+            model_view["new_records"] = len(new)
+            if misses >= stalled or used >= max_searches:
+                model_view["next_step"] = (
+                    "Stop searching. Read an existing lead, or state the coverage gap. "
+                    "No search hit proves absence."
+                )
+            elif not new:
+                model_view["next_step"] = (
+                    "No new records. Keep the topic but use a shorter, different qualifier."
+                )
+            elif not any(r["has_excerpt"] or r["has_measurement"] for r in model_results):
+                model_view["next_step"] = (
+                    "Metadata only. Read relevant passages if available. Do not infer findings "
+                    "or absence from titles."
+                )
         if plan_query:
             model_view["also_searched"] = plan_query
         if principle_q:
@@ -592,9 +663,10 @@ def build(
         )
 
     async def get_evidence(context: ToolContext, payload: GetEvidenceInput) -> ToolOutput:
+        max_reads = _limit(context, "max_evidence_reads")
         async with database.unit_of_work() as uow:
             record = await uow.evidence.get(payload.evidence_id, session_id=context.session_id)
-            if context.profile == "decision_support":
+            if max_reads is not None:
                 used = await uow.tool_calls.count_for_run_and_tool(
                     context.run_id, "get_evidence_record"
                 )
@@ -602,11 +674,7 @@ def build(
             raise EvidenceNotFound(
                 "no such evidence in this session", evidence_id=payload.evidence_id
             )
-        max_reads = decision_support_limit("max_evidence_reads")
-        if (
-            context.profile == "decision_support"
-            and used > max_reads
-        ):
+        if max_reads is not None and used > max_reads:
             raise ToolDenied(
                 f"this run has reached its budget of "
                 f"{max_reads} evidence records read. Cite "
@@ -614,11 +682,21 @@ def build(
                 "unread as a scope limitation.",
                 records_read=used - 1, max_records=max_reads,
             )
-        fields = tuple(payload.fields) if payload.fields else None
+        fields = tuple("abstract_or_excerpt" if f == "abstract" else f
+                       for f in payload.fields) if payload.fields else None
         view = record.model_view(fields=fields)
+        substantive = bool((view.get("abstract_or_excerpt") and has_excerpt(record))
+                           or is_measured_value(view.get("normalized_facts") or {}))
         model_view = trust.wrap_evidence_view(
             view, provider=record.provider, record_id=record.provider_record_id
         )
+        if context.profile in (LITERATURE_PROFILE, LITERATURE_REPAIR_PROFILE):
+            model_view.update(_access(record))
+            if not substantive:
+                model_view["note"] = (
+                    "Only metadata or a search snippet was returned. Read a source excerpt or full-text passage "
+                    "before claiming what the paper found. A title cannot establish absence."
+                )
         knowledge = (record.normalized_facts or {}).get("knowledge")
         if record.provider == "knowledge_pack" and isinstance(knowledge, dict):
             # What a reviewed pack says this passage may and may not be used for is
@@ -640,6 +718,7 @@ def build(
             provenance={
                 "evidence_id": record.id, "provider": record.provider,
                 "status": record.status.value,
+                "read_basis": "record" if substantive and record.is_citable else "metadata",
             },
         )
 
@@ -659,11 +738,8 @@ def build(
                 "cannot support a claim; read only records a search accepted.",
                 reason="evidence_not_citable",
             )
-        max_pages = decision_support_limit("max_full_text_reads")
-        if (
-            context.profile == "decision_support"
-            and used > max_pages
-        ):
+        max_pages = _limit(context, "max_full_text_reads")
+        if max_pages is not None and used > max_pages:
             raise ToolDenied(
                 f"this run has reached its budget of "
                 f"{max_pages} full-text pages. Answer from "
@@ -694,7 +770,8 @@ def build(
         if read.full_text is not None and read.full_text.was_read:
             selection = evidence_text.select(
                 read.full_text, locators=payload.locators, kinds=payload.kinds,
-                section=payload.section, offset=payload.offset, limit=payload.limit,
+                section=payload.section, contains=payload.contains,
+                offset=payload.offset, limit=payload.limit,
             )
             returned = tuple(p.locator for p in selection.passages)
             view.update({
@@ -716,14 +793,25 @@ def build(
         else:
             view["reason"] = read.reason
             view["note"] = (
-                "The text was not read. Answer from the abstract and records already read, "
-                "and say that this source was read from its abstract only -- this is not an "
-                "absence of evidence."
+                "The full text was not read. Use only excerpts you actually read, if any. "
+                "Missing text is not an absence of evidence."
             )
         # Passages are provider content: every one goes to the model inside a
         # trust envelope, whatever trust_envelope_v1 says, because a paper's
         # body is the largest untrusted surface the model reads.
         model_view = {k: v for k, v in view.items() if k != "passages"}
+        if context.profile in (LITERATURE_PROFILE, LITERATURE_REPAIR_PROFILE):
+            # Anthologies can have thousands of section titles. Do not send
+            # the entire table of contents with every matching paragraph.
+            titles = view.get("section_titles") or []
+            if len(titles) > 12:
+                model_view["section_titles"] = titles[:12]
+                model_view["additional_sections"] = len(titles) - 12
+            if not returned and read.full_text is not None and read.full_text.was_read:
+                model_view["note"] = (
+                    "This selection returned no passages. Check the filter or offset; "
+                    "an empty selection does not establish absence."
+                )
         if "passages" in view:
             model_view["passages"] = [
                 {
@@ -750,6 +838,8 @@ def build(
                 # Which passages this run was shown -- what a claim's
                 # evidence_spans are checked against.
                 "passage_locators": list(returned),
+                "read_basis": ("passage" if returned else
+                               "unavailable" if read.state == "access_failed" else "metadata"),
             },
         )
 

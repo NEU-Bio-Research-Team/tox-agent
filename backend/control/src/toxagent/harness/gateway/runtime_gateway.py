@@ -6,7 +6,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Awaitable, Callable
 
-from ...application.investigation import decision_state_service, scientific_case_service
+from ...application.conversation.submit_answer import finish_literature_on_limit
+from ...application.investigation import decision_state_service, effort, scientific_case_service
 from ...application.investigation import router as investigation_router
 from ...application.investigation.skill_catalog import load_catalog
 from ...application.prediction.create_analysis import CreateAnalysis
@@ -15,6 +16,7 @@ from ...domain import decision_state
 from ...domain.errors import (
     DeadlineExceeded,
     PhaseBudgetExhausted,
+    RunBudgetExhausted,
     RuntimeProtocolError,
     RuntimeUnavailable,
 )
@@ -165,6 +167,7 @@ class AgentRuntimeGateway(
                 return self._with_publication(base_commit, system_prompt=system_prompt, **repair)
             return self._with_release_gate(base_commit, system_prompt=system_prompt, **repair)
 
+        publish = gated(commit, repair_profile=investigation_router.repair_profile_for(profile))
         try:
             try:
                 await self._dispatch(
@@ -180,19 +183,23 @@ class AgentRuntimeGateway(
                     # tools exist and must not be handed the full set (§4.1).
                     # The full loop's repair is narrowed further, to the
                     # reads that re-check a source and the way to finish.
-                    commit=gated(
-                        commit, repair_profile=investigation_router.repair_profile_for(profile)
-                    ),
+                    commit=publish,
                     phase="investigator",
                 )
-            except DeadlineExceeded as exc:
-                if type(exc) is DeadlineExceeded and self._review_reserve_s(context):
+            except (DeadlineExceeded, RunBudgetExhausted) as exc:
+                if (profile == investigation_router.LITERATURE_PROFILE
+                        and await finish_literature_on_limit(
+                            self._db, session_id=context.session_id,
+                            run_id=context.run_id, language=context.language)):
+                    await publish(context)
+                elif type(exc) is DeadlineExceeded and self._review_reserve_s(context):
                     # #46: the investigator ran into the review's reserve.
                     raise PhaseBudgetExhausted(
                         "the investigation used its time; the rest was kept for the review",
                         phase="investigator",
                     ) from exc
-                raise
+                else:
+                    raise
             run_status = "completed"
         except asyncio.CancelledError:
             run_status = "cancelled"
@@ -249,7 +256,11 @@ class AgentRuntimeGateway(
         model_id = self._resolve_model(context)
         provider_id = self._settings.provider_id
         auth_mode = AuthMode.API_KEY if kind is RuntimeKind.IN_PROCESS else AuthMode.NONE
-        step_cap = self._settings.step_cap(context.intent.value)
+        admitted = self._contracts.get(context.run_id, {}).get("budget", {})
+        step_cap = effort.step_cap(
+            self._settings.step_cap(context.intent.value), admitted, phase=phase,
+            read=profile == investigation_router.READ_PROFILE,
+        )
         tool_schema = tuple(self._registry.descriptors(profile))
         tool_schema_hash = self._registry.schema_hash(profile)
         profile_hash = content_sha256(
@@ -300,6 +311,7 @@ class AgentRuntimeGateway(
             model_selection=context.model_selection,
             subject=context.subject,
             phase=phase,
+            budget=admitted or None,
         )
         spec = RuntimeSessionSpec(
             session_id=context.session_id,
@@ -338,6 +350,7 @@ class AgentRuntimeGateway(
                 runtime_manifest={
                     "capability_profile": profile,
                     "step_cap": step_cap,
+                    "research_effort": admitted.get("research_effort"),
                     "prompt_budget": budget.to_manifest(),
                     **({"phase": phase, "parent_run_id": context.run_id} if phase else {}),
                 },
@@ -351,6 +364,8 @@ class AgentRuntimeGateway(
                 "auth_mode": auth_mode.value,
                 "tool_count": len(tool_schema),
                 "prompt_tokens": budget.total_tokens,
+                "step_cap": step_cap,
+                "research_effort": admitted.get("research_effort"),
             })
 
             receipt = await self._provider.send(

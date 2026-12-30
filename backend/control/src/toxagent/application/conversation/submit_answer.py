@@ -29,6 +29,7 @@ from ...domain.evidence_relation import (
     scope_conflicts,
 )
 from ...domain.observation import Observation
+from ...domain.run import RunStatus
 from ...domain.subject import RunSubjectBinding, SubjectKind
 from ...platform.config import PolicySettings
 from ...research.measurement import is_measured_value
@@ -47,7 +48,7 @@ from ...validation.answer.validator import (
 )
 from ...validation.fallback import build_fallback_answer
 from ...validation.prohibited_claims import validate_posture_wording
-from ..investigation import evidence_text
+from ..investigation import evidence_text, literature
 
 SUBMIT_TOOL_NAME = "submit_grounded_answer"
 
@@ -98,7 +99,7 @@ def _bound_analysis_id(binding: RunSubjectBinding) -> str | None:
 
 async def _record_answer_in_state(uow, run_id: str, *, relations, is_fallback: bool,
                                   generation: int, answer: GroundedAnswer | None = None,
-                                  declared_stop=None) -> None:
+                                  declared_stop=None, uncorroborated: bool = False) -> None:
     """Resolve the run's DecisionSupportStateV1 from the committed answer.
 
     Inside the answer's own unit of work so the two cannot disagree; a lost
@@ -117,6 +118,7 @@ async def _record_answer_in_state(uow, run_id: str, *, relations, is_fallback: b
                 basis={
                     "observations": sum(1 for c in answer.claims if c.observation_id),
                     "evidence": sum(1 for c in answer.claims if c.citation_ids),
+                    **({"uncorroborated": 1} if uncorroborated else {}),
                 } if answer is not None else None,
                 declared_stop=(
                     declared_stop.model_dump(mode="json") if declared_stop is not None else None
@@ -132,6 +134,43 @@ async def _record_answer_in_state(uow, run_id: str, *, relations, is_fallback: b
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+async def finish_literature_on_limit(database, *, session_id: str, run_id: str, language: str) -> bool:
+    """A short turn can run out of model steps before it submits anything.
+
+    Report only the server's coverage, through the usual publication path.
+    Don't fabricate a draft, overrule a cancellation, or replace a candidate.
+    """
+    from ...domain import decision_state as ds
+    from ..investigation import decision_state_service
+
+    async with database.unit_of_work() as uow:
+        run = await uow.runs.get(run_id)
+        state = await uow.decision_states.get(run_id)
+        if (run is None or run.session_id != session_id or run.status is not RunStatus.RUNNING
+                or await uow.runs.cancel_requested(run_id) or run.deadline_at <= _now()
+                or state is None or not state.budget_snapshot.get("literature_only")
+                or state.stop_reason or await uow.answers.get_for_run(run_id) is not None):
+            return False
+        state = await decision_state_service.advance_in(uow, run_id, ds.model_limit_reached)
+        generation = 1 + len(await uow.answer_drafts.list_for_run(run_id))
+        fallback = GroundedAnswer.create(
+            session_id=session_id, run_id=run_id, claims=(), now=_now(),
+            is_fallback=True, candidate_generation=generation,
+            answer_markdown=literature.coverage_message(literature.summary(state), language),
+        )
+        await uow.answers.add(fallback)
+        uow.emit(
+            session_id=session_id, type=EventType.ANSWER_ACCEPTED, entity_type="answer",
+            entity_id=fallback.id, run_id=run_id,
+            payload={"is_fallback": True, "candidate_generation": generation},
+        )
+        await _record_answer_in_state(
+            uow, run_id, relations=(), is_fallback=True, generation=generation,
+        )
+        await uow.commit()
+        return True
 
 
 #: #47: what the one repair turn may submit beyond the run's own allowance --
@@ -173,6 +212,7 @@ class SubmitAnswer:
 
     async def execute(
         self, *, session_id: str, run_id: str, candidate: GroundedAnswerCandidate, language: str = "en",
+        requires_literature: bool = False,
     ) -> SubmitOutcome:
         async with self._db.unit_of_work() as uow:
             session = await uow.sessions.get_unscoped(session_id)
@@ -216,6 +256,36 @@ class SubmitAnswer:
             )
             # typed_stop_v1 (#46): the stop the draft declares, if its schema has one.
             declared_stop = getattr(candidate, "stop", None)
+            phase = "semantic_repair" if repairing else (
+                "initial" if generation == 1 else "hard_correction"
+            )
+            state = await uow.decision_states.get(run_id) if gated else None
+            if requires_literature and not (
+                state and state.budget_snapshot.get("literature_only")
+                and isinstance(candidate, GroundedAnswerDraftV2)
+            ):
+                # Never downgrade to the historical validation path if the
+                # server lost the record of which sources reached the model.
+                raise Conflict("cannot establish this literature run's evidence access", run_id=run_id)
+            research_issues: list[Violation] = []
+            uncorroborated = False
+            if state is not None and isinstance(candidate, GroundedAnswerDraftV2):
+                gap = literature.check_draft(
+                    candidate, state=state, evidence=evidence_by_id, generation=generation,
+                    repairing=repairing,
+                )
+                if gap and gap.limited_scope:
+                    # Keep a useful narrow finding, not an assertion of a
+                    # completed synthesis. Validate the final text including
+                    # this server caveat; preserve the submitted draft above.
+                    uncorroborated = True
+                    candidate = candidate.model_copy(update={
+                        "answer_markdown": f"{candidate.answer_markdown}\n\n{literature.scope_note(language)}"
+                    })
+                elif gap:
+                    research_issues.append(gap.violation)
+                    if not gap.retry:
+                        cap = generation
 
             issued_ids: Mapping[str, str] = {}
             claimed_values: tuple[float, ...] = ()
@@ -237,13 +307,12 @@ class SubmitAnswer:
                     # what one message could have said (live run 2026-10-21).
                     return await self._reject(
                         uow, session, session_id, run_id, generation,
-                        [*resolved.violations, *limitation_violations(
+                        [*research_issues, *resolved.violations, *limitation_violations(
                             candidate, observations_by_id=observations_by_id,
                             background_evidence_ids=self._background_ids(evidence_by_id),
                         )],
                         language, raw_draft=raw_draft, cap=cap,
-                        phase="semantic_repair" if repairing else (
-                            "initial" if generation == 1 else "hard_correction"),
+                        phase=phase,
                     )
                 candidate = resolved.candidate
                 issued_ids = resolved.issued_ids
@@ -265,9 +334,9 @@ class SubmitAnswer:
                 background_evidence_ids=self._background_ids(evidence_by_id),
             )
             result = await self._reject_claim_id_collisions(uow, candidate, result)
-            if span_violations:
+            if research_issues or span_violations:
                 result = replace(
-                    result, violations=(*result.violations, *span_violations), answer=None
+                    result, violations=(*research_issues, *result.violations, *span_violations), answer=None
                 )
 
             resolved_relations: list[EvidenceRelationAssessment] = []
@@ -296,9 +365,6 @@ class SubmitAnswer:
                         result, violations=(*result.violations, *posture_violations), answer=None
                     )
 
-            phase = "semantic_repair" if repairing else (
-                "initial" if generation == 1 else "hard_correction"
-            )
             if result.ok:
                 await uow.answers.add(result.answer)
                 await self._record_draft(
@@ -324,59 +390,17 @@ class SubmitAnswer:
                 await _record_answer_in_state(
                     uow, run_id, relations=proposed_relations, is_fallback=False,
                     generation=generation, answer=result.answer, declared_stop=declared_stop,
+                    uncorroborated=uncorroborated,
                 )
                 await uow.commit()
                 return SubmitOutcome(
                     result.answer, is_fallback=False, development_posture=posture
                 )
 
-            await self._record_draft(
-                uow, run_id=run_id, session_id=session_id, generation=generation,
-                raw_draft=raw_draft, outcome="rejected", answer_id=None,
-                violations=result.violations, phase=phase,
+            return await self._reject(
+                uow, session, session_id, run_id, generation, list(result.violations), language,
+                raw_draft=raw_draft, cap=cap, phase=phase,
             )
-            if generation >= cap:
-                fallback = await self._build_fallback(uow, session, session_id, run_id, generation, language)
-                await uow.answers.add(fallback)
-                uow.emit(
-                    session_id=session_id, type=EventType.ANSWER_REJECTED, entity_type="answer",
-                    entity_id=fallback.id, run_id=run_id,
-                    payload={
-                        "candidate_generation": generation,
-                        "violations": [v.to_dict() for v in result.violations],
-                    },
-                )
-                uow.emit(
-                    session_id=session_id, type=EventType.ANSWER_ACCEPTED, entity_type="answer",
-                    entity_id=fallback.id, run_id=run_id,
-                    payload={"is_fallback": True, "candidate_generation": generation},
-                )
-                await _record_answer_in_state(
-                    uow, run_id, relations=(), is_fallback=True, generation=generation,
-                )
-                await uow.commit()
-                return SubmitOutcome(fallback, is_fallback=True)
-
-            uow.emit(
-                session_id=session_id, type=EventType.ANSWER_REJECTED, entity_type="run",
-                entity_id=run_id, run_id=run_id,
-                payload={
-                    "candidate_generation": generation,
-                    "violations": [v.to_dict() for v in result.violations],
-                },
-            )
-            await uow.commit()
-
-        attempts_remaining = cap - generation
-        raise AnswerValidationFailed(
-            f"candidate {generation} did not pass validation ({len(result.violations)} "
-            f"violation(s), listed in details.violations). Correct exactly those and call "
-            f"submit_grounded_answer again — {attempts_remaining} attempt(s) remain before this "
-            "run ends with a deterministic fallback answer instead of yours.",
-            violations=list(result.violations),
-            candidate_generation=generation,
-            attempts_remaining=attempts_remaining,
-        )
 
     async def _record_draft(
         self, uow, *, run_id: str, session_id: str, generation: int, raw_draft,
@@ -878,6 +902,14 @@ class SubmitAnswer:
         # the fallback is the one answer built without the agent, so it is
         # the easiest place for an answer to leave the subject it was about.
         binding = await _run_binding(uow, run_id)
+        if binding is None:
+            state = await uow.decision_states.get(run_id)
+            if state is not None and state.budget_snapshot.get("literature_only"):
+                return GroundedAnswer.create(
+                    session_id=session_id, run_id=run_id, claims=(), now=_now(),
+                    is_fallback=True, candidate_generation=generation,
+                    answer_markdown=literature.coverage_message(literature.summary(state), language),
+                )
         if binding is not None:
             analysis_id = _bound_analysis_id(binding)
             # A screening subject whose toxicity stage produced no analysis has

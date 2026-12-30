@@ -47,3 +47,6 @@ class ToolContext:
     #: workflow_acquisition, workflow_synthesis, review_initial,
     #: semantic_repair, review_final), set by the server per dispatch.
     phase: str = ""
+    #: The same per-run caps the gateway showed in the goal contract. Never
+    #: supplied by a tool argument. Absent on historical and report contexts.
+    budget: Mapping[str, Any] | None = None

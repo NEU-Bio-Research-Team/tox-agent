@@ -11,14 +11,16 @@ for a different error message (PROD-06).
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Awaitable, Callable, Final
 
 from pydantic import BaseModel
 
+from ..application.investigation.router import LITERATURE_PROFILE, LITERATURE_REPAIR_PROFILE
 from ..application.tool_context import ToolContext
 from ..application.tool_profiles import manifest as load_profile_manifest
 from ..domain.provenance import content_sha256
+from . import literature_schema
 
 #: Capability profiles (plan section 8.3). A profile is a closed set: adding a
 #: tool to one is a product decision that changes what a model can do, and the
@@ -82,11 +84,12 @@ class ToolDefinition:
     #: not free. Surfaced in ``descriptor()`` so the model can see it without
     #: it being restated in every tool's description string.
     cost_class: str = "cheap"
+    schema_view: Callable[[str, dict[str, Any]], dict[str, Any]] | None = None
 
     def json_schema(self) -> dict[str, Any]:
         schema = self.input_model.model_json_schema()
         schema.pop("title", None)
-        return schema
+        return self.schema_view(self.name, schema) if self.schema_view else schema
 
     def descriptor(self) -> dict[str, Any]:
         return {
@@ -124,8 +127,15 @@ class ToolRegistry:
 
     def visible_for(self, profile: str) -> tuple[ToolDefinition, ...]:
         allowed = PROFILES.get(profile, frozenset())
-        return tuple(
+        visible = tuple(
             self._tools[name] for name in sorted(allowed) if name in self._tools
+        )
+        if profile not in (LITERATURE_PROFILE, LITERATURE_REPAIR_PROFILE):
+            return visible
+        return tuple(
+            replace(t, description=literature_schema.DESCRIPTIONS[t.name],
+                    schema_view=literature_schema.project)
+            if t.name in literature_schema.DESCRIPTIONS else t for t in visible
         )
 
     def is_visible(self, name: str, profile: str) -> bool:

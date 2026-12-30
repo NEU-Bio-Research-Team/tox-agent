@@ -141,10 +141,11 @@ class ScientificCaseMixin:
                     )
                     if report is not None:
                         subjects.append(f"report:{report.get('report_id') or report.get('id')}")
+                admitted = self._contracts.get(context.run_id, {}).get("budget")
                 await decision_state_service.begin(
                     uow, session_id=context.session_id, run_id=context.run_id,
                     goal=context.text or "", subject_refs=subjects,
-                    budget_snapshot=effective_run_budget(
+                    budget_snapshot=admitted or effective_run_budget(
                         context.intent.value, self._policy or PolicySettings(), self._settings
                     ).to_dict(),
                 )

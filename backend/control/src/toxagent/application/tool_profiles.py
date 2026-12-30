@@ -42,10 +42,14 @@ _TOOL_NAME = re.compile(r"^[a-z][a-z0-9_]{2,63}$")
 
 #: Tools that end a run, by family. A profile may hold one family at most.
 FINISHING_FAMILIES: Mapping[str, frozenset[str]] = {
-    "grounded_answer": frozenset({"submit_grounded_answer"}),
+    "grounded_answer": frozenset({"submit_grounded_answer", "submit_answer_repair"}),
     "report_synthesis": frozenset({"submit_report_synthesis"}),
     "claim_review": frozenset({"submit_claim_review"}),
 }
+
+# A successful submission is the last tool of a turn, not necessarily a release.
+# The gateway still checks the persisted product and runs the publication policy.
+FINISHING_TOOLS = frozenset().union(*FINISHING_FAMILIES.values())
 
 #: Tools that change product state without finishing a run.
 STATE_WRITERS = frozenset({

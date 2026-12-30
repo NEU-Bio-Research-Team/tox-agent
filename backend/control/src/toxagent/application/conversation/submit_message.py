@@ -36,6 +36,7 @@ from ..capabilities import CONVERSATIONAL, CapabilityResolver
 from ..policy import Actor
 from ..runs.scheduler import RunContext, RunScheduler
 from ..runs.spend import reserve_agent_run
+from . import research_scope
 from .figure_commands import (
     figure_edit_part,
     latest_answer_id,
@@ -293,6 +294,7 @@ class SubmitMessage:
                 requested_endpoints=submission.endpoints or (),
                 include_attribution=submission.include_attribution,
                 has_attached_screening=has_screening,
+                language=session.preferred_language.value,
             )
             if choice.is_screening:
                 # A selected screening is the subject even when the session
@@ -309,7 +311,27 @@ class SubmitMessage:
                 # as a question about an analysis, never as a new molecule.
                 route_request = replace(route_request, has_active_analysis=True,
                                         has_attached_screening=False, analysis_id=None)
+            # Resume only an explicit reply to the immediately preceding scope
+            # question. Keep the message exactly as typed in the transcript;
+            # the job envelope carries the resolved question for replay.
+            selection = research_scope.scope_choice(submission.text)
+            sequence = await uow.messages.next_sequence(session_id)
+            resumed = None
+            if (selection is not None and sequence >= 3 and not choice.is_ambiguous
+                    and route_request.intent_hint in ("auto", "", "research_evidence")
+                    and not (route_request.has_active_analysis or route_request.analysis_id
+                             or route_request.has_attached_screening or route_request.has_image
+                             or route_request.molecule_smiles or route_request.batch_smiles)):
+                previous = await uow.messages.list_for_session(
+                    session_id, after_sequence=sequence - 3, limit=2,
+                )
+                resumed = research_scope.resume_scope(previous, selection, route_request.language)
+                if resumed:
+                    route_request = replace(route_request, text=resumed)
             decision = route(route_request)
+            if resumed and decision.decision:
+                reason_codes = (*decision.decision.reason_codes, "research_scope_selected")
+                decision = replace(decision, decision=replace(decision.decision, reason_codes=reason_codes))
             if choice.is_ambiguous and decision.intent is Intent.DECISION_SUPPORT:
                 decision = clarify_subject(choice.ambiguous_options,
                                            intent_hint=submission.intent_hint)
@@ -357,7 +379,6 @@ class SubmitMessage:
                     uow, actor, session_id, submission
                 )
 
-            sequence = await uow.messages.next_sequence(session_id)
             message = Message.create(
                 session_id, Role.USER, sequence, now=_now(),
                 client_message_id=submission.client_message_id,
@@ -417,7 +438,10 @@ class SubmitMessage:
                 intent_decision=(
                     decision.decision.to_dict() if decision.decision else None
                 ),
-                effective_budget=self._effective_budget(decision.intent),
+                effective_budget=self._effective_budget(
+                    decision.intent, question=route_request.text, subjectless=choice.kind is None,
+                    local=lookup is not None or command is not None,
+                ),
                 subject_binding=binding.to_dict() if binding is not None else None,
             )
             uow.emit(
@@ -480,7 +504,7 @@ class SubmitMessage:
                 session_id=session_id,
                 run_id=run.id,
                 intent=decision.intent,
-                text=submission.text,
+                text=route_request.text,
                 smiles=submission.smiles,
                 batch_smiles=submission.batch_smiles,
                 endpoints=submission.endpoints,
@@ -650,13 +674,23 @@ class SubmitMessage:
         # conversational intents, and it is always present.
         return not self._scheduler.handles(intent)
 
-    def _effective_budget(self, intent: Intent) -> dict:
+    def _effective_budget(
+        self, intent: Intent, *, question: str, subjectless: bool, local: bool,
+    ) -> dict:
         from ...platform.config import RuntimeSettings
+        from ..investigation import effort
         from ..runs.budget import effective_run_budget
 
-        return effective_run_budget(
+        budget = effective_run_budget(
             intent.value, self._settings, self._runtime_settings or RuntimeSettings()
         ).to_dict()
+        if intent is not Intent.DECISION_SUPPORT:
+            return budget
+        if local:
+            return {**budget, "research_effort": "local", "requested_step_cap": 0,
+                    "max_tool_calls": 0, "max_searches": 0, "max_evidence_reads": 0,
+                    "max_full_text_reads": 0}
+        return effort.for_question(budget, question, subjectless=subjectless)
 
     @staticmethod
     async def _plan_lookup(uow, text: str, analysis_id: str, session_id: str):

@@ -5,7 +5,7 @@ import asyncio
 from datetime import datetime
 from typing import Awaitable, Callable
 
-from ...application.investigation import decision_state_service
+from ...application.investigation import decision_state_service, literature
 from ...application.runs.scheduler import RunContext
 from ...application.runs.spend import day_of
 from ...application.runs.transitions import advance
@@ -322,7 +322,11 @@ class CompletionMixin:
                 # stays in the audit view.
                 session = await uow.sessions.get_unscoped(context.session_id)
                 language = session.preferred_language.value if session is not None else "en"
-                parts = [(PartType.TEXT, {"text": incomplete_result_text(result, language)})]
+                # The reader of a text transcript and the reader of answer_ref
+                # must get the same coverage report, never the rejected draft.
+                text = (answer.answer_markdown if answer.is_fallback and result.detail.get("research")
+                        else incomplete_result_text(result, language))
+                parts = [(PartType.TEXT, {"text": text})]
                 if result.public_answer_id:
                     parts.append((PartType.ANSWER_REF, {"answer_id": result.public_answer_id}))
             else:
@@ -468,7 +472,18 @@ def incomplete_result_text(result, language: str = "en") -> str:
 
     words = _INCOMPLETE.get(language, _INCOMPLETE["en"])
     detail = result.detail or {}
-    lines = [words["head"].format(reason=str(detail.get("reason") or words["no_reason"]))]
+    status = getattr(getattr(result, "review_status", None), "value", None)
+    reason = str(detail.get("reason") or words["no_reason"])
+    if language == "vi":
+        reason = {
+            "blocked": "vẫn còn nhận định chưa được nguồn trích dẫn hỗ trợ đầy đủ",
+            "incomplete": "chỉ kiểm chứng được một phần các nhận định",
+            "not_completed": "bước kiểm chứng chưa hoàn tất",
+            "not_applicable": "chỉ có dữ kiện được hệ thống xác nhận",
+        }.get(status, words["no_reason"])
+    lines = [words["head"].format(reason=reason)]
+    if detail.get("research"):
+        lines.append(literature.coverage_message(detail["research"], language))
     facts = [f for f in detail.get("confirmed_facts") or [] if f.get("field_path") and f.get("value")]
     if facts:
         lines.append(words["facts"])

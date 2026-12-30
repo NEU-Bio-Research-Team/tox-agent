@@ -65,6 +65,26 @@
         "update_scientific_case"
       ]
     },
+    "decision_support_literature": {
+      "description": "Research without a bound prediction or screening: local principles, literature, evidence records and passages, then the ordinary grounded submission. No case writes or predictor tools.",
+      "read_only": false,
+      "tools": [
+        "get_evidence_record",
+        "read_evidence_text",
+        "search_knowledge",
+        "search_toxicology_evidence",
+        "submit_grounded_answer"
+      ]
+    },
+    "decision_support_literature_repair": {
+      "description": "Repair only the refused claims of a literature answer. No new search and no access to an analysis.",
+      "read_only": false,
+      "tools": [
+        "get_evidence_record",
+        "read_evidence_text",
+        "submit_answer_repair"
+      ]
+    },
     "decision_support_read": {
       "description": "The read/explain and undetermined routes of decision support (#68, §4.1): read what the run already holds and answer, or ask what the question is about. No search, no case writes, no skills -- the full loop is the investigate route's.",
       "read_only": false,

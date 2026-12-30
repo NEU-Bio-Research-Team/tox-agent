@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from typing import Any, Final
 
 from ...domain.run import Intent, Lane
+from . import research_scope
 from .intent_matching import matched_terms, mentions
 
 INTENT_HINTS: Final[dict[str, Intent]] = {
@@ -54,8 +55,10 @@ REQUESTED_HINT_FLAVOR: Final[dict[str, str]] = {
 RESEARCH_TERMS: Final[tuple[str, ...]] = (
     "literature", "publication", "published", "paper", "pubmed", "europe pmc",
     "reference", "citation", "cite", "evidence", "study", "studies", "research",
+    "papers", "publications", "references", "systematic review", "meta analysis",
+    "counterevidence", "multiple sources", "independent sources",
     "tài liệu", "bài báo", "nghiên cứu", "công bố", "trích dẫn", "nguồn tham khảo",
-    "bằng chứng",
+    "bằng chứng", "tổng quan có hệ thống", "phân tích gộp", "nhiều nguồn", "nguồn độc lập",
 )
 
 #: Explicit asks for a whole report document. Deliberately narrow, and checked
@@ -110,7 +113,7 @@ QUESTION_TERMS: Final[tuple[str, ...]] = (
 #: configuration snapshot. A routing complaint six weeks old is unanswerable
 #: without knowing which rules were in force. router-3 (#44): an attached
 #: activity screening is a subject, so a question about it needs no molecule.
-ROUTER_VERSION: Final = "router-3"
+ROUTER_VERSION: Final = "router-4"
 
 
 @dataclass(frozen=True)
@@ -137,6 +140,7 @@ class RouteRequest:
     #: #44 (flag activity_replay_v1): the session holds an attached screening,
     #: which is a subject -- a ligand on a target -- even with no analysis.
     has_attached_screening: bool = False
+    language: str = "en"
 
     @property
     def normalised_text(self) -> str:
@@ -384,6 +388,15 @@ def route(request: RouteRequest) -> Route:
             ),
         )
 
+    if (_subject_context(request) and request.intent_hint in ("auto", "", "research_evidence")
+            and research_scope.missing_scope(request.text)):
+        return _clarify(
+            research_scope.SCOPE_CODE, research_scope.scope_question(request.language),
+            decision=decide(Intent.CLARIFICATION_REQUIRED, confidence="high",
+                            codes=("ambiguous_research_scope", "subject_absent")),
+            required_context=("research_scope",),
+        )
+
     research_terms = request.matches(RESEARCH_TERMS)
     wants_research = request.intent_hint == "research_evidence" or (
         hinted is None and research_terms
@@ -402,18 +415,6 @@ def route(request: RouteRequest) -> Route:
                     codes=("research_phrase", "subject_absent"),
                     matched=research_terms,
                 ),
-            )
-        if missing:
-            return _clarify(
-                "research_subject_missing",
-                "Which molecule or analysis should the evidence search be about?",
-                decision=decide(
-                    Intent.CLARIFICATION_REQUIRED,
-                    confidence="low",
-                    codes=("research_requested", "subject_missing"),
-                    matched=research_terms,
-                ),
-                required_context=missing,
             )
         return Route(
             Intent.DECISION_SUPPORT,
@@ -526,7 +527,10 @@ def route(request: RouteRequest) -> Route:
             ),
         )
 
-    if _is_general_question(request.text):
+    if _is_general_question(request.text) or research_scope.confusion_question(request.text) or (
+        request.mentions(("hERG", "Tox21", "ClinTox", "SMILES", "IC50", "QSAR"))
+        and request.mentions(("là gì", "what is", "what does", "nghĩa là gì"))
+    ):
         # Live e2e, 2026-09-26: "Những yếu tố nào làm một chất ức chế hERG in
         # vitro không gây kéo dài QT trên lâm sàng?" was asked for a SMILES
         # because it names no literature term. A real question with no
