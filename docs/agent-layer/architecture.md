@@ -348,7 +348,7 @@ with the skill id from its arguments.
 
 ## What a reader is shown, and what no model writes
 
-Added with the agent-layer plan (M0-M3; [status](../plans/agent-layer/implementation-status.md)).
+Added with the agent-layer plan (M0-M3; its status is in `docs/plans/agent-layer/implementation-status.md`, which is not part of the shipped documents).
 The rule is the same throughout: the model proposes, the server decides what is shown, and
 anything the server can say from a stored value it says without a model.
 
