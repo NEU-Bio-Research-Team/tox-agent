@@ -130,6 +130,18 @@ class EndpointUnavailable(ToxAgentError):
     code, http_status = "endpoint_unavailable", 422
 
 
+class ExplanationNotSupported(ToxAgentError):
+    """The model this explanation was asked of has no explainer.
+
+    Not an outage, and retrying cannot help: random forests, graph memories and the SMILESGNN
+    networks do not produce per-token attributions. The caller picks a model that does (the
+    ChemBERTa releases). Explaining the same molecule with a different model would be a
+    different statement, so the control plane does not do it silently.
+    """
+
+    code, http_status = "explanation_not_supported", 409
+
+
 class PredictorProtocolError(ToxAgentError):
     """The predictor answered something its own contract does not describe."""
 

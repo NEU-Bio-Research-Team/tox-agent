@@ -13,6 +13,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 from ..domain.molecule import InvalidSmilesError
+from ..scientific.artifacts import AttributionNotSupported
 
 
 def error_body(code: str, message: str, **detail: Any) -> dict[str, Any]:
@@ -33,6 +34,12 @@ async def invalid_smiles_handler(_: Request, exc: Exception) -> JSONResponse:
 async def artifact_error_handler(_: Request, exc: Exception) -> JSONResponse:
     """A model that is missing, corrupt or unloaded is 503, never a fallback."""
     return JSONResponse(status_code=503, content=error_body("model_not_ready", str(exc)))
+
+
+async def attribution_not_supported_handler(_: Request, exc: Exception) -> JSONResponse:
+    """The model works; it has no explainer. A conflict with the request, not an outage."""
+    assert isinstance(exc, AttributionNotSupported)
+    return JSONResponse(status_code=409, content=error_body("attribution_not_supported", str(exc)))
 
 
 async def value_error_handler(_: Request, exc: Exception) -> JSONResponse:

@@ -1,0 +1,150 @@
+schema_version: 1
+# SMILESGNN v2: hERG, Tox21 and ClinTox models of the 2026-12-30 delivery (docs/adr/0019-smilesgnn-v2-serving.md).
+# One artifact directory, ten served variants. A variant lists only the files it reads, so verifying one
+# does not hash the others. `required: false` on all: a missing artifact removes these models and leaves
+# the ChemBERTa release, which answers hERG and Tox21 by default, untouched.
+models:
+  - model_id: smilesgnn-v2-herg-c8-gp2
+    display_name: "SMILESGNN v2 hERG: C8 + GP2"
+    provider: smilesgnn_hybrid
+    capabilities: [herg]
+    artifact_dir: smilesgnn_v2
+    required: false
+    notes: >-
+      SMILESGNN network (three seeds) averaged with a graph-memory regressor; needs no random forest and no descriptor table. Frozen test AUROC 0.889 [0.876, 0.900], rank 2 of 20 and tied with the best (RF + C8 0.890). Probability is the delivery's Platt scaling of the model score (fitted on out-of-fold scores); the threshold is the Youden point on that scale. The weights were retrained on all training data to be exported, so one seed can differ by 0.003 to 0.008 AUROC from the run that was scored. Descriptive only: the frozen test set has been used many times and some configurations were chosen after seeing CV, so this is not an independent confirmation.
+    feature_schema_version: smilesgnn-v2-hybrid-v1
+    files:
+      - {path: heads/herg/dist_C_hard_s0.pt, sha256: f4db63183614e8584dfa62b4b82a7f9ece5ed280b5dd534bc647a97c529005a8, bytes: 8477666}
+      - {path: heads/herg/dist_C_hard_s1.pt, sha256: 702ce1bd0f9085e9169b431da356d840afabd6c7732f82de3e71dee68d3f2659, bytes: 8477666}
+      - {path: heads/herg/dist_C_hard_s2.pt, sha256: 23d84dc0640e2c72070f9f6418e922e346fba58b37cf638b231a76d1cd1775f1, bytes: 8477666}
+      - {path: hybrid/herg/gp2.joblib, sha256: 001f0fe76c5ec53a587efd61eef3d5379d242cf36b2a48f9363b89ddb9cc132e, bytes: 5797072}
+      - {path: decision/herg.json, sha256: 1761de10d190562ae6b57d1145fbf3803929809d88172f5f4da4dc1d8da29c41, bytes: 4249}
+  - model_id: smilesgnn-v2-herg-rf-c8
+    display_name: "SMILESGNN v2 hERG: RF + C8"
+    provider: smilesgnn_hybrid
+    capabilities: [herg]
+    artifact_dir: smilesgnn_v2
+    required: false
+    notes: >-
+      Random forest (ECFP4 counts, MACCS, 217 RDKit descriptors) averaged with the SMILESGNN network. Frozen test AUROC 0.890 [0.878, 0.902], rank 1 of 20, tied with ranks 2 to 7. Probability is the delivery's Platt scaling of the model score (fitted on out-of-fold scores); the threshold is the Youden point on that scale. The weights were retrained on all training data to be exported, so one seed can differ by 0.003 to 0.008 AUROC from the run that was scored. Descriptive only: the frozen test set has been used many times and some configurations were chosen after seeing CV, so this is not an independent confirmation.
+    feature_schema_version: smilesgnn-v2-hybrid-v1
+    files:
+      - {path: heads/herg/dist_C_hard_s0.pt, sha256: f4db63183614e8584dfa62b4b82a7f9ece5ed280b5dd534bc647a97c529005a8, bytes: 8477666}
+      - {path: heads/herg/dist_C_hard_s1.pt, sha256: 702ce1bd0f9085e9169b431da356d840afabd6c7732f82de3e71dee68d3f2659, bytes: 8477666}
+      - {path: heads/herg/dist_C_hard_s2.pt, sha256: 23d84dc0640e2c72070f9f6418e922e346fba58b37cf638b231a76d1cd1775f1, bytes: 8477666}
+      - {path: hybrid/herg/rf.joblib, sha256: c943aba3511a5e4df43f9b02c57fbe1cff2f4a59b80a1a256a21efe342a04c04, bytes: 21396891}
+      - {path: decision/herg.json, sha256: 1761de10d190562ae6b57d1145fbf3803929809d88172f5f4da4dc1d8da29c41, bytes: 4249}
+  - model_id: smilesgnn-v2-herg-c8
+    display_name: "SMILESGNN v2 hERG: C8 network"
+    provider: smilesgnn_hybrid
+    capabilities: [herg]
+    artifact_dir: smilesgnn_v2
+    required: false
+    notes: >-
+      The SMILESGNN network alone (three seeds). Frozen test AUROC 0.873 [0.860, 0.886], rank 11 of 20: below the random forest (0.884). Probability is the delivery's Platt scaling of the model score (fitted on out-of-fold scores); the threshold is the Youden point on that scale. The weights were retrained on all training data to be exported, so one seed can differ by 0.003 to 0.008 AUROC from the run that was scored. Descriptive only: the frozen test set has been used many times and some configurations were chosen after seeing CV, so this is not an independent confirmation.
+    feature_schema_version: smilesgnn-v2-hybrid-v1
+    files:
+      - {path: heads/herg/dist_C_hard_s0.pt, sha256: f4db63183614e8584dfa62b4b82a7f9ece5ed280b5dd534bc647a97c529005a8, bytes: 8477666}
+      - {path: heads/herg/dist_C_hard_s1.pt, sha256: 702ce1bd0f9085e9169b431da356d840afabd6c7732f82de3e71dee68d3f2659, bytes: 8477666}
+      - {path: heads/herg/dist_C_hard_s2.pt, sha256: 23d84dc0640e2c72070f9f6418e922e346fba58b37cf638b231a76d1cd1775f1, bytes: 8477666}
+      - {path: decision/herg.json, sha256: 1761de10d190562ae6b57d1145fbf3803929809d88172f5f4da4dc1d8da29c41, bytes: 4249}
+  - model_id: smilesgnn-v2-herg-rf
+    display_name: "SMILESGNN v2 hERG: random forest"
+    provider: smilesgnn_hybrid
+    capabilities: [herg]
+    artifact_dir: smilesgnn_v2
+    required: false
+    notes: >-
+      Random forest alone. Frozen test AUROC 0.884 [0.871, 0.896], rank 8 of 20. Probability is the delivery's Platt scaling of the model score (fitted on out-of-fold scores); the threshold is the Youden point on that scale. The weights were retrained on all training data to be exported, so one seed can differ by 0.003 to 0.008 AUROC from the run that was scored. Descriptive only: the frozen test set has been used many times and some configurations were chosen after seeing CV, so this is not an independent confirmation.
+    feature_schema_version: smilesgnn-v2-hybrid-v1
+    files:
+      - {path: hybrid/herg/rf.joblib, sha256: c943aba3511a5e4df43f9b02c57fbe1cff2f4a59b80a1a256a21efe342a04c04, bytes: 21396891}
+      - {path: decision/herg.json, sha256: 1761de10d190562ae6b57d1145fbf3803929809d88172f5f4da4dc1d8da29c41, bytes: 4249}
+  - model_id: smilesgnn-v2-tox21-rf-trcnn
+    display_name: "SMILESGNN v2 Tox21: RF + TRcnn"
+    provider: smilesgnn_hybrid
+    capabilities: [tox21]
+    artifact_dir: smilesgnn_v2
+    required: false
+    notes: >-
+      Random forest averaged with the SMILESGNN task-readout network, per assay. Frozen test macro AUROC 0.788 [0.759, 0.818] over 12 assays, rank 1 of 22, tied with ranks 2 to 9 and with the forest alone (0.780). Probability is the delivery's Platt scaling of the model score (fitted on out-of-fold scores); the threshold is the Youden point on that scale. The weights were retrained on all training data to be exported, so one seed can differ by 0.003 to 0.008 AUROC from the run that was scored. Descriptive only: the frozen test set has been used many times and some configurations were chosen after seeing CV, so this is not an independent confirmation.
+    feature_schema_version: smilesgnn-v2-hybrid-v1
+    files:
+      - {path: heads/tox21/ft_joint_TRcnn_s0.pt, sha256: 6aab3a99ce7cdaa3baa410c5e1eb4f9718c5eb42e076563bdf8c48010e731e1a, bytes: 8793147}
+      - {path: heads/tox21/ft_joint_TRcnn_s1.pt, sha256: 9478d62a09938271eb0a958981c3729126591364c20d9b15f1fc503eef0a9ee9, bytes: 8793147}
+      - {path: heads/tox21/ft_joint_TRcnn_s2.pt, sha256: 59f88a233a1a1a9eaf14d541b45e62d95fab43680a644f7e26d6b00805d6f9fc, bytes: 8793147}
+      - {path: hybrid/tox21/rf.joblib, sha256: 098f3880d149c1d2158518bfb4f7f24f64aaec7916536ef2b5358b1837fd1a49, bytes: 56657522}
+      - {path: decision/tox21.json, sha256: ba6005a689a86ad402d6ae81a554e74071d64eec188cd80d562016c6113d05ec, bytes: 30624}
+  - model_id: smilesgnn-v2-tox21-trcnn
+    display_name: "SMILESGNN v2 Tox21: TRcnn network"
+    provider: smilesgnn_hybrid
+    capabilities: [tox21]
+    artifact_dir: smilesgnn_v2
+    required: false
+    notes: >-
+      The SMILESGNN task-readout network alone, trained with a class-balanced loss, so raw scores are skewed. Frozen test macro AUROC 0.774 [0.743, 0.805], rank 10 of 22. Probability is the delivery's Platt scaling of the model score (fitted on out-of-fold scores); the threshold is the Youden point on that scale. The weights were retrained on all training data to be exported, so one seed can differ by 0.003 to 0.008 AUROC from the run that was scored. Descriptive only: the frozen test set has been used many times and some configurations were chosen after seeing CV, so this is not an independent confirmation.
+    feature_schema_version: smilesgnn-v2-hybrid-v1
+    files:
+      - {path: heads/tox21/ft_joint_TRcnn_s0.pt, sha256: 6aab3a99ce7cdaa3baa410c5e1eb4f9718c5eb42e076563bdf8c48010e731e1a, bytes: 8793147}
+      - {path: heads/tox21/ft_joint_TRcnn_s1.pt, sha256: 9478d62a09938271eb0a958981c3729126591364c20d9b15f1fc503eef0a9ee9, bytes: 8793147}
+      - {path: heads/tox21/ft_joint_TRcnn_s2.pt, sha256: 59f88a233a1a1a9eaf14d541b45e62d95fab43680a644f7e26d6b00805d6f9fc, bytes: 8793147}
+      - {path: decision/tox21.json, sha256: ba6005a689a86ad402d6ae81a554e74071d64eec188cd80d562016c6113d05ec, bytes: 30624}
+  - model_id: smilesgnn-v2-tox21-rf
+    display_name: "SMILESGNN v2 Tox21: random forest"
+    provider: smilesgnn_hybrid
+    capabilities: [tox21]
+    artifact_dir: smilesgnn_v2
+    required: false
+    notes: >-
+      One random forest per assay. Frozen test macro AUROC 0.780 [0.751, 0.810], rank 8 of 22. Probability is the delivery's Platt scaling of the model score (fitted on out-of-fold scores); the threshold is the Youden point on that scale. The weights were retrained on all training data to be exported, so one seed can differ by 0.003 to 0.008 AUROC from the run that was scored. Descriptive only: the frozen test set has been used many times and some configurations were chosen after seeing CV, so this is not an independent confirmation.
+    feature_schema_version: smilesgnn-v2-hybrid-v1
+    files:
+      - {path: hybrid/tox21/rf.joblib, sha256: 098f3880d149c1d2158518bfb4f7f24f64aaec7916536ef2b5358b1837fd1a49, bytes: 56657522}
+      - {path: decision/tox21.json, sha256: ba6005a689a86ad402d6ae81a554e74071d64eec188cd80d562016c6113d05ec, bytes: 30624}
+  - model_id: smilesgnn-v2-clintox-p1d-comp-aug
+    display_name: "SMILESGNN v2 ClinTox: P1d (comp, augmented)"
+    provider: smilesgnn_hybrid
+    capabilities: [clintox]
+    artifact_dir: smilesgnn_v2
+    required: false
+    default_for: [clintox]
+    notes: >-
+      SMILESGNN network trained on standardised strings with random-SMILES augmentation; input is standardised by the service. cts5 five-fold CV AUROC 0.780 (59 positives, one run; AUPRC 0.298) against 0.750 for the random forest: not separable from noise and not confirmed outside that CV. The Youden threshold is unstable across folds (J 0.34 +/- 0.13): rank by score rather than by label. Probability is the delivery's Platt scaling of the model score (fitted on out-of-fold scores); the threshold is the Youden point on that scale. The weights were retrained on all training data to be exported, so one seed can differ by 0.003 to 0.008 AUROC from the run that was scored. Descriptive only: the frozen test set has been used many times and some configurations were chosen after seeing CV, so this is not an independent confirmation.
+    feature_schema_version: smilesgnn-v2-hybrid-v1
+    declared_thresholds:
+      clintox: 0.03
+    files:
+      - {path: heads/clintox/P1d_joint_comp_aug_s0.pt, sha256: ecbd36b5c5b48bc4a05ed4ea72cc221b56b703bd1917c22b2e77f53cb7a8be26, bytes: 8478543}
+      - {path: heads/clintox/P1d_joint_comp_aug_s1.pt, sha256: 9c669e190e95e3e7a83983604f6fa390ebfa7b215f69f9fff0afa41a91fe2767, bytes: 8478543}
+      - {path: heads/clintox/P1d_joint_comp_aug_s2.pt, sha256: b57a09210b47a1514fe792e48ebd30fee5cebfb0b30c66300c0bc5e17ae43af2, bytes: 8478543}
+      - {path: decision/clintox.json, sha256: 4176a8f5909b3d549b7c00f87fdb13b430c2cdf4eecf04570ede6e2289846790, bytes: 2823}
+  - model_id: smilesgnn-v2-clintox-p1d-std
+    display_name: "SMILESGNN v2 ClinTox: P1d (standardised)"
+    provider: smilesgnn_hybrid
+    capabilities: [clintox]
+    artifact_dir: smilesgnn_v2
+    required: false
+    notes: >-
+      SMILESGNN network trained on standardised strings without augmentation. cts5 CV AUROC 0.710 (59 positives, one run). Kept for comparison; the augmented network scores higher. Probability is the delivery's Platt scaling of the model score (fitted on out-of-fold scores); the threshold is the Youden point on that scale. The weights were retrained on all training data to be exported, so one seed can differ by 0.003 to 0.008 AUROC from the run that was scored. Descriptive only: the frozen test set has been used many times and some configurations were chosen after seeing CV, so this is not an independent confirmation.
+    feature_schema_version: smilesgnn-v2-hybrid-v1
+    declared_thresholds:
+      clintox: 0.03
+    files:
+      - {path: heads/clintox/P1d_joint_std_s0.pt, sha256: 9d49fc0eb68ae278aee652900d4a74c935c3e92bfebdd85bbc814f91aa6eccd1, bytes: 8478008}
+      - {path: heads/clintox/P1d_joint_std_s1.pt, sha256: 2f9e203dbd14c74b297e30a09cdc788a1dd02d845eedc4ec35842f1b1330a1c7, bytes: 8478008}
+      - {path: heads/clintox/P1d_joint_std_s2.pt, sha256: d7a2b609c0b716ff07ec14a9180c324cd79881032f80636c8009f3a28ee459fb, bytes: 8478008}
+      - {path: decision/clintox.json, sha256: 4176a8f5909b3d549b7c00f87fdb13b430c2cdf4eecf04570ede6e2289846790, bytes: 2823}
+  - model_id: smilesgnn-v2-clintox-rf
+    display_name: "SMILESGNN v2 ClinTox: random forest"
+    provider: smilesgnn_hybrid
+    capabilities: [clintox]
+    artifact_dir: smilesgnn_v2
+    required: false
+    notes: >-
+      Random forest on standardised strings. cts5 CV AUROC 0.750 (59 positives, one run; AUPRC 0.253). Probability is the delivery's Platt scaling of the model score (fitted on out-of-fold scores); the threshold is the Youden point on that scale. The weights were retrained on all training data to be exported, so one seed can differ by 0.003 to 0.008 AUROC from the run that was scored. Descriptive only: the frozen test set has been used many times and some configurations were chosen after seeing CV, so this is not an independent confirmation.
+    feature_schema_version: smilesgnn-v2-hybrid-v1
+    declared_thresholds:
+      clintox: 0.08
+    files:
+      - {path: hybrid/clintox/rf.joblib, sha256: 8b75d6cdbec546a912b3a21517e259ad13f0d995aa17447dd5efd2cd78ec086e, bytes: 2903302}
+      - {path: decision/clintox.json, sha256: 4176a8f5909b3d549b7c00f87fdb13b430c2cdf4eecf04570ede6e2289846790, bytes: 2823}

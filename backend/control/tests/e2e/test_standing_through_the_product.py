@@ -146,7 +146,10 @@ async def test_a_measurement_of_this_molecule_sets_the_verdict_and_a_claim_can_c
     finding = view["rungs"]["measured_here"]["findings"][0]
     assert finding["value"] == 45000.0 and finding["unit"] == "nM" and finding["side"] == "inactive"
     assert view["must_not_say"] == []
-    assert view["explainer_standing"]["faithfulness_vs_random_control"] == "not_better_than_random_control"
+    # The default explanation method is Integrated Gradients since 2026-12-31. The deletion benchmark
+    # was never run on it ("not measured"); what is recorded is its agreement with token masking.
+    assert view["explainer_standing"]["faithfulness_vs_random_control"] == "not_measured"
+    assert view["explainer_standing"]["agreement_with_token_masking"] == "better_than_previous_default"
 
 
 async def test_a_neighbours_number_is_a_proposal_and_the_verdict_stays_undetermined(db):
@@ -339,8 +342,8 @@ async def test_the_reviewer_is_shown_the_rule_and_the_findings_behind_a_verdict(
     assert standing["rung_states"] == {"measured_here": "found", "recorded_here": "empty",
                                        "measured_nearby": "empty", "mechanism": "not_run"}
     assert standing["mechanism"]["state"] == "not_run"
-    assert standing["explainer_standing"]["faithfulness_vs_random_control"] == \
-        "not_better_than_random_control"
+    assert standing["explainer_standing"]["faithfulness_vs_random_control"] == "not_measured"
+    assert standing["explainer_standing"]["agreement_with_token_masking"] == "better_than_previous_default"
     assert standing["verdict"] == "defer" and standing["mode"] == "direct"
     assert "context" in standing["how_to_judge"]
 

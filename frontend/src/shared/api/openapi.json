@@ -5615,6 +5615,11 @@
           "required": {
             "title": "Required",
             "type": "boolean"
+          },
+          "supports_attribution": {
+            "default": false,
+            "title": "Supports Attribution",
+            "type": "boolean"
           }
         },
         "required": [

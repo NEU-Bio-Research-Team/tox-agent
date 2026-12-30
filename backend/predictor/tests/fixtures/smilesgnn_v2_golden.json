@@ -1,0 +1,3908 @@
+{
+ "herg|C8": [
+  {
+   "score": 0.0002994044916704297,
+   "probability": 0.1574515849351883,
+   "label": 0
+  },
+  {
+   "score": 0.0003111512342002243,
+   "probability": 0.15745815634727478,
+   "label": 0
+  },
+  {
+   "score": 0.0008508089813403785,
+   "probability": 0.15776054561138153,
+   "label": 0
+  },
+  {
+   "score": 0.010151222348213196,
+   "probability": 0.16304613649845123,
+   "label": 0
+  },
+  {
+   "score": 0.005819069687277079,
+   "probability": 0.1605665683746338,
+   "label": 0
+  },
+  {
+   "score": 0.6806039810180664,
+   "probability": 0.7674133777618408,
+   "label": 1
+  },
+  {
+   "score": 7.835777978471015e-06,
+   "probability": 0.15728840231895447,
+   "label": 0
+  },
+  {
+   "score": 0.0025534864980727434,
+   "probability": 0.15871767699718475,
+   "label": 0
+  },
+  {
+   "score": 0.9196279644966125,
+   "probability": 0.9004747867584229,
+   "label": 1
+  },
+  {
+   "score": 0.001159247593022883,
+   "probability": 0.1579335778951645,
+   "label": 0
+  },
+  {
+   "score": 0.0015560472384095192,
+   "probability": 0.1581564098596573,
+   "label": 0
+  },
+  null
+ ],
+ "herg|KD8": [
+  {
+   "score": 0.023735404014587402,
+   "probability": 0.0716819167137146,
+   "label": 0
+  },
+  {
+   "score": 0.019348541274666786,
+   "probability": 0.06988032907247543,
+   "label": 0
+  },
+  {
+   "score": 0.021546481177210808,
+   "probability": 0.07077766954898834,
+   "label": 0
+  },
+  {
+   "score": 0.07845607399940491,
+   "probability": 0.09801823645830154,
+   "label": 0
+  },
+  {
+   "score": 0.0436764657497406,
+   "probability": 0.08042275905609131,
+   "label": 0
+  },
+  {
+   "score": 0.7002035975456238,
+   "probability": 0.8406367897987366,
+   "label": 1
+  },
+  {
+   "score": 0.002475522691383958,
+   "probability": 0.06333483755588531,
+   "label": 0
+  },
+  {
+   "score": 0.028944484889507294,
+   "probability": 0.0738767758011818,
+   "label": 0
+  },
+  {
+   "score": 0.702277660369873,
+   "probability": 0.8423641324043274,
+   "label": 1
+  },
+  {
+   "score": 0.022186456248164177,
+   "probability": 0.07104095071554184,
+   "label": 0
+  },
+  {
+   "score": 0.03881485015153885,
+   "probability": 0.07820605486631393,
+   "label": 0
+  },
+  null
+ ],
+ "herg|RF": [
+  {
+   "score": 0.092,
+   "probability": 0.062134071700604226,
+   "label": 0
+  },
+  {
+   "score": 0.074,
+   "probability": 0.05512727939356996,
+   "label": 0
+  },
+  {
+   "score": 0.014,
+   "probability": 0.036789871356604095,
+   "label": 0
+  },
+  {
+   "score": 0.052,
+   "probability": 0.047573299174672574,
+   "label": 0
+  },
+  {
+   "score": 0.03,
+   "probability": 0.041009499823501605,
+   "label": 0
+  },
+  {
+   "score": 0.696,
+   "probability": 0.8249664543394373,
+   "label": 1
+  },
+  {
+   "score": 0.032,
+   "probability": 0.041568478015030275,
+   "label": 0
+  },
+  {
+   "score": 0.018,
+   "probability": 0.037803895793836785,
+   "label": 0
+  },
+  {
+   "score": 0.882,
+   "probability": 0.9460204968630593,
+   "label": 1
+  },
+  {
+   "score": 0.119,
+   "probability": 0.07421519190610976,
+   "label": 0
+  },
+  {
+   "score": 0.194,
+   "probability": 0.119821814444768,
+   "label": 0
+  },
+  null
+ ],
+ "herg|GP2": [
+  {
+   "score": 0.3142535321016271,
+   "probability": 0.2624841550093184,
+   "label": 0
+  },
+  {
+   "score": 0.020626712522873847,
+   "probability": 0.05893655515076246,
+   "label": 0
+  },
+  {
+   "score": -0.17668105256518596,
+   "probability": 0.01911351747174368,
+   "label": 0
+  },
+  {
+   "score": 0.04505680303348747,
+   "probability": 0.06748430038737652,
+   "label": 0
+  },
+  {
+   "score": -0.025150952085996492,
+   "probability": 0.045589119814011675,
+   "label": 0
+  },
+  {
+   "score": 0.732116582419897,
+   "probability": 0.8083752680945161,
+   "label": 1
+  },
+  {
+   "score": -0.3751931894106004,
+   "probability": 0.005983790082705114,
+   "label": 0
+  },
+  {
+   "score": -0.07051886966053689,
+   "probability": 0.03523390768275039,
+   "label": 0
+  },
+  {
+   "score": 0.7932623076568863,
+   "probability": 0.8583070706579131,
+   "label": 1
+  },
+  {
+   "score": -0.171251730916972,
+   "probability": 0.019725228062223796,
+   "label": 0
+  },
+  {
+   "score": 0.4071775593425683,
+   "probability": 0.3814860001032922,
+   "label": 0
+  },
+  null
+ ],
+ "herg|RF + C8": [
+  {
+   "score": 0.046149702245835214,
+   "probability": 0.08912432231474393,
+   "label": 0
+  },
+  {
+   "score": 0.03715557571896352,
+   "probability": 0.08486798154946013,
+   "label": 0
+  },
+  {
+   "score": 0.00742540454887785,
+   "probability": 0.07208207815391386,
+   "label": 0
+  },
+  {
+   "score": 0.03107561070844531,
+   "probability": 0.08209605109385229,
+   "label": 0
+  },
+  {
+   "score": 0.0179095362406224,
+   "probability": 0.0763742485174941,
+   "label": 0
+  },
+  {
+   "score": 0.6883019905090332,
+   "probability": 0.8179178971288343,
+   "label": 1
+  },
+  {
+   "score": 0.016003917888989236,
+   "probability": 0.07557703624823955,
+   "label": 0
+  },
+  {
+   "score": 0.010276743249036371,
+   "probability": 0.07322687483272419,
+   "label": 0
+  },
+  {
+   "score": 0.9008139822483063,
+   "probability": 0.9409604733476506,
+   "label": 1
+  },
+  {
+   "score": 0.06007962391292676,
+   "probability": 0.09609701994369398,
+   "label": 0
+  },
+  {
+   "score": 0.09777802361920476,
+   "probability": 0.11745924908664891,
+   "label": 0
+  },
+  null
+ ],
+ "herg|C8 + GP2": [
+  {
+   "score": 0.15727646829664876,
+   "probability": 0.17746376317603363,
+   "label": 0
+  },
+  {
+   "score": 0.01046893189308895,
+   "probability": 0.08900990735713836,
+   "label": 0
+  },
+  {
+   "score": -0.08791512176281896,
+   "probability": 0.05433835586234141,
+   "label": 0
+  },
+  {
+   "score": 0.027604012225189045,
+   "probability": 0.09679753405591689,
+   "label": 0
+  },
+  {
+   "score": -0.009665941199359707,
+   "probability": 0.08058463279350273,
+   "label": 0
+  },
+  {
+   "score": 0.7063602817189817,
+   "probability": 0.8067724579563543,
+   "label": 1
+  },
+  {
+   "score": -0.18759267681631098,
+   "probability": 0.032467663084026877,
+   "label": 0
+  },
+  {
+   "score": -0.03398269158123207,
+   "probability": 0.07138273138253194,
+   "label": 0
+  },
+  {
+   "score": 0.8564451956813942,
+   "probability": 0.9036988424323069,
+   "label": 1
+  },
+  {
+   "score": -0.08504624142914391,
+   "probability": 0.05513932560035801,
+   "label": 0
+  },
+  {
+   "score": 0.2043668031158659,
+   "probability": 0.2176299764483901,
+   "label": 0
+  },
+  null
+ ],
+ "herg|KD8 + GP2": [
+  {
+   "score": 0.16899446805810725,
+   "probability": 0.13255434942909317,
+   "label": 0
+  },
+  {
+   "score": 0.019987626898770317,
+   "probability": 0.05429304910547477,
+   "label": 0
+  },
+  {
+   "score": -0.07756728569398758,
+   "probability": 0.029355701913563157,
+   "label": 0
+  },
+  {
+   "score": 0.06175643851644619,
+   "probability": 0.07023304586365656,
+   "label": 0
+  },
+  {
+   "score": 0.009262754969226905,
+   "probability": 0.05078669893588504,
+   "label": 0
+  },
+  {
+   "score": 0.7161600899827604,
+   "probability": 0.8476546654117431,
+   "label": 1
+  },
+  {
+   "score": -0.18635883335960823,
+   "probability": 0.014582620844538518,
+   "label": 0
+  },
+  {
+   "score": -0.020787192385514797,
+   "probability": 0.04207049602822399,
+   "label": 0
+  },
+  {
+   "score": 0.7477699840133797,
+   "probability": 0.8725839057941377,
+   "label": 1
+  },
+  {
+   "score": -0.07453263919704906,
+   "probability": 0.02992916655857301,
+   "label": 0
+  },
+  {
+   "score": 0.22299620474705356,
+   "probability": 0.1789073074075387,
+   "label": 0
+  },
+  null
+ ],
+ "tox21|TRcnn": [
+  {
+   "NR-AR": {
+    "score": 0.04329599067568779,
+    "probability": 0.012345201335847378,
+    "threshold": 0.09999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.014580477960407734,
+    "probability": 0.012966303154826164,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.010331468656659126,
+    "probability": 0.016520800068974495,
+    "threshold": 0.09,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.007269531954079866,
+    "probability": 0.010928798466920853,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.16845391690731049,
+    "probability": 0.06204775348305702,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.01170031726360321,
+    "probability": 0.011267167516052723,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.009092525579035282,
+    "probability": 0.008827302604913712,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.031321000307798386,
+    "probability": 0.04294751212000847,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.004584132228046656,
+    "probability": 0.011597241275012493,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.034126315265893936,
+    "probability": 0.021789081394672394,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.004553270060569048,
+    "probability": 0.02053305320441723,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.007874549366533756,
+    "probability": 0.01517759170383215,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.09228520840406418,
+    "probability": 0.017073189839720726,
+    "threshold": 0.09999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.049861807376146317,
+    "probability": 0.015930166468024254,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.34836068749427795,
+    "probability": 0.11380961537361145,
+    "threshold": 0.09,
+    "label": 1
+   },
+   "NR-Aromatase": {
+    "score": 0.029700318351387978,
+    "probability": 0.012574880383908749,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.5001381039619446,
+    "probability": 0.2703549265861511,
+    "threshold": 0.15000000000000002,
+    "label": 1
+   },
+   "NR-ER-LBD": {
+    "score": 0.349778413772583,
+    "probability": 0.08579991012811661,
+    "threshold": 0.060000000000000005,
+    "label": 1
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.0792173370718956,
+    "probability": 0.013465836644172668,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.3440062999725342,
+    "probability": 0.1621232032775879,
+    "threshold": 0.14,
+    "label": 1
+   },
+   "SR-ATAD5": {
+    "score": 0.10856005549430847,
+    "probability": 0.02082240581512451,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.13688988983631134,
+    "probability": 0.03495665267109871,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.45527443289756775,
+    "probability": 0.2199760526418686,
+    "threshold": 0.15000000000000002,
+    "label": 1
+   },
+   "SR-p53": {
+    "score": 0.13191832602024078,
+    "probability": 0.02823738567531109,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.06185898557305336,
+    "probability": 0.01396158430725336,
+    "threshold": 0.09999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.02117483876645565,
+    "probability": 0.013475551269948483,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.08454152941703796,
+    "probability": 0.02558274194598198,
+    "threshold": 0.09,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.014716614969074726,
+    "probability": 0.011450198478996754,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.14891211688518524,
+    "probability": 0.05639606714248657,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.04728853330016136,
+    "probability": 0.01402793638408184,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.07087016850709915,
+    "probability": 0.012807057239115238,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.06992169469594955,
+    "probability": 0.05100521817803383,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.024156801402568817,
+    "probability": 0.012953049503266811,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.0384281724691391,
+    "probability": 0.022227192297577858,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.032589253038167953,
+    "probability": 0.024049492552876472,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.024664534255862236,
+    "probability": 0.01651550829410553,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.05237865075469017,
+    "probability": 0.013111580163240433,
+    "threshold": 0.09999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.006921188440173864,
+    "probability": 0.01239862386137247,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.03293392434716225,
+    "probability": 0.018882302567362785,
+    "threshold": 0.09,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.007928929291665554,
+    "probability": 0.010974002070724964,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.06272954493761063,
+    "probability": 0.036791883409023285,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.004280037712305784,
+    "probability": 0.010763105936348438,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.00022418379376176745,
+    "probability": 0.008367149159312248,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.015216238796710968,
+    "probability": 0.03995806351304054,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.0011304352665320039,
+    "probability": 0.01137300580739975,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.002081262646242976,
+    "probability": 0.018781084567308426,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.0011160753201693296,
+    "probability": 0.02013818733394146,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.0009182809735648334,
+    "probability": 0.014655073173344135,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.036201007664203644,
+    "probability": 0.011777465231716633,
+    "threshold": 0.09999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.006563515868037939,
+    "probability": 0.012372721917927265,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.016454508528113365,
+    "probability": 0.01713024452328682,
+    "threshold": 0.09,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.009308632463216782,
+    "probability": 0.011069185100495815,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.1693590134382248,
+    "probability": 0.06232193484902382,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.0532265342772007,
+    "probability": 0.014549479819834232,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.30069196224212646,
+    "probability": 0.04995150864124298,
+    "threshold": 0.03,
+    "label": 1
+   },
+   "SR-ARE": {
+    "score": 0.05605144798755646,
+    "probability": 0.04795728623867035,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.008873190730810165,
+    "probability": 0.011881810612976551,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.03708428516983986,
+    "probability": 0.022089410573244095,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.04987132549285889,
+    "probability": 0.026502978056669235,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.009846513159573078,
+    "probability": 0.015329023823142052,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.11274812370538712,
+    "probability": 0.019539503380656242,
+    "threshold": 0.09999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.040428582578897476,
+    "probability": 0.01507797371596098,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.2568912208080292,
+    "probability": 0.06895733624696732,
+    "threshold": 0.09,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.09415072202682495,
+    "probability": 0.01878947578370571,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.1505150943994522,
+    "probability": 0.05684083700180054,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.04365013912320137,
+    "probability": 0.01371751818805933,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.03330034762620926,
+    "probability": 0.010214949026703835,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.20576970279216766,
+    "probability": 0.0920734629034996,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.032491397112607956,
+    "probability": 0.013576828874647617,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.037166837602853775,
+    "probability": 0.02209785208106041,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.11391738802194595,
+    "probability": 0.037894997745752335,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.05182572081685066,
+    "probability": 0.01892917789518833,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.042897168546915054,
+    "probability": 0.01231258176267147,
+    "threshold": 0.09999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.01173462811857462,
+    "probability": 0.012752444483339787,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.10300067067146301,
+    "probability": 0.028502557426691055,
+    "threshold": 0.09,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.006556447129696608,
+    "probability": 0.010880121961236,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.12848639488220215,
+    "probability": 0.051008351147174835,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.03975478932261467,
+    "probability": 0.01339268684387207,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.05851224064826965,
+    "probability": 0.011889747343957424,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.08835146576166153,
+    "probability": 0.05533932149410248,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.0163902398198843,
+    "probability": 0.012397280894219875,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.0234378594905138,
+    "probability": 0.020736785605549812,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.03672869876027107,
+    "probability": 0.02461617812514305,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.016226280480623245,
+    "probability": 0.01582920365035534,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.18051405251026154,
+    "probability": 0.030459383502602577,
+    "threshold": 0.09999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.061281125992536545,
+    "probability": 0.017025362700223923,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.6832506060600281,
+    "probability": 0.49069514870643616,
+    "threshold": 0.09,
+    "label": 1
+   },
+   "NR-Aromatase": {
+    "score": 0.03804062679409981,
+    "probability": 0.01324746385216713,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.4002086818218231,
+    "probability": 0.18065477907657623,
+    "threshold": 0.15000000000000002,
+    "label": 1
+   },
+   "NR-ER-LBD": {
+    "score": 0.17558999359607697,
+    "probability": 0.03069746308028698,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.04130971059203148,
+    "probability": 0.010720008052885532,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.3981429636478424,
+    "probability": 0.1994873434305191,
+    "threshold": 0.14,
+    "label": 1
+   },
+   "SR-ATAD5": {
+    "score": 0.11319758743047714,
+    "probability": 0.021370090544223785,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.13390977680683136,
+    "probability": 0.03448406606912613,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.5192501544952393,
+    "probability": 0.2896924614906311,
+    "threshold": 0.15000000000000002,
+    "label": 1
+   },
+   "SR-p53": {
+    "score": 0.20440201461315155,
+    "probability": 0.040392111986875534,
+    "threshold": 0.04,
+    "label": 1
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.028011353686451912,
+    "probability": 0.011154155246913433,
+    "threshold": 0.09999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.022436926141381264,
+    "probability": 0.013575239107012749,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.12397626787424088,
+    "probability": 0.032213516533374786,
+    "threshold": 0.09,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.39711281657218933,
+    "probability": 0.11526747792959213,
+    "threshold": 0.04,
+    "label": 1
+   },
+   "NR-ER": {
+    "score": 0.6630570292472839,
+    "probability": 0.4634350538253784,
+    "threshold": 0.15000000000000002,
+    "label": 1
+   },
+   "NR-ER-LBD": {
+    "score": 0.43492698669433594,
+    "probability": 0.1376456916332245,
+    "threshold": 0.060000000000000005,
+    "label": 1
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.19435818493366241,
+    "probability": 0.026780445128679276,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.4515521228313446,
+    "probability": 0.2423407882452011,
+    "threshold": 0.14,
+    "label": 1
+   },
+   "SR-ATAD5": {
+    "score": 0.03893236443400383,
+    "probability": 0.014079099521040916,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.4003411829471588,
+    "probability": 0.11190018057823181,
+    "threshold": 0.060000000000000005,
+    "label": 1
+   },
+   "SR-MMP": {
+    "score": 0.9552397131919861,
+    "probability": 0.8344272971153259,
+    "threshold": 0.15000000000000002,
+    "label": 1
+   },
+   "SR-p53": {
+    "score": 0.35657015442848206,
+    "probability": 0.08394401520490646,
+    "threshold": 0.04,
+    "label": 1
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.07227189093828201,
+    "probability": 0.014957871288061142,
+    "threshold": 0.09999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.03418605029582977,
+    "probability": 0.014538872055709362,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.11737097054719925,
+    "probability": 0.030997147783637047,
+    "threshold": 0.09,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.023211563006043434,
+    "probability": 0.0120750293135643,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.16755461692810059,
+    "probability": 0.06177644059062004,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.06934502720832825,
+    "probability": 0.016063418239355087,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.11423885077238083,
+    "probability": 0.01661340333521366,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.11679214984178543,
+    "probability": 0.06271294504404068,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.04341645911335945,
+    "probability": 0.014439537189900875,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.059009701013565063,
+    "probability": 0.02444515749812126,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.057262372225522995,
+    "probability": 0.02762512117624283,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.04736359417438507,
+    "probability": 0.01851014420390129,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.045982956886291504,
+    "probability": 0.012567197903990746,
+    "threshold": 0.09999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.008372966200113297,
+    "probability": 0.012504304759204388,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.02271915040910244,
+    "probability": 0.017776625230908394,
+    "threshold": 0.09,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.020833903923630714,
+    "probability": 0.01189683098345995,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.09520211070775986,
+    "probability": 0.04325973615050316,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.008166074752807617,
+    "probability": 0.011024238541722298,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.0038812903221696615,
+    "probability": 0.008553950116038322,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.024915246292948723,
+    "probability": 0.04173368215560913,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.004782205913215876,
+    "probability": 0.011610236018896103,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.013092271983623505,
+    "probability": 0.019765688106417656,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.008650962263345718,
+    "probability": 0.021013712510466576,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.0038008957635611296,
+    "probability": 0.01486941147595644,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  null
+ ],
+ "tox21|RF": [
+  {
+   "NR-AR": {
+    "score": 0.0,
+    "probability": 0.016892783025833785,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.0,
+    "probability": 0.01999544348414229,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.0,
+    "probability": 0.025528842934300217,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.01,
+    "probability": 0.017607573093243477,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.006666666666666667,
+    "probability": 0.04670578601661168,
+    "threshold": 0.11,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.0,
+    "probability": 0.021322395610134635,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.0,
+    "probability": 0.011758173247662564,
+    "threshold": 0.02,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.02666666666666667,
+    "probability": 0.044072542646720836,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.0,
+    "probability": 0.01856433313861919,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.0,
+    "probability": 0.018966846252141942,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.016666666666666666,
+    "probability": 0.026358192269162715,
+    "threshold": 0.12,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.0,
+    "probability": 0.020396805319095435,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.0,
+    "probability": 0.016892783025833785,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.0,
+    "probability": 0.01999544348414229,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.03333333333333333,
+    "probability": 0.035024596908728944,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.0,
+    "probability": 0.015338686039152161,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.04666666666666667,
+    "probability": 0.060200502640512916,
+    "threshold": 0.11,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.016666666666666666,
+    "probability": 0.024824830237724478,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.013333333333333334,
+    "probability": 0.014597455913939916,
+    "threshold": 0.02,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.03,
+    "probability": 0.04519426572742217,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.016666666666666666,
+    "probability": 0.022039263740116232,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.013333333333333334,
+    "probability": 0.022384492864651637,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.056666666666666664,
+    "probability": 0.03856120070560408,
+    "threshold": 0.12,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.02666666666666667,
+    "probability": 0.02692070154334531,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.016666666666666666,
+    "probability": 0.0196243414480041,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.0,
+    "probability": 0.01999544348414229,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.013333333333333334,
+    "probability": 0.028981933563328795,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.0,
+    "probability": 0.015338686039152161,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.01,
+    "probability": 0.04771055451719296,
+    "threshold": 0.11,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.01,
+    "probability": 0.0233611767136345,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.006666666666666667,
+    "probability": 0.013102140892389242,
+    "threshold": 0.02,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.016666666666666666,
+    "probability": 0.04086463625020824,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.006666666666666667,
+    "probability": 0.01988465066925222,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.01,
+    "probability": 0.021477467657976167,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.0033333333333333335,
+    "probability": 0.023196342843785543,
+    "threshold": 0.12,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.01,
+    "probability": 0.022638721922841425,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.006666666666666667,
+    "probability": 0.01793743649389632,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.0,
+    "probability": 0.01999544348414229,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.03,
+    "probability": 0.03393922153385155,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.0033333333333333335,
+    "probability": 0.0160610465503387,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.023333333333333334,
+    "probability": 0.051938461585486845,
+    "threshold": 0.11,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.01,
+    "probability": 0.0233611767136345,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.0033333333333333335,
+    "probability": 0.012412208256678598,
+    "threshold": 0.02,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.01,
+    "probability": 0.03885151236365142,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.0,
+    "probability": 0.01856433313861919,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.0033333333333333335,
+    "probability": 0.01976998637135076,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.0033333333333333335,
+    "probability": 0.023196342843785543,
+    "threshold": 0.12,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.0,
+    "probability": 0.020396805319095435,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.0,
+    "probability": 0.016892783025833785,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.0,
+    "probability": 0.01999544348414229,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.0033333333333333335,
+    "probability": 0.026352591530516004,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.0,
+    "probability": 0.015338686039152161,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.6333333333333333,
+    "probability": 0.7656129098947284,
+    "threshold": 0.11,
+    "label": 1
+   },
+   "NR-ER-LBD": {
+    "score": 0.0033333333333333335,
+    "probability": 0.021981873876285286,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.006666666666666667,
+    "probability": 0.013102140892389242,
+    "threshold": 0.02,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.01,
+    "probability": 0.03885151236365142,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.0,
+    "probability": 0.01856433313861919,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.006666666666666667,
+    "probability": 0.020606420651396035,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.61,
+    "probability": 0.9021568798910311,
+    "threshold": 0.12,
+    "label": 1
+   },
+   "SR-p53": {
+    "score": 0.0,
+    "probability": 0.020396805319095435,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.03333333333333333,
+    "probability": 0.022787354179114226,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.0,
+    "probability": 0.01999544348414229,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.0033333333333333335,
+    "probability": 0.026352591530516004,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.04,
+    "probability": 0.026574008286486997,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.01,
+    "probability": 0.04771055451719296,
+    "threshold": 0.11,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.0033333333333333335,
+    "probability": 0.021981873876285286,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.016666666666666666,
+    "probability": 0.015406960589816747,
+    "threshold": 0.02,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.02666666666666667,
+    "probability": 0.044072542646720836,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.0,
+    "probability": 0.01856433313861919,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.0,
+    "probability": 0.018966846252141942,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.2,
+    "probability": 0.14092269197116672,
+    "threshold": 0.12,
+    "label": 1
+   },
+   "SR-p53": {
+    "score": 0.01306290671042647,
+    "probability": 0.023372350983782375,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.0,
+    "probability": 0.016892783025833785,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.0,
+    "probability": 0.01999544348414229,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.016666666666666666,
+    "probability": 0.02991368394428367,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.0,
+    "probability": 0.015338686039152161,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.016666666666666666,
+    "probability": 0.04978199302018764,
+    "threshold": 0.11,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.01,
+    "probability": 0.0233611767136345,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.0,
+    "probability": 0.011758173247662564,
+    "threshold": 0.02,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.01,
+    "probability": 0.03885151236365142,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.0033333333333333335,
+    "probability": 0.019213375922893763,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.0033333333333333335,
+    "probability": 0.01976998637135076,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.0,
+    "probability": 0.02246561153552601,
+    "threshold": 0.12,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.0033333333333333335,
+    "probability": 0.021118846698675142,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.006666666666666667,
+    "probability": 0.01793743649389632,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.006666666666666667,
+    "probability": 0.021064878040551304,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.056666666666666664,
+    "probability": 0.04361212958645974,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.0,
+    "probability": 0.015338686039152161,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.05,
+    "probability": 0.061476857566291246,
+    "threshold": 0.11,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.0033333333333333335,
+    "probability": 0.021981873876285286,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.0033333333333333335,
+    "probability": 0.012412208256678598,
+    "threshold": 0.02,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.06333333333333334,
+    "probability": 0.05800536981065605,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.0,
+    "probability": 0.01856433313861919,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.0033333333333333335,
+    "probability": 0.01976998637135076,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.02666666666666667,
+    "probability": 0.029001022112785872,
+    "threshold": 0.12,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.0,
+    "probability": 0.020396805319095435,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.0,
+    "probability": 0.016892783025833785,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.0033333333333333335,
+    "probability": 0.020523342038489743,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.01,
+    "probability": 0.028078365288568476,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.05991531782613356,
+    "probability": 0.034838907709071276,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.8433333333333334,
+    "probability": 0.9302845479820615,
+    "threshold": 0.11,
+    "label": 1
+   },
+   "NR-ER-LBD": {
+    "score": 0.7766666666666666,
+    "probability": 0.9685637031637817,
+    "threshold": 0.04,
+    "label": 1
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.006666666666666667,
+    "probability": 0.013102140892389242,
+    "threshold": 0.02,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.12,
+    "probability": 0.0878447869050494,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.0033333333333333335,
+    "probability": 0.019213375922893763,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.10666666666666667,
+    "probability": 0.06961697157144894,
+    "threshold": 0.05,
+    "label": 1
+   },
+   "SR-MMP": {
+    "score": 0.98,
+    "probability": 0.9971495205109456,
+    "threshold": 0.12,
+    "label": 1
+   },
+   "SR-p53": {
+    "score": 0.16333333333333333,
+    "probability": 0.10611547910009213,
+    "threshold": 0.04,
+    "label": 1
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.016666666666666666,
+    "probability": 0.0196243414480041,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.023333333333333334,
+    "probability": 0.0239891530353101,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.03333333333333333,
+    "probability": 0.035024596908728944,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.006666666666666667,
+    "probability": 0.016816844925928175,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.07,
+    "probability": 0.06968022090480945,
+    "threshold": 0.11,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.06666666666666667,
+    "probability": 0.03902454654179288,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.08,
+    "probability": 0.04243892026156056,
+    "threshold": 0.02,
+    "label": 1
+   },
+   "SR-ARE": {
+    "score": 0.09666666666666666,
+    "probability": 0.07416592067552735,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.05,
+    "probability": 0.030996821231499008,
+    "threshold": 0.03,
+    "label": 1
+   },
+   "SR-HSE": {
+    "score": 0.06,
+    "probability": 0.03974678735987071,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.023333333333333334,
+    "probability": 0.028092690760875495,
+    "threshold": 0.12,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.03333333333333333,
+    "probability": 0.02884581870980717,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.0033333333333333335,
+    "probability": 0.01740741379409331,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.0,
+    "probability": 0.01999544348414229,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.0,
+    "probability": 0.025528842934300217,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.0,
+    "probability": 0.015338686039152161,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.009271472841022043,
+    "probability": 0.04748921546752458,
+    "threshold": 0.11,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.0,
+    "probability": 0.021322395610134635,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.0,
+    "probability": 0.011758173247662564,
+    "threshold": 0.02,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.006666666666666667,
+    "probability": 0.03788097084521104,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.0,
+    "probability": 0.01856433313861919,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.0033333333333333335,
+    "probability": 0.01976998637135076,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.0,
+    "probability": 0.02246561153552601,
+    "threshold": 0.12,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.0,
+    "probability": 0.020396805319095435,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  null
+ ],
+ "tox21|RF + TRcnn": [
+  {
+   "NR-AR": {
+    "score": 0.021647995337843895,
+    "probability": 0.013333669258429414,
+    "threshold": 0.06999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.007290238980203867,
+    "probability": 0.014833134000548281,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.005165734328329563,
+    "probability": 0.015865489756803727,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.008634765977039934,
+    "probability": 0.01012854244688665,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.08756029178698857,
+    "probability": 0.04909996449485495,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.005850158631801605,
+    "probability": 0.013099508053061384,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.004546262789517641,
+    "probability": 0.007931936373925247,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.02899383348723253,
+    "probability": 0.03433525867561215,
+    "threshold": 0.2,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.002292066114023328,
+    "probability": 0.010986113539052702,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.017063157632946968,
+    "probability": 0.016693456158011852,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.010609968363617857,
+    "probability": 0.015269431709963224,
+    "threshold": 0.12,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.003937274683266878,
+    "probability": 0.01317434593725402,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.046142593026161194,
+    "probability": 0.01628391886548953,
+    "threshold": 0.06999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.02493089996278286,
+    "probability": 0.016876665179697017,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.19084704021612803,
+    "probability": 0.07004577679679855,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.014850161038339138,
+    "probability": 0.010781121962392667,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.2734023853143056,
+    "probability": 0.1517166319573392,
+    "threshold": 0.15000000000000002,
+    "label": 1
+   },
+   "NR-ER-LBD": {
+    "score": 0.18322252531846364,
+    "probability": 0.05407570541209036,
+    "threshold": 0.05,
+    "label": 1
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.04627533520261447,
+    "probability": 0.012151879839934909,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.1870031499862671,
+    "probability": 0.09506710003524903,
+    "threshold": 0.2,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.06261336480577787,
+    "probability": 0.018870555837316182,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.07511161903540294,
+    "probability": 0.02693793543191218,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.2559705795844396,
+    "probability": 0.11383101845503803,
+    "threshold": 0.12,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.07929250379403432,
+    "probability": 0.024094867504231697,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.03926282239456971,
+    "probability": 0.015395844777107797,
+    "threshold": 0.06999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.010587423108518124,
+    "probability": 0.015195624178723381,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.04893743137518565,
+    "probability": 0.022660755794574265,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.007358304690569639,
+    "probability": 0.00999944110781112,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.07945605099201203,
+    "probability": 0.046631407446448316,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.028644266650080682,
+    "probability": 0.01576081457949068,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.03876841758688291,
+    "probability": 0.011255785241871218,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.04329418440659841,
+    "probability": 0.03773884948790962,
+    "threshold": 0.2,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.015411737759908041,
+    "probability": 0.012362155813922528,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.02421408623456955,
+    "probability": 0.017711589905237687,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.017961296911040942,
+    "probability": 0.01625178454005905,
+    "threshold": 0.12,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.017332268059253694,
+    "probability": 0.014673549660720151,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.02952265871067842,
+    "probability": 0.01421954215825702,
+    "threshold": 0.06999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.003460594452917576,
+    "probability": 0.0144227872758511,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.031466960310935974,
+    "probability": 0.01966124343706745,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.005631131312499444,
+    "probability": 0.009827344528754839,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.04303143913547198,
+    "probability": 0.03692561903614951,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.007140018856152892,
+    "probability": 0.013237498682229188,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.0017787585562715929,
+    "probability": 0.007710217434443629,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.012608119398355485,
+    "probability": 0.030798993440984034,
+    "threshold": 0.2,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.0005652174004353583,
+    "probability": 0.010816660774836102,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.002707298688280086,
+    "probability": 0.014820160012686004,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.002224704152128349,
+    "probability": 0.014220155296327386,
+    "threshold": 0.12,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.00045914039947092533,
+    "probability": 0.01281044130221598,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.018100501969456673,
+    "probability": 0.012952591079246534,
+    "threshold": 0.06999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.0032817579340189695,
+    "probability": 0.01440390074167997,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.009893922793368499,
+    "probability": 0.016490217975108044,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.004654314834624529,
+    "probability": 0.00973131557155855,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.40134617338577905,
+    "probability": 0.29610840383327997,
+    "threshold": 0.15000000000000002,
+    "label": 1
+   },
+   "NR-ER-LBD": {
+    "score": 0.028279937530557315,
+    "probability": 0.01571435513586013,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.15367932935555775,
+    "probability": 0.03594677426967088,
+    "threshold": 0.03,
+    "label": 1
+   },
+   "SR-ARE": {
+    "score": 0.03302572213113308,
+    "probability": 0.03526372607171056,
+    "threshold": 0.2,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.004436594899743795,
+    "probability": 0.011200210719480729,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.021875479643543562,
+    "probability": 0.017372086707067746,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.3299356646090746,
+    "probability": 0.19547487560805987,
+    "threshold": 0.12,
+    "label": 1
+   },
+   "SR-p53": {
+    "score": 0.004923256114125252,
+    "probability": 0.013279348462931018,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.07304073969523112,
+    "probability": 0.020265310670440777,
+    "threshold": 0.06999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.02021428756415844,
+    "probability": 0.01630463082776296,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.13011227707068126,
+    "probability": 0.04351163271782005,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.06707535728812218,
+    "probability": 0.01818280442462479,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.08025754719972611,
+    "probability": 0.04687018640767308,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.023491736228267352,
+    "probability": 0.015116144883514917,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.02498350900908311,
+    "probability": 0.009777154317575419,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.11621818472941717,
+    "probability": 0.060733497607219175,
+    "threshold": 0.2,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.016245698556303978,
+    "probability": 0.012455165347106494,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.018583418801426888,
+    "probability": 0.016904977730618283,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.15695869401097298,
+    "probability": 0.05188735163638859,
+    "threshold": 0.12,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.032444311900993415,
+    "probability": 0.016567258557490833,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.021448587998747826,
+    "probability": 0.013311958168562675,
+    "threshold": 0.06999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.005867313593626022,
+    "probability": 0.014679341856057628,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.059833672394355136,
+    "probability": 0.024753278670762845,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.003278223564848304,
+    "probability": 0.00959760921840775,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.0725765307744344,
+    "probability": 0.04462896263866851,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.024877394661307336,
+    "probability": 0.015286917342953087,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.029256122186779976,
+    "probability": 0.010213618751912651,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.04917573288083076,
+    "probability": 0.03923088104008557,
+    "threshold": 0.2,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.009861786576608817,
+    "probability": 0.011760420497151104,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.013385595480600993,
+    "probability": 0.016192479398132023,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.018364354968070984,
+    "probability": 0.016307406832691673,
+    "threshold": 0.12,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.009779808769623439,
+    "probability": 0.013808717902653738,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.0935903595884641,
+    "probability": 0.023935503212599612,
+    "threshold": 0.06999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.033973896329601606,
+    "probability": 0.01802909444801402,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.36995863636334736,
+    "probability": 0.24994570754231238,
+    "threshold": 0.08,
+    "label": 1
+   },
+   "NR-Aromatase": {
+    "score": 0.019020313397049904,
+    "probability": 0.01124210281937261,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.22510434091091155,
+    "probability": 0.11465278375636734,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.08946167836586634,
+    "probability": 0.025739218491560682,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.022321521962682406,
+    "probability": 0.009514612368304346,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.23073814849058788,
+    "probability": 0.12418139045167131,
+    "threshold": 0.2,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.05659879371523857,
+    "probability": 0.01788336261473624,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.06862155507008234,
+    "probability": 0.025541342285712032,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.27295841058095294,
+    "probability": 0.12945287384482151,
+    "threshold": 0.12,
+    "label": 1
+   },
+   "SR-p53": {
+    "score": 0.10220100730657578,
+    "probability": 0.028903973101011567,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.014005676843225956,
+    "probability": 0.012526067310069229,
+    "threshold": 0.06999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.012885129737357299,
+    "probability": 0.015453375255610717,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.06698812648653985,
+    "probability": 0.0262284440625482,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.22851403739683906,
+    "probability": 0.08706550584522921,
+    "threshold": 0.04,
+    "label": 1
+   },
+   "NR-ER": {
+    "score": 0.753195211092631,
+    "probability": 0.8155079085061787,
+    "threshold": 0.15000000000000002,
+    "label": 1
+   },
+   "NR-ER-LBD": {
+    "score": 0.6057968266805013,
+    "probability": 0.6495502911454955,
+    "threshold": 0.05,
+    "label": 1
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.10051242580016453,
+    "probability": 0.021081524599375033,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.2857760614156723,
+    "probability": 0.17135465185599486,
+    "threshold": 0.2,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.021132848883668582,
+    "probability": 0.013014268092837959,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.25350389500459036,
+    "probability": 0.11064576997758946,
+    "threshold": 0.060000000000000005,
+    "label": 1
+   },
+   "SR-MMP": {
+    "score": 0.967619856595993,
+    "probability": 0.983377481670952,
+    "threshold": 0.12,
+    "label": 1
+   },
+   "SR-p53": {
+    "score": 0.2599517438809077,
+    "probability": 0.09732639005792522,
+    "threshold": 0.04,
+    "label": 1
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.04446927880247434,
+    "probability": 0.016063389199523916,
+    "threshold": 0.06999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.0287596936772267,
+    "probability": 0.017355490565131016,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.07535215939084688,
+    "probability": 0.028061625805000236,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.014939110179742178,
+    "probability": 0.010790756737600462,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.1187773010134697,
+    "probability": 0.059812447186733834,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.06800584693749745,
+    "probability": 0.02166194611413153,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.09711941048502923,
+    "probability": 0.020370554324940584,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.10672940452893576,
+    "probability": 0.05712659876780788,
+    "threshold": 0.2,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.04670822583138943,
+    "probability": 0.016369157026761803,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.05950484491884708,
+    "probability": 0.02369799493485828,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.040297847191492715,
+    "probability": 0.019633510529230975,
+    "threshold": 0.12,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.04034846189121405,
+    "probability": 0.017651462136378904,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": 0.02465814510981242,
+    "probability": 0.013665683440935729,
+    "threshold": 0.06999999999999999,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": 0.00418648449704051,
+    "probability": 0.014499697788152797,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": 0.01135957520455122,
+    "probability": 0.01668873849949158,
+    "threshold": 0.08,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": 0.010416951961815357,
+    "probability": 0.01031155664789893,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.05223679177439095,
+    "probability": 0.03917748555537455,
+    "threshold": 0.15000000000000002,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": 0.0040830387733876705,
+    "probability": 0.012912761416140452,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": 0.001940645626746118,
+    "probability": 0.007723016006550627,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": 0.015790956479807695,
+    "probability": 0.0314571203870653,
+    "threshold": 0.2,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": 0.0023911036550998688,
+    "probability": 0.010995911132480626,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": 0.008212803124139707,
+    "probability": 0.015512757059217262,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.004325481131672859,
+    "probability": 0.014476163999775625,
+    "threshold": 0.12,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": 0.001900448347441852,
+    "probability": 0.0129600205766997,
+    "threshold": 0.04,
+    "label": 0
+   }
+  },
+  null
+ ],
+ "tox21|GP2_ICM": [
+  {
+   "NR-AR": {
+    "score": -0.4680944239789035,
+    "probability": 0.010312212148939449,
+    "threshold": 0.18000000000000002,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": -0.4785560554915092,
+    "probability": 0.009939912646236311,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": -0.49077904976694414,
+    "probability": 0.013695196370476151,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": -0.45981363854356305,
+    "probability": 0.015602092345748246,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": -0.40580678573127604,
+    "probability": 0.050563387738843356,
+    "threshold": 0.19,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": -0.4716383040380886,
+    "probability": 0.015198963221102193,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": -0.47525872413890685,
+    "probability": 0.010180208555594388,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": -0.4189004545380004,
+    "probability": 0.04379694393878356,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": -0.4832059168322564,
+    "probability": 0.013426912435990064,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": -0.4523949594352839,
+    "probability": 0.02527187371307118,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": -0.49798356802466537,
+    "probability": 0.01205178416435376,
+    "threshold": 0.16,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": -0.4881307606155065,
+    "probability": 0.015505875774015377,
+    "threshold": 0.05,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": -0.5792691620047683,
+    "probability": 0.004764877516954379,
+    "threshold": 0.18000000000000002,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": -0.44711272235461436,
+    "probability": 0.012431809183693946,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": -0.25274407115198244,
+    "probability": 0.06367514340710748,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": -0.6095284713877211,
+    "probability": 0.0068974588379396105,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": -0.3132062989589456,
+    "probability": 0.07419683321143082,
+    "threshold": 0.19,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": -0.2921931184518548,
+    "probability": 0.04150824195695614,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": -0.40937369912026395,
+    "probability": 0.0151570581256506,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": -0.2992120721595286,
+    "probability": 0.0790498073699937,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": -0.4396207255941902,
+    "probability": 0.01709840888363288,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": -0.4769029400621574,
+    "probability": 0.022757406246647727,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": -0.2629310435743241,
+    "probability": 0.05759639312072814,
+    "threshold": 0.16,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": -0.454424011744191,
+    "probability": 0.01860266039302941,
+    "threshold": 0.05,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": -0.35939770573526,
+    "probability": 0.021801209071618973,
+    "threshold": 0.18000000000000002,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": -0.492581473788854,
+    "probability": 0.00899443740113918,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": -0.5098728038139286,
+    "probability": 0.012076300580744952,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": -0.5545581931833931,
+    "probability": 0.00931520863615495,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": -0.5076771759151953,
+    "probability": 0.03285465233050562,
+    "threshold": 0.19,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": -0.5410353080799409,
+    "probability": 0.010249545106916894,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": -0.45126083208386814,
+    "probability": 0.01177110328243717,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": -0.47963946979881755,
+    "probability": 0.03222861536397141,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": -0.5511843472610609,
+    "probability": 0.009195517224052287,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": -0.2928309134077914,
+    "probability": 0.04957783576857113,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": -0.4883459108216187,
+    "probability": 0.01286438337526551,
+    "threshold": 0.16,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": -0.44400425821972256,
+    "probability": 0.01967740148552488,
+    "threshold": 0.05,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": -0.4590015735840923,
+    "probability": 0.010981968077637197,
+    "threshold": 0.18000000000000002,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": -0.507357351075643,
+    "probability": 0.00809468918743682,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": -0.46954457906700997,
+    "probability": 0.01574763826794864,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": -0.49294102707886844,
+    "probability": 0.013032573373696352,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": -0.5545030097088397,
+    "probability": 0.02688521352229189,
+    "threshold": 0.19,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": -0.5201255297431627,
+    "probability": 0.011543797806374805,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": -0.5181134885298725,
+    "probability": 0.007850879523775903,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": -0.5101984693441874,
+    "probability": 0.027585202176715996,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": -0.5128511200388935,
+    "probability": 0.011385935686154975,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": -0.5172869712480325,
+    "probability": 0.019137539864877286,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": -0.585289066689481,
+    "probability": 0.006659985196358211,
+    "threshold": 0.16,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": -0.5393506152926903,
+    "probability": 0.011746445793795095,
+    "threshold": 0.05,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": -0.4933236116814086,
+    "probability": 0.008658357876336896,
+    "threshold": 0.18000000000000002,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": -0.5147668169107606,
+    "probability": 0.007677705923398521,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": -0.47029442889142703,
+    "probability": 0.01567025281034686,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": -0.4027018758522921,
+    "probability": 0.02125059145589003,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.2938178291737267,
+    "probability": 0.5387265595873041,
+    "threshold": 0.19,
+    "label": 1
+   },
+   "NR-ER-LBD": {
+    "score": -0.29444483318411996,
+    "probability": 0.04099620692343956,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": -0.3968442618855721,
+    "probability": 0.01634480748426688,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": -0.46028542620804935,
+    "probability": 0.035551345085976016,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": -0.41278570881724047,
+    "probability": 0.019832518541272617,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": -0.4060441821780939,
+    "probability": 0.030787113720901073,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": 0.21376132791434974,
+    "probability": 0.6161112160467997,
+    "threshold": 0.16,
+    "label": 1
+   },
+   "SR-p53": {
+    "score": -0.5085352951261074,
+    "probability": 0.013883924567248565,
+    "threshold": 0.05,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": -0.26035508327945145,
+    "probability": 0.04265730560988594,
+    "threshold": 0.18000000000000002,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": -0.5006710030412838,
+    "probability": 0.00849021692072704,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": -0.5080413095510328,
+    "probability": 0.012223014355616593,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": -0.47786564075471744,
+    "probability": 0.014145572803492915,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": -0.49397689650666854,
+    "probability": 0.03483125015344778,
+    "threshold": 0.19,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": -0.48618106522023496,
+    "probability": 0.01399684082267809,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": -0.5694293196510363,
+    "probability": 0.005747763276419647,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": -0.6071436025603023,
+    "probability": 0.01677029480942351,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": -0.517361203270347,
+    "probability": 0.011103558630483512,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": -0.5240904160968519,
+    "probability": 0.01858594859405196,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": -0.49692710721745026,
+    "probability": 0.012138325746316759,
+    "threshold": 0.16,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": -0.39546505432443835,
+    "probability": 0.02553937512373811,
+    "threshold": 0.05,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": -0.45970984062568265,
+    "probability": 0.01092828891318266,
+    "threshold": 0.18000000000000002,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": -0.5139009395777341,
+    "probability": 0.007725313512914752,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": -0.44558842919554337,
+    "probability": 0.018427751663375527,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": -0.45321050991665646,
+    "probability": 0.016170940540135816,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": -0.30183709628369404,
+    "probability": 0.07771821463612684,
+    "threshold": 0.19,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": -0.4985192056996238,
+    "probability": 0.013050819055983041,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": -0.5390286631920118,
+    "probability": 0.006914476208072351,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": -0.4209831498199912,
+    "probability": 0.04334151852386242,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": -0.5450753067009924,
+    "probability": 0.009514317230684126,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": -0.48260872442317165,
+    "probability": 0.0222080244552428,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": -0.5402433475605237,
+    "probability": 0.009047869494317904,
+    "threshold": 0.16,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": -0.5856415927769992,
+    "probability": 0.009132136216787613,
+    "threshold": 0.05,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": -0.44547684880407556,
+    "probability": 0.01205848448375004,
+    "threshold": 0.18000000000000002,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": -0.4487336591336646,
+    "probability": 0.012289444189099101,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": -0.28533663498368245,
+    "probability": 0.05187223529790912,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": -0.5675656388201837,
+    "probability": 0.008676436607142651,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": -0.23107123471435842,
+    "probability": 0.10326800359621328,
+    "threshold": 0.19,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": -0.4143660267547716,
+    "probability": 0.021001875228579013,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": -0.5447444949568083,
+    "probability": 0.006678459772281151,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": -0.25449486548042954,
+    "probability": 0.09790968311091469,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": -0.3678151506548663,
+    "probability": 0.025403266742059234,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": -0.4621595603224852,
+    "probability": 0.024239147319298986,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": -0.27759408029163046,
+    "probability": 0.05237652659310403,
+    "threshold": 0.16,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": -0.3949134601264222,
+    "probability": 0.025614923948386735,
+    "threshold": 0.05,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": -0.46625350217474304,
+    "probability": 0.010444464268289724,
+    "threshold": 0.18000000000000002,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": -0.4515460675909214,
+    "probability": 0.012046244002278519,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": -0.4161926296133904,
+    "probability": 0.022333144133981738,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": -0.26813200566127593,
+    "probability": 0.04359258994087584,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": 0.3942042230249476,
+    "probability": 0.6452631061047044,
+    "threshold": 0.19,
+    "label": 1
+   },
+   "NR-ER-LBD": {
+    "score": 0.4185125609782696,
+    "probability": 0.7204763882425574,
+    "threshold": 0.060000000000000005,
+    "label": 1
+   },
+   "NR-PPAR-gamma": {
+    "score": -0.33246917979155566,
+    "probability": 0.02404379077657999,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": -0.10103211630554854,
+    "probability": 0.19539065943672387,
+    "threshold": 0.14,
+    "label": 1
+   },
+   "SR-ATAD5": {
+    "score": -0.5101791247366869,
+    "probability": 0.011556566231044518,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": -0.10383563055175926,
+    "probability": 0.10666104712638697,
+    "threshold": 0.05,
+    "label": 1
+   },
+   "SR-MMP": {
+    "score": 0.4799719117422985,
+    "probability": 0.9087218848858435,
+    "threshold": 0.16,
+    "label": 1
+   },
+   "SR-p53": {
+    "score": -0.09269059764758475,
+    "probability": 0.12155783711897301,
+    "threshold": 0.05,
+    "label": 1
+   }
+  },
+  {
+   "NR-AR": {
+    "score": -0.3635317740664451,
+    "probability": 0.021192979844179734,
+    "threshold": 0.18000000000000002,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": -0.49488259702705256,
+    "probability": 0.00884806234125457,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": -0.5099903168133679,
+    "probability": 0.012066946687914476,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": -0.5515683056195131,
+    "probability": 0.009468499750631654,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": -0.5206439136161417,
+    "probability": 0.03108398103216027,
+    "threshold": 0.19,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": -0.5415624697560513,
+    "probability": 0.010218842905857442,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": -0.4491331703458387,
+    "probability": 0.011923482058543601,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": -0.48608906132309193,
+    "probability": 0.031189542655356645,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": -0.5500194866775683,
+    "probability": 0.009255477824224988,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": -0.2934286590724205,
+    "probability": 0.04945457776453381,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": -0.48211312381783683,
+    "probability": 0.013418455428505562,
+    "threshold": 0.16,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": -0.44314124660362725,
+    "probability": 0.01976909777805921,
+    "threshold": 0.05,
+    "label": 0
+   }
+  },
+  {
+   "NR-AR": {
+    "score": -0.5001600247959522,
+    "probability": 0.00825740214814634,
+    "threshold": 0.18000000000000002,
+    "label": 0
+   },
+   "NR-AR-LBD": {
+    "score": -0.5191723617892456,
+    "probability": 0.007439952708519877,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "NR-AhR": {
+    "score": -0.4885996653839877,
+    "probability": 0.013893077304948842,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "NR-Aromatase": {
+    "score": -0.4953379777506116,
+    "probability": 0.01286375503496105,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "NR-ER": {
+    "score": -0.485329650782353,
+    "probability": 0.03613732527640861,
+    "threshold": 0.19,
+    "label": 0
+   },
+   "NR-ER-LBD": {
+    "score": -0.5435483950419445,
+    "probability": 0.010103996605218725,
+    "threshold": 0.060000000000000005,
+    "label": 0
+   },
+   "NR-PPAR-gamma": {
+    "score": -0.5037248727077612,
+    "probability": 0.008567088525801419,
+    "threshold": 0.04,
+    "label": 0
+   },
+   "SR-ARE": {
+    "score": -0.46597650590079726,
+    "probability": 0.034541447485942046,
+    "threshold": 0.14,
+    "label": 0
+   },
+   "SR-ATAD5": {
+    "score": -0.5131752717877351,
+    "probability": 0.011365405850222866,
+    "threshold": 0.03,
+    "label": 0
+   },
+   "SR-HSE": {
+    "score": -0.5082517254217983,
+    "probability": 0.0198949480334889,
+    "threshold": 0.05,
+    "label": 0
+   },
+   "SR-MMP": {
+    "score": -0.4802009299763377,
+    "probability": 0.013593114271450869,
+    "threshold": 0.16,
+    "label": 0
+   },
+   "SR-p53": {
+    "score": -0.5235007064469509,
+    "probability": 0.012801799146309273,
+    "threshold": 0.05,
+    "label": 0
+   }
+  },
+  null
+ ],
+ "clintox|P1d_joint_comp_aug": [
+  {
+   "score": 0.016057414934039116,
+   "probability": 0.02840895764529705,
+   "label": 0
+  },
+  {
+   "score": 4.238243491272442e-05,
+   "probability": 0.025933315977454185,
+   "label": 0
+  },
+  {
+   "score": 0.45620623230934143,
+   "probability": 0.27758896350860596,
+   "label": 1
+  },
+  {
+   "score": 1.4622048183809966e-05,
+   "probability": 0.02592921443283558,
+   "label": 0
+  },
+  {
+   "score": 0.0019352483795955777,
+   "probability": 0.026214607059955597,
+   "label": 0
+  },
+  {
+   "score": 0.0026876123156398535,
+   "probability": 0.026327235624194145,
+   "label": 0
+  },
+  {
+   "score": 0.006760905031114817,
+   "probability": 0.026945235207676888,
+   "label": 0
+  },
+  {
+   "score": 0.05925775691866875,
+   "probability": 0.03628402575850487,
+   "label": 1
+  },
+  {
+   "score": 0.0002972418733406812,
+   "probability": 0.02597101964056492,
+   "label": 0
+  },
+  {
+   "score": 0.45620620250701904,
+   "probability": 0.2775889039039612,
+   "label": 1
+  },
+  {
+   "score": 2.913544994953554e-05,
+   "probability": 0.025931358337402344,
+   "label": 0
+  },
+  null
+ ],
+ "clintox|P1d_joint_std": [
+  {
+   "score": 0.019263064488768578,
+   "probability": 0.025500919669866562,
+   "label": 0
+  },
+  {
+   "score": 0.0027960992883890867,
+   "probability": 0.02277335524559021,
+   "label": 0
+  },
+  {
+   "score": 0.4927155077457428,
+   "probability": 0.42302677035331726,
+   "label": 1
+  },
+  {
+   "score": 0.0004741041047964245,
+   "probability": 0.022412408143281937,
+   "label": 0
+  },
+  {
+   "score": 0.013190831989049911,
+   "probability": 0.024459948763251305,
+   "label": 0
+  },
+  {
+   "score": 0.03226002678275108,
+   "probability": 0.027876002714037895,
+   "label": 0
+  },
+  {
+   "score": 0.035537559539079666,
+   "probability": 0.028508083894848824,
+   "label": 0
+  },
+  {
+   "score": 0.07945384830236435,
+   "probability": 0.03843851014971733,
+   "label": 1
+  },
+  {
+   "score": 0.006464334670454264,
+   "probability": 0.023355165496468544,
+   "label": 0
+  },
+  {
+   "score": 0.492715448141098,
+   "probability": 0.4230266213417053,
+   "label": 1
+  },
+  {
+   "score": 0.0018368926830589771,
+   "probability": 0.022623563185334206,
+   "label": 0
+  },
+  null
+ ],
+ "clintox|RF": [
+  {
+   "score": 0.00587251542152159,
+   "probability": 0.017071704895100084,
+   "label": 0
+  },
+  {
+   "score": 0.007731457800511509,
+   "probability": 0.017536735546115956,
+   "label": 0
+  },
+  {
+   "score": 0.6020417491786132,
+   "probability": 0.9911434120437724,
+   "label": 1
+  },
+  {
+   "score": 0.002,
+   "probability": 0.01614153933410663,
+   "label": 0
+  },
+  {
+   "score": 0.004,
+   "probability": 0.016615534034897444,
+   "label": 0
+  },
+  {
+   "score": 0.002,
+   "probability": 0.01614153933410663,
+   "label": 0
+  },
+  {
+   "score": 0.046109452565149256,
+   "probability": 0.030438076796520025,
+   "label": 0
+  },
+  {
+   "score": 0.01,
+   "probability": 0.01812110987153185,
+   "label": 0
+  },
+  {
+   "score": 0.02995111430625449,
+   "probability": 0.024153626320748328,
+   "label": 0
+  },
+  {
+   "score": 0.6020417491786132,
+   "probability": 0.9911434120437724,
+   "label": 1
+  },
+  {
+   "score": 0.004,
+   "probability": 0.016615534034897444,
+   "label": 0
+  },
+  null
+ ],
+ "clintox|GP2": [
+  {
+   "score": 0.00826546419706678,
+   "probability": 0.016895972143728913,
+   "label": 0
+  },
+  {
+   "score": -0.029383982253884902,
+   "probability": 0.009299116454864743,
+   "label": 0
+  },
+  {
+   "score": 0.24802483168602707,
+   "probability": 0.44724495933233893,
+   "label": 1
+  },
+  {
+   "score": 0.022429820307088663,
+   "probability": 0.02112217145991018,
+   "label": 0
+  },
+  {
+   "score": 0.006357697491004857,
+   "probability": 0.01639434298544286,
+   "label": 0
+  },
+  {
+   "score": 0.000233209071446569,
+   "probability": 0.014880942904096764,
+   "label": 0
+  },
+  {
+   "score": 0.031198543837452977,
+   "probability": 0.02424004752005724,
+   "label": 0
+  },
+  {
+   "score": 0.03850090172842862,
+   "probability": 0.027175307331235386,
+   "label": 0
+  },
+  {
+   "score": 0.06119972864343097,
+   "probability": 0.038670904046475336,
+   "label": 0
+  },
+  {
+   "score": 0.2480248316860284,
+   "probability": 0.44724495933234437,
+   "label": 1
+  },
+  {
+   "score": 0.01768926752068102,
+   "probability": 0.019603624706774167,
+   "label": 0
+  },
+  null
+ ]
+}

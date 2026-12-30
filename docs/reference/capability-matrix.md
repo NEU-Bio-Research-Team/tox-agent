@@ -11,16 +11,26 @@ listed as such, not as a capability.
 
 | Model | Endpoints | Status | Why blocked |
 |---|---|---|---|
-| `clintox-smilesgnn-v1` | `clintox` | blocked | The exact tokenizer.pkl with the 69-token vocabulary is absent, and its identity was never recorded, so a restored file could not be told from a different tokenizer of the same size. Record the hashes below from the training run, or retrain as a complete v2 release with its own tokenizer, calibration and evaluation, before this endpoint can be served. |
+| `clintox-smilesgnn-v1` | `clintox` | blocked | The exact tokenizer.pkl with the 69-token vocabulary is absent, and its identity was never recorded, so a restored file could not be told from a different tokenizer of the same size. Record the hashes below from the training run, or retrain as a complete v2 release with its own tokenizer, calibration and evaluation, before this endpoint can be served. Superseded on 2026-12-31: ClinTox is served by the SMILESGNN v2 release (smilesgnn-v2-clintox-*, ADR 0019), a complete one. This checkpoint stays blocked. |
 | `herg-tox21-chemberta-quick-v1` | `herg`, `tox21` | served | — |
 | `herg-tox21-chemberta-v1` | `herg`, `tox21` | served | — |
 | `herg-tox21-pubchem-v1` | `herg`, `tox21` | served | — |
+| `smilesgnn-v2-herg-c8-gp2` | `herg` | served | — |
+| `smilesgnn-v2-herg-rf-c8` | `herg` | served | — |
+| `smilesgnn-v2-herg-c8` | `herg` | served | — |
+| `smilesgnn-v2-herg-rf` | `herg` | served | — |
+| `smilesgnn-v2-tox21-rf-trcnn` | `tox21` | served | — |
+| `smilesgnn-v2-tox21-trcnn` | `tox21` | served | — |
+| `smilesgnn-v2-tox21-rf` | `tox21` | served | — |
+| `smilesgnn-v2-clintox-p1d-comp-aug` | `clintox` | served | — |
+| `smilesgnn-v2-clintox-p1d-std` | `clintox` | served | — |
+| `smilesgnn-v2-clintox-rf` | `clintox` | served | — |
 
 ## Endpoints
 
 | Endpoint | Status | Model |
 |---|---|---|
-| `clintox` | blocked | `clintox-smilesgnn-v1` |
+| `clintox` | served | `smilesgnn-v2-clintox-p1d-comp-aug` |
 | `herg` | served | `herg-tox21-chemberta-v1` |
 | `tox21` | served | `herg-tox21-chemberta-v1` |
 
@@ -33,6 +43,27 @@ carries the qualitative verdict (`explainer_validation` in the tool's model view
 |---|---|---|---|---|---|---|---|
 | `herg-tox21-chemberta-v1` | herg | `grad_x_input_v2` | 42/42 | 40/40 | 15/34 | `not_better_than_random_control` | 2026-09-09 |
 | `herg-tox21-chemberta-v1` | tox21/NR-AR | `grad_x_input_v2` | 42/42 | 40/40 | 14/35 | `not_better_than_random_control` | 2026-09-09 |
+
+Integrated Gradients, the default since 2026-12-31, was measured by a different instrument:
+the Spearman correlation between an attribution and what masking each token does to the
+model's output, against the method it replaced. It has not been run through the deletion
+benchmark above, so its row there is `not_measured`.
+
+| Model | Target | Molecules | Spearman, gradient x input | Spearman, Integrated Gradients | Paired difference (95% interval) | Measured |
+|---|---|---|---|---|---|---|
+| `herg-tox21-chemberta-v1` | herg | 1000 | +0.18 | +0.46 | +0.280 (+0.269 to +0.292) | 2026-12-27 |
+| `herg-tox21-chemberta-v1` | tox21/NR-AR | 499 | +0.18 | +0.33 | +0.148 (+0.125 to +0.171) | 2026-12-27 |
+| `herg-tox21-chemberta-v1` | tox21/NR-AR-LBD | 499 | +0.15 | +0.34 | +0.188 (+0.166 to +0.209) | 2026-12-28 |
+| `herg-tox21-chemberta-v1` | tox21/NR-AhR | 499 | +0.15 | +0.28 | +0.121 (+0.097 to +0.145) | 2026-12-27 |
+| `herg-tox21-chemberta-v1` | tox21/NR-Aromatase | 499 | +0.17 | +0.30 | +0.137 (+0.109 to +0.163) | 2026-12-28 |
+| `herg-tox21-chemberta-v1` | tox21/NR-ER | 499 | +0.17 | +0.32 | +0.157 (+0.132 to +0.180) | 2026-12-28 |
+| `herg-tox21-chemberta-v1` | tox21/NR-ER-LBD | 499 | +0.17 | +0.30 | +0.132 (+0.107 to +0.157) | 2026-12-28 |
+| `herg-tox21-chemberta-v1` | tox21/NR-PPAR-gamma | 499 | +0.14 | +0.29 | +0.150 (+0.124 to +0.175) | 2026-12-28 |
+| `herg-tox21-chemberta-v1` | tox21/SR-ARE | 499 | +0.19 | +0.30 | +0.114 (+0.091 to +0.136) | 2026-12-28 |
+| `herg-tox21-chemberta-v1` | tox21/SR-ATAD5 | 499 | +0.15 | +0.32 | +0.161 (+0.139 to +0.183) | 2026-12-28 |
+| `herg-tox21-chemberta-v1` | tox21/SR-HSE | 499 | +0.17 | +0.31 | +0.140 (+0.117 to +0.162) | 2026-12-28 |
+| `herg-tox21-chemberta-v1` | tox21/SR-MMP | 499 | +0.17 | +0.38 | +0.206 (+0.183 to +0.228) | 2026-12-27 |
+| `herg-tox21-chemberta-v1` | tox21/SR-p53 | 499 | +0.16 | +0.36 | +0.203 (+0.179 to +0.225) | 2026-12-28 |
 
 Any other target, or any other method, is `not_measured`.
 

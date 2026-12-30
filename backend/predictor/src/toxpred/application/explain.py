@@ -47,7 +47,7 @@ class ExplainService:
 
     def explain(
         self, smiles: str, endpoint: str, task: str | None = None,
-        method: str = "grad_x_input", model_id: str | None = None,
+        method: str = "integrated_gradients", model_id: str | None = None,
     ) -> dict[str, Any]:
         """``model_id`` pins the model, exactly as in AttributionService (I11)."""
         raw = self.attribution.attribute(

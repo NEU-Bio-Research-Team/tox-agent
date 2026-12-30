@@ -93,7 +93,14 @@ def build(catalogue: Sequence[Mapping[str, object]], tox21_tasks: Sequence[str] 
             else:
                 targets.append((capability, None))
         for endpoint, task in targets:
-            state, sentence = _explainer_sentence(model_id, endpoint, task)
+            if entry.get("supports_attribution") is False:
+                state, sentence = ("no_explainer",
+                                   f"{model_id} has no explainer for {_target(endpoint, task)}: it does "
+                                   "not produce per-token attributions, so there are no highlights to "
+                                   "read for its predictions. An explanation of the same molecule "
+                                   "would be of a different model.")
+            else:
+                state, sentence = _explainer_sentence(model_id, endpoint, task)
             passages.append(Passage(
                 passage_id=f"K0:{model_id}:{endpoint}{':' + task if task else ''}:explainer",
                 source_ref=ref, locator=f"explainer:{_target(endpoint, task)}", text=sentence,

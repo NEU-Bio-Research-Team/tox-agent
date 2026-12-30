@@ -7,3 +7,4 @@ includes:
   - models/herg-tox21-pubchem-v1.yaml
   - models/herg-tox21-chemberta-quick-v1.yaml
   - models/clintox-smilesgnn-v1.yaml
+  - models/smilesgnn-v2.yaml

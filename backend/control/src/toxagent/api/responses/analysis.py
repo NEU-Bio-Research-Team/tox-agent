@@ -121,6 +121,8 @@ class PredictModelInfo(_Open):
     display_name: str = ""
     notes: str = ""
     default_for: list[str] = []
+    #: Whether an explanation can be asked of this model (per-token attribution).
+    supports_attribution: bool = False
 
 
 class PredictEndpointCapability(_Open):

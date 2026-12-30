@@ -98,9 +98,11 @@
       "bonds": null,
       "endpoint": "herg",
       "explainer_validation": {
+        "agreement_with_token_masking": "better_than_previous_default",
         "determinism": "not_measured",
         "faithfulness_vs_random_control": "not_measured",
-        "reading": "No faithfulness measurement exists for this target. Treat highlights as an unvalidated model-attribution signal, never as mechanism or evidence.",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
         "spelling_invariance": "not_measured"
       },
@@ -181,10 +183,23 @@
       "bonds": null,
       "endpoint": "herg",
       "explainer_validation": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "counts": {
+          "molecules": 1000,
+          "paired_difference": 0.28,
+          "paired_difference_95ci": [
+            0.269,
+            0.292
+          ],
+          "spearman_grad_x_input": 0.18,
+          "spearman_integrated_gradients": 0.46
+        },
         "determinism": "not_measured",
         "faithfulness_vs_random_control": "not_measured",
-        "reading": "No faithfulness measurement exists for this target. Treat highlights as an unvalidated model-attribution signal, never as mechanism or evidence.",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
+        "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
         "spelling_invariance": "not_measured"
       },
       "metadata": {
@@ -247,9 +262,11 @@
       "analysis_id": "<ana>",
       "endpoint": "herg",
       "explainer_validation": {
+        "agreement_with_token_masking": "better_than_previous_default",
         "determinism": "not_measured",
         "faithfulness_vs_random_control": "not_measured",
-        "reading": "No faithfulness measurement exists for this target. Treat highlights as an unvalidated model-attribution signal, never as mechanism or evidence.",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
         "spelling_invariance": "not_measured"
       },
@@ -315,10 +332,23 @@
       "endpoint": "herg",
       "error": null,
       "explainer_validation": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "counts": {
+          "molecules": 1000,
+          "paired_difference": 0.28,
+          "paired_difference_95ci": [
+            0.269,
+            0.292
+          ],
+          "spearman_grad_x_input": 0.18,
+          "spearman_integrated_gradients": 0.46
+        },
         "determinism": "not_measured",
         "faithfulness_vs_random_control": "not_measured",
-        "reading": "No faithfulness measurement exists for this target. Treat highlights as an unvalidated model-attribution signal, never as mechanism or evidence.",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
+        "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
         "spelling_invariance": "not_measured"
       },
       "input_smiles": "CC(=O)Oc1ccccc1C(=O)O",
@@ -379,9 +409,11 @@
       "analysis_id": "<ana>",
       "endpoint": "herg",
       "explainer_validation": {
+        "agreement_with_token_masking": "better_than_previous_default",
         "determinism": "not_measured",
         "faithfulness_vs_random_control": "not_measured",
-        "reading": "No faithfulness measurement exists for this target. Treat highlights as an unvalidated model-attribution signal, never as mechanism or evidence.",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
         "spelling_invariance": "not_measured"
       },
@@ -446,10 +478,23 @@
       "endpoint": "herg",
       "error": null,
       "explainer_validation": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "counts": {
+          "molecules": 1000,
+          "paired_difference": 0.28,
+          "paired_difference_95ci": [
+            0.269,
+            0.292
+          ],
+          "spearman_grad_x_input": 0.18,
+          "spearman_integrated_gradients": 0.46
+        },
         "determinism": "not_measured",
         "faithfulness_vs_random_control": "not_measured",
-        "reading": "No faithfulness measurement exists for this target. Treat highlights as an unvalidated model-attribution signal, never as mechanism or evidence.",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
+        "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
         "spelling_invariance": "not_measured"
       },
       "input_smiles": "CC(=O)Oc1ccccc1C(=O)O",
@@ -510,9 +555,11 @@
       "analysis_id": "<ana>",
       "endpoint": "tox21",
       "explainer_validation": {
+        "agreement_with_token_masking": "better_than_previous_default",
         "determinism": "not_measured",
         "faithfulness_vs_random_control": "not_measured",
-        "reading": "No faithfulness measurement exists for this target. Treat highlights as an unvalidated model-attribution signal, never as mechanism or evidence.",
+        "measured_on": "2026-12-28",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
         "spelling_invariance": "not_measured"
       },
@@ -577,10 +624,23 @@
       "endpoint": "tox21",
       "error": null,
       "explainer_validation": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "counts": {
+          "molecules": 499,
+          "paired_difference": 0.203,
+          "paired_difference_95ci": [
+            0.179,
+            0.225
+          ],
+          "spearman_grad_x_input": 0.16,
+          "spearman_integrated_gradients": 0.36
+        },
         "determinism": "not_measured",
         "faithfulness_vs_random_control": "not_measured",
-        "reading": "No faithfulness measurement exists for this target. Treat highlights as an unvalidated model-attribution signal, never as mechanism or evidence.",
+        "measured_on": "2026-12-28",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
+        "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
         "spelling_invariance": "not_measured"
       },
       "input_smiles": "CC(=O)Oc1ccccc1C(=O)O",

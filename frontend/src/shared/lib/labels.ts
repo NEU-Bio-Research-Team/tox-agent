@@ -70,6 +70,8 @@ export const ERROR_CODE_LABEL_VI: Record<string, string> = {
   forbidden: 'Bạn không có quyền thực hiện thao tác này.',
   conflict: 'Trạng thái đã thay đổi, vui lòng tải lại.',
   endpoint_unavailable: 'Endpoint này hiện không khả dụng.',
+  explanation_not_supported:
+    'Mô hình này không có giải thích theo token (rừng ngẫu nhiên, bộ nhớ đồ thị và mạng SMILESGNN không tạo được). Hãy chọn một mô hình ChemBERTa để xem giải thích.',
   capability_unavailable: 'Bản triển khai này chưa bật tính năng đó.',
   structure_recognition_unavailable: 'Dịch vụ nhận diện cấu trúc hiện không phản hồi.',
   smiles_not_detected: 'Không nhận ra cấu trúc trong ảnh. Thử ảnh rõ hơn hoặc nhập SMILES.',

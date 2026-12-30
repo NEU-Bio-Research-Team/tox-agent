@@ -42,7 +42,18 @@ def test_the_served_hERG_model_is_chemberta_not_a_gnn():
     """RETHINK §2: GNN/GNNExplainer is research history, not the served capability."""
     endpoints = build_matrix()["endpoints"]
     assert endpoints["herg"] == {"status": "served", "model_id": "herg-tox21-chemberta-v1"}
-    assert endpoints["clintox"]["status"] == "blocked"
+    assert endpoints["tox21"] == {"status": "served", "model_id": "herg-tox21-chemberta-v1"}
+
+
+def test_clintox_is_served_by_the_smilesgnn_v2_network_and_the_v1_checkpoint_stays_blocked():
+    """ClinTox had no served model: the v1 checkpoint needs a tokenizer nobody can identify. The v2
+    release (ADR 0019) is a complete one, with its own calibration; v1 is not resurrected by it."""
+    matrix = build_matrix()
+    assert matrix["endpoints"]["clintox"] == {
+        "status": "served", "model_id": "smilesgnn-v2-clintox-p1d-comp-aug"}
+    models = {m["model_id"]: m for m in matrix["predictor_models"]}
+    assert models["clintox-smilesgnn-v1"]["status"] == "blocked"
+    assert models["clintox-smilesgnn-v1"]["blocked_reason"]
 
 
 def test_every_flag_gated_tool_names_a_real_flag_and_a_real_profile():

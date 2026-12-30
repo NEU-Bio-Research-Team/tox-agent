@@ -12,6 +12,7 @@ from pathlib import Path
 from .artifacts import ArtifactSpec
 from .providers.clintox_smilesgnn import make_factory as clintox_factory
 from .providers.herg_tox21_chemberta import factory as chemberta_factory
+from .providers.smilesgnn_hybrid import factory as smilesgnn_hybrid_factory
 from .registry import ModelRegistry
 
 # In development the package lives at ``predictor/src/toxpred``; release
@@ -32,6 +33,7 @@ def _clintox(spec: ArtifactSpec, *, device: str = "cpu"):
 PROVIDER_FACTORIES = {
     "herg_tox21_chemberta": chemberta_factory,
     "clintox_smilesgnn": _clintox,
+    "smilesgnn_hybrid": smilesgnn_hybrid_factory,
 }
 
 
@@ -40,6 +42,7 @@ def provider_factories(device: str) -> dict[str, object]:
     return {
         "herg_tox21_chemberta": lambda spec: chemberta_factory(spec, device=device),
         "clintox_smilesgnn": lambda spec: _clintox(spec, device=device),
+        "smilesgnn_hybrid": lambda spec: smilesgnn_hybrid_factory(spec, device=device),
     }
 
 

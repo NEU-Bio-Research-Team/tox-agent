@@ -1,8 +1,8 @@
 {
   "endpoints": {
     "clintox": {
-      "model_id": "clintox-smilesgnn-v1",
-      "status": "blocked"
+      "model_id": "smilesgnn-v2-clintox-p1d-comp-aug",
+      "status": "served"
     },
     "herg": {
       "model_id": "herg-tox21-chemberta-v1",
@@ -14,6 +14,227 @@
     }
   },
   "explainer_validation": [
+    {
+      "agreement_with_token_masking": "better_than_previous_default",
+      "endpoint": "herg",
+      "measured_on": "2026-12-27",
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "molecules": 1000,
+      "paired_difference": 0.28,
+      "paired_difference_95ci": [
+        0.269,
+        0.292
+      ],
+      "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
+      "spearman_grad_x_input": 0.18,
+      "spearman_integrated_gradients": 0.46,
+      "task": null
+    },
+    {
+      "agreement_with_token_masking": "better_than_previous_default",
+      "endpoint": "tox21",
+      "measured_on": "2026-12-27",
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "molecules": 499,
+      "paired_difference": 0.148,
+      "paired_difference_95ci": [
+        0.125,
+        0.171
+      ],
+      "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
+      "spearman_grad_x_input": 0.18,
+      "spearman_integrated_gradients": 0.33,
+      "task": "NR-AR"
+    },
+    {
+      "agreement_with_token_masking": "better_than_previous_default",
+      "endpoint": "tox21",
+      "measured_on": "2026-12-28",
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "molecules": 499,
+      "paired_difference": 0.188,
+      "paired_difference_95ci": [
+        0.166,
+        0.209
+      ],
+      "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
+      "spearman_grad_x_input": 0.15,
+      "spearman_integrated_gradients": 0.34,
+      "task": "NR-AR-LBD"
+    },
+    {
+      "agreement_with_token_masking": "better_than_previous_default",
+      "endpoint": "tox21",
+      "measured_on": "2026-12-27",
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "molecules": 499,
+      "paired_difference": 0.121,
+      "paired_difference_95ci": [
+        0.097,
+        0.145
+      ],
+      "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
+      "spearman_grad_x_input": 0.15,
+      "spearman_integrated_gradients": 0.28,
+      "task": "NR-AhR"
+    },
+    {
+      "agreement_with_token_masking": "better_than_previous_default",
+      "endpoint": "tox21",
+      "measured_on": "2026-12-28",
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "molecules": 499,
+      "paired_difference": 0.137,
+      "paired_difference_95ci": [
+        0.109,
+        0.163
+      ],
+      "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
+      "spearman_grad_x_input": 0.17,
+      "spearman_integrated_gradients": 0.3,
+      "task": "NR-Aromatase"
+    },
+    {
+      "agreement_with_token_masking": "better_than_previous_default",
+      "endpoint": "tox21",
+      "measured_on": "2026-12-28",
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "molecules": 499,
+      "paired_difference": 0.157,
+      "paired_difference_95ci": [
+        0.132,
+        0.18
+      ],
+      "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
+      "spearman_grad_x_input": 0.17,
+      "spearman_integrated_gradients": 0.32,
+      "task": "NR-ER"
+    },
+    {
+      "agreement_with_token_masking": "better_than_previous_default",
+      "endpoint": "tox21",
+      "measured_on": "2026-12-28",
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "molecules": 499,
+      "paired_difference": 0.132,
+      "paired_difference_95ci": [
+        0.107,
+        0.157
+      ],
+      "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
+      "spearman_grad_x_input": 0.17,
+      "spearman_integrated_gradients": 0.3,
+      "task": "NR-ER-LBD"
+    },
+    {
+      "agreement_with_token_masking": "better_than_previous_default",
+      "endpoint": "tox21",
+      "measured_on": "2026-12-28",
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "molecules": 499,
+      "paired_difference": 0.15,
+      "paired_difference_95ci": [
+        0.124,
+        0.175
+      ],
+      "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
+      "spearman_grad_x_input": 0.14,
+      "spearman_integrated_gradients": 0.29,
+      "task": "NR-PPAR-gamma"
+    },
+    {
+      "agreement_with_token_masking": "better_than_previous_default",
+      "endpoint": "tox21",
+      "measured_on": "2026-12-28",
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "molecules": 499,
+      "paired_difference": 0.114,
+      "paired_difference_95ci": [
+        0.091,
+        0.136
+      ],
+      "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
+      "spearman_grad_x_input": 0.19,
+      "spearman_integrated_gradients": 0.3,
+      "task": "SR-ARE"
+    },
+    {
+      "agreement_with_token_masking": "better_than_previous_default",
+      "endpoint": "tox21",
+      "measured_on": "2026-12-28",
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "molecules": 499,
+      "paired_difference": 0.161,
+      "paired_difference_95ci": [
+        0.139,
+        0.183
+      ],
+      "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
+      "spearman_grad_x_input": 0.15,
+      "spearman_integrated_gradients": 0.32,
+      "task": "SR-ATAD5"
+    },
+    {
+      "agreement_with_token_masking": "better_than_previous_default",
+      "endpoint": "tox21",
+      "measured_on": "2026-12-28",
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "molecules": 499,
+      "paired_difference": 0.14,
+      "paired_difference_95ci": [
+        0.117,
+        0.162
+      ],
+      "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
+      "spearman_grad_x_input": 0.17,
+      "spearman_integrated_gradients": 0.31,
+      "task": "SR-HSE"
+    },
+    {
+      "agreement_with_token_masking": "better_than_previous_default",
+      "endpoint": "tox21",
+      "measured_on": "2026-12-27",
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "molecules": 499,
+      "paired_difference": 0.206,
+      "paired_difference_95ci": [
+        0.183,
+        0.228
+      ],
+      "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
+      "spearman_grad_x_input": 0.17,
+      "spearman_integrated_gradients": 0.38,
+      "task": "SR-MMP"
+    },
+    {
+      "agreement_with_token_masking": "better_than_previous_default",
+      "endpoint": "tox21",
+      "measured_on": "2026-12-28",
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "molecules": 499,
+      "paired_difference": 0.203,
+      "paired_difference_95ci": [
+        0.179,
+        0.225
+      ],
+      "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
+      "spearman_grad_x_input": 0.16,
+      "spearman_integrated_gradients": 0.36,
+      "task": "SR-p53"
+    },
     {
       "determinism": "42/42",
       "endpoint": "herg",
@@ -76,7 +297,7 @@
   "predictor_models": [
     {
       "base_model": null,
-      "blocked_reason": "The exact tokenizer.pkl with the 69-token vocabulary is absent, and its identity was never recorded, so a restored file could not be told from a different tokenizer of the same size. Record the hashes below from the training run, or retrain as a complete v2 release with its own tokenizer, calibration and evaluation, before this endpoint can be served.",
+      "blocked_reason": "The exact tokenizer.pkl with the 69-token vocabulary is absent, and its identity was never recorded, so a restored file could not be told from a different tokenizer of the same size. Record the hashes below from the training run, or retrain as a complete v2 release with its own tokenizer, calibration and evaluation, before this endpoint can be served. Superseded on 2026-12-31: ClinTox is served by the SMILESGNN v2 release (smilesgnn-v2-clintox-*, ADR 0019), a complete one. This checkpoint stays blocked.",
       "default_for": [],
       "display_name": "SMILESGNN ClinTox v1 (blocked)",
       "endpoints": [
@@ -133,6 +354,148 @@
       "feature_schema_version": "pubchem-bpe-smiles-v1",
       "manifest": "backend/predictor/registry/models/herg-tox21-pubchem-v1.yaml",
       "model_id": "herg-tox21-pubchem-v1",
+      "required": false,
+      "status": "served"
+    },
+    {
+      "base_model": null,
+      "blocked_reason": null,
+      "default_for": [],
+      "display_name": "SMILESGNN v2 hERG: C8 + GP2",
+      "endpoints": [
+        "herg"
+      ],
+      "feature_schema_version": "smilesgnn-v2-hybrid-v1",
+      "manifest": "backend/predictor/registry/models/smilesgnn-v2.yaml",
+      "model_id": "smilesgnn-v2-herg-c8-gp2",
+      "required": false,
+      "status": "served"
+    },
+    {
+      "base_model": null,
+      "blocked_reason": null,
+      "default_for": [],
+      "display_name": "SMILESGNN v2 hERG: RF + C8",
+      "endpoints": [
+        "herg"
+      ],
+      "feature_schema_version": "smilesgnn-v2-hybrid-v1",
+      "manifest": "backend/predictor/registry/models/smilesgnn-v2.yaml",
+      "model_id": "smilesgnn-v2-herg-rf-c8",
+      "required": false,
+      "status": "served"
+    },
+    {
+      "base_model": null,
+      "blocked_reason": null,
+      "default_for": [],
+      "display_name": "SMILESGNN v2 hERG: C8 network",
+      "endpoints": [
+        "herg"
+      ],
+      "feature_schema_version": "smilesgnn-v2-hybrid-v1",
+      "manifest": "backend/predictor/registry/models/smilesgnn-v2.yaml",
+      "model_id": "smilesgnn-v2-herg-c8",
+      "required": false,
+      "status": "served"
+    },
+    {
+      "base_model": null,
+      "blocked_reason": null,
+      "default_for": [],
+      "display_name": "SMILESGNN v2 hERG: random forest",
+      "endpoints": [
+        "herg"
+      ],
+      "feature_schema_version": "smilesgnn-v2-hybrid-v1",
+      "manifest": "backend/predictor/registry/models/smilesgnn-v2.yaml",
+      "model_id": "smilesgnn-v2-herg-rf",
+      "required": false,
+      "status": "served"
+    },
+    {
+      "base_model": null,
+      "blocked_reason": null,
+      "default_for": [],
+      "display_name": "SMILESGNN v2 Tox21: RF + TRcnn",
+      "endpoints": [
+        "tox21"
+      ],
+      "feature_schema_version": "smilesgnn-v2-hybrid-v1",
+      "manifest": "backend/predictor/registry/models/smilesgnn-v2.yaml",
+      "model_id": "smilesgnn-v2-tox21-rf-trcnn",
+      "required": false,
+      "status": "served"
+    },
+    {
+      "base_model": null,
+      "blocked_reason": null,
+      "default_for": [],
+      "display_name": "SMILESGNN v2 Tox21: TRcnn network",
+      "endpoints": [
+        "tox21"
+      ],
+      "feature_schema_version": "smilesgnn-v2-hybrid-v1",
+      "manifest": "backend/predictor/registry/models/smilesgnn-v2.yaml",
+      "model_id": "smilesgnn-v2-tox21-trcnn",
+      "required": false,
+      "status": "served"
+    },
+    {
+      "base_model": null,
+      "blocked_reason": null,
+      "default_for": [],
+      "display_name": "SMILESGNN v2 Tox21: random forest",
+      "endpoints": [
+        "tox21"
+      ],
+      "feature_schema_version": "smilesgnn-v2-hybrid-v1",
+      "manifest": "backend/predictor/registry/models/smilesgnn-v2.yaml",
+      "model_id": "smilesgnn-v2-tox21-rf",
+      "required": false,
+      "status": "served"
+    },
+    {
+      "base_model": null,
+      "blocked_reason": null,
+      "default_for": [
+        "clintox"
+      ],
+      "display_name": "SMILESGNN v2 ClinTox: P1d (comp, augmented)",
+      "endpoints": [
+        "clintox"
+      ],
+      "feature_schema_version": "smilesgnn-v2-hybrid-v1",
+      "manifest": "backend/predictor/registry/models/smilesgnn-v2.yaml",
+      "model_id": "smilesgnn-v2-clintox-p1d-comp-aug",
+      "required": false,
+      "status": "served"
+    },
+    {
+      "base_model": null,
+      "blocked_reason": null,
+      "default_for": [],
+      "display_name": "SMILESGNN v2 ClinTox: P1d (standardised)",
+      "endpoints": [
+        "clintox"
+      ],
+      "feature_schema_version": "smilesgnn-v2-hybrid-v1",
+      "manifest": "backend/predictor/registry/models/smilesgnn-v2.yaml",
+      "model_id": "smilesgnn-v2-clintox-p1d-std",
+      "required": false,
+      "status": "served"
+    },
+    {
+      "base_model": null,
+      "blocked_reason": null,
+      "default_for": [],
+      "display_name": "SMILESGNN v2 ClinTox: random forest",
+      "endpoints": [
+        "clintox"
+      ],
+      "feature_schema_version": "smilesgnn-v2-hybrid-v1",
+      "manifest": "backend/predictor/registry/models/smilesgnn-v2.yaml",
+      "model_id": "smilesgnn-v2-clintox-rf",
       "required": false,
       "status": "served"
     }

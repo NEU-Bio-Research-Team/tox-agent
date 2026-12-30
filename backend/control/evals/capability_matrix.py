@@ -236,13 +236,33 @@ def render_markdown(matrix: dict[str, Any]) -> str:
         "| Model | Target | Method | Determinism | Spelling invariance | Faithfulness wins vs random | Verdict | Measured |",
         "|---|---|---|---|---|---|---|---|",
     ]
-    for x in matrix["explainer_validation"]:
+    deletion = [x for x in matrix["explainer_validation"] if "faithfulness_vs_random_control" in x]
+    token = [x for x in matrix["explainer_validation"] if "agreement_with_token_masking" in x]
+    for x in deletion:
         target = x["endpoint"] + (f"/{x['task']}" if x["task"] else "")
         out.append(
             f"| `{x['model_id']}` | {target} | `{x['method']}` | {x['determinism']} | "
             f"{x['spelling_invariance']} | {x['faithfulness_wins']} | "
             f"`{x['faithfulness_vs_random_control']}` | {x['measured_on']} |"
         )
+    if token:
+        out += [
+            "", "Integrated Gradients, the default since 2026-12-31, was measured by a different instrument:",
+            "the Spearman correlation between an attribution and what masking each token does to the",
+            "model's output, against the method it replaced. It has not been run through the deletion",
+            "benchmark above, so its row there is `not_measured`.",
+            "",
+            "| Model | Target | Molecules | Spearman, gradient x input | Spearman, Integrated Gradients | Paired difference (95% interval) | Measured |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for x in token:
+            target = x["endpoint"] + (f"/{x['task']}" if x["task"] else "")
+            low, high = x["paired_difference_95ci"]
+            out.append(
+                f"| `{x['model_id']}` | {target} | {x['molecules']} | {x['spearman_grad_x_input']:+.2f} | "
+                f"{x['spearman_integrated_gradients']:+.2f} | {x['paired_difference']:+.3f} "
+                f"({low:+.3f} to {high:+.3f}) | {x['measured_on']} |"
+            )
     out += ["", "Any other target, or any other method, is `not_measured`.", ""]
     out += ["## Scientific invariants stated to every runtime turn", ""]
     out += [f"- {line}" for line in matrix["runtime_invariants"]]

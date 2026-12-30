@@ -11,12 +11,13 @@
         "<evd>"
       ],
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "identity": {
         "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
@@ -315,12 +316,13 @@
         "observation_id": "<obs>"
       },
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "how_to_cite": "Copy a claim from claim_recipes (its observation_id is claim_recipes.observation_id) and give it a text; the server renders the value. A claim about what a verdict, mode or state MEANS is the scientific recipe on readings.*, never your own gloss on a classification. Anything a record says is cited by its evidence_id; to quote a regulator's passage, read it first with read_evidence_text (locator sec:1/p:1). A claim's text restates the record in its own terms (readout, relation, value, unit, side of the cut-off); a qualifier it does not state (in vitro, weak, potent) or an argument about what a compound should be used as is your reasoning, in answer_markdown, not in a claim. In the prose a reader sees, say what a key means in words, using `labels` (for example labels.rungs.measured_here), and never write a machine key such as measured_here, not_run, no_direct_measurement or mode names as if they were words; `readings` and `labels` are already in the answer's language, so quote them as they stand. The page already shows this check above your answer (a summary card with the verdict) and below it (three figures: the ladder rung by rung, the measured values against the cut-off, the neighbours). Do not restate the rung-by-rung states in a table or a list; say what the verdict rests on in a sentence or two with the key values cited, and what would change it.",
       "independent_origins": 2,
@@ -541,12 +543,13 @@
         "<evd>"
       ],
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "identity": {
         "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
@@ -741,12 +744,13 @@
         "<evd>"
       ],
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "identity": {
         "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
@@ -1046,12 +1050,13 @@
         "observation_id": "<obs>"
       },
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "how_to_cite": "Copy a claim from claim_recipes (its observation_id is claim_recipes.observation_id) and give it a text; the server renders the value. A claim about what a verdict, mode or state MEANS is the scientific recipe on readings.*, never your own gloss on a classification. Anything a record says is cited by its evidence_id; to quote a regulator's passage, read it first with read_evidence_text (locator sec:1/p:1). A claim's text restates the record in its own terms (readout, relation, value, unit, side of the cut-off); a qualifier it does not state (in vitro, weak, potent) or an argument about what a compound should be used as is your reasoning, in answer_markdown, not in a claim. In the prose a reader sees, say what a key means in words, using `labels` (for example labels.rungs.measured_here), and never write a machine key such as measured_here, not_run, no_direct_measurement or mode names as if they were words; `readings` and `labels` are already in the answer's language, so quote them as they stand. The page already shows this check above your answer (a summary card with the verdict) and below it (three figures: the ladder rung by rung, the measured values against the cut-off, the neighbours). Do not restate the rung-by-rung states in a table or a list; say what the verdict rests on in a sentence or two with the key values cited, and what would change it.",
       "independent_origins": 2,
@@ -1279,12 +1284,13 @@
         "<evd>"
       ],
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "identity": {
         "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
@@ -1485,12 +1491,13 @@
         "<evd>"
       ],
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "identity": {
         "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
@@ -1798,12 +1805,13 @@
         "observation_id": "<obs>"
       },
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "how_to_cite": "Copy a claim from claim_recipes (its observation_id is claim_recipes.observation_id) and give it a text; the server renders the value. A claim about what a verdict, mode or state MEANS is the scientific recipe on readings.*, never your own gloss on a classification. Anything a record says is cited by its evidence_id; to quote a regulator's passage, read it first with read_evidence_text (locator sec:1/p:1). A claim's text restates the record in its own terms (readout, relation, value, unit, side of the cut-off); a qualifier it does not state (in vitro, weak, potent) or an argument about what a compound should be used as is your reasoning, in answer_markdown, not in a claim. In the prose a reader sees, say what a key means in words, using `labels` (for example labels.rungs.measured_here), and never write a machine key such as measured_here, not_run, no_direct_measurement or mode names as if they were words; `readings` and `labels` are already in the answer's language, so quote them as they stand. The page already shows this check above your answer (a summary card with the verdict) and below it (three figures: the ladder rung by rung, the measured values against the cut-off, the neighbours). Do not restate the rung-by-rung states in a table or a list; say what the verdict rests on in a sentence or two with the key values cited, and what would change it.",
       "independent_origins": 2,
@@ -2034,12 +2042,13 @@
         "<evd>"
       ],
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "identity": {
         "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
@@ -2252,12 +2261,13 @@
       "analysis_id": "<ana>",
       "evidence_ids": [],
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "identity": {
         "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
@@ -2459,12 +2469,13 @@
         "observation_id": "<obs>"
       },
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "how_to_cite": "Copy a claim from claim_recipes (its observation_id is claim_recipes.observation_id) and give it a text; the server renders the value. A claim about what a verdict, mode or state MEANS is the scientific recipe on readings.*, never your own gloss on a classification. Anything a record says is cited by its evidence_id; to quote a regulator's passage, read it first with read_evidence_text (locator sec:1/p:1). A claim's text restates the record in its own terms (readout, relation, value, unit, side of the cut-off); a qualifier it does not state (in vitro, weak, potent) or an argument about what a compound should be used as is your reasoning, in answer_markdown, not in a claim. In the prose a reader sees, say what a key means in words, using `labels` (for example labels.rungs.measured_here), and never write a machine key such as measured_here, not_run, no_direct_measurement or mode names as if they were words; `readings` and `labels` are already in the answer's language, so quote them as they stand. The page already shows this check above your answer (a summary card with the verdict) and below it (three figures: the ladder rung by rung, the measured values against the cut-off, the neighbours). Do not restate the rung-by-rung states in a table or a list; say what the verdict rests on in a sentence or two with the key values cited, and what would change it.",
       "independent_origins": 0,
@@ -2582,12 +2593,13 @@
       "analysis_id": "<ana>",
       "evidence_ids": [],
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "identity": {
         "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
@@ -2707,12 +2719,13 @@
         "<evd>"
       ],
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "identity": {
         "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
@@ -2924,12 +2937,13 @@
         "observation_id": "<obs>"
       },
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "how_to_cite": "Copy a claim from claim_recipes (its observation_id is claim_recipes.observation_id) and give it a text; the server renders the value. A claim about what a verdict, mode or state MEANS is the scientific recipe on readings.*, never your own gloss on a classification. Anything a record says is cited by its evidence_id; to quote a regulator's passage, read it first with read_evidence_text (locator sec:1/p:1). A claim's text restates the record in its own terms (readout, relation, value, unit, side of the cut-off); a qualifier it does not state (in vitro, weak, potent) or an argument about what a compound should be used as is your reasoning, in answer_markdown, not in a claim. In the prose a reader sees, say what a key means in words, using `labels` (for example labels.rungs.measured_here), and never write a machine key such as measured_here, not_run, no_direct_measurement or mode names as if they were words; `readings` and `labels` are already in the answer's language, so quote them as they stand. The page already shows this check above your answer (a summary card with the verdict) and below it (three figures: the ladder rung by rung, the measured values against the cut-off, the neighbours). Do not restate the rung-by-rung states in a table or a list; say what the verdict rests on in a sentence or two with the key values cited, and what would change it.",
       "independent_origins": 0,
@@ -3088,12 +3102,13 @@
         "<evd>"
       ],
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "identity": {
         "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
@@ -3226,12 +3241,13 @@
         "<evd>"
       ],
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "identity": {
         "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
@@ -3530,12 +3546,13 @@
         "observation_id": "<obs>"
       },
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "how_to_cite": "Copy a claim from claim_recipes (its observation_id is claim_recipes.observation_id) and give it a text; the server renders the value. A claim about what a verdict, mode or state MEANS is the scientific recipe on readings.*, never your own gloss on a classification. Anything a record says is cited by its evidence_id; to quote a regulator's passage, read it first with read_evidence_text (locator sec:1/p:1). A claim's text restates the record in its own terms (readout, relation, value, unit, side of the cut-off); a qualifier it does not state (in vitro, weak, potent) or an argument about what a compound should be used as is your reasoning, in answer_markdown, not in a claim. In the prose a reader sees, say what a key means in words, using `labels` (for example labels.rungs.measured_here), and never write a machine key such as measured_here, not_run, no_direct_measurement or mode names as if they were words; `readings` and `labels` are already in the answer's language, so quote them as they stand. The page already shows this check above your answer (a summary card with the verdict) and below it (three figures: the ladder rung by rung, the measured values against the cut-off, the neighbours). Do not restate the rung-by-rung states in a table or a list; say what the verdict rests on in a sentence or two with the key values cited, and what would change it.",
       "independent_origins": 2,
@@ -3756,12 +3773,13 @@
         "<evd>"
       ],
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "identity": {
         "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
@@ -3956,12 +3974,13 @@
         "<evd>"
       ],
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "identity": {
         "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
@@ -4260,12 +4279,13 @@
         "observation_id": "<obs>"
       },
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "how_to_cite": "Copy a claim from claim_recipes (its observation_id is claim_recipes.observation_id) and give it a text; the server renders the value. A claim about what a verdict, mode or state MEANS is the scientific recipe on readings.*, never your own gloss on a classification. Anything a record says is cited by its evidence_id; to quote a regulator's passage, read it first with read_evidence_text (locator sec:1/p:1). A claim's text restates the record in its own terms (readout, relation, value, unit, side of the cut-off); a qualifier it does not state (in vitro, weak, potent) or an argument about what a compound should be used as is your reasoning, in answer_markdown, not in a claim. In the prose a reader sees, say what a key means in words, using `labels` (for example labels.rungs.measured_here), and never write a machine key such as measured_here, not_run, no_direct_measurement or mode names as if they were words; `readings` and `labels` are already in the answer's language, so quote them as they stand. The page already shows this check above your answer (a summary card with the verdict) and below it (three figures: the ladder rung by rung, the measured values against the cut-off, the neighbours). Do not restate the rung-by-rung states in a table or a list; say what the verdict rests on in a sentence or two with the key values cited, and what would change it.",
       "independent_origins": 2,
@@ -4486,12 +4506,13 @@
         "<evd>"
       ],
       "explainer_standing": {
-        "determinism": "passed",
-        "faithfulness_vs_random_control": "not_better_than_random_control",
-        "measured_on": "2026-09-09",
-        "reading": "On the measured panel the highlighted atoms did not move this score more than deleting random atoms. Present highlights only as what the model's gradient points at, say that their faithfulness is not established, and never as mechanism or as evidence for or against a hazard.",
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
         "schema_version": "explainer-validation-v1",
-        "spelling_invariance": "passed"
+        "spelling_invariance": "not_measured"
       },
       "identity": {
         "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",

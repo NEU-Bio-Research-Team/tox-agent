@@ -15,6 +15,8 @@ models:
       recorded, so a restored file could not be told from a different tokenizer of the same size.
       Record the hashes below from the training run, or retrain as a complete v2 release with its
       own tokenizer, calibration and evaluation, before this endpoint can be served.
+      Superseded on 2026-12-31: ClinTox is served by the SMILESGNN v2 release
+      (smilesgnn-v2-clintox-*, ADR 0019), a complete one. This checkpoint stays blocked.
     # I07: the admission criteria, in the manifest rather than in prose.
     #
     # `vocab_size` is checkable against the checkpoint that is here today —

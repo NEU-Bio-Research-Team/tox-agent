@@ -3422,6 +3422,11 @@ export interface components {
             notes: string;
             /** Required */
             required: boolean;
+            /**
+             * Supports Attribution
+             * @default false
+             */
+            supports_attribution: boolean;
         } & {
             [key: string]: unknown;
         };

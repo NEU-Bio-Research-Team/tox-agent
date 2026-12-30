@@ -32,7 +32,9 @@ from ..scientific.featurization.rdkit_resolver import resolve
 from ..scientific.registry import ModelRegistry
 from ..scientific.providers.contracts import (
     ClinToxRawOutput,
+    HergRawOutput,
     HergTox21RawOutput,
+    Tox21RawOutput,
 )
 
 MAX_BATCH_SIZE = 256
@@ -65,19 +67,17 @@ class ToxicityPredictor:
         tox21_override: Mapping[str, float] | None,
         clintox_override: float | None,
     ) -> PredictionPolicySnapshot:
-        dual = providers.get(Endpoint.HERG) or providers.get(Endpoint.TOX21)
-        if dual is None:
-            # The v1 policy snapshot carries all endpoint operating points.
-            # Resolve the dual-head policy owner without executing it so a
-            # ClinTox-only request does not depend on flattened provider rows.
-            try:
-                dual = self._registry.for_capability(Endpoint.HERG.value)
-            except ArtifactError:
-                dual = None
-        if dual is None:
+        # The v1 policy snapshot carries every endpoint's operating point, and each is the
+        # operating point of the model that answers that endpoint: the one this request chose,
+        # or, for an endpoint it did not ask about, the one the deployment declares for it.
+        # A model that serves one endpoint has no threshold for the other, and a dual-head
+        # model's threshold for one endpoint is not another model's.
+        herg_owner = self._policy_owner(providers, Endpoint.HERG, "artifact_herg_threshold")
+        tox21_owner = self._policy_owner(providers, Endpoint.TOX21, "artifact_tox21_thresholds")
+        if herg_owner is None or tox21_owner is None:
             raise ArtifactError(
-                "this build resolves hERG and Tox21 thresholds from the dual-head artifact; "
-                "neither endpoint is available"
+                "this build resolves the hERG and Tox21 thresholds from the model that serves "
+                f"each; {'hERG' if herg_owner is None else 'Tox21'} has none available"
             )
 
         clintox_threshold = None
@@ -93,13 +93,30 @@ class ToxicityPredictor:
                 )
 
         return PredictionPolicySnapshot.from_artifact(
-            herg_threshold=dual.artifact_herg_threshold,
-            tox21_thresholds=dual.artifact_tox21_thresholds,
+            herg_threshold=herg_owner.artifact_herg_threshold,
+            tox21_thresholds=tox21_owner.artifact_tox21_thresholds,
             clintox_threshold=clintox_threshold,
             herg_override=herg_override,
             tox21_override=tox21_override,
             clintox_override=clintox_override,
         )
+
+    def _policy_owner(
+        self, providers: Mapping[Endpoint, Any], endpoint: Endpoint, attribute: str
+    ) -> Any | None:
+        """The provider whose ``attribute`` sets ``endpoint``'s threshold, or ``None``."""
+        owner = providers.get(endpoint)
+        if owner is None:
+            try:
+                owner = self._registry.for_capability(endpoint.value)
+            except ArtifactError:
+                return None
+        if not hasattr(owner, attribute):
+            raise ArtifactError(
+                f"[{owner.model_id}] serves {endpoint.value} but declares no {attribute}; "
+                "refusing to invent an operating point"
+            )
+        return owner
 
     def _provenance(
         self, providers: Mapping[Endpoint, Any], policy: PredictionPolicySnapshot
@@ -262,7 +279,7 @@ class ToxicityPredictor:
             if Endpoint.HERG in requested:
                 owner = providers[Endpoint.HERG]
                 row = provider_outputs[owner.model_id][valid_index]
-                if not isinstance(row, HergTox21RawOutput):
+                if not isinstance(row, (HergTox21RawOutput, HergRawOutput)):
                     raise ArtifactError(f"[{owner.model_id}] returned wrong typed output")
                 herg = HergPrediction(
                     probability_blocker=row.herg_probability_blocker,
@@ -275,7 +292,7 @@ class ToxicityPredictor:
             if Endpoint.TOX21 in requested:
                 owner = providers[Endpoint.TOX21]
                 row = provider_outputs[owner.model_id][valid_index]
-                if not isinstance(row, HergTox21RawOutput):
+                if not isinstance(row, (HergTox21RawOutput, Tox21RawOutput)):
                     raise ArtifactError(f"[{owner.model_id}] returned wrong typed output")
                 tox21 = Tox21Prediction(
                     assays=tuple(

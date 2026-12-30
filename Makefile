@@ -87,7 +87,7 @@ TORCH_CPU = --extra-index-url https://download.pytorch.org/whl/cpu --index-strat
 
 lock:
 	cd backend/control && uv pip compile pyproject.toml --extra postgres $(LOCK_PY) $(LOCK_FLAGS) -o requirements.lock
-	cd backend/predictor && uv pip compile pyproject.toml $(LOCK_PY) $(LOCK_FLAGS) $(TORCH_CPU) \
+	cd backend/predictor && uv pip compile pyproject.toml --extra smilesgnn $(LOCK_PY) $(LOCK_FLAGS) $(TORCH_CPU) \
 		--no-emit-package torch -o requirements.lock
 	cd backend/ocr && uv pip compile pyproject.toml $(LOCK_PY_OCR) $(LOCK_FLAGS) $(TORCH_CPU) \
 		--override overrides.txt --no-emit-package torch -o requirements.lock \

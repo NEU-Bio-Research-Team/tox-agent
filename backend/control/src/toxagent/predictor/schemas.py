@@ -232,6 +232,7 @@ class ModelInfo(_Base):
     display_name: str = ""
     notes: str = ""
     default_for: list[str] = []
+    supports_attribution: bool = False
 
 
 class ModelsResponse(_Base):

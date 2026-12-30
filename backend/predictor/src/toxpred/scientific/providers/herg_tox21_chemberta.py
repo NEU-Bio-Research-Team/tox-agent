@@ -236,9 +236,16 @@ class HergTox21ChembertaProvider:
 
     def token_attribution(
         self, canonical_smiles: str, *, head: str, task_index: int | None = None,
-        method: str = "grad_x_input", ig_steps: int = 32,
+        method: str = "integrated_gradients", ig_steps: int = 32,
     ) -> dict[str, Any]:
-        """Signed gradient x input-embedding, per token, targeting one head's logit.
+        """Per-token attribution of one head's logit: Integrated Gradients by default,
+        signed gradient x input-embedding on request.
+
+        The default became Integrated Gradients (``integrated_gradients_v1``, 32 steps) on
+        2026-12-31: on the registered token-level protocol it tracks what masking a token does to
+        the model's output far better than gradient x input does (docs/research/
+        explainer-token-faithfulness-2026-12-27.md). ``method="grad_x_input"`` still gives the
+        previous method, reported as below.
 
         The method id says ``grad_x_input_v2`` because that is what this
         computes: contributions are summed over embedding dimensions with

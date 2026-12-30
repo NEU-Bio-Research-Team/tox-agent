@@ -114,6 +114,67 @@ class HergTox21RawOutput(_ReadOnlyRow):
 
 
 @dataclass(frozen=True, slots=True)
+class HergRawOutput(_ReadOnlyRow):
+    """What a model that serves hERG alone returns. It carries no Tox21 field to fill with
+    something invented, and no tokenization: not every model reads SMILES as tokens."""
+
+    model_id: str
+    herg_probability_blocker: float
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self,
+            "herg_probability_blocker",
+            validated_probability(
+                self.herg_probability_blocker,
+                model_id=self.model_id,
+                field="herg_probability_blocker",
+            ),
+        )
+
+    def _mapping(self) -> Mapping[str, object]:
+        return {
+            "model_id": self.model_id,
+            "herg_probability_blocker": self.herg_probability_blocker,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class Tox21RawOutput(_ReadOnlyRow):
+    """What a model that serves Tox21 alone returns: all twelve assays, nothing else."""
+
+    model_id: str
+    tox21_probability_activity: Mapping[str, float]
+
+    def __post_init__(self) -> None:
+        tasks = set(self.tox21_probability_activity)
+        if tasks != set(TOX21_TASKS):
+            missing = sorted(set(TOX21_TASKS) - tasks)
+            extra = sorted(tasks - set(TOX21_TASKS))
+            raise ArtifactError(
+                f"[{self.model_id}] malformed Tox21 output; missing={missing}, extra={extra}"
+            )
+        object.__setattr__(
+            self,
+            "tox21_probability_activity",
+            {
+                task: validated_probability(
+                    self.tox21_probability_activity[task],
+                    model_id=self.model_id,
+                    field=f"tox21_probability_activity.{task}",
+                )
+                for task in TOX21_TASKS
+            },
+        )
+
+    def _mapping(self) -> Mapping[str, object]:
+        return {
+            "model_id": self.model_id,
+            "tox21_probability_activity": self.tox21_probability_activity,
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class ClinToxRawOutput(_ReadOnlyRow):
     model_id: str
     clintox_probability_toxicity: float

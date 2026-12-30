@@ -4,6 +4,7 @@ These run against the real registry and the real ChemBERTa artifact, so they
 also pin the semantics — not just the shape — of what the service returns.
 """
 import json
+from pathlib import Path
 
 import pytest
 
@@ -13,8 +14,13 @@ from fastapi.testclient import TestClient  # noqa: E402
 from toxpred.api.app import create_app  # noqa: E402
 from toxpred.settings import Settings  # noqa: E402
 
+from ..conftest import MODELS_ROOT  # noqa: E402
+
 ASPIRIN = "CC(=O)Oc1ccccc1C(=O)O"
 ARTIFACT_HERG_THRESHOLD = 0.4133453071117401
+#: ClinTox has a served model only where the SMILESGNN v2 artifacts are provisioned.
+SERVES_CLINTOX = (MODELS_ROOT / "smilesgnn_v2").is_dir()
+SERVED = {"herg", "tox21"} | ({"clintox"} if SERVES_CLINTOX else set())
 
 
 @pytest.fixture(scope="module")
@@ -36,7 +42,7 @@ def test_liveness_says_nothing_about_models(client):
 def test_readiness_reports_served_endpoints(client):
     body = client.get("/health/ready").json()
     assert body["ready"] is True
-    assert set(body["served_endpoints"]) == {"herg", "tox21"}
+    assert set(body["served_endpoints"]) == SERVED
 
 
 def test_models_inventory_lists_the_blocked_model_with_its_reason(client):
@@ -54,7 +60,7 @@ def test_models_inventory_lists_the_blocked_model_with_its_reason(client):
 def test_prediction_shape_and_provenance(client):
     body = client.post("/v1/predictions", json={"smiles": ASPIRIN}).json()
     assert body["canonical_smiles"] == ASPIRIN
-    assert set(body["predictions"]) == {"herg", "tox21"}
+    assert set(body["predictions"]) == SERVED
 
     herg = body["predictions"]["herg"]
     assert 0.0 <= herg["probability_blocker"] <= 1.0
@@ -74,7 +80,9 @@ def test_prediction_shape_and_provenance(client):
 
 
 def test_response_never_carries_a_clinical_field_for_herg(client):
-    payload = json.dumps(client.post("/v1/predictions", json={"smiles": ASPIRIN}).json())
+    # hERG's answer, asked for alone: ClinTox, when served, is a different endpoint and says "clinical".
+    payload = json.dumps(
+        client.post("/v1/predictions", json={"smiles": ASPIRIN, "endpoints": ["herg"]}).json())
     assert "clinical" not in payload
     assert "p_toxic" not in payload
 
@@ -90,8 +98,22 @@ def test_endpoint_selection_is_honoured(client):
     assert set(body["predictions"]) == {"herg"}
 
 
-def test_unserved_endpoint_is_503_not_a_substitute(client):
-    res = client.post("/v1/predictions", json={"smiles": ASPIRIN, "endpoints": ["clintox"]})
+def test_unserved_endpoint_is_503_not_a_substitute(tmp_path, monkeypatch):
+    """A deployment with no ClinTox model must refuse ClinTox, not answer it with another endpoint's
+    model. Built from a manifest that lists only the ChemBERTa release, so it holds wherever the
+    SMILESGNN v2 artifacts are or are not provisioned."""
+    registry = Path(__file__).resolve().parents[2] / "registry"
+    manifest = tmp_path / "manifest.yaml"
+    manifest.write_text(
+        f"schema_version: 1\nmodels_root: {MODELS_ROOT}\nincludes:\n"
+        f"  - {registry / 'models' / 'herg-tox21-chemberta-v1.yaml'}\n")
+    monkeypatch.setenv("TOXPRED_MANIFEST", str(manifest))
+    try:
+        with TestClient(create_app(Settings.from_env())) as only_chemberta:
+            res = only_chemberta.post(
+                "/v1/predictions", json={"smiles": ASPIRIN, "endpoints": ["clintox"]})
+    except Exception as exc:  # artifact or torch unavailable in this environment
+        pytest.skip(f"cannot start the app: {exc}")
     assert res.status_code == 503
     assert res.json()["error"] == "model_not_ready"
 
@@ -166,10 +188,19 @@ def test_attribution_returns_numbers_not_an_image(client):
         "/v1/attributions", json={"smiles": ASPIRIN, "endpoint": "herg"}
     ).json()
     assert body["status"] == "completed"
-    assert body["metadata"]["method"] == "grad_x_input_v2"
+    assert body["metadata"]["method"] == "integrated_gradients_v1"
     assert body["metadata"]["deterministic"] is True
     assert body["tokens"] and "importance" in body["tokens"][0]
     assert "heatmap_base64" not in json.dumps(body)
+
+
+def test_the_previous_attribution_method_is_still_available_by_name(client):
+    body = client.post(
+        "/v1/attributions",
+        json={"smiles": ASPIRIN, "endpoint": "herg", "method": "grad_x_input"},
+    ).json()
+    assert body["status"] == "completed"
+    assert body["metadata"]["method"] == "grad_x_input_v2"
 
 
 def test_tox21_attribution_requires_a_task(client):
@@ -255,3 +286,14 @@ def test_an_undepictable_smiles_is_a_typed_error_not_a_blank_image(client):
     response = client.post("/v1/depictions", json={"smiles": "not-a-molecule"})
     assert response.status_code in (400, 422)
     assert "depiction_svg" not in response.json()
+
+
+@pytest.mark.skipif(not SERVES_CLINTOX, reason="the SMILESGNN v2 artifacts are not provisioned")
+def test_a_model_with_no_explainer_is_a_409_with_its_own_code_not_a_503(client):
+    """Retrying a model that has no explainer can never help, so it must not read as "not ready"."""
+    res = client.post(
+        "/v1/attributions",
+        json={"smiles": ASPIRIN, "endpoint": "herg", "model_id": "smilesgnn-v2-herg-c8-gp2"},
+    )
+    assert res.status_code == 409
+    assert res.json()["error"] == "attribution_not_supported"

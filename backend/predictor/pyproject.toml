@@ -38,6 +38,10 @@ dependencies = [
 benchmark = ["scikit-learn", "pandas"]
 xai = ["captum>=0.7"]
 clintox = ["torch-geometric>=2.6"]
+# The SMILESGNN v2 models (docs/adr/0019-smilesgnn-v2-serving.md): the pickled random forests were
+# written with scikit-learn 1.7.2 and must be read with it. The image's lock includes this extra;
+# a deployment without it keeps the ChemBERTa release and reports the v2 models as unavailable.
+smilesgnn = ["scikit-learn==1.7.2", "scipy>=1.15", "joblib>=1.5", "pandas>=2.2,<3", "torch-geometric==2.7.0"]
 full = ["captum>=0.7", "torch-geometric>=2.6", "scikit-learn", "pandas"]
 dev = ["pytest>=8", "httpx", "ruff==0.13.3", "mypy>=1.11"]
 # Only to regenerate the frozen evaluation split (research/benchmark/build_split_manifest.py).

@@ -15,10 +15,15 @@ from ..application.attribution import AttributionService
 from ..application.explain import ExplainService
 from ..application.predictor import ToxicityPredictor
 from ..domain.molecule import InvalidSmilesError
-from ..scientific.artifacts import ArtifactError
+from ..scientific.artifacts import ArtifactError, AttributionNotSupported
 from ..scientific.bootstrap import build_registry
 from ..settings import Settings
-from .errors import artifact_error_handler, invalid_smiles_handler, value_error_handler
+from .errors import (
+    artifact_error_handler,
+    attribution_not_supported_handler,
+    invalid_smiles_handler,
+    value_error_handler,
+)
 from .routes import health_router, v1_router
 
 DESCRIPTION = """\
@@ -60,6 +65,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.add_exception_handler(InvalidSmilesError, invalid_smiles_handler)
     app.add_exception_handler(ArtifactError, artifact_error_handler)
+    app.add_exception_handler(AttributionNotSupported, attribution_not_supported_handler)
     app.add_exception_handler(ValueError, value_error_handler)
     app.include_router(health_router)
     app.include_router(v1_router)
