@@ -110,6 +110,51 @@ def cited_fact_values(
     return tuple(values)
 
 
+def cited_source_names(
+    evidence_ids: Iterable[str], evidence_by_id: Mapping[str, EvidenceRecord]
+) -> tuple[str, ...]:
+    """The titles of the records a claim cites.
+
+    A title is a name, and a name can hold digits that are not measurements: a PubChem
+    assay is titled "qHTS for Inhibitors of KCHN2 3.1: Wildtype", and a prose sentence that
+    names that assay says "3.1". Refusing it as an unclaimed number cost a live repair its
+    only correction (run 8520..., 2026-12-29)."""
+    names: list[str] = []
+    for evidence_id in sorted(set(evidence_ids)):
+        record = evidence_by_id.get(evidence_id)
+        if record is not None and record.title:
+            names.append(record.title)
+    return tuple(names)
+
+
+_MARKDOWN_EMPHASIS = re.compile(r"[*_`]+")
+
+
+def _fold(text: str) -> str:
+    return " ".join(_MARKDOWN_EMPHASIS.sub("", text).casefold().split())
+
+
+def part_of_a_name(text: str, start: int, end: int, names: Iterable[str]) -> bool:
+    """Whether the number at ``text[start:end]`` is written as part of one of ``names``.
+
+    The word beside it, with it, has to occur in a name verbatim: "KCHN2 3.1" or
+    "3.1: Wildtype" in a cited record's title. A number alone never qualifies, so a
+    probability written next to no name still has to come from a claim; and a name no
+    claim cites grounds nothing."""
+    folded = tuple(_fold(name) for name in names if name)
+    if not folded:
+        return False
+    token = _fold(text[start:end])
+    candidates: list[str] = []
+    left = re.search(r"(\S*[^\W\d_]\S*)\s+$", text[:start])
+    if left:
+        candidates.append(f"{_fold(left.group(1))} {token}")
+    right = re.match(r"([:;,]?\s*\S*[^\W\d_]\S*)", text[end:])
+    if right:
+        candidates.append(_fold(f"{text[start:end]}{right.group(1)}"))
+    return any(candidate in name for candidate in candidates for name in folded)
+
+
 #: Every number in a passage, integers included: a table cell is often a bare
 #: integer ("14"), and the prose check above decides which prose tokens need
 #: grounding at all.
@@ -135,13 +180,18 @@ def passage_values(text: str) -> tuple[float, ...]:
 
 def validate_markdown_numeric_coverage(
     answer_markdown: str, claims: tuple[ClaimCandidate, ...], *,
-    claimed_values: Iterable[float] = (),
+    claimed_values: Iterable[float] = (), source_names: Iterable[str] = (),
 ) -> list[Violation]:
     """``claimed_values`` are values a prose number may faithfully render
     rather than repeat verbatim: those of the draft's server-resolved claims
     (grounded-answer v2), where the server, not the model, renders each claim,
     and the facts of evidence the draft cites (``cited_fact_values``). Without
-    them the rule is exact-string against each claim's ``rendered_value``."""
+    them the rule is exact-string against each claim's ``rendered_value``.
+
+    ``source_names`` are the titles of the records the draft cites
+    (``cited_source_names``): a number written as part of one of them is a name, not
+    a value (``part_of_a_name``)."""
+    source_names = tuple(source_names)
     # "0,680" in Vietnamese prose is the claim's "0.680": the decimal mark is
     # the reader's, not a different number (live e2e, 2026-09-26).
     rendered_values = {
@@ -155,6 +205,8 @@ def validate_markdown_numeric_coverage(
         if token.replace(",", ".") in rendered_values or token in seen:
             continue
         if any(faithful_rendering(token, value) for value in values):
+            continue
+        if part_of_a_name(answer_markdown, match.start(), match.end(), source_names):
             continue
         seen.add(token)
         violations.append(

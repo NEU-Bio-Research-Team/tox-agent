@@ -64,6 +64,10 @@ SKILL_DRAFT: Final = "skd"
 ACTIVITY_SNAPSHOT: Final = "act"
 PRIORITISATION: Final = "pri"
 SCREENING: Final = "scr"
+#: A figure drawn beside an answer (domain/figure_spec.py). Distinct from FIGURE,
+#: which is the report builder's: an answer's figure is a spec the server draws
+#: from stored values, never an image somebody supplied.
+ANSWER_FIGURE: Final = "afg"
 
 PREFIXES: Final[frozenset[str]] = frozenset(
     {
@@ -72,7 +76,7 @@ PREFIXES: Final[frozenset[str]] = frozenset(
         CASE, PLAN, STEP, CONFLICT, GAP, CONNECTION,
         REPORT, REPORT_BUILD, FIGURE, EXPLANATION, SYNTHESIS, RENDERING,
         PROPOSITION, EVIDENCE_RELATION, SCIENTIFIC_CASE, SKILL_DRAFT,
-        ACTIVITY_SNAPSHOT, PRIORITISATION, SCREENING,
+        ACTIVITY_SNAPSHOT, PRIORITISATION, SCREENING, ANSWER_FIGURE,
     }
 )
 

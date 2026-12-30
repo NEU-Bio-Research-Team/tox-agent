@@ -239,6 +239,7 @@ class SubmitAnswer:
                         uow, session, session_id, run_id, generation,
                         [*resolved.violations, *limitation_violations(
                             candidate, observations_by_id=observations_by_id,
+                            background_evidence_ids=self._background_ids(evidence_by_id),
                         )],
                         language, raw_draft=raw_draft, cap=cap,
                         phase="semantic_repair" if repairing else (
@@ -261,6 +262,7 @@ class SubmitAnswer:
                 unread_article_ids=await self._unread_articles(
                     uow, session_id=session_id, evidence_by_id=evidence_by_id,
                 ),
+                background_evidence_ids=self._background_ids(evidence_by_id),
             )
             result = await self._reject_claim_id_collisions(uow, candidate, result)
             if span_violations:
@@ -507,6 +509,17 @@ class SubmitAnswer:
             ) and call["status"] == "completed":
                 read.update(call.get("observation_ids") or ())
         return frozenset(read)
+
+    @staticmethod
+    def _background_ids(evidence_by_id: Mapping[str, EvidenceRecord]) -> frozenset[str]:
+        """Cited passages from a reviewed pack that are not a record about the
+        subject: an answer that leans on one owes the reader the caveat that it
+        is background (M2)."""
+        return frozenset(
+            evidence_id for evidence_id, record in evidence_by_id.items()
+            if record.provider == "knowledge_pack"
+            and ((record.normalized_facts or {}).get("knowledge") or {}).get("kind")
+            != "direct_measurement")
 
     async def _unread_articles(
         self, uow, *, session_id: str, evidence_by_id: Mapping[str, EvidenceRecord],
@@ -775,6 +788,19 @@ class SubmitAnswer:
                 f"{item.target_id}; state the scope the source itself has",
                 path=f"evidence_relations[{index}].target_id",
             )
+        record = (await uow.evidence.get(item.source_id, session_id=session_id)
+                  if str(item.source_id).startswith("evd_") else None)
+        if record is not None and record.provider == "knowledge_pack":
+            kind = ((record.normalized_facts or {}).get("knowledge") or {}).get("kind")
+            if kind != "direct_measurement" and item.directness == "direct":
+                return Violation(
+                    "evidence_relation_principle_as_direct",
+                    f"source {item.source_id} is a {str(kind).replace('_', ' ')} passage from a "
+                    "reviewed pack: it explains what an assay or method can show and is not a "
+                    "measurement of this subject, so it cannot be direct evidence about it; "
+                    "state its directness as 'indirect' (background)",
+                    path=f"evidence_relations[{index}].directness",
+                )
         if out_of_subject and item.directness == "direct" \
                 and item.relation in ("supports", "contradicts"):
             return Violation(

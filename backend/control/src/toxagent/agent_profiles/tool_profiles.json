@@ -58,8 +58,10 @@
         "read_skill_reference",
         "record_decision_plan",
         "run_scientific_procedure",
+        "search_knowledge",
         "search_toxicology_evidence",
         "submit_grounded_answer",
+        "submit_theory_brief",
         "update_scientific_case"
       ]
     },
@@ -83,13 +85,13 @@
       ]
     },
     "decision_support_repair": {
-      "description": "The one repair turn of the full decision-support loop: rewrite an answer a reviewer partly refused. It may re-read a source its claims cite and must finish with a grounded answer. No search, no case writes, no skills, no plan -- repairing is not investigating, and the full roster's schemas were most of this turn's prompt.",
+      "description": "The one repair turn of the full decision-support loop: correct, narrow or remove the claims a reviewer refused. It may re-read a source its claims cite and must finish with submit_answer_repair, a set of edits the server applies to the draft the model sent -- not a second draft, so nothing the reviewer accepted is retyped. No search, no case writes, no skills, no plan -- repairing is not investigating, and the full roster's schemas were most of this turn's prompt.",
       "read_only": false,
       "tools": [
         "get_analysis_slice",
         "get_evidence_record",
         "read_evidence_text",
-        "submit_grounded_answer"
+        "submit_answer_repair"
       ]
     },
     "audit_readonly": {

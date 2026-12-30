@@ -517,11 +517,35 @@ def assess(
         else:
             reports.append(RungReport(rung, state, statements=tuple(r.ref for r in found)))
 
+    return conclude(
+        predicted, tuple(reports), direct, nearby, unplaced_here=unplaced_here,
+        measured_here_search=searched.get(Rung.MEASURED_HERE), similarity_floor=similarity_floor,
+    )
+
+
+def conclude(
+    predicted: Predicted,
+    reports: Sequence[RungReport],
+    direct: Sequence[Reading],
+    nearby: Sequence[Reading],
+    *,
+    unplaced_here: int = 0,
+    measured_here_search: SearchState | None = None,
+    similarity_floor: float | None = None,
+) -> Standing:
+    """What the rungs license, given the readings that stand on them.
+
+    Split out of ``assess`` so the same rule can be applied to a *different*
+    set of readings -- the scenario "what if this source were set aside"
+    (``standing_scenario``) -- without a second copy of the rule that could
+    drift from this one.
+    """
+    reports = list(reports)
     verdict, why = _direct_verdict(direct)
     if why is Why.NO_DIRECT_MEASUREMENT:
         if unplaced_here:
             why = Why.UNIT_NOT_PLACED
-        elif searched.get(Rung.MEASURED_HERE) is SearchState.UNAVAILABLE:
+        elif measured_here_search is SearchState.UNAVAILABLE:
             why = Why.SOURCE_UNAVAILABLE
 
     found_rungs = {r.rung for r in reports if r.state is SearchState.FOUND}

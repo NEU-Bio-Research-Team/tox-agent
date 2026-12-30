@@ -233,3 +233,20 @@ async def test_in_english_a_value_that_is_already_words_is_not_repeated(db):
     answer, _ = await _fallback_answer(db, language="en")
     verdict = next(c for c in answer["claims"] if c["field_path"] == "verdict")
     assert verdict["rendered_value"] == "defer" and "display_value" not in verdict
+
+
+async def test_a_figure_that_cannot_be_drawn_does_not_take_the_statement_with_it(db, monkeypatch):
+    # The structure panel raising is an ordinary failure of an addition to the
+    # statement; the check's own words must still reach the reader.
+    import toxagent.api.routes.artifacts as routes
+
+    async def broken(*args, **kwargs):
+        raise RuntimeError("the renderer is down")
+
+    monkeypatch.setattr(routes, "compose_answer_visuals", broken)
+    chembl = StubChembl(mine=[_activity(1, value="45000")])
+    _, response, _ = await _answer_and_visuals(db, chembl, StubFda())
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["visuals"] == [] and body["visuals_unavailable"] is True
+    assert body["summary"]["verdict"] == "defer"

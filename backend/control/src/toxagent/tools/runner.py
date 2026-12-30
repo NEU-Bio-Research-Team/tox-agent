@@ -12,7 +12,6 @@ into a run that has already reported an outcome.
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import time
 from datetime import datetime, timezone
@@ -29,13 +28,14 @@ from ..domain.run import Intent
 from ..platform.config import run_budget_preset, total_call_accounting
 from . import envelope
 from .activities import activity_for_tool
-from .definitions.answer import ANSWER_TOOL_NAME
+from .definitions.answer import ANSWER_TOOL_NAME, REPAIR_TOOL_NAME
 from .definitions.claim_review import CLAIM_REVIEW_TOOL_NAME
+from ..domain.public_progress import public_arguments_preview
 from .registry import ToolContext, ToolRegistry
 
 #: The submissions a run must always be able to make: under total accounting
 #: they may use the reserved slots of the call budget.
-_SUBMISSION_TOOLS = frozenset({ANSWER_TOOL_NAME, CLAIM_REVIEW_TOOL_NAME})
+_SUBMISSION_TOOLS = frozenset({ANSWER_TOOL_NAME, REPAIR_TOOL_NAME, CLAIM_REVIEW_TOOL_NAME})
 
 log = logging.getLogger("toxagent.tools")
 
@@ -107,7 +107,7 @@ class ToolRunner:
 
         try:
             await self._reserve(context, tool_name, arguments_hash,
-                                arguments_preview=_arguments_preview(arguments))
+                                arguments_preview=public_arguments_preview(tool_name, arguments))
         except ToxAgentError as exc:
             return envelope.failed(
                 call_id=call_id, tool_name=tool_name, code=exc.code, message=exc.message,
@@ -281,7 +281,7 @@ class ToolRunner:
             if tool_name in _SUBMISSION_TOOLS:
                 return total
             return max(0, total - int(preset.get("reserved_submission_slots") or 0))
-        if tool_name in {ANSWER_TOOL_NAME, CLAIM_REVIEW_TOOL_NAME}:
+        if tool_name in _SUBMISSION_TOOLS:
             return None
         if context.intent == Intent.BUILD_REPORT.value:
             return self._max_calls_report
@@ -456,25 +456,3 @@ def _schema_errors(exc: ValidationError, limit: int = 8) -> list[dict[str, str]]
         {"loc": ".".join(str(part) for part in error.get("loc", ())), "type": error.get("type", "")}
         for error in exc.errors(include_input=False)[:limit]
     ]
-
-
-#: How much of a call's arguments the chat's live log shows.
-ARGUMENTS_PREVIEW_CHARS = 240
-
-
-def _arguments_preview(arguments: dict[str, Any]) -> str | None:
-    """A one-line, bounded rendering of what the model asked for.
-
-    For the live log only: the full arguments are hashed for the audit and are
-    the model's own request, never a credential (those are server-injected and
-    never pass through here).
-    """
-    if not arguments:
-        return None
-    try:
-        text = json.dumps(arguments, ensure_ascii=False, sort_keys=True, default=str)
-    except (TypeError, ValueError):
-        return None
-    if len(text) > ARGUMENTS_PREVIEW_CHARS:
-        text = text[: ARGUMENTS_PREVIEW_CHARS - 1] + "…"
-    return text

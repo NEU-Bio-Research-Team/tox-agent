@@ -13,7 +13,7 @@ DecisionSupportStateV1 and never change the answer.
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Collection
 
 from ...domain.fieldpath import FieldPathError
 from ...research.measurement import is_measured_value, normalised_record
@@ -47,8 +47,14 @@ submit_claim_review once, with a verdict for every claim listed. Do not \
 rewrite the answer."""
 
 
-async def review_bundle(uow, *, session_id: str, answer) -> dict[str, Any]:
+async def review_bundle(
+    uow, *, session_id: str, answer, only_claim_ids: Collection[str] | None = None,
+) -> dict[str, Any]:
     """The claims under review, each with the sources it cites, from the server.
+
+    ``only_claim_ids`` narrows the bundle to those claims: after a claim-scoped repair
+    the claims it left alone keep the verdict the reviewer already gave them, and are not
+    put in front of the reviewer again. ``None`` is every claim that needs a reviewer.
 
     More than an abstract (#47): for an evidence source, the passages the
     claim quotes by locator, whether its text was read at all, the measured
@@ -74,6 +80,8 @@ async def review_bundle(uow, *, session_id: str, answer) -> dict[str, Any]:
     for claim in answer.claims:
         kind = getattr(claim.kind, "value", claim.kind)
         if kind not in REVIEWED_KINDS or claim.claim_id not in to_review:
+            continue
+        if only_claim_ids is not None and claim.claim_id not in only_claim_ids:
             continue
         check = to_review[claim.claim_id]
         sources: list[dict[str, Any]] = []
@@ -118,6 +126,19 @@ async def review_bundle(uow, *, session_id: str, answer) -> dict[str, Any]:
             }
             if is_measured_value(record.normalized_facts):
                 source["measurement"] = normalised_record(record.normalized_facts)
+            knowledge = (record.normalized_facts or {}).get("knowledge")
+            if record.provider == "knowledge_pack" and isinstance(knowledge, dict):
+                # A passage from a reviewed pack, with what its pack says it may and may
+                # not support, so the reviewer judges the claim against that and not
+                # only against the words.
+                source["use_limits"] = {
+                    key: knowledge[key] for key in (
+                        "pack_id", "pack_approved", "kind", "scope_note", "allowed_claims",
+                        "forbidden_claims") if key in knowledge}
+                source["role"] = (
+                    "background from a reviewed pack: it can explain what an assay or method "
+                    "can and cannot show; it is not a measurement of the subject"
+                    if knowledge.get("kind") != "direct_measurement" else "a record about the subject")
             quoted = [
                 full_text.passage(locator) if full_text is not None else None
                 for span_evidence, locator in claim.evidence_spans

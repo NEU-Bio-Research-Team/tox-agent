@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from ...application.conversation import projections
 from ...application.prediction.create_analysis import CreateAnalysis
 from ...domain import explainer_validation
+from ...domain.explanation_binding import ExplanationBinding, assess_binding
 from ...domain.analysis import AnalysisSnapshot
 from ...domain.errors import AnalysisNotFound, InvalidRequest, ToolDenied
 from ...domain.events import EventType
@@ -69,8 +70,11 @@ class SliceInput(_Input):
     )
     task: str | None = Field(
         default=None,
-        description="Required to read one Tox21 assay, e.g. 'SR-p53'. The twelve assays are "
-                    "independent measurements.",
+        description="Required to read Tox21. One assay, e.g. 'SR-p53', or 'all' to read every "
+                    "assay in this one call (score and whether it crossed its threshold unless "
+                    "you name fields), each value with its own field_path. The twelve assays are "
+                    "independent measurements: do not read them one by one to scan them, and do "
+                    "not report a count of active ones as a severity.",
     )
 
 
@@ -114,6 +118,22 @@ async def _load(database, context: ToolContext, analysis_id: str) -> AnalysisSna
         raise AnalysisNotFound("no such analysis in this session", analysis_id=analysis_id)
     return snapshot
 
+
+
+def _binding_of(snapshot: AnalysisSnapshot, observations, item: Observation,
+                endpoint: str, task: str | None) -> ExplanationBinding:
+    """Whether one stored explanation belongs to this analysis's prediction."""
+    prediction = next((o for o in observations if o.kind is ObservationKind.PREDICTION), None)
+    section = (((prediction.canonical_payload or {}).get("predictions") or {}).get(endpoint) or {}
+               ) if prediction is not None else {}
+    return assess_binding(
+        analysis_id=snapshot.id, canonical_smiles=snapshot.canonical_smiles,
+        endpoint=endpoint, task=task,
+        prediction_model_id=section.get("model_id"),
+        prediction_artifact_hashes=(prediction.provenance or {}).get("artifact_hashes")
+        if prediction is not None else None,
+        explanation_payload=item.canonical_payload, explanation_provenance=item.provenance,
+    )
 
 def build(
     database,
@@ -290,6 +310,9 @@ def build(
                     "method": item.model_projection.get("method"),
                     "required_limitations": list(item.required_limitations),
                     "explainer_validation": _validated({}, item)["explainer_validation"],
+                    "binding": _binding_of(
+                        snapshot, observations, item, item.model_projection.get("endpoint") or "",
+                        item.model_projection.get("task")).to_dict(),
                 }
                 for item in attributions
             ]
@@ -315,10 +338,23 @@ def build(
             raise AnalysisNotFound("no persisted explanation for this target", analysis_id=snapshot.id)
         item = matching[-1]
         allowed = set(payload.fields or ["atoms", "bonds", "tokens", "metadata", "method", "status"])
+        binding = _binding_of(snapshot, observations, item, payload.endpoint, payload.task)
         canonical: dict[str, Any] = {
             "analysis_id": snapshot.id, "observation_id": item.id, "endpoint": payload.endpoint,
             "task": payload.task, "required_limitations": list(item.required_limitations),
+            "binding": binding.to_dict(),
         }
+        if not binding.matches_prediction:
+            # An explanation of another result is not shown beside this one, and
+            # it is not called a predictor error: it does not match, that is all.
+            canonical["withheld"] = (
+                "this explanation does not belong to this analysis's prediction; "
+                + "; ".join(binding.reasons)
+            )
+            return ToolOutput(
+                canonical=canonical, model_view=canonical, ui_view=canonical,
+                observation_ids=(item.id,), provenance=item.provenance,
+            )
         for name in allowed:
             value = item.canonical_payload.get(name)
             if isinstance(value, list):

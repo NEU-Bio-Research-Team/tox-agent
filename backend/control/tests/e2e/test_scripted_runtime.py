@@ -125,7 +125,7 @@ async def test_a_scripted_runtime_can_commit_a_grounded_report_answer(db):
             f"/v1/sessions/{session_id}/messages",
             json={
                 "intent_hint": "ask_report",
-                "content": [{"type": "text", "text": "What is the hERG result?"}],
+                "content": [{"type": "text", "text": "Explain the hERG result in plain words."}],
             },
             headers=AUTH,
         )
@@ -228,7 +228,7 @@ async def test_a_claims_observation_is_readable_and_tool_calls_carry_timestamps(
             f"/v1/sessions/{session_id}/messages",
             json={
                 "intent_hint": "ask_report",
-                "content": [{"type": "text", "text": "What is the hERG result?"}],
+                "content": [{"type": "text", "text": "What does the predictor say about the applicability status?"}],
             },
             headers=AUTH,
         )
@@ -807,7 +807,7 @@ async def test_an_explicit_analysis_id_overrides_a_different_stale_active_one(db
             f"/v1/sessions/{session_id}/messages",
             json={
                 "intent_hint": "ask_report",
-                "content": [{"type": "text", "text": "What is the hERG result?"}],
+                "content": [{"type": "text", "text": "What does the predictor say about the applicability status?"}],
                 "analysis_id": analysis_a,
             },
             headers=AUTH,
@@ -826,7 +826,7 @@ async def test_a_foreign_analysis_id_is_rejected_before_a_run_is_queued(db):
             f"/v1/sessions/{session_id}/messages",
             json={
                 "intent_hint": "ask_report",
-                "content": [{"type": "text", "text": "What is the hERG result?"}],
+                "content": [{"type": "text", "text": "What does the predictor say about the applicability status?"}],
                 "analysis_id": "ana_" + "0" * 32,
             },
             headers=AUTH,
@@ -856,7 +856,7 @@ async def test_a_new_molecule_with_ask_report_always_snapshots_even_with_an_acti
             f"/v1/sessions/{session_id}/messages",
             json={
                 "intent_hint": "ask_report",
-                "content": [{"type": "text", "text": "What is the hERG result?"}],
+                "content": [{"type": "text", "text": "What does the predictor say about the applicability status?"}],
                 "molecule": {"smiles": ETHANOL},
             },
             headers=AUTH,

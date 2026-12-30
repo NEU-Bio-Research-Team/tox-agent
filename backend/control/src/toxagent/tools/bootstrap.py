@@ -22,6 +22,7 @@ from .definitions import decision_plan as decision_plan_tools
 from .definitions import evidence as evidence_tools
 from .definitions import explanation as explanation_tools
 from .definitions import inventory as inventory_tools
+from .definitions import knowledge as knowledge_tools
 from .definitions import primitives as primitive_tools
 from .definitions import procedures as procedure_tools
 from .definitions import pubchem_assays as pubchem_assay_tools
@@ -30,12 +31,27 @@ from .definitions import scientific_case as scientific_case_tools
 from .definitions import scientific_skills as scientific_skill_tools
 from .definitions import skill_drafts as skill_draft_tools
 from .definitions import standing as standing_tools
+from .definitions import theory as theory_tools
 from .registry import FLAG_GATED_TOOLS, ToolDefinition, ToolRegistry
 
 
 def _gated_off(definition: ToolDefinition) -> bool:
     flag_name = FLAG_GATED_TOOLS.get(definition.name)
     return flag_name is not None and not is_enabled(flag_name)
+
+
+def _default_knowledge(predictor):
+    from ..application.investigation.knowledge_service import KnowledgeBase
+    from ..knowledge import model_foundation
+    from ..predictor.contract import TOX21_TASKS
+
+    async def computed():
+        models = await predictor.models()
+        return model_foundation.build([
+            {"model_id": m.model_id, "capabilities": list(m.capabilities), "loaded": m.loaded,
+             "blocked_reason": m.blocked_reason} for m in models.models], TOX21_TASKS)
+
+    return KnowledgeBase.packaged(model_foundation=computed if predictor is not None else None)
 
 
 def build_registry(
@@ -51,6 +67,7 @@ def build_registry(
     skill_catalog=None,
     pubchem_assay_provider=None,
     independent_evidence=None,
+    knowledge_base=None,
     extra: list | None = None,
 ) -> ToolRegistry:
     registry = ToolRegistry()
@@ -121,6 +138,15 @@ def build_registry(
     if independent_evidence is not None:
         for definition in standing_tools.build(database, *independent_evidence):
             add(definition)
+    # Reviewed background passages (M2): local files, no provider, so the tool is
+    # registered wherever the profile lists it. K0 is computed from what the
+    # predictor serves; with the predictor down the other packs still answer.
+    for definition in knowledge_tools.build(
+        database, knowledge_base if knowledge_base is not None else _default_knowledge(predictor)
+    ):
+        add(definition)
+    for definition in theory_tools.build(database):
+        add(definition)
     # Gated by scientific_procedures_v1 (#66): determinate work over records
     # the run already read, so it reaches no provider and a repeat is free.
     for definition in procedure_tools.build(database):

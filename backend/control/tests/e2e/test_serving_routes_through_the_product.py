@@ -43,7 +43,7 @@ async def test_a_lookup_runs_under_the_read_profile_and_cannot_search(db):
         await _install_scripted_runtime(client, script)
         session_id = await _new_session(client)
         seen["analysis_id"] = await _analyse(client, session_id)
-        run = await _post(client, session_id, "What is the hERG label?")
+        run = await _post(client, session_id, "What does the predictor say about the applicability status?")
         contract = await _contract(client, session_id, run["run_id"])
 
     assert run["status"] == "completed", run
@@ -51,6 +51,51 @@ async def test_a_lookup_runs_under_the_read_profile_and_cannot_search(db):
     assert seen["profile"] == "decision_support_read"
     assert "search_toxicology_evidence" not in contract["admissible_actions"]
     assert seen["search"]["status"] == "error"
+
+
+async def test_which_tox21_signals_stand_out_is_one_read_not_thirteen(db):
+    """The live question that took 17-23 tool calls and 13-15 reads of one assay each
+    (runs 1aa9ca, 2d40b4, 2ac404; 2026-12-28/29). It reads what the run holds, so it runs under
+    the read profile, and the assays are listed in one call with a field path for each."""
+    from toxagent.predictor.contract import TOX21_TASKS
+
+    seen: dict = {"reads": 0}
+
+    async def script(turn) -> None:
+        seen["profile"] = turn.tool_context.profile
+        seen["read"] = await turn.call_tool("get_analysis_slice", {
+            "analysis_id": seen["analysis_id"], "section": "tox21", "task": "all"})
+        values = seen["read"]["model_view"]["values"]
+        flagged = next(k for k, v in values.items() if k.endswith(".active") and v["value"])
+        entry = values[flagged]
+        seen["answer"] = await turn.call_tool("submit_grounded_answer", {
+            "answer_markdown": "Một assay Tox21 được đánh dấu hoạt động: {{signal}}.",
+            "claims": [{"local_ref": "signal", "kind": "classification",
+                        "text": f"Tox21 assay {flagged.split('.')[0]} is flagged active by the model.",
+                        "observation_id": entry["observation_id"],
+                        "field_path": entry["field_path"]}],
+            "limitations": [{"code": "screening_not_safety_assessment", "text": ""},
+                            {"code": "uncalibrated_probability", "text": ""},
+                            {"code": "applicability_is_rule_based", "text": ""}],
+        })
+
+    async with api_client(db, StubPredictor()) as client:
+        await _install_scripted_runtime(client, script)
+        session_id = await _new_session(client)
+        seen["analysis_id"] = await _analyse(client, session_id)
+        run = await _post(client, session_id, "CC(=O)Nc1ccc(O)cc1 có tín hiệu Tox21 nào đáng chú ý?")
+        contract = await _contract(client, session_id, run["run_id"])
+        detail = (await client.get(f"/v1/sessions/{session_id}/runs/{run['run_id']}",
+                                   headers=AUTH)).json()
+
+    assert contract["route"] == "read_explain", contract["route_decision"]
+    assert seen["profile"] == "decision_support_read"
+    read = seen["read"]
+    assert read["status"] == "completed", read
+    assert len(read["model_view"]["values"]) == 2 * len(TOX21_TASKS)
+    assert seen["answer"]["status"] == "completed", seen["answer"]
+    reads = [c for c in detail["tool_calls"] if c["tool_name"] == "get_analysis_slice"]
+    assert len(reads) == 1
 
 
 async def test_a_value_filed_since_the_last_turn_makes_an_update_and_only_once(db):
@@ -178,7 +223,7 @@ async def test_a_read_routes_repair_runs_under_the_read_profile(db, monkeypatch)
         await _install_scripted_runtime(client, script)
         session_id = await _new_session(client)
         seen["analysis_id"] = await _analyse(client, session_id)
-        run = await _post(client, session_id, "What is the hERG label?")
+        run = await _post(client, session_id, "What does the predictor say about the applicability status?")
 
     assert run["status"] == "completed", run
     assert seen["reviews"] == 2, seen

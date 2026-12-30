@@ -88,7 +88,13 @@ def compile_dossier(
         # #47: what the case last trusted, while the conclusion above is only
         # a proposal of a run whose answer was not published.
         "released_conclusion": (
-            case.released_conclusion.to_dict() if case.released_conclusion is not None else None
+            {**case.released_conclusion.to_dict(),
+             "can_say": [
+                 {**line.to_dict(),
+                  "sources": [ledger[i].source_ref for i in line.evidence_ids if i in ledger]}
+                 for line in case.released_conclusion.can_say
+             ]}
+            if case.released_conclusion is not None else None
         ),
         # #60: what the case derived, from what, and what a changed premise
         # has left waiting. §16 item 5 -- "thay đổi so với assessment trước" --

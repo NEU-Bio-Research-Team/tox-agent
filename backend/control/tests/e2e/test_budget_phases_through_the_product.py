@@ -15,7 +15,9 @@ import re
 import pytest
 from toxagent.platform import config
 
-from tests.e2e.test_release_gate import ACCEPTED_HIT, OVERREACH, REPAIR_MARKER, SUPPORTED, _draft
+from tests.e2e.test_release_gate import (
+    ACCEPTED_HIT, NARROWED, OVERREACH, REPAIR_MARKER, SUPPORTED, _draft,
+)
 from tests.e2e.test_scientific_case_e2e import _post
 from tests.e2e.test_scripted_runtime import _analyse, _install_scripted_runtime, _new_session
 from tests.support.api import AUTH, api_client
@@ -53,9 +55,11 @@ def _script(state: dict):
             ]})
             return
         if REPAIR_MARKER in turn.system_prompt:
-            state["repair"] = await turn.call_tool(
-                "submit_grounded_answer", _draft(state["evidence_id"], {"lit": SUPPORTED}),
-            )
+            # Narrowed, not removed, so there is a changed claim for the second review to judge.
+            state["repair"] = await turn.call_tool("submit_answer_repair", {
+                "edits": [{"local_ref": "overreach", "action": "revise", "text": NARROWED}],
+                "answer_markdown": f"{SUPPORTED} {NARROWED}",
+            })
             return
         found = await turn.call_tool("search_toxicology_evidence", {
             "analysis_id": state["analysis_id"], "query": "hERG blockade", "limit": 3,
@@ -126,7 +130,7 @@ async def test_submissions_keep_their_calls_and_every_call_has_a_phase(db, small
     assert ("search_toxicology_evidence", "investigator") in phases
     assert ("submit_grounded_answer", "hard_correction") in phases
     assert ("submit_claim_review", "review_initial") in phases
-    assert ("submit_grounded_answer", "semantic_repair") in phases
+    assert ("submit_answer_repair", "semantic_repair") in phases
     assert ("submit_claim_review", "review_final") in phases
     by_phase = detail["phase_usage"]["phases"]
     for phase in ("investigator", "review_initial", "semantic_repair", "review_final"):

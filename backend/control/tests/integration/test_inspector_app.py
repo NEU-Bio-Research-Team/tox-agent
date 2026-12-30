@@ -58,7 +58,7 @@ async def test_a_finished_run_is_drawn_and_the_database_stays_untouchable(db):
         await wait_for_run(client, sid, first.json()["run_id"])
         analysis_id = (await client.get(f"/v1/sessions/{sid}", headers=AUTH)).json()["active_analysis"]["analysis_id"]
         sent = await client.post(f"/v1/sessions/{sid}/messages", headers=AUTH, json={
-            "intent_hint": "ask_report", "content": [{"type": "text", "text": "What is the hERG result?"}]})
+            "intent_hint": "ask_report", "content": [{"type": "text", "text": "What does the predictor say about the applicability status?"}]})
         run_id = sent.json()["run_id"]
         assert (await wait_for_run(client, sid, run_id))["status"] == "completed"
 
@@ -69,7 +69,7 @@ async def test_a_finished_run_is_drawn_and_the_database_stays_untouchable(db):
         listed = (await viewer.get("/api/runs")).json()["runs"]
         assert run_id in [r["run_id"] for r in listed]
         question = next(r for r in listed if r["run_id"] == run_id)["question"]
-        assert question == "What is the hERG result?"
+        assert question == "What does the predictor say about the applicability status?"
         assert any(ASPIRIN in r["question"] for r in listed), "a run with no text is titled by its molecule"
         row = next(r for r in listed if r["run_id"] == run_id)
         assert row["duration_ms"] is not None and "tokens" in row and "model_calls" in row
@@ -79,7 +79,7 @@ async def test_a_finished_run_is_drawn_and_the_database_stays_untouchable(db):
         assert titles[0] == "Question" and titles[-1] == "Result"
         assert "get_analysis_slice" in titles and "submit_grounded_answer" in titles and "Answer" in titles
         assert flow["summary"]["tool_calls"] == 2
-        assert flow["io"]["input"] == "What is the hERG result?" and flow["io"]["output"]["kind"] == "answer"
+        assert flow["io"]["input"] == "What does the predictor say about the applicability status?" and flow["io"]["output"]["kind"] == "answer"
         assert all(s["tab"] in ("input", "output", "meta") for n in flow["nodes"] for s in n["sections"])
         call = next(n for n in flow["nodes"] if n["title"] == "get_analysis_slice")
         assert {s["tab"] for s in call["sections"]} >= {"input", "meta"}

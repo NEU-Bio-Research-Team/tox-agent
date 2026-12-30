@@ -5,6 +5,7 @@ from fastapi import Depends, Query, Request
 from sse_starlette.sse import EventSourceResponse
 
 from ...application.policy import Actor
+from ...streaming.public_events import public_event_dict
 from ...streaming.sse import event_stream
 from ..responses import EventListResponse
 from ._common import _services, actor, router
@@ -53,7 +54,7 @@ async def list_events(
         session_id, after_sequence, limit=limit, run_id=run_id
     )
     return {
-        "events": [e.to_dict() for e in events],
+        "events": [public_event_dict(e) for e in events],
         "count": len(events),
         "latest_sequence": session.event_sequence,
     }

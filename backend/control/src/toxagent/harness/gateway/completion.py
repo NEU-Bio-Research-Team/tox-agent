@@ -320,7 +320,9 @@ class CompletionMixin:
                 # The reader is told what the server could confirm, what is
                 # still open and why -- never the candidate's prose, which
                 # stays in the audit view.
-                parts = [(PartType.TEXT, {"text": incomplete_result_text(result)})]
+                session = await uow.sessions.get_unscoped(context.session_id)
+                language = session.preferred_language.value if session is not None else "en"
+                parts = [(PartType.TEXT, {"text": incomplete_result_text(result, language)})]
                 if result.public_answer_id:
                     parts.append((PartType.ANSWER_REF, {"answer_id": result.public_answer_id}))
             else:
@@ -435,25 +437,49 @@ class CompletionMixin:
             return
 
 
-def incomplete_result_text(result) -> str:
-    """What a reader is shown when the answer was not published (#47)."""
+_INCOMPLETE = {
+    "en": {
+        "head": "The answer could not be released: {reason}.",
+        "facts": "What the server confirmed from the run's artifacts:",
+        "unresolved": "{n} claim(s) were not supported by their sources and are not shown.",
+        "needed": "To go further, the following is needed: {needed}.",
+        "audit": "The draft and its review are kept in the run's audit view.",
+        "no_reason": "it was not cleared",
+    },
+    "vi": {
+        "head": "Câu trả lời chưa được công bố: {reason}.",
+        "facts": "Những gì máy chủ xác nhận được từ dữ liệu của lượt này:",
+        "unresolved": "{n} nhận định chưa được nguồn của chúng ủng hộ nên không hiển thị.",
+        "needed": "Để đi tiếp cần có: {needed}.",
+        "audit": "Bản nháp và kết quả rà soát được giữ trong phần kiểm toán của lượt này.",
+        "no_reason": "chưa vượt qua bước kiểm tra",
+    },
+}
+
+
+def incomplete_result_text(result, language: str = "en") -> str:
+    """What a reader is shown when the answer was not published (#47).
+
+    The facts are listed by the server's own label for each field and the value
+    the server read. A claim's sentence is never copied: it is what the model
+    said *about* the value, and that is the part a review may have refused.
+    """
+    from ...validation.public_facts import field_label
+
+    words = _INCOMPLETE.get(language, _INCOMPLETE["en"])
     detail = result.detail or {}
-    lines = [
-        "The answer could not be released: " + str(detail.get("reason") or "it was not cleared")
-        + ".",
-    ]
-    facts = detail.get("confirmed_facts") or []
+    lines = [words["head"].format(reason=str(detail.get("reason") or words["no_reason"]))]
+    facts = [f for f in detail.get("confirmed_facts") or [] if f.get("field_path") and f.get("value")]
     if facts:
-        lines.append("What the server confirmed from the run's artifacts:")
-        lines += [f"- {fact['text']} {fact['value']}" for fact in facts]
+        lines.append(words["facts"])
+        lines += [f"- {field_label(str(f['field_path']), language)}: {f['value']}" for f in facts]
     unresolved = detail.get("unresolved_claim_ids") or []
     if unresolved:
-        lines.append(f"{len(unresolved)} claim(s) were not supported by their sources and are "
-                     "not shown.")
+        lines.append(words["unresolved"].format(n=len(unresolved)))
     needed = detail.get("needed_inputs") or []
     if needed:
-        lines.append("To go further, the following is needed: " + "; ".join(needed) + ".")
-    lines.append("The draft and its review are kept in the run's audit view.")
+        lines.append(words["needed"].format(needed="; ".join(needed)))
+    lines.append(words["audit"])
     return "\n".join(lines)
 
 

@@ -85,6 +85,22 @@ _LOOKUP_PATTERNS = tuple(re.compile(p) for p in (
     r"\b(?:mô hình|model|predictor) (?:[\w-]+ ){0,3}?(?:dự đoán|ước tính) (?:[\w-]+ ){0,2}?gì\b",
 ))
 
+#: Asking which of an artifact's readings stand out: "which Tox21 signals are notable". It is a
+#: read of what the run holds -- every assay of the analysis, listed -- not a judgement about what
+#: they mean, and it used to fall to the full loop, which then read the twelve assays one call at a
+#: time (four live runs of one such question, 2026-12-28/29: 13 to 15 reads, 17 to 25 tool calls).
+#: Same rule as the other lookup shapes: it only moves a question whose subject and artifact are
+#: bound and that asks for no judgement and names no outside source.
+_SCAN_PATTERNS = tuple(re.compile(p) for p in (
+    r"\b(?:which|what) (?:[\w-]+ ){0,3}?(?:signals?|assays?|flags?) (?:[\w-]+ ){0,3}?"
+    r"(?:notable|noteworthy|stand out|stands out|active|flagged|positive|fired|triggered)\b",
+    r"\b(?:any|are there (?:any )?) ?(?:[\w-]+ ){0,2}?(?:notable|noteworthy) (?:[\w-]+ ){0,3}?"
+    r"(?:signals?|assays?|flags?)\b",
+    # "Có tín hiệu Tox21 nào đáng chú ý?" -- which signals stand out.
+    r"\b(?:tín hiệu|assay) (?:[\w-]+ ){0,3}?nào (?:[\w-]+ ){0,3}?"
+    r"(?:đáng chú ý|đáng lưu ý|nổi bật|dương tính|hoạt động|active)\b",
+))
+
 #: Asking for a named field of an artifact: an ask-verb and a field noun
 #: together ("give me the decision threshold", "cho tôi biết nhãn hERG"). Either
 #: alone is not a lookup -- "tell me about the literature" has the verb, and
@@ -261,7 +277,7 @@ def classify(
                              detail={"marker": sourcing})
 
     lookup = (_has(text, _LOOKUP_MARKERS) or _matches(text, _LOOKUP_PATTERNS)
-              or _asks_for_field(text))
+              or _matches(text, _SCAN_PATTERNS) or _asks_for_field(text))
     if lookup and has_subject and artifact_refs:
         # Only here: subject bound, artifact in hand, and nothing in the text
         # asking for a judgement.

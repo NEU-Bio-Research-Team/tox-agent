@@ -379,6 +379,7 @@ LimitationCode = Literal[
     "activity_interval_is_marginal_coverage", "pic50_not_therapeutic_efficacy",
     "activity_model_not_admitted", "policy_decision_not_a_measurement",
     "toxicity_not_run_not_negative", "user_supplied_value_not_verified",
+    "background_not_measurement",
 ]
 
 
@@ -402,6 +403,10 @@ class Claim(_Response):
     evidence_spans: list[EvidenceSpan] = None
     #: The draft's own label (grounded-answer v2), stable across a repair (#47).
     local_ref: str = None
+    #: Where the answer's markdown places this claim: (start, end) in UTF-16 code
+    #: units, one span per placement. Absent for an answer written before spans
+    #: were recorded; a reader must then not guess which claim a number belongs to.
+    marks: list[list[int]] = None
     #: For a classification claim about the evidence ladder: the value in words, in the session's
     #: language (``found`` -> "tìm thấy"). Display only, computed on read and never stored;
     #: ``rendered_value`` stays the raw canonical value the validator checked.
@@ -472,6 +477,11 @@ class AnswerVisual(_Response):
     #: The data the figure is drawn from, typed, for a client that draws it itself; ``None`` for a
     #: figure that is only a picture. The client moves a cut-off to look and decides nothing.
     data: dict[str, Any] | None = None
+    #: Set on a figure that was drawn from a stored spec (0035): which spec, which revision of
+    #: it, and who asked ("server" when the question asked, "user" when the reader did).
+    figure_id: str = None
+    figure_revision: int = None
+    figure_created_by: str = None
 
 
 class AnswerSummary(_Response):
@@ -486,10 +496,156 @@ class AnswerSummary(_Response):
     observation_id: str
 
 
+class FigureCreated(_Response):
+    figure_id: str
+    kind: str
+    revision: int
+    #: False when the identical figure was already shown and nothing was added.
+    created: bool
+
+
+class HiddenFigure(_Response):
+    figure_id: str
+    target: str
+
+
+class UndrawnFigure(_Response):
+    figure_id: str
+    reason: str | None = None
+
+
 class AnswerVisualsResponse(_Response):
     answer_id: str
     visuals: list[AnswerVisual]
     summary: AnswerSummary | None = None
+    #: True when the figures could not be drawn: the summary above is still
+    #: the stored check's own statement, and an empty list does not mean the
+    #: check drew nothing.
+    visuals_unavailable: bool = None
+    #: Specs of this answer that could not be drawn, and why in the server's words.
+    undrawn_figures: list[UndrawnFigure] = None
+    #: Figures of the independent-evidence check the reader asked not to see, each with the
+    #: request that hides it: removing the request shows the figure again.
+    hidden_figures: list[HiddenFigure] = None
+
+
+class ScenarioOutcome(_Response):
+    verdict: str
+    verdict_label: str
+    mode: str
+    why_undetermined: str | None
+    independent_origins: int
+    proposal_direction: str | None
+
+
+class ScenarioSource(_Response):
+    ref: str
+    rung: str
+    kind: Literal["measurement", "statement", "theory"]
+    side: str = None
+    written: str = None
+    unit: str = None
+    relation: str = None
+    molecule: str = None
+    origin: str = None
+    similarity: float = None
+    set_aside: bool
+
+
+class ScenarioSetAside(_Response):
+    ref: str
+    reason: Literal["named", "same_document"]
+
+
+class StandingScenario(_Response):
+    """The independent-evidence check with some sources set aside, on a copy.
+    Computed on request and never stored: the record is exactly what it was."""
+
+    schema_version: str
+    label: Literal["hypothetical"]
+    record_changed: Literal[False]
+    observation_id: str | None
+    base: ScenarioOutcome
+    scenario: ScenarioOutcome
+    changed: list[str]
+    unchanged: list[str]
+    asked: list[str]
+    set_aside: list[ScenarioSetAside]
+    unknown_refs: list[str]
+    missing: list[str]
+    sources: list[ScenarioSource]
+    sentence: str
+
+
+class ComparedPassage(_Response):
+    locator: str
+    section: str
+    kind: str
+    text: str
+
+
+class PassageComparison(_Response):
+    evidence_id: str
+    a: ComparedPassage
+    b: ComparedPassage
+    #: The numbers each passage states (``a``, ``b``), those only in one (``only_in_a``,
+    #: ``only_in_b``), values written in different units (``same_value_written_differently``)
+    #: and ``agree``. Numbers only: it does not say which passage is right.
+    numbers: dict[str, Any]
+    note: str
+
+
+class SourceStatusResult(_Response):
+    evidence_id: str
+    doi: str | None
+    #: retracted, partially_retracted, expression_of_concern, corrected, no_notice_found,
+    #: unavailable or no_doi. "no_notice_found" never means "nothing is wrong".
+    state: str
+    label: str
+    notices: list[dict[str, Any]]
+    checked_at: str | None
+    #: True when a retraction took the record out of use for new answers.
+    record_rejected: bool
+    #: Claims that cite the record; listed for review, never rewritten.
+    affected_claims: list[dict[str, Any]]
+
+
+class KnowledgePackSummary(_Response):
+    pack_id: str
+    version: str
+    title: str
+    owner: str
+    description: str
+    approval: dict[str, Any]
+    content_sha256: str
+    created_on: str
+    origin: str
+    notes: str
+    sources: int
+    passages: int
+    assets: int
+
+
+class KnowledgePackList(_Response):
+    packs: list[KnowledgePackSummary]
+
+
+class KnowledgeAssetView(_Response):
+    asset_ref: str
+    kind: str
+    label: str
+    caption: str
+    panel: str
+    source: dict[str, Any]
+    pack: dict[str, Any]
+    rights: dict[str, str]
+    #: How it may be shown: ``mode`` is embed (the product holds the file and the rights allow
+    #: it), link_only (caption, licence and a link to the original) or unavailable.
+    display: dict[str, str]
+
+
+class KnowledgeAssetList(_Response):
+    assets: list[KnowledgeAssetView]
 
 
 class AnswerDraft(_Response):
@@ -1188,6 +1344,24 @@ class CanSay(_Open):
     evidence_ids: list[str]
 
 
+class TrustedCanSay(_Open):
+    text: str
+    evidence_ids: list[str] = []
+    sources: list[str] | None = None
+
+
+class TrustedConclusion(_Open):
+    """What the case may be said to conclude: the published conclusion, the
+    last published one when the newest is only a proposal, or nothing. One
+    selector (``domain/scientific_case/trust.py``) serves every reader."""
+
+    basis: Literal["released", "earlier_release", "none"]
+    can_say: list[TrustedCanSay]
+    cannot_say: list[str]
+    what_would_change: list[str]
+    unpublished_proposal_present: bool
+
+
 class CaseConclusion(_Open):
     can_say: list[CanSay]
     cannot_say: list[str]
@@ -1223,6 +1397,7 @@ class ScientificCase(_Open):
     actions: list[CaseAction]
     next_tests: list[CaseNextTest]
     conclusion: CaseConclusion
+    trusted_conclusion: TrustedConclusion
     runs: list[CaseRun]
     coverage: CaseCoverage
     revision: int
@@ -1339,6 +1514,7 @@ class DecisionDossier(_Open):
     open_uncertainties: list[CaseUncertainty]
     next_tests: list[CaseNextTest]
     conclusion: DossierConclusion
+    trusted_conclusion: TrustedConclusion
     coverage: CaseCoverage
     stop_reason: str | None
 

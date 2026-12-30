@@ -78,6 +78,11 @@ class ClaimCandidate(_Wire):
     evidence_spans: SkipJsonSchema[list[tuple[str, str]]] = Field(default_factory=list)
     #: The v2 draft's local_ref, kept for lineage across submissions (#47).
     local_ref: SkipJsonSchema[str | None] = None
+    #: Where this claim's value (or, for a claim with no value, its text) stands
+    #: in the answer's markdown, one span per placeholder, in UTF-16 code units
+    #: so a browser can slice the same string. Server-side only: the model never
+    #: names an offset; the resolver measures it as it substitutes.
+    marks: SkipJsonSchema[list[tuple[int, int]]] = Field(default_factory=list)
 
     @field_validator("transform")
     @classmethod

@@ -240,7 +240,7 @@ def build_flow(data: dict[str, Any]) -> dict[str, Any]:
         review_counts = (detail or {}).get("reviews", []) if isinstance(detail, dict) else []
 
     drafts_by_call: dict[str, dict] = {}
-    submits = [t for t in tools if t["tool_name"] == "submit_grounded_answer"]
+    submits = [t for t in tools if t["tool_name"] in ("submit_grounded_answer", "submit_answer_repair")]
     for d in drafts:
         created = _dt(d["created_at"])
         for t in submits:
@@ -296,7 +296,13 @@ def build_flow(data: dict[str, Any]) -> dict[str, Any]:
             review_turns_seen += 1
             r = review_counts[round_index] if round_index < len(review_counts) else None
             if r:
-                sections.append(kv("Review result", status=r.get("status"), counts=json.dumps(r.get("counts"))))
+                scoped = r.get("scoped") or {}
+                sections.append(kv(
+                    "Review result", status=r.get("status"), counts=json.dumps(r.get("counts")),
+                    # After a claim-scoped repair only the changed claims go back to the reviewer;
+                    # the rest keep the verdict of the first round, and say so.
+                    **({"judged_again": scoped.get("judged_again"),
+                        "kept_from_first_review": scoped.get("carried")} if scoped else {})))
                 sections.append({"title": "Verdicts", "type": "list", "items": [
                     f"{v.get('verdict')}: {_cut(v.get('reason'), 400)}" for v in r.get("verdicts", [])]})
         status = "error" if mine and len(failed) == len(mine) else ("warn" if failed else "ok")

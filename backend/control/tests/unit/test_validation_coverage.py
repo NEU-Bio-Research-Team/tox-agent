@@ -184,3 +184,38 @@ def test_a_decimal_comma_renders_the_claims_decimal_point():
     "0.680" cost the run its first draft."""
     assert validate_markdown_numeric_coverage(
         "Xác suất mô hình là 0,680.", (claim(rendered_value="0.680"),)) == []
+
+
+# -- a number that is part of a cited source's name ---------------------------------------------
+# Run 8520..., 2026-12-29: the repair's draft named a PubChem assay as its record is titled,
+# "qHTS for Inhibitors of KCHN2 3.1: Wildtype", and the "3.1" was refused as an unclaimed
+# prediction. It was the draft's one correction.
+
+ASSAY = "PubChem BioAssay 720551, CID 1983: qHTS for Inhibitors of KCHN2 3.1: Wildtype qHTS"
+PROSE = "AID 720551 (qHTS for Inhibitors of KCHN2 3.1: Wildtype, a confirmatory assay): inactive."
+
+
+def test_a_number_in_the_name_of_a_cited_record_is_a_name_not_a_value():
+    assert [v.actual for v in validate_markdown_numeric_coverage(PROSE, claims=())] == ["3.1"]
+    assert validate_markdown_numeric_coverage(PROSE, claims=(), source_names=[ASSAY]) == []
+
+
+def test_the_name_has_to_be_one_the_draft_cites():
+    other = "PubChem BioAssay 588834: qHTS for hERG potassium channel inhibitors"
+    assert validate_markdown_numeric_coverage(PROSE, claims=(), source_names=[other])
+
+
+def test_the_number_has_to_be_written_beside_the_word_the_name_has_it_beside():
+    # The same title, but the prose puts the number next to a word the title does not.
+    misplaced = "The hERG probability is 3.1 for this molecule, as in KCHN2."
+    assert validate_markdown_numeric_coverage(misplaced, claims=(), source_names=[ASSAY])
+
+
+def test_a_probability_is_not_excused_by_a_title_that_merely_contains_digits():
+    assert validate_markdown_numeric_coverage(
+        "The hERG probability is 99.99%.", claims=(), source_names=[ASSAY])
+
+
+def test_markdown_emphasis_around_the_name_does_not_hide_it():
+    prose = "Assay **KCHN2 3.1**: Wildtype was inactive."
+    assert validate_markdown_numeric_coverage(prose, claims=(), source_names=[ASSAY]) == []

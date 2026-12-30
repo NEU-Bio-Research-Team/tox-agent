@@ -25,6 +25,7 @@ from typing import Any, Callable, Iterable, Mapping, Sequence
 from ...domain import scientific_case as sc
 from ...domain.errors import Conflict
 from ...domain.ids import SCIENTIFIC_CASE, new_id
+from ...domain.scientific_case.trust import trusted_conclusion
 
 log = logging.getLogger("toxagent.scientific_case")
 
@@ -427,12 +428,9 @@ def report_dossier_view(dossier: Mapping[str, Any]) -> dict[str, Any]:
     def refs(entries: Iterable[Mapping[str, Any]]) -> list[str]:
         return [str(e.get("source_ref")) for e in entries]
 
-    conclusion = dossier.get("conclusion") or {}
-    proposed = conclusion.get("status") == "proposed"
-    if proposed:
-        # #47: a report states what the case trusts, never a conclusion whose
-        # run's answer was not published.
-        conclusion = dossier.get("released_conclusion") or {}
+    # #47: a report states what the case trusts, never a conclusion whose run's
+    # answer was not published. The same selector serves every other reader.
+    trusted = trusted_conclusion(dossier.get("conclusion"), dossier.get("released_conclusion"))
     return {
         "case_id": dossier.get("case_id"), "run_id": dossier.get("run_id"),
         "case_revision": dossier.get("case_revision"),
@@ -446,11 +444,12 @@ def report_dossier_view(dossier: Mapping[str, Any]) -> dict[str, Any]:
             for h in dossier.get("hypotheses") or ()
         ],
         "conclusion": {
-            "can_say": [{"text": line.get("text"), "sources": list(line.get("sources") or ())}
-                        for line in conclusion.get("can_say") or ()],
-            "cannot_say": list(conclusion.get("cannot_say") or ()),
-            "what_would_change": list(conclusion.get("what_would_change") or ()),
-            "unpublished_proposal_left_out": proposed,
+            "can_say": [{"text": line["text"], "sources": list(line.get("sources") or ())}
+                        for line in trusted["can_say"]],
+            "cannot_say": trusted["cannot_say"],
+            "what_would_change": trusted["what_would_change"],
+            "unpublished_proposal_left_out": trusted["unpublished_proposal_present"],
+            "basis": trusted["basis"],
         },
         "open_uncertainties": [
             {"kind": u.get("kind"), "severity": u.get("severity"), "description": u.get("description")}

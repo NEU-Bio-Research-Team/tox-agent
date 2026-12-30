@@ -99,6 +99,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/knowledge/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Knowledge Assets
+         * @description The figures and tables the packs hold for a source, each with how it may
+         *     be shown. A figure is found by its source and its own label ("Figure 2"),
+         *     never by what it looks like.
+         */
+        get: operations["list_knowledge_assets_v1_knowledge_assets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge/assets/{asset_ref}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Knowledge Asset File
+         * @description The figure's own bytes -- only for an asset the rights allow the product
+         *     to show. Anything else is 404, the same as an asset that does not exist.
+         */
+        get: operations["get_knowledge_asset_file_v1_knowledge_assets__asset_ref__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge/packs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Knowledge Packs
+         * @description Which packs this deployment retrieves from, and what each is.
+         */
+        get: operations["list_knowledge_packs_v1_knowledge_packs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/models": {
         parameters: {
             query?: never;
@@ -352,6 +415,48 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sessions/{session_id}/answers/{answer_id}/figures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Answer Figure
+         * @description Add a figure -- a score bar, a table of the check's sources, a figure of a paper,
+         *     or a request to leave one out. The spec names what to show; the server draws it from the
+         *     stored values the answer rests on, and refuses what it does not.
+         */
+        post: operations["create_answer_figure_v1_sessions__session_id__answers__answer_id__figures_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sessions/{session_id}/answers/{answer_id}/figures/{figure_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Answer Figure
+         * @description Take a figure back. The row is marked removed, not deleted: what was shown stays on record.
+         */
+        delete: operations["delete_answer_figure_v1_sessions__session_id__answers__answer_id__figures__figure_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -641,6 +746,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sessions/{session_id}/evidence/{evidence_id}/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare Evidence Passages
+         * @description Two passages of one record side by side, with the numbers each states.
+         *
+         *     A passage is a locator the record's text holds (``table-wrap:1/row:3``) or ``abstract``. This
+         *     shows both verbatim and marks which numbers are only in one; it does not say which is right.
+         */
+        get: operations["compare_evidence_passages_v1_sessions__session_id__evidence__evidence_id__compare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/sessions/{session_id}/evidence/{evidence_id}/passages": {
         parameters: {
             query?: never;
@@ -661,6 +789,30 @@ export interface paths {
         get: operations["get_evidence_passages_v1_sessions__session_id__evidence__evidence_id__passages_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sessions/{session_id}/evidence/{evidence_id}/status-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Source Status
+         * @description Ask Crossref which notices name this record's DOI.
+         *
+         *     A retraction takes the record out of use for *new* answers (it is rejected, with the notice as
+         *     the reason); a correction or a concern is reported and changes nothing. Either way the claims
+         *     that already cite the record are listed for review. An answer already given is not rewritten.
+         */
+        post: operations["check_source_status_v1_sessions__session_id__evidence__evidence_id__status_check_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -704,6 +856,31 @@ export interface paths {
         get: operations["get_observation_v1_sessions__session_id__observations__observation_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sessions/{session_id}/observations/{observation_id}/what-if": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Explore Without Sources
+         * @description What a stored independent-evidence check would say without some sources.
+         *
+         *     A read, not a write (hence no state changes on the server and nothing to
+         *     undo): the check is loaded, the named sources are set aside on a copy, and
+         *     the same rule is applied to the rest. An empty ``exclude`` is the stored
+         *     check as it stands, which is also how a client restores the original.
+         */
+        post: operations["explore_without_sources_v1_sessions__session_id__observations__observation_id__what_if_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1386,6 +1563,12 @@ export interface components {
             data?: {
                 [key: string]: unknown;
             } | null;
+            /** Figure Created By */
+            figure_created_by?: string;
+            /** Figure Id */
+            figure_id?: string;
+            /** Figure Revision */
+            figure_revision?: number;
             /** Kind */
             kind: string;
             /** Media Type */
@@ -1405,9 +1588,15 @@ export interface components {
         AnswerVisualsResponse: {
             /** Answer Id */
             answer_id: string;
+            /** Hidden Figures */
+            hidden_figures?: components["schemas"]["HiddenFigure"][];
             summary?: components["schemas"]["AnswerSummary"] | null;
+            /** Undrawn Figures */
+            undrawn_figures?: components["schemas"]["UndrawnFigure"][];
             /** Visuals */
             visuals: components["schemas"]["AnswerVisual"][];
+            /** Visuals Unavailable */
+            visuals_unavailable?: boolean;
         };
         /** Applicability */
         Applicability: {
@@ -1958,6 +2147,8 @@ export interface components {
             kind: "numeric" | "classification" | "scientific" | "comparison" | "limitation" | "recommendation";
             /** Local Ref */
             local_ref?: string;
+            /** Marks */
+            marks?: number[][];
             /** Observation Id */
             observation_id?: string;
             /** Rendered Value */
@@ -1985,6 +2176,17 @@ export interface components {
             threshold_source: string;
         } & {
             [key: string]: unknown;
+        };
+        /** ComparedPassage */
+        ComparedPassage: {
+            /** Kind */
+            kind: string;
+            /** Locator */
+            locator: string;
+            /** Section */
+            section: string;
+            /** Text */
+            text: string;
         };
         /** ConfigurationSnapshot */
         ConfigurationSnapshot: {
@@ -2074,6 +2276,7 @@ export interface components {
             schema_version: string;
             /** Stop Reason */
             stop_reason: string | null;
+            trusted_conclusion: components["schemas"]["TrustedConclusion"];
         } & {
             [key: string]: unknown;
         };
@@ -2518,6 +2721,34 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** FigureCreated */
+        FigureCreated: {
+            /** Created */
+            created: boolean;
+            /** Figure Id */
+            figure_id: string;
+            /** Kind */
+            kind: string;
+            /** Revision */
+            revision: number;
+        };
+        /**
+         * FigureRequest
+         * @description A figure to show beside an answer: a kind and the names of what it is drawn from.
+         *
+         *     ``spec`` carries short identifiers only (an endpoint, an asset reference, what to hide) --
+         *     never a value, a URL or an image.
+         */
+        FigureRequest: {
+            /** Kind */
+            kind: string;
+            /** Replace Figure Id */
+            replace_figure_id?: string | null;
+            /** Spec */
+            spec?: {
+                [key: string]: string;
+            };
+        };
         /** GroundedAnswer */
         GroundedAnswer: {
             /** Answer Id */
@@ -2599,6 +2830,13 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** HiddenFigure */
+        HiddenFigure: {
+            /** Figure Id */
+            figure_id: string;
+            /** Target */
+            target: string;
+        };
         /**
          * ImageInput
          * @description A structure-recognition attempt: image in, SMILES out through the
@@ -2617,6 +2855,76 @@ export interface components {
              * @enum {string}
              */
             mime_type: "image/png" | "image/jpeg" | "image/webp";
+        };
+        /** KnowledgeAssetList */
+        KnowledgeAssetList: {
+            /** Assets */
+            assets: components["schemas"]["KnowledgeAssetView"][];
+        };
+        /** KnowledgeAssetView */
+        KnowledgeAssetView: {
+            /** Asset Ref */
+            asset_ref: string;
+            /** Caption */
+            caption: string;
+            /** Display */
+            display: {
+                [key: string]: string;
+            };
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Pack */
+            pack: {
+                [key: string]: unknown;
+            };
+            /** Panel */
+            panel: string;
+            /** Rights */
+            rights: {
+                [key: string]: string;
+            };
+            /** Source */
+            source: {
+                [key: string]: unknown;
+            };
+        };
+        /** KnowledgePackList */
+        KnowledgePackList: {
+            /** Packs */
+            packs: components["schemas"]["KnowledgePackSummary"][];
+        };
+        /** KnowledgePackSummary */
+        KnowledgePackSummary: {
+            /** Approval */
+            approval: {
+                [key: string]: unknown;
+            };
+            /** Assets */
+            assets: number;
+            /** Content Sha256 */
+            content_sha256: string;
+            /** Created On */
+            created_on: string;
+            /** Description */
+            description: string;
+            /** Notes */
+            notes: string;
+            /** Origin */
+            origin: string;
+            /** Owner */
+            owner: string;
+            /** Pack Id */
+            pack_id: string;
+            /** Passages */
+            passages: number;
+            /** Sources */
+            sources: number;
+            /** Title */
+            title: string;
+            /** Version */
+            version: string;
         };
         /**
          * LegacyRelease
@@ -2650,7 +2958,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "uncalibrated_probability" | "applicability_is_rule_based" | "attribution_not_causality" | "endpoint_unavailable" | "evidence_scope_limited" | "screening_not_safety_assessment" | "evidence_full_text_not_read" | "activity_interval_is_marginal_coverage" | "pic50_not_therapeutic_efficacy" | "activity_model_not_admitted" | "policy_decision_not_a_measurement" | "toxicity_not_run_not_negative" | "user_supplied_value_not_verified";
+            code: "uncalibrated_probability" | "applicability_is_rule_based" | "attribution_not_causality" | "endpoint_unavailable" | "evidence_scope_limited" | "screening_not_safety_assessment" | "evidence_full_text_not_read" | "activity_interval_is_marginal_coverage" | "pic50_not_therapeutic_efficacy" | "activity_model_not_admitted" | "policy_decision_not_a_measurement" | "toxicity_not_run_not_negative" | "user_supplied_value_not_verified" | "background_not_measurement";
             /** Text */
             text: string;
         };
@@ -2843,6 +3151,19 @@ export interface components {
             header: string;
             /** Value */
             value: string;
+        };
+        /** PassageComparison */
+        PassageComparison: {
+            a: components["schemas"]["ComparedPassage"];
+            b: components["schemas"]["ComparedPassage"];
+            /** Evidence Id */
+            evidence_id: string;
+            /** Note */
+            note: string;
+            /** Numbers */
+            numbers: {
+                [key: string]: unknown;
+            };
         };
         /** PassageFocus */
         PassageFocus: {
@@ -3811,6 +4132,59 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** ScenarioOutcome */
+        ScenarioOutcome: {
+            /** Independent Origins */
+            independent_origins: number;
+            /** Mode */
+            mode: string;
+            /** Proposal Direction */
+            proposal_direction: string | null;
+            /** Verdict */
+            verdict: string;
+            /** Verdict Label */
+            verdict_label: string;
+            /** Why Undetermined */
+            why_undetermined: string | null;
+        };
+        /** ScenarioSetAside */
+        ScenarioSetAside: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "named" | "same_document";
+            /** Ref */
+            ref: string;
+        };
+        /** ScenarioSource */
+        ScenarioSource: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "measurement" | "statement" | "theory";
+            /** Molecule */
+            molecule?: string;
+            /** Origin */
+            origin?: string;
+            /** Ref */
+            ref: string;
+            /** Relation */
+            relation?: string;
+            /** Rung */
+            rung: string;
+            /** Set Aside */
+            set_aside: boolean;
+            /** Side */
+            side?: string;
+            /** Similarity */
+            similarity?: number;
+            /** Unit */
+            unit?: string;
+            /** Written */
+            written?: string;
+        };
         /**
          * ScientificCase
          * @description The case as ``ScientificCaseV1.to_dict`` writes it.
@@ -3856,6 +4230,7 @@ export interface components {
             subject_key: string;
             /** Subject Refs */
             subject_refs: string[];
+            trusted_conclusion: components["schemas"]["TrustedConclusion"];
             /** Uncertainties */
             uncertainties: components["schemas"]["CaseUncertainty"][];
             /** Updated At */
@@ -4280,6 +4655,68 @@ export interface components {
             /** Note */
             note: string;
         };
+        /** SourceStatusResult */
+        SourceStatusResult: {
+            /** Affected Claims */
+            affected_claims: {
+                [key: string]: unknown;
+            }[];
+            /** Checked At */
+            checked_at: string | null;
+            /** Doi */
+            doi: string | null;
+            /** Evidence Id */
+            evidence_id: string;
+            /** Label */
+            label: string;
+            /** Notices */
+            notices: {
+                [key: string]: unknown;
+            }[];
+            /** Record Rejected */
+            record_rejected: boolean;
+            /** State */
+            state: string;
+        };
+        /**
+         * StandingScenario
+         * @description The independent-evidence check with some sources set aside, on a copy.
+         *     Computed on request and never stored: the record is exactly what it was.
+         */
+        StandingScenario: {
+            /** Asked */
+            asked: string[];
+            base: components["schemas"]["ScenarioOutcome"];
+            /** Changed */
+            changed: string[];
+            /**
+             * Label
+             * @constant
+             */
+            label: "hypothetical";
+            /** Missing */
+            missing: string[];
+            /** Observation Id */
+            observation_id: string | null;
+            /**
+             * Record Changed
+             * @constant
+             */
+            record_changed: false;
+            scenario: components["schemas"]["ScenarioOutcome"];
+            /** Schema Version */
+            schema_version: string;
+            /** Sentence */
+            sentence: string;
+            /** Set Aside */
+            set_aside: components["schemas"]["ScenarioSetAside"][];
+            /** Sources */
+            sources: components["schemas"]["ScenarioSource"][];
+            /** Unchanged */
+            unchanged: string[];
+            /** Unknown Refs */
+            unknown_refs: string[];
+        };
         /**
          * SubjectRefInput
          * @description #44: the subject a message is about, by reference. The server reads
@@ -4386,6 +4823,50 @@ export interface components {
             /** Type */
             type: string;
         };
+        /** TrustedCanSay */
+        TrustedCanSay: {
+            /**
+             * Evidence Ids
+             * @default []
+             */
+            evidence_ids: string[];
+            /** Sources */
+            sources?: string[] | null;
+            /** Text */
+            text: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * TrustedConclusion
+         * @description What the case may be said to conclude: the published conclusion, the
+         *     last published one when the newest is only a proposal, or nothing. One
+         *     selector (``domain/scientific_case/trust.py``) serves every reader.
+         */
+        TrustedConclusion: {
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "released" | "earlier_release" | "none";
+            /** Can Say */
+            can_say: components["schemas"]["TrustedCanSay"][];
+            /** Cannot Say */
+            cannot_say: string[];
+            /** Unpublished Proposal Present */
+            unpublished_proposal_present: boolean;
+            /** What Would Change */
+            what_would_change: string[];
+        } & {
+            [key: string]: unknown;
+        };
+        /** UndrawnFigure */
+        UndrawnFigure: {
+            /** Figure Id */
+            figure_id: string;
+            /** Reason */
+            reason?: string | null;
+        };
         /** UpdateSessionRequest */
         UpdateSessionRequest: {
             /** Expected Version */
@@ -4427,6 +4908,17 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /**
+         * WhatIfRequest
+         * @description Sources of a stored independent-evidence check to set aside on a copy.
+         *
+         *     Refs only, never a value: the scenario is computed from what the check
+         *     stored, so a client cannot try a number it made up.
+         */
+        WhatIfRequest: {
+            /** Exclude */
+            exclude?: string[];
         };
         /**
          * WorkspaceModels
@@ -4530,6 +5022,92 @@ export interface operations {
                 };
                 content: {
                     "text/plain": string;
+                };
+            };
+        };
+    };
+    list_knowledge_assets_v1_knowledge_assets_get: {
+        parameters: {
+            query?: {
+                source_ref?: string | null;
+                doi?: string | null;
+                pmid?: string | null;
+                label?: string | null;
+                purpose?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnowledgeAssetList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_knowledge_asset_file_v1_knowledge_assets__asset_ref__file_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_knowledge_packs_v1_knowledge_packs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnowledgePackList"];
                 };
             };
         };
@@ -4956,6 +5534,73 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["GroundedAnswer"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_answer_figure_v1_sessions__session_id__answers__answer_id__figures_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                answer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FigureRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FigureCreated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_answer_figure_v1_sessions__session_id__answers__answer_id__figures__figure_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                answer_id: string;
+                figure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -5435,6 +6080,41 @@ export interface operations {
             };
         };
     };
+    compare_evidence_passages_v1_sessions__session_id__evidence__evidence_id__compare_get: {
+        parameters: {
+            query: {
+                a: string;
+                b: string;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PassageComparison"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_evidence_passages_v1_sessions__session_id__evidence__evidence_id__passages_get: {
         parameters: {
             query?: {
@@ -5456,6 +6136,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvidencePassagesView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_source_status_v1_sessions__session_id__evidence__evidence_id__status_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceStatusResult"];
                 };
             };
             /** @description Validation Error */
@@ -5557,6 +6269,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ObservationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explore_without_sources_v1_sessions__session_id__observations__observation_id__what_if_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                observation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhatIfRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandingScenario"];
                 };
             };
             /** @description Validation Error */

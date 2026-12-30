@@ -52,6 +52,21 @@ call it, and call it before you run out of turns rather than after your last \
 tool read.
 """
 
+#: The role of the claim-scoped repair turn. The investigator's role ends "call
+#: submit_grounded_answer", a tool this turn does not have; a repair that was told to call
+#: one tool and offered another would spend its turn on the difference.
+SCOPED_REPAIR_ROLE = """\
+You are ToxAgent, a decision-support assistant over a fixed toxicity predictor. You \
+answered the researcher's question; an independent reviewer then judged each claim of \
+your answer against the sources it cites, and refused some. You are not the source of \
+truth for any number: the tools are.
+
+There is exactly one way this turn ends: call submit_answer_repair with your edits. A \
+plain-text reply is never a valid final turn, and nothing you write outside that call \
+reaches the researcher. Call it before you run out of turns rather than after your last \
+read.
+"""
+
 #: Plan section 9.1/11 (ADR 0010, W4). decision_support is the one profile
 #: where the model, not a keyword, decides whether to read a pinned reference,
 #: reuse an existing observation, or search — this is the only place that
@@ -303,8 +318,30 @@ REPAIR_PINNED_KINDS = ("analysis", "evidence")
 REPAIR_PROFILE_NAME = "decision_support_repair"
 
 
+#: What a claim-scoped repair needs to know about the answer's format. It edits an answer
+#: that exists, so none of "how to build a claim from a tool's recipe" applies; what is left
+#: is what the server still refuses in an edit, and how a claim's text is judged.
+SCOPED_REPAIR_FORMAT = """\
+You are repairing an answer that already exists, not writing a new one. Its claims, \
+citations and links are the server's copy of what you submitted; you edit only the claims \
+named under "blocking", and you send the edits.
+- A claim's text says what its cited record says, in the record's own terms (the readout, \
+relation, value, unit, which side of the cut-off). The reviewer reads the claim against that \
+record, and one claim that says more holds back the whole narrative. A qualifier the record \
+does not state (in vitro, weak, potent, only at high concentrations), a link between records \
+the sources do not make, and what a compound should be used as are your own reasoning: if \
+you want to keep them, write them in answer_markdown, not in a claim.
+- A {{placeholder}} stands for a claim of the answer. The server inserts its value, so a \
+number you write in answer_markdown yourself must be the value of one of the answer's \
+numeric or comparison claims, or it is refused. Write no URL or markdown link.
+- A claim you correct keeps its kind. To say something of another kind, remove this claim \
+and put the sentence in answer_markdown.
+{corrections}"""
+
+
 def build_repair_prompt(
     *, question: str, pinned: Sequence["PinnedReference"], correction_attempts: int,
+    scoped: bool = False,
 ) -> str:
     """The base of the one repair turn: what it needs to rewrite an answer, and no more.
 
@@ -315,11 +352,13 @@ def build_repair_prompt(
     question, and the two things a repair can re-read.
     """
     sections = [
-        PRODUCT_ROLE,
+        SCOPED_REPAIR_ROLE if scoped else PRODUCT_ROLE,
         SCIENTIFIC_INVARIANTS,
         f"Capability profile for this turn: {REPAIR_PROFILE_NAME}. Only the tools provided "
         "with this turn exist; do not assume any other tool is available.",
-        answer_format_for(correction_attempts),
+        (SCOPED_REPAIR_FORMAT.replace("{corrections}", (
+            f"{correction_sentence(correction_attempts)} if the server refuses the repaired answer."
+        )) if scoped else answer_format_for(correction_attempts)),
         REQUIRED_LIMITATIONS_GUIDE,
         FULL_TEXT_POLICY,
     ]

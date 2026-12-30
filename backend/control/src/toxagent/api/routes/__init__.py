@@ -68,6 +68,18 @@ from .runs import (  # noqa: F401
     list_answer_drafts,
     cancel_run,
 )
+from .source_status import (  # noqa: F401
+    check_source_status,
+)
+from .figures import (  # noqa: F401
+    create_answer_figure,
+    delete_answer_figure,
+)
+from .knowledge import (  # noqa: F401
+    list_knowledge_packs,
+    list_knowledge_assets,
+    get_knowledge_asset_file,
+)
 from .cases import (  # noqa: F401
     _case_summary,
     _owned_case,

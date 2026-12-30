@@ -227,6 +227,11 @@ _WORDS: Final[dict[str, dict[str, str]]] = {
         "ladder.title": "What the independent-evidence check found",
         "ladder.banner": "Evidence verdict: {verdict}",
         "ladder.undetermined": "Undetermined: {why}.",
+        "ladder.leads": " There are leads from other molecules or other kinds of record; none of "
+                        "them verifies this molecule.",
+        "unchecked.label": "not checked",
+        "unchecked.sentence": "This is the model's prediction. It has not been checked against "
+                              "outside sources.",
         "ladder.values": "{count} value(s): {active} below the cut-off, {inactive} at or above, {unsettled} unsettled",
         "ladder.statements": "{n} statement(s) or record(s) in another readout",
         "ladder.refs": "{n} document(s) retrieved; not judged by the server",
@@ -298,6 +303,10 @@ _WORDS: Final[dict[str, dict[str, str]]] = {
         "ladder.title": "Kiểm tra bằng chứng độc lập đã tìm thấy gì",
         "ladder.banner": "Kết luận của bằng chứng độc lập: {verdict}",
         "ladder.undetermined": "Chưa xác định: {why}.",
+        "ladder.leads": " Có đầu mối tham khảo từ chất gần giống hoặc bản ghi khác loại; chưa có "
+                        "gì xác minh được chính phân tử này.",
+        "unchecked.label": "chưa đối chiếu",
+        "unchecked.sentence": "Đây là dự đoán của mô hình. Chưa kiểm tra bằng nguồn ngoài.",
         "ladder.values": "{count} giá trị: {active} dưới ngưỡng, {inactive} từ ngưỡng trở lên, {unsettled} chưa phân định",
         "ladder.statements": "{n} phát biểu hoặc bản ghi ở phép đo khác",
         "ladder.refs": "{n} tài liệu đã lấy; máy chủ không đánh giá",
@@ -404,7 +413,12 @@ def _verdict_sentence(payload: Mapping[str, Any], language: str) -> str:
     if verdict == "undetermined":
         why = str(payload.get("why_undetermined") or "")
         key = f"why.{why}" if f"why.{why}" in _WORDS["en"] else "why.default"
-        return _w(language, "ladder.undetermined", why=_w(language, key))
+        sentence = _w(language, "ladder.undetermined", why=_w(language, key))
+        # Nothing about this molecule, but something about others or in another
+        # kind of record: said, because "nothing was found" would be false.
+        if why == "no_direct_measurement" and payload.get("mode") == "indirect":
+            sentence += _w(language, "ladder.leads")
+        return sentence
     key = f"verdict.sentence.{verdict}"
     return _w(language, key) if key in _WORDS["en"] else ""
 
@@ -861,6 +875,19 @@ class AnswerSummary:
         return {"verdict": self.verdict, "verdict_label": self.verdict_label,
                 "sentence": self.sentence, "values": self.values,
                 "observation_id": self.observation_id}
+
+
+def compose_unchecked_summary(observation_id: str, language: str = "en") -> AnswerSummary:
+    """The statement for an answer that rests on a model prediction and no check.
+
+    It is the first row of the six states a reader can be in: nothing outside
+    the model has been asked. It is a statement about the product, not a
+    finding, so it carries no values.
+    """
+    language = language if language in _WORDS else "en"
+    return AnswerSummary(
+        verdict="not_checked", verdict_label=_w(language, "unchecked.label"),
+        sentence=_w(language, "unchecked.sentence"), values="", observation_id=observation_id)
 
 
 def compose_summary(payload: Mapping[str, Any], observation_id: str,

@@ -11,16 +11,25 @@ from __future__ import annotations
 import logging
 from typing import Final
 
+from pydantic import ValidationError
+
 from ...application.conversation.submit_answer import SubmitAnswer, release_gated
-from ...application.investigation import scientific_case_service
+from ...application.investigation import claim_patch, release_gate, scientific_case_service
+from ...domain.errors import AnswerValidationFailed, InvalidRequest, Violation
 from ...platform.config import PolicySettings
 from ...validation.answer.draft_wire import draft_model
+from ...validation.answer.repair_wire import AnswerRepairV1
 from ..registry import ToolContext, ToolDefinition, ToolOutput
 
 #: Referenced by tools/runner.py so the final-answer tool can be excluded from
 #: the per-run tool-call budget (plan section 14.5) without a duplicated
 #: string literal.
 ANSWER_TOOL_NAME: Final[str] = "submit_grounded_answer"
+
+#: The repair turn's submission: edits to the claims a reviewer blocked, applied by the
+#: server to the draft the model first sent. It is a submission like the answer's, so the
+#: runner exempts it from the same call caps (tools/runner.py).
+REPAIR_TOOL_NAME: Final[str] = "submit_answer_repair"
 
 log = logging.getLogger("toxagent.scientific_case")
 
@@ -70,10 +79,23 @@ _SPANS_DESCRIPTION: Final[str] = (
 )
 
 
+_REPAIR_DESCRIPTION: Final[str] = (
+    "Your only way to finish this turn. Send one edit for each claim listed under 'blocking': "
+    "'revise' it to what its sources state (saying no more, and no more confidently), or "
+    "'remove' it. Claims computed from a claim you remove are removed with it. Everything you do "
+    "not edit stays exactly as you submitted it, including its citations and the links between "
+    "claims, so there is nothing else to retype. If the answer text restates a claim you "
+    "corrected or still has the {{local_ref}} placeholder of one you removed, send "
+    "answer_markdown with the fix. The result is validated and reviewed again, only for what "
+    "changed. You cannot add a claim. If the server refuses the result, send the whole set of "
+    "edits again: each call is applied to your original answer, not to your previous attempt."
+)
+
+
 def build(database, settings: PolicySettings) -> list[ToolDefinition]:
     submit_answer = SubmitAnswer(database, settings)
 
-    async def submit(context: ToolContext, payload) -> ToolOutput:
+    async def commit_draft(context: ToolContext, payload) -> ToolOutput:
         outcome = await submit_answer.execute(
             session_id=context.session_id, run_id=context.run_id, candidate=payload,
             language=context.language,
@@ -132,6 +154,61 @@ def build(database, settings: PolicySettings) -> list[ToolDefinition]:
             provenance={"candidate_generation": outcome.answer.candidate_generation},
         )
 
+    submit = commit_draft
+
+    async def submit_repair(context: ToolContext, payload: AnswerRepairV1) -> ToolOutput:
+        async with database.unit_of_work() as uow:
+            candidate = await uow.answers.get_for_run(context.run_id)
+            drafts = await uow.answer_drafts.list_for_run(context.run_id)
+            state = await uow.decision_states.get(context.run_id)
+        scope = ((state.claim_review if state is not None else None) or {}).get("repair_scope") or {}
+        if candidate is None or scope.get("answer_id") != candidate.id:
+            raise InvalidRequest(
+                "no repair is open for this run's answer; the repair is the one turn after a "
+                "review blocked a claim"
+            )
+        base = release_gate.submitted_draft_for(candidate.id, drafts)
+        if base is None:
+            raise InvalidRequest(
+                "the draft this repair would edit is not on record, so nothing can be applied to it"
+            )
+        patch = claim_patch.apply_repair(
+            base,
+            blocking=scope.get("blocking_local_refs") or (),
+            edits=[edit.model_dump(exclude_none=True) for edit in payload.edits],
+            answer_markdown=payload.answer_markdown,
+            limitations=(
+                [item.model_dump() for item in payload.limitations]
+                if payload.limitations is not None else None
+            ),
+        )
+        if not patch.ok:
+            raise AnswerValidationFailed(
+                "the repair was not applied and nothing was submitted; fix what is listed and "
+                "send it again", list(patch.violations),
+            )
+        try:
+            draft = draft_model(spans=True, stop=True).model_validate(patch.draft)
+        except ValidationError as exc:
+            raise AnswerValidationFailed(
+                "the repaired draft is not a valid answer; nothing was submitted",
+                [Violation("repair_draft_invalid", error["msg"],
+                           path=".".join(str(part) for part in error["loc"]))
+                 for error in exc.errors()],
+            ) from exc
+        output = await commit_draft(context, draft)
+        applied = {
+            "revised": list(patch.revised), "removed": list(patch.removed),
+            "removed_with_them": list(patch.cascaded), "no_longer_in_the_answer": list(patch.dropped),
+        }
+        return ToolOutput(
+            canonical={**output.canonical, "repair": applied},
+            model_view={**output.model_view, "repair": applied},
+            ui_view={**output.ui_view, "repair": applied},
+            observation_ids=output.observation_ids,
+            provenance={**output.provenance, "repair": applied},
+        )
+
     return [
         ToolDefinition(
             name=ANSWER_TOOL_NAME,
@@ -143,5 +220,16 @@ def build(database, settings: PolicySettings) -> list[ToolDefinition]:
             soft_timeout_s=5.0,
             hard_timeout_s=10.0,
             idempotent=False,
-        )
+        ),
+        ToolDefinition(
+            name=REPAIR_TOOL_NAME,
+            title="Submit the repair of an answer a reviewer blocked",
+            description=_REPAIR_DESCRIPTION,
+            input_model=AnswerRepairV1,
+            handler=submit_repair,
+            profiles=frozenset({"decision_support_repair"}),
+            soft_timeout_s=5.0,
+            hard_timeout_s=10.0,
+            idempotent=False,
+        ),
     ]

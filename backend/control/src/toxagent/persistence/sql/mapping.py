@@ -372,6 +372,7 @@ def claim_to_row(claim: Claim, answer_id: str, position: int) -> dict[str, Any]:
         "input_claim_ids": list(claim.input_claim_ids),
         "position": position,
         "local_ref": claim.local_ref,
+        "marks": [list(span) for span in claim.marks] if claim.marks else None,
     }
 
 
@@ -394,6 +395,7 @@ def row_to_claim(
         input_claim_ids=tuple(row["input_claim_ids"]),
         evidence_spans=evidence_spans,
         local_ref=row.get("local_ref"),
+        marks=tuple((int(a), int(b)) for a, b in (row.get("marks") or ())),
     )
 
 

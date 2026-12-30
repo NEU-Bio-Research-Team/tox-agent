@@ -1,0 +1,16 @@
+{
+  "schema_version": "scientific-skill-manifest-v1",
+  "skill_id": "reason-from-theory",
+  "version": "0.1.0",
+  "status": "draft",
+  "owner": "backend-scientific",
+  "allowed_profiles": ["decision_support"],
+  "required_capabilities": ["search_knowledge", "get_evidence_record", "submit_theory_brief"],
+  "risk_tier": "high",
+  "output_contract": "a stored theory brief (principle, bridge, support/challenge, alternative, decision_limit, next_question per hypothesis) and an answer that says no hypothesis is a finding about this compound",
+  "eval_set": {
+    "positive_tags": ["no_direct_evidence", "theory_requested"],
+    "negative_tags": ["direct_evidence_present", "numeric_lookup"]
+  },
+  "references": []
+}

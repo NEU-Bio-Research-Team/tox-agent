@@ -41,8 +41,13 @@ def build(database) -> list[ToolDefinition]:
                 raise InvalidRequest("this run has no accepted answer to review")
             # Exactly the claims the bundle listed: those code settles (#72)
             # are not the reviewer's to judge.
+            state = await uow.decision_states.get(context.run_id)
+            # After a claim-scoped repair the reviewer owes a verdict only for the claims
+            # the repair changed (and what is computed from them); the gateway names them.
+            scope = ((state.claim_review if state is not None else None) or {}).get("review_scope") or {}
             bundle = await claim_review.review_bundle(
-                uow, session_id=context.session_id, answer=answer
+                uow, session_id=context.session_id, answer=answer,
+                only_claim_ids=scope.get("claim_ids") if scope.get("answer_id") == answer.id else None,
             )
         expected = {item["claim_id"] for item in bundle["claims"]}
         given = [item.claim_id for item in payload.reviews]

@@ -188,6 +188,8 @@ class UnitOfWork(Protocol):
     answers: AnswerStore
     #: Every draft a run submitted, with what the server made of it (#47).
     answer_drafts: Any
+    #: The figures drawn beside an answer, as specs (0035).
+    answer_figures: Any
     #: How an answer was released, under release_gate_v1 (#47).
     answer_releases: Any
     #: What a run ended with, under a declared release policy (#47).

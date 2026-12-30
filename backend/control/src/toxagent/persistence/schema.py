@@ -324,6 +324,28 @@ answer_drafts = Table(
     Column("phase", String(24)),
 )
 
+# 0035: the figures drawn beside an answer, as specs. A spec names a kind and
+# the stored values it is drawn from (observation id and field path, never a
+# value, a URL or an image), so the server draws it and a reader can tell where
+# every mark comes from. A figure the reader changes is a new revision that
+# supersedes the old, never an edit: what was shown stays on record.
+answer_figures = Table(
+    "answer_figures", metadata,
+    Column("id", _ID, primary_key=True),
+    Column("session_id", _ID, ForeignKey("sessions.id", ondelete="CASCADE"), nullable=False),
+    Column("answer_id", _ID, ForeignKey("answers.id", ondelete="CASCADE"), nullable=False),
+    Column("kind", String(32), nullable=False),
+    Column("spec", Json, nullable=False),
+    # active | superseded | removed
+    Column("status", String(12), nullable=False, server_default="active"),
+    Column("revision", Integer, nullable=False, server_default="1"),
+    Column("supersedes_id", _ID),
+    # server (drawn because the question asked for it) | user (asked for in conversation)
+    Column("created_by", String(8), nullable=False),
+    Column("created_at", _TS, nullable=False),
+    Index("ix_answer_figures_answer", "answer_id", "created_at"),
+)
+
 #: What a decision-support run ended with, under a declared release policy
 #: (0028, #47): what was published, what the review did, why it stopped.
 run_results = Table(
@@ -424,6 +446,9 @@ claims = Table(
     Column("position", Integer, nullable=False),
     # 0024 (#47): the v2 draft's label, for lineage across a repair.
     Column("local_ref", String(32)),
+    # 0034: where the answer's markdown places this claim (UTF-16 spans); NULL
+    # for an answer written before the spans were recorded.
+    Column("marks", Json),
     CheckConstraint(
         "kind NOT IN ('numeric', 'classification') "
         "OR (observation_id IS NOT NULL AND field_path IS NOT NULL)",

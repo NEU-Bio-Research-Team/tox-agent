@@ -7,7 +7,7 @@ throttled so a long thought is a handful of rows, not one per token.
 from __future__ import annotations
 
 from toxagent.harness.gateway.completion import REASONING_MAX_CHARS, _ReasoningMirror
-from toxagent.tools.runner import ARGUMENTS_PREVIEW_CHARS, _arguments_preview
+from toxagent.domain.public_progress import ARGUMENTS_PREVIEW_CHARS, public_arguments_preview
 
 
 class _Clock:
@@ -49,9 +49,10 @@ def test_a_long_thought_keeps_its_tail_and_says_it_was_cut():
     assert shaped["truncated"] is True and shaped["chars"] == REASONING_MAX_CHARS + 10
 
 
-def test_tool_arguments_preview_is_one_bounded_line():
-    assert _arguments_preview({}) is None
-    assert _arguments_preview({"skill_id": "assess-conflicting-evidence"}) == \
+def test_a_reading_calls_arguments_preview_is_one_bounded_line():
+    assert public_arguments_preview("get_analysis_slice", {}) is None
+    assert public_arguments_preview("read_scientific_skill",
+                                    {"skill_id": "assess-conflicting-evidence"}) == \
         '{"skill_id": "assess-conflicting-evidence"}'
-    long = _arguments_preview({"query": "q" * 1000})
-    assert len(long) == ARGUMENTS_PREVIEW_CHARS and long.endswith("…")
+    long = public_arguments_preview("search_toxicology_evidence", {"query": "q" * 1000})
+    assert len(long) <= ARGUMENTS_PREVIEW_CHARS and "…" in long

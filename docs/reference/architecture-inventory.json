@@ -43,8 +43,10 @@
       "read_skill_reference",
       "record_decision_plan",
       "run_scientific_procedure",
+      "search_knowledge",
       "search_toxicology_evidence",
       "submit_grounded_answer",
+      "submit_theory_brief",
       "update_scientific_case"
     ],
     "decision_support_read": [
@@ -66,7 +68,7 @@
       "get_analysis_slice",
       "get_evidence_record",
       "read_evidence_text",
-      "submit_grounded_answer"
+      "submit_answer_repair"
     ],
     "evidence_research": [
       "get_analysis_slice",

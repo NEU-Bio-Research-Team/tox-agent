@@ -395,6 +395,20 @@ class SqlAnswerStore:
         ).mappings().all()
         return [m.row_to_claim(r) for r in rows]
 
+    async def claims_citing_evidence(self, evidence_id: str, *, session_id: str) -> list[dict[str, Any]]:
+        """Every claim of the session that cites a record, with the answer it is in and its text.
+
+        Used when a record's standing changes (a retraction): what depended on it is listed, never
+        silently rewritten -- an answer already given stays as it was given."""
+        rows = (await self._conn.execute(
+            select(claims.c.id, claims.c.answer_id, claims.c.text)
+            .select_from(claim_sources.join(claims, claims.c.id == claim_sources.c.claim_id)
+                         .join(answers, answers.c.id == claims.c.answer_id))
+            .where(and_(claim_sources.c.evidence_id == evidence_id, answers.c.session_id == session_id))
+            .order_by(answers.c.created_at, claims.c.position)
+        )).mappings().all()
+        return [{"claim_id": r["id"], "answer_id": r["answer_id"], "text": r["text"]} for r in rows]
+
     async def claim_id_exists(self, claim_id: str) -> bool:
         row = (
             await self._conn.execute(

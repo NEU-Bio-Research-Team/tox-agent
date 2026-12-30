@@ -40,6 +40,28 @@ Recovery and one path, 2026-12-20 to 2026-12-23
   whether the ladder is on. SciFact harness: an OpenRouter judge, a claim-subset option and a
   question variant that asks for the stance as an evidence relation.
 
+Agent layer: claim-scoped repair and one-call reads, 2026-12-30
+
+- The release gate's repair turn is now a patch. It runs under `decision_support_repair` and
+  finishes with the new tool `submit_answer_repair`: edits to the refused claims by `local_ref`
+  (`revise` or `remove`), which the server applies to the draft the model submitted
+  (`application/investigation/claim_patch.py`). Only a refused claim, or one computed from it,
+  may be edited; every refused claim must be addressed; a removed claim takes what was computed
+  from it. Everything else is byte for byte what the model submitted, so a repair can no longer
+  lose an `input_local_refs` link or reword the limitations (both seen in the audit run). The
+  read routes, whose profile has no such tool, still hand back a whole answer.
+- The second review is scoped to the same set: changed claims and what is computed from them go
+  back to the reviewer, the others keep their earlier verdict (`carried_from` in the release's
+  review record). A repair that only removes claims is released without a second reviewer turn.
+- `get_analysis_slice` with `section="tox21"`, `task="all"` lists every assay's score and
+  threshold decision in one call, each under its own field path. "Which Tox21 signals stand out"
+  is routed to the read profile (`router._SCAN_PATTERNS`); it ran as a full investigation of 17
+  to 23 tool calls and 13 to 15 reads before.
+- The hard validator no longer refuses a number written as part of the title of a record the
+  draft cites ("... KCHN2 3.1: Wildtype"). The same digits beside another word still have to
+  come from a claim.
+- The run inspector's reviewer node shows how many claims the second review judged again.
+
 ## 1.0.0 — 2026-09-07
 
 - Established the supported Docker Compose CPU evaluation path and `bin/toxagent` operational facade.

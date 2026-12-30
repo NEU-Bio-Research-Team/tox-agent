@@ -104,6 +104,7 @@ def create_app(
     predictor: PredictorClient | None = None,
     runtime_provider: AgentRuntimeProvider | None = None,
     research_provider: ResearchProvider | None = None,
+    source_status_provider=None,
     ocr_client: OcrClient | None = None,
     object_store: ObjectStore | None = None,
     create_schema: bool = False,
@@ -227,6 +228,9 @@ def create_app(
                            OpenFdaProvider(settings.independent_evidence))
         ladder = None if independent is None else (
             *independent, compound_provider, settings.independent_evidence)
+        from ..tools.bootstrap import _default_knowledge
+
+        knowledge = _default_knowledge(client)
         registry = build_registry(
             db, client, analysis, settings.policy,
             research_provider=research_provider, research_settings=settings.research,
@@ -234,6 +238,7 @@ def create_app(
             skill_catalog=skill_catalog,
             pubchem_assay_provider=pubchem_assays,
             independent_evidence=ladder,
+            knowledge_base=knowledge,
         )
         runner = ToolRunner(
             registry, db,
@@ -299,6 +304,14 @@ def create_app(
         app.state.ocr = ocr
         app.state.object_store = objects
         app.state.tool_registry = registry
+        app.state.knowledge = knowledge
+        status_provider = source_status_provider
+        if status_provider is None and settings.research.status_check_enabled:
+            from ..research.providers.crossref_status import CrossrefStatusProvider
+
+            status_provider = CrossrefStatusProvider(
+                base_url=settings.research.status_check_url, contact=settings.research.contact_email)
+        app.state.source_status = status_provider
         # #44: the frozen screenings a session may be given; the store is empty when
         # no file is configured, and a configured file's pin is checked here.
         from ..application.activity.replay import build_replay_store

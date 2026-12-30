@@ -163,7 +163,8 @@ def _answer_schema() -> dict:
     from toxagent.platform.config import PolicySettings
     from toxagent.tools.definitions import answer
 
-    (definition,) = answer.build(None, PolicySettings())
+    (definition,) = [d for d in answer.build(None, PolicySettings())
+                     if d.name == answer.ANSWER_TOOL_NAME]
     return definition.input_model.model_json_schema()
 
 

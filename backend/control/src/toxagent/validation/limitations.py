@@ -68,6 +68,18 @@ TEXT: Final[Mapping[LimitationCode, Mapping[str, str]]] = {
             "tìm thấy bằng chứng không phải bằng chứng phủ định."
         ),
     },
+    CODE.BACKGROUND_NOT_MEASUREMENT: {
+        "en": (
+            "This part rests on background from a reviewed knowledge pack. It explains what an "
+            "assay or method can and cannot show; it is not a measurement of this compound and it "
+            "does not change the model's score or the verdict."
+        ),
+        "vi": (
+            "Phần này dựa trên tài liệu nền từ một gói tri thức đã rà soát. Nó giải thích phép thử "
+            "hay phương pháp có thể và không thể cho thấy điều gì; đây không phải phép đo của hợp "
+            "chất này và không làm thay đổi điểm của mô hình hay kết luận đối chiếu."
+        ),
+    },
     CODE.EVIDENCE_FULL_TEXT_NOT_READ: {
         "en": (
             "At least one cited paper was read from its abstract only: its full text was "
@@ -213,6 +225,7 @@ def required_for_answer(
     cited_evidence: bool = False,
     cited_article_unread: bool = False,
     has_recommendation: bool = False,
+    cited_background: bool = False,
 ) -> frozenset[str]:
     """The limitation codes an answer must carry, derived from what it claimed.
 
@@ -277,6 +290,8 @@ def required_for_answer(
         required.add(CODE.EVIDENCE_SCOPE_LIMITED.value)
     if cited_article_unread:
         required.add(CODE.EVIDENCE_FULL_TEXT_NOT_READ.value)
+    if cited_background:
+        required.add(CODE.BACKGROUND_NOT_MEASUREMENT.value)
     if has_recommendation:
         required.add(CODE.SCREENING_NOT_SAFETY_ASSESSMENT.value)
     return frozenset(required)

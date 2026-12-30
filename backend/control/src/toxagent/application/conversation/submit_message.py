@@ -15,6 +15,8 @@ from typing import Any, Mapping
 from sqlalchemy.exc import DBAPIError
 
 from ...domain.attachment import Attachment, RetentionClass
+from ...domain import figure_spec
+from ...domain.ids import ANSWER_FIGURE, new_id
 from ...domain.errors import (
     AdmissionBusy,
     AnalysisNotFound,
@@ -34,6 +36,15 @@ from ..capabilities import CONVERSATIONAL, CapabilityResolver
 from ..policy import Actor
 from ..runs.scheduler import RunContext, RunScheduler
 from ..runs.spend import reserve_agent_run
+from .figure_commands import (
+    figure_edit_part,
+    latest_answer_id,
+    parse_figure_command,
+    reply_text,
+)
+from .figures import add_figure, remove_figure
+from .lookup import answer_for as lookup_answer_for
+from .lookup import endpoints_of, names_are_known, parse_lookup, prediction_of
 from .router import Clarification, RouteRequest, clarify_subject, route
 from .subject_resolution import SubjectRequest, bind_subject, choose_subject
 
@@ -311,12 +322,26 @@ class SubmitMessage:
             # commit in this one database transaction.  A database rollback
             # after a successful object write can leave a transient orphan;
             # W4-10's idempotent TTL cleanup owns that recoverable case.
-            capability_unavailable = self._unavailable(decision.intent)
+            # A question that only asks for a stored field is answered by the
+            # server, from the snapshot, with no model: it works when no model
+            # is configured and it is not counted against the day's runs.
+            lookup = None
+            if (decision.intent is Intent.DECISION_SUPPORT and choice.kind is SubjectKind.ANALYSIS
+                    and choice.subject_id and not choice.is_frozen_analysis):
+                lookup = await self._plan_lookup(uow, submission.text, choice.subject_id, session_id)
+            command = None
+            if lookup is None and decision.intent is Intent.DECISION_SUPPORT:
+                command = parse_figure_command(submission.text)
+                if command is not None and await latest_answer_id(uow, session_id) is None:
+                    command = None   # nothing to change yet: the investigator reads it as a question
+            capability_unavailable = self._unavailable(decision.intent) and lookup is None \
+                and command is None
 
             # A run that will call a model is counted against the day before
             # anything is written; a replayed request returned above and is
             # not counted twice.
-            if decision.intent in CONVERSATIONAL and not capability_unavailable:
+            if decision.intent in CONVERSATIONAL and not capability_unavailable and lookup is None \
+                    and command is None:
                 await reserve_agent_run(
                     uow, owner_id=actor.subject_id, caps=self._spend, now=_now()
                 )
@@ -400,6 +425,22 @@ class SubmitMessage:
                 entity_id=run.id, run_id=run.id,
                 payload={"intent": decision.intent.value, "lane": decision.lane.value},
             )
+
+            if command is not None:
+                await self._apply_figure_command(uow, session, run, command)
+                await uow.commit()
+                return Accepted(
+                    message.id, run.id, RunStatus.COMPLETED, decision.intent, decision.lane,
+                    self._events_url(session_id), None,
+                )
+
+            if lookup is not None:
+                await self._answer_from_lookup(uow, session, run, lookup)
+                await uow.commit()
+                return Accepted(
+                    message.id, run.id, RunStatus.COMPLETED, decision.intent, decision.lane,
+                    self._events_url(session_id), None,
+                )
 
             if (
                 decision.intent in (Intent.CLARIFICATION_REQUIRED, Intent.OUT_OF_SCOPE)
@@ -616,6 +657,105 @@ class SubmitMessage:
         return effective_run_budget(
             intent.value, self._settings, self._runtime_settings or RuntimeSettings()
         ).to_dict()
+
+    @staticmethod
+    async def _plan_lookup(uow, text: str, analysis_id: str, session_id: str):
+        """``(request, prediction)`` when the question is a plain read of a
+        stored field and the snapshot holds it; otherwise ``None``."""
+        prediction = prediction_of(list(await uow.observations.list_for_analysis(analysis_id)))
+        if prediction is None:
+            return None
+        request = parse_lookup(text, endpoints_held=endpoints_of(prediction))
+        if request is None:
+            return None
+        if request.names:
+            # A compound named in the question must be one the user has already named here;
+            # otherwise the session's analysis may not be what they mean.
+            earlier = await uow.messages.list_for_session(session_id, limit=200)
+            said = [m.text() for m in earlier if m.role is Role.USER]
+            if not names_are_known(request, said):
+                return None
+        return request, prediction
+
+    async def _apply_figure_command(self, uow, session: Session, run: Run, command) -> None:
+        """Change the figures of the session's latest answer, in the transaction that admits the run."""
+        from ...domain.errors import InvalidRequest, NotFound
+
+        language = session.preferred_language.value
+        answer_id = await latest_answer_id(uow, session.id)
+        answer = await uow.answers.get(answer_id, session_id=session.id)
+        figure_ids: list[str] = []
+        try:
+            if command.action == "show":
+                hidden = [row for row in await uow.answer_figures.list_for_answer(answer_id)
+                          if row["kind"] == "hide_figure"]
+                for row in hidden:
+                    await remove_figure(uow, answer_id=answer_id, figure_id=row["id"])
+                    figure_ids.append(row["id"])
+                text = reply_text(language, "show" if hidden else "nothing")
+            else:
+                made = await add_figure(
+                    uow, session_id=session.id, answer=answer, kind=command.kind,
+                    spec=command.spec_dict, created_by="user", now=_now(), packs=())
+                figure_ids.append(made["figure_id"])
+                text = reply_text(language, command.action if made["created"] else "same")
+        except (InvalidRequest, NotFound) as exc:
+            text = reply_text(language, "refused", reason=getattr(exc, "message", str(exc)))
+        sequence = await uow.messages.next_sequence(session.id)
+        reply = Message.create(session.id, Role.ASSISTANT, sequence, now=_now(),
+                               parts=(figure_edit_part(text, answer_id, figure_ids),))
+        await uow.messages.add(reply)
+        started = run.transition(RunStatus.RUNNING, now=_now())
+        completed = started.transition(RunStatus.COMPLETED, now=_now())
+        await uow.runs.update(completed, expected_version=run.version)
+        uow.emit(session_id=session.id, type=EventType.MESSAGE_CREATED, entity_type="message",
+                 entity_id=reply.id, run_id=run.id, payload={"role": "assistant"})
+        uow.emit(session_id=session.id, type=EventType.RUN_COMPLETED, entity_type="run",
+                 entity_id=run.id, run_id=run.id, payload={"intent": run.intent.value})
+
+    async def _answer_from_lookup(self, uow, session: Session, run: Run, lookup) -> None:
+        """Answer from the stored prediction, in the transaction that admits the run."""
+        request, prediction = lookup
+        answer = lookup_answer_for(
+            request, prediction, session_id=session.id, run_id=run.id,
+            language=session.preferred_language.value, now=_now(),
+        )
+        await uow.answers.add(answer)
+        if request.draw and answer.claims:
+            # "Vẽ cho tôi xem": a score bar, from the two stored numbers. The spec
+            # names the observation; the server draws it whenever the answer is read.
+            await uow.answer_figures.add(
+                figure_id=new_id(ANSWER_FIGURE), session_id=session.id, answer_id=answer.id,
+                kind=figure_spec.KIND_SCORE_BAR,
+                spec=figure_spec.validate(figure_spec.KIND_SCORE_BAR, {
+                    "endpoint": request.endpoint, "task": request.task,
+                    "observation_id": prediction.id}),
+                created_by="server", now=_now(),
+            )
+        uow.emit(
+            session_id=session.id, type=EventType.ANSWER_ACCEPTED, entity_type="answer",
+            entity_id=answer.id, run_id=run.id,
+            payload={"is_fallback": False, "candidate_generation": answer.candidate_generation,
+                     "source": "stored_field_lookup"},
+        )
+        sequence = await uow.messages.next_sequence(session.id)
+        reply = Message.create(
+            session.id, Role.ASSISTANT, sequence, now=_now(),
+            parts=((PartType.TEXT, {"text": answer.answer_markdown}),
+                   (PartType.ANSWER_REF, {"answer_id": answer.id})),
+        )
+        await uow.messages.add(reply)
+        started = run.transition(RunStatus.RUNNING, now=_now())
+        completed = started.transition(RunStatus.COMPLETED, now=_now())
+        await uow.runs.update(completed, expected_version=run.version)
+        uow.emit(
+            session_id=session.id, type=EventType.MESSAGE_CREATED, entity_type="message",
+            entity_id=reply.id, run_id=run.id, payload={"role": "assistant"},
+        )
+        uow.emit(
+            session_id=session.id, type=EventType.RUN_COMPLETED, entity_type="run",
+            entity_id=run.id, run_id=run.id, payload={"intent": run.intent.value},
+        )
 
     async def _answer_without_a_runtime(
         self, uow, session: Session, run: Run, decision, *, capability_unavailable: bool = False

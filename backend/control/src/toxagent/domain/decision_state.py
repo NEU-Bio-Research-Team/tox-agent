@@ -572,13 +572,41 @@ def record_sub_operations(
     return _next(state, usage=usage)
 
 
-def request_repair(state: DecisionSupportStateV1, *, answer_id: str) -> DecisionSupportStateV1:
+def request_repair(
+    state: DecisionSupportStateV1, *, answer_id: str,
+    blocking_local_refs: Sequence[str] | None = None,
+) -> DecisionSupportStateV1:
     """#47: the review blocked this candidate and its one repair is open.
-    submit_grounded_answer accepts one more answer for the run while this
-    names the run's current candidate."""
+    The answer tools accept one more answer for the run while this names the
+    run's current candidate.
+
+    ``blocking_local_refs`` is the repair's scope: the claims the reviewer blocked, by the
+    label the model gave them. A claim-scoped repair (``submit_answer_repair``) may edit
+    those and what is computed from them, and nothing else."""
     if state.stop_reason is not None:
         return state
-    return _next(state, claim_review={**state.claim_review, "repair_requested_for": answer_id})
+    claim_review = {**state.claim_review, "repair_requested_for": answer_id}
+    if blocking_local_refs is not None:
+        claim_review["repair_scope"] = {
+            "answer_id": answer_id, "blocking_local_refs": list(blocking_local_refs),
+        }
+    return _next(state, claim_review=claim_review)
+
+
+def scope_review(
+    state: DecisionSupportStateV1, *, answer_id: str, claim_ids: Sequence[str],
+) -> DecisionSupportStateV1:
+    """The claims of ``answer_id`` the next reviewer turn is to judge.
+
+    After a claim-scoped repair, the claims it left alone keep the verdict the reviewer
+    already gave them; only what changed, and what is computed from it, is judged again.
+    The reviewer's tool reads this to know which claims it owes a verdict for."""
+    if state.stop_reason is not None:
+        return state
+    return _next(state, claim_review={
+        **state.claim_review,
+        "review_scope": {"answer_id": answer_id, "claim_ids": list(claim_ids)},
+    })
 
 
 def _budget_reached(state: DecisionSupportStateV1) -> bool:
