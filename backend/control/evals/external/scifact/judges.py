@@ -124,17 +124,21 @@ class ClaudeJudge:
 
 
 class CodexJudge:
-    name = "openai:codex"
+    def __init__(self, model: str | None = None, effort: str | None = None) -> None:
+        self.model = model
+        self.effort = effort
+        self.name = "openai:codex" + (f":{model}" if model else "") + (f":{effort}" if effort else "")
 
     def describe(self) -> dict[str, Any]:
         return {"judge": "codex_cli", "configuration": platform_cli.codex_configuration(),
+                "model_requested": self.model, "reasoning_effort_requested": self.effort,
                 "tool_policy": "read-only sandbox, empty working directory, ephemeral"}
 
     async def judge(self, claim: Claim, document: Document) -> Judgment:
         prompt = JUDGE_SYSTEM + "\n\n" + render(claim, document)
         started = time.monotonic()
         with tempfile.TemporaryDirectory(prefix="scifact-") as workdir:
-            text, model, extra = await platform_cli.CodexCLIAdapter().ask(prompt, Path(workdir))
+            text, model, extra = await platform_cli.CodexCLIAdapter(self.model, self.effort).ask(prompt, Path(workdir))
         label, sentences, error = parse(text, len(document.sentences))
         return Judgment(label, sentences, text, model=model, usage=extra.get("usage") or {},
                         duration_s=round(time.monotonic() - started, 3), parse_error=error)
@@ -187,8 +191,9 @@ def make_judge(spec: str) -> Judge:
     kind, _, arg = spec.partition(":")
     if kind == "claude":
         return ClaudeJudge(arg or "opus")
-    if kind == "codex":
-        return CodexJudge()
+    if kind == "codex":  # codex | codex:<model> | codex:<model>:<effort>
+        model, _, effort = arg.partition(":")
+        return CodexJudge(model or None, effort or None)
     if kind == "openrouter":
         return OpenAICompatibleJudge(arg or None)
-    raise ValueError(f"unknown judge {spec!r}; use claude[:model], codex or openrouter[:model]")
+    raise ValueError(f"unknown judge {spec!r}; use claude[:model], codex[:model[:effort]] or openrouter[:model]")

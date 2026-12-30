@@ -49,8 +49,24 @@ async def run(*, claims: list[data_module.Claim], corpus: dict[int, data_module.
     semaphore = asyncio.Semaphore(max(1, parallel))
     judgments: list[dict[str, Any]] = []
     predictions: dict[int, dict[int, dict[str, Any]]] = {c.id: {} for c in claims}
+    # A run that stopped part-way (a long judge on a laptop that runs out of memory) is resumed from its own
+    # judgments.jsonl: every judgment that succeeded is kept as it was written, and only the rest is asked again.
+    # Earlier failed attempts stay in the file; they are not counted in this run's totals.
+    resumed: set[tuple[int, int]] = set()
+    path = out / "judgments.jsonl"
+    if path.exists():
+        for line in path.read_text().splitlines():
+            earlier = json.loads(line) if line.strip() else None
+            if earlier and earlier.get("status") == "ok" and (earlier["claim_id"], earlier["doc_id"]) not in resumed:
+                resumed.add((earlier["claim_id"], earlier["doc_id"]))
+                judgments.append(earlier)
+                if earlier["label"] != NEI and earlier["claim_id"] in predictions:
+                    predictions[earlier["claim_id"]][earlier["doc_id"]] = {"label": earlier["label"],
+                                                                           "sentences": earlier["sentences"]}
 
     async def one(claim: data_module.Claim, doc_id: int) -> None:
+        if (claim.id, doc_id) in resumed:
+            return
         async with semaphore:
             document = corpus[doc_id]
             record: dict[str, Any] = {"claim_id": claim.id, "doc_id": doc_id,
@@ -74,7 +90,7 @@ async def run(*, claims: list[data_module.Claim], corpus: dict[int, data_module.
         for claim in claims:
             evidence = {str(d): p for d, p in sorted(predictions[claim.id].items())}
             handle.write(json.dumps({"id": claim.id, "evidence": evidence}) + "\n")
-    return {"predictions": predictions, "judgments": judgments}
+    return {"predictions": predictions, "judgments": judgments, "resumed": len(resumed)}
 
 
 def models_that_answered(judgments: list[dict[str, Any]], requested: str | None) -> dict[str, int]:
@@ -176,6 +192,7 @@ def main(argv: list[str] | None = None) -> int:
                    "prompt_sha256": judge_module.template_sha256()},
         "judgments": {
             "total": len(result["judgments"]),
+            "resumed_from_earlier_attempt": result["resumed"],
             "errors": sum(1 for j in result["judgments"] if j["status"] == "error"),
             "parse_errors": sum(1 for j in result["judgments"] if j.get("parse_error")),
             "models_answered": models_that_answered(

@@ -624,7 +624,9 @@ def routing_summary(records: Iterable[Any],
 
     Per arm: how many turns took each route, and per route the median turn
     time and tool calls -- the read route exists to be cheaper, so that is
-    what has to be visible. Per task group, which routes its turns took.
+    what has to be visible -- and how its answers ended (the review status of
+    each turn, and how many fell to the deterministic fallback). Per task
+    group, which routes its turns took.
     Routing *errors* need the route each turn should have taken, and no gold
     file states one yet; the card says so rather than guessing.
     """
@@ -638,8 +640,17 @@ def routing_summary(records: Iterable[Any],
             route = (turn.meta or {}).get("route")
             if route is None:
                 continue
-            into = row["by_route"].setdefault(route, {"turns": 0, "durations": [], "calls": []})
+            into = row["by_route"].setdefault(route, {
+                "turns": 0, "durations": [], "calls": [], "review_status": {}, "fallback_turns": 0,
+            })
             into["turns"] += 1
+            # How the route's answers ended: a route that is cheap and releases claims its
+            # review could not clear is not cheaper, only quieter. "not_recorded" is a turn
+            # whose adapter kept no result (an older record), never a pass.
+            status = (turn.meta or {}).get("review_status") or "not_recorded"
+            into["review_status"][status] = into["review_status"].get(status, 0) + 1
+            if (turn.meta or {}).get("is_fallback"):
+                into["fallback_turns"] += 1
             if isinstance(turn.duration_s, (int, float)):
                 into["durations"].append(float(turn.duration_s))
             into["calls"].append(len((turn.meta or {}).get("tool_calls") or ()))
