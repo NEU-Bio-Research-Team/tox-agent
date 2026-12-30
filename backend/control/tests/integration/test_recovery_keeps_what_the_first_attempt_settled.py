@@ -24,9 +24,9 @@ from toxagent.application.policy import Actor
 from toxagent.application.prediction.create_analysis import CreateAnalysis
 from toxagent.application.runs.scheduler import RunContext, RunScheduler
 from toxagent.application.runs.transitions import advance
-from toxagent.domain.ids import RUNTIME_BINDING, new_id
 from toxagent.domain.message import Message, PartType, Role
 from toxagent.domain.run import Intent, Lane, Run, RunStatus
+from toxagent.domain.runtime import RuntimeBinding, RuntimeCapabilities, RuntimeKind
 from toxagent.domain.session import Session
 from toxagent.domain.subject import RunSubjectBinding, SubjectKind, pending_analysis_binding
 from toxagent.harness.gateway import AgentRuntimeGateway
@@ -48,12 +48,21 @@ async def _bound_run(db, *, intent: Intent, lane: Lane) -> tuple[Session, Run]:
         session.id, Role.USER, 1, now=now, parts=((PartType.TEXT, {"text": "analyse"}),),
     )
     run = Run.create(session.id, message.id, lane, intent, now=now)
+    # A real row: PostgreSQL enforces runs.runtime_binding_id -> runtime_bindings.id,
+    # SQLite does not, and CI runs this suite on PostgreSQL.
+    binding = RuntimeBinding.create(
+        session_id=session.id, runtime_kind=RuntimeKind.SCRIPTED, runtime_version="test",
+        runtime_session_id="rts_recovery_test", provider_id="scripted", model_id="scripted",
+        profile_hash="test-profile", tool_schema_hash="test-tools",
+        system_prompt_hash="test-prompt", capabilities=RuntimeCapabilities(), now=now,
+    )
     async with db.unit_of_work() as uow:
         await uow.sessions.add(session)
         await uow.messages.add(message)
         await uow.runs.add(run)
+        await uow.runtime_bindings.add(binding)
         run = await advance(
-            uow, run, RunStatus.RUNNING, runtime_binding_id=new_id(RUNTIME_BINDING), emit=False,
+            uow, run, RunStatus.RUNNING, runtime_binding_id=binding.id, emit=False,
         )
         await uow.commit()
     return session, run

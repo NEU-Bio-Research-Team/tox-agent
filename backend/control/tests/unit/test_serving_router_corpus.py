@@ -1,4 +1,4 @@
-"""A corpus for the serving router (investigation/router.py): read, or investigate.
+"""A corpus for the serving router (investigation/investigation_router.py): read, or investigate.
 
 Probed on 2026-12-24 against the router as it was, with a subject and an artifact
 bound:

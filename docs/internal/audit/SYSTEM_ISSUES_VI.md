@@ -138,7 +138,7 @@ Danh sách lỗi tìm được bằng cách **chạy thật thay vì đọc code
 
 ## I04 — Heuristic molecule bỏ sót câu hỗn hợp và nhận nhầm từ thường
 
-**P1 · Nguồn · K03.** Nguồn: [frontend/src/components/workbench/MessageComposer.tsx](../../../frontend/src/features/composer/MessageComposer.tsx), [backend/control/src/toxagent/application/router.py](../../../backend/control/src/toxagent/application/conversation/router.py).
+**P1 · Nguồn · K03.** Nguồn: [frontend/src/components/workbench/MessageComposer.tsx](../../../frontend/src/features/composer/MessageComposer.tsx), [backend/control/src/toxagent/application/router.py](../../../backend/control/src/toxagent/application/conversation/intent_router.py).
 
 **Bằng chứng và điều kiện:** looksLikeSmiles chỉ kiểm tra chuỗi không khoảng trắng thuộc tập ký tự rộng. Từ hello/aspirin cũng khớp; câu có SMILES lại không khớp. Backend yêu cầu subject rõ ràng.
 

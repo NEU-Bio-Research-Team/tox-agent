@@ -59,7 +59,7 @@ against it, where, how each part is verified, and — as plainly — what was **
   decision limit / next question; the server checks each against what the run read, generates the
   gaps, refuses a brief when a direct measurement exists, and draws the diagram.
 * Controlled web lane (`research/providers/web_search.py`): off unless
-  `TOXAGENT_WEB_SEARCH_API_KEY` is set; named domains only. A query is refused (`tools/web_guard.py`)
+  `TOXAGENT_WEB_SEARCH_API_KEY` is set; named domains only. A query is refused (`research/web_guard.py`)
   when it carries a structure the run holds (typed or canonical form), a name the server holds (matched
   as words, so `X-17`, `X 17` and `X17` are one name and `Tox21` is not `X-21`), or anything shaped like
   a structure (InChI, InChIKey, SMILES) even when no compound is bound to the run.
@@ -281,7 +281,7 @@ or only add to the model's own results.
 
 Last runs (2026-12-30): the full backend suite on SQLite gave 3,735 passed and 6 skipped before the
 hardening below; after it, unit + contract + p0 gave 3,266 passed and 1 skipped on SQLite, and
-integration + e2e ran on PostgreSQL (see above). The hardening itself is `tools/web_guard.py`, the
+integration + e2e ran on PostgreSQL (see above). The hardening itself is `research/web_guard.py`, the
 named-compound rule of the lookup, and the file-path containment in `knowledge/assets.py`, each with
 its own tests. Frontend (not touched by the hardening): 343 unit tests, typecheck and lint clean,
 58 Playwright stories passed. After the corpus expansion (same day): unit + contract + p0 + the
