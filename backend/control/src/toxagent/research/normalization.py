@@ -15,6 +15,8 @@ from .interfaces import SearchHit
 def hit_to_evidence(
     hit: SearchHit, *, provider: str, session_id: str, retrieved_at: datetime
 ) -> EvidenceRecord:
+    # A lane inside a composite provider says which lane found the hit.
+    provider = str(hit.normalized_facts.get("search_provider") or provider)
     return EvidenceRecord.create(
         session_id=session_id,
         provider=provider,

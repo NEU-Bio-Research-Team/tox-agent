@@ -39,7 +39,7 @@ from ...research import target_catalog
 from ...research.interfaces import FullTextCapableProvider, ResearchProvider
 from ...research.normalization import hit_to_evidence
 from ...research.policy import decide_acceptance, filter_source_types
-from ...research.query_plan import fielded_query
+from ...research.query_plan import fielded_query, principle_query, ranked_first
 from ...research.relevance import (
     RELEVANCE_POLICY_VERSION,
     TARGET_RELEVANCE_POLICY_VERSION,
@@ -50,6 +50,7 @@ from ...research.relevance import (
 )
 from .. import trust
 from ..registry import ToolContext, ToolDefinition, ToolOutput
+from ..web_guard import names_the_subject
 
 SourceTypeName = Literal["article", "database", "regulatory", "vendor_documentation", "other"]
 EndpointName = Literal["clintox", "herg", "tox21"]
@@ -261,6 +262,19 @@ class ReadEvidenceTextInput(_Input):
     limit: int = Field(default=20, ge=1, le=40)
 
 
+def _identity_strings(snapshot, subject) -> tuple[list[str], list[str]]:
+    """What identifies the run's subject on the wire: its structures (as typed and as
+    canonicalised) and the ligand names a screening holds."""
+    structures: list[str] = []
+    for holder, fields in ((snapshot, ("input_smiles", "canonical_smiles")),
+                           (subject, ("canonical_smiles",))):
+        for field in fields:
+            value = getattr(holder, field, "") if holder is not None else ""
+            if value and value not in structures:
+                structures.append(value)
+    return structures, list(getattr(subject, "ligand_names", ()) or ())
+
+
 def _server_held_names(observations) -> list[str]:
     """Names the server matched to this structure itself: ChEMBL's preferred
     name (W9-13) and the compound resolver's. Live e2e, 2026-09-26: with only
@@ -288,6 +302,9 @@ def _server_held_names(observations) -> list[str]:
 def build(
     database, provider: ResearchProvider, settings: ResearchSettings
 ) -> list[ToolDefinition]:
+    allowed_hosts = tuple(dict.fromkeys((*settings.allowed_hosts,
+                                         *getattr(provider, "allowed_hosts", ()))))
+
     async def search_evidence(context: ToolContext, payload: SearchEvidenceInput) -> ToolOutput:
         binding = binding_of(context)
         subject = await _search_subject(database, context, payload, binding)
@@ -344,6 +361,26 @@ def build(
                 searches_used=used - 1, max_searches=max_searches,
             )
 
+        routes_to_web = getattr(provider, "routes_to_web", None)
+        web_routed = routes_to_web is not None and bool(routes_to_web(payload.source_types))
+        if web_routed:
+            # A web query leaves the machine. It may ask about an assay, an endpoint or a
+            # method; it may not name this compound or its structure, which for an
+            # unpublished compound is the one thing that must not be sent out.
+            structures, names = _identity_strings(snapshot, subject)
+            held: list[str] = []
+            if snapshot is not None:
+                async with database.unit_of_work() as uow:
+                    held = _server_held_names(await uow.observations.list_for_analysis(snapshot.id))
+            why = names_the_subject(payload.query, structures=structures, names=(*names, *held))
+            if why is not None:
+                raise ToolDenied(
+                    "a web query must not name this compound or give its structure: describe "
+                    "the question by endpoint, assay or method instead (the compound stays "
+                    "on this machine).",
+                    reason="web_query_names_the_subject", rule=why,
+                )
+
         budget = RetrievalBudget.from_request(payload.limit)
         assessment_target = (
             RelevanceTarget(endpoint=payload.endpoint) if payload.endpoint
@@ -392,10 +429,12 @@ def build(
         # A second query, built from the names the server holds (never the model's), for the papers
         # that name the compound in their abstract and report a value. The model's own query is run
         # first and kept; this one only adds. Europe PMC only: the syntax is its own, and a frozen
-        # corpus or a replay must answer exactly what it was recorded to.
+        # corpus or a replay must answer exactly what it was recorded to. And never on the web lane:
+        # this query holds the names the server has for the compound, and the refusal above looks at the
+        # model's words only, so a request that goes to the web asks nothing but what the model wrote.
         plan_query = (
             fielded_query(server_names, payload.endpoint)
-            if identity is not None and provider.name == "europepmc" else None
+            if identity is not None and provider.name == "europepmc" and not web_routed else None
         )
         if plan_query:
             try:
@@ -408,6 +447,25 @@ def build(
             known = {hit.provider_record_id for hit in hits}
             hits = [*hits, *(h for h in filter_source_types(planned, payload.source_types)
                              if h.provider_record_id not in known)]
+        # A question about a method or an assay principle, written as plain words, is asked a second time
+        # in a form Europe PMC ranks usefully (the specific words required in the title or abstract, the
+        # most cited first): its default order is the newest paper that contains every word. The words are
+        # the model's own, so nothing new leaves the machine; what this query finds goes first, then what the
+        # model's own query found, up to the limit. If it finds nothing the model's own results stand.
+        principle_q = (principle_query(payload.query)
+                       if provider.name == "europepmc" and not web_routed else None)
+        if principle_q:
+            search_limit = budget.max_reads if assessment_target is not None else payload.limit
+            try:
+                ranked = filter_source_types(await provider.search(
+                    query=principle_q, source_types=payload.source_types, date_from=payload.date_from,
+                    limit=search_limit), payload.source_types)
+            except (EvidenceUnavailable, asyncio.TimeoutError):
+                ranked = []  # an addition: its failure must not cost the model's own search
+            if ranked:
+                hits = ranked_first(ranked, hits, search_limit)
+            else:
+                principle_q = None
         retrieved_at = _now()
         model_results: list[dict] = []
         result_views: list[dict] = []
@@ -425,7 +483,7 @@ def build(
                     final = existing
                     reused += 1
                 else:
-                    final = decide_acceptance(candidate, allowed_hosts=settings.allowed_hosts)
+                    final = decide_acceptance(candidate, allowed_hosts=allowed_hosts)
                     if assessment_target is not None and final.status is EvidenceStatus.ACCEPTED:
                         # A payload that parses is not a paper about this
                         # question. Both judgements used to share one durable
@@ -497,6 +555,8 @@ def build(
         }
         if plan_query:
             model_view["also_searched"] = plan_query
+        if principle_q:
+            model_view["also_searched_ranked"] = principle_q
         if subject.screening is not None:
             model_view["subject"] = subject.view()
         if assessment_target is not None:
@@ -518,6 +578,7 @@ def build(
             "analysis_id": subject.analysis_id, "provider": provider.name,
             "query": payload.query,
             **({"query_plan": plan_query} if plan_query else {}),
+            **({"principle_query": principle_q} if principle_q else {}),
             **({"screening_id": subject.screening_id} if subject.screening is not None else {}),
         }
         provenance["trust_signals"] = trust.signal_summary(model_results)
@@ -558,6 +619,16 @@ def build(
         model_view = trust.wrap_evidence_view(
             view, provider=record.provider, record_id=record.provider_record_id
         )
+        knowledge = (record.normalized_facts or {}).get("knowledge")
+        if record.provider == "knowledge_pack" and isinstance(knowledge, dict):
+            # What a reviewed pack says this passage may and may not be used for is
+            # the server's statement, not provider text: it sits at the top of the
+            # view, outside the untrusted envelope the passage itself is in, so a
+            # model reads the limits as limits.
+            model_view["knowledge_use"] = {
+                key: knowledge[key] for key in (
+                    "pack_id", "pack_version", "pack_approved", "kind", "locator", "scope_note",
+                    "allowed_claims", "forbidden_claims") if key in knowledge}
         return ToolOutput(
             canonical=view, model_view=model_view, ui_view=view,
             # W3-07 (remaining-plan): a citation must follow a read, not just

@@ -11,10 +11,17 @@ the endpoint's own vocabulary, and a value-bearing method. The names are the one
 the molecule (the analysis snapshot and the compound resolver), never ones the model supplied, so a
 query plan cannot be used to search for what the model expected to find.
 
+A second plan serves the other kind of question, the one that names no compound: "firefly luciferase
+inhibitors that cause false positives in reporter assays". Europe PMC's default order puts the newest paper
+that contains every word first, so for a method or an assay principle the first page is recent and beside
+the point (measured 2026-12-30: the paper was in the first ten for 1 of 20 such questions). ``principle_query``
+asks for the few most specific words in the title or abstract, most cited first.
+
 Pure functions, no I/O.
 """
 from __future__ import annotations
 
+import re
 from typing import Final, Sequence
 
 #: How each endpoint is named in the literature. An endpoint with no entry gets no plan.
@@ -64,3 +71,58 @@ def fielded_query(names: Sequence[str], endpoint: str | None) -> str | None:
         return None
     compound = " OR ".join(f'TITLE_ABS:"{name}"' for name in chosen)
     return f"({compound}) AND ({' OR '.join(terms)}) AND ({' OR '.join(VALUE_TERMS)})"
+
+
+#: Words that carry no topic. ``and``/``or``/``not`` are also Europe PMC operators and must never be
+#: passed on as words.
+STOPWORDS: Final = frozenset(
+    "a an the of to in on for and or not that this these those is are was were be been how why what which "
+    "when can could do does did with without from by as at it its into than then so such about via using "
+    "use used cause causes make makes look after before between over under near".split())
+
+#: What marks a query the agent wrote in Europe PMC's own syntax; such a query is passed on as written.
+#: Operators count only in capitals: "hERG channels and arrhythmia" is a sentence, not a Boolean query.
+_SYNTAX: Final = re.compile(r'["():\[\]]|\b(?:AND|OR|NOT)\b|(?i:sort_(?:cited|date):)')
+_WORD: Final = re.compile(r"[A-Za-z][A-Za-z0-9\-]*")
+
+def _is_code(word: str) -> bool:
+    return any(c.isupper() for c in word[1:]) or any(c.isdigit() for c in word)
+
+
+PRINCIPLE_WORDS: Final = 4
+PRINCIPLE_MIN_WORDS: Final = 2
+
+
+def principle_query(text: str) -> str | None:
+    """The Europe PMC query for a plain-text question about a method or principle, or ``None``.
+
+    The ``PRINCIPLE_WORDS`` longest content words (a rough stand-in for the most specific), all required
+    in the title or abstract, most cited first. ``None`` when the text is already in Europe PMC syntax or
+    holds too few words to ask a narrower question than the one asked.
+    """
+    if not text or _SYNTAX.search(text):
+        return None
+    seen: set[str] = set()
+    words: list[str] = []
+    for word in _WORD.findall(text):
+        lowered = word.lower()
+        if len(word) < 3 or lowered in STOPWORDS or lowered in seen:
+            continue
+        seen.add(lowered)
+        words.append(word)
+    if len(words) < PRINCIPLE_MIN_WORDS:
+        return None
+    # Acronyms and codes (hERG, QSAR, Tox21) are short and the most specific words a question has;
+    # after them, the longer a word the more likely it is a topic word rather than a connective.
+    ranked = sorted(words, key=lambda w: (not _is_code(w), -len(w)))[:PRINCIPLE_WORDS]
+    chosen = [w for w in words if w in ranked]
+    terms = " AND ".join(f'"{w}"' if "-" in w else w for w in chosen)
+    return f"TITLE_ABS:({terms}) sort_cited:y"
+
+
+def ranked_first(ranked: Sequence, own: Sequence, cap: int) -> list:
+    """What the ranked query found, then what the model's own query found that it did not, up to ``cap``
+    (never fewer than the ranked ones). Records are told apart by ``provider_record_id``."""
+    seen = {hit.provider_record_id for hit in ranked}
+    merged = [*ranked, *(hit for hit in own if hit.provider_record_id not in seen)]
+    return merged[:max(cap, len(ranked))]
