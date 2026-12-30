@@ -29,6 +29,13 @@ services:
 
   toxpred:
     restart: unless-stopped
+    # The SMILESGNN v2 models (ADR 0019) load on first use. Measured in this image: 1.56 GiB with
+    # ChemBERTa and the default ClinTox, one hERG and one Tox21 variant loaded; the ten variants
+    # alone peak at 1.2 GB. On a 4.9 GB machine that also runs the OCR service and the editor, an
+    # uncapped service turns "someone picked every model" into a machine that swaps and dies. With a
+    # cap the container is killed and restarted instead, and the rest keeps running.
+    mem_limit: 2304m
+    memswap_limit: 2304m
 
   toxocr:
     restart: unless-stopped
