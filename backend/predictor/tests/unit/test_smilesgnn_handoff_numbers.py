@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -139,8 +140,14 @@ def test_the_report_names_its_package_by_hash(report):
 
 def test_the_studies_directory_holds_no_data():
     """Data and checkpoints stay in the research store; Git has code, documents and small tables."""
+    # What Git holds, not what happens to sit in a checkout: the working tree of the local main also keeps the
+    # study data beside the code (gitignored or untracked), which is the point of keeping it there.
     heavy = {".npz", ".npy", ".pt", ".pth", ".zip", ".xlsx", ".smi", ".jsonl", ".pkl"}
-    offenders = [str(p.relative_to(ROOT)) for p in STUDIES.rglob("*")
+    listed = subprocess.run(["git", "ls-files", "-z", "--", str(STUDIES)], cwd=ROOT, capture_output=True,
+                            check=True).stdout.decode().split("\0")
+    held = [ROOT / name for name in listed if name]
+    assert held, "git ls-files found nothing under the studies directory"
+    offenders = [str(p.relative_to(ROOT)) for p in held
                  if p.is_file() and (p.suffix in heavy or p.stat().st_size > 1_000_000)]
     assert offenders == []
 
