@@ -5,6 +5,10 @@ Pure code: no model, no network, no database.
 """
 from __future__ import annotations
 
+import itertools
+
+import pytest
+
 from toxagent.domain.deferral import Deferral
 from toxagent.domain.evidence_relation import Comparability
 from toxagent.domain.measurement_value import NumericConstraint
@@ -269,3 +273,41 @@ def test_an_unavailable_rung_stays_unavailable_and_a_not_run_one_stays_not_run()
     result = assess(BLOCKER, [], searched={Rung.MEASURED_HERE: SearchState.UNAVAILABLE})
     assert result.rung(Rung.MEASURED_HERE).state is SearchState.UNAVAILABLE
     assert result.rung(Rung.MEASURED_NEARBY).state is SearchState.NOT_RUN
+
+
+# ── PR A of the K1-K5 plan: the verdict does not depend on the order rows arrive in ─────────────
+# docs/plans/agent-layer/knowledge-integration-k1-k5.md, defect 5. ``_dedupe`` keeps the first row of an
+# (origin, molecule) pair, so two readings of one document that point opposite ways were once
+# "corroborated" and once "defer", depending only on which came first.
+
+_ORDER_DEPENDENT = pytest.mark.xfail(
+    strict=True, reason="PR D: standing keeps whichever row of one (origin, molecule) arrived first")
+
+
+def _verdicts_in_every_order(rows):
+    return {assess(BLOCKER, list(order)).verdict for order in itertools.permutations(rows)}
+
+
+@_ORDER_DEPENDENT
+def test_two_opposite_readings_of_one_origin_give_one_answer_in_either_order():
+    rows = [here("lo", "0.5", origin="doc1"), here("hi", "40", origin="doc1")]
+    assert len(_verdicts_in_every_order(rows)) == 1
+
+
+@_ORDER_DEPENDENT
+def test_a_document_that_contradicts_itself_never_corroborates_the_prediction():
+    rows = [here("lo", "0.5", origin="doc1"), here("hi", "40", origin="doc1")]
+    assert Deferral.CORROBORATED not in _verdicts_in_every_order(rows)
+
+
+def test_opposite_readings_from_different_origins_are_undetermined_in_any_order():
+    rows = [here("lo", "0.5", origin="doc1"), here("hi", "40", origin="doc2")]
+    assert _verdicts_in_every_order(rows) == {Deferral.UNDETERMINED}
+
+
+def test_the_same_reading_repeated_in_one_origin_is_one_finding_in_any_order():
+    rows = [here("a", "0.5", origin="doc1"), here("b", "0.5", origin="doc1")]
+    for order in itertools.permutations(rows):
+        result = assess(BLOCKER, list(order))
+        assert len(result.rung(Rung.MEASURED_HERE).findings) == 1
+        assert result.verdict is assess(BLOCKER, [rows[0]]).verdict

@@ -238,3 +238,67 @@ def test_k0_passages_are_documentation_that_cannot_be_used_to_say_anything_about
         assert assess_use(passage, ClaimType.STATE_MODEL_SCOPE).allowed
     found = retrieve([pack], Purpose.PRINCIPLE, "was the explainer validated for herg")
     assert found.hits and "explainer" in found.hits[0].passage.text
+
+
+# ---- PR A of the K1-K5 plan: what a pack promises once its units are stored and cited --------------
+# docs/plans/agent-layer/knowledge-integration-k1-k5.md. ``xfail(strict=True)`` marks a defect that
+# exists today; the pull request that fixes it removes the mark, and a fix that lands without
+# removing it fails the run.
+
+_LOCATOR_TOO_LONG = pytest.mark.xfail(
+    strict=True, reason="PR B: a packaged locator is not one the evidence column or the answer wire accepts")
+_EMPTY_WIDENED = pytest.mark.xfail(
+    strict=True, reason="PR B: an explicit empty allowed_claims is widened to the kind's defaults")
+
+
+def _every_passage():
+    return [(pack.manifest.pack_id, passage) for pack in PACKS for passage in pack.passages]
+
+
+def test_the_packaged_passage_ids_are_unique_across_all_packs():
+    ids = [passage.passage_id for _, passage in _every_passage()]
+    assert len(ids) == len(set(ids))
+
+
+def test_every_passage_names_a_source_its_own_pack_declares():
+    for pack in PACKS:
+        refs = {s.source_ref for s in pack.sources}
+        assert {p.source_ref for p in pack.passages} <= refs, pack.manifest.pack_id
+
+
+@_LOCATOR_TOO_LONG
+def test_no_packaged_locator_is_longer_than_the_evidence_columns_allow():
+    too_long = [(pid, len(p.locator)) for pid, p in _every_passage() if len(p.locator) > 80]
+    assert too_long == []
+
+
+@_LOCATOR_TOO_LONG
+def test_every_packaged_locator_is_one_a_claim_may_cite():
+    from pydantic import ValidationError
+
+    from toxagent.validation.answer.draft_wire import EvidenceSpanV2
+
+    refused = []
+    for pack_id, passage in _every_passage():
+        try:
+            EvidenceSpanV2(evidence_id="evd_" + "0" * 32, locator=passage.locator)
+        except ValidationError:
+            refused.append(pack_id)
+    assert refused == []
+
+
+@_EMPTY_WIDENED
+def test_an_explicit_empty_list_of_allowed_claims_stays_empty(tmp_path):
+    folder = _copy(tmp_path, "K2")
+    _rewrite(folder, "passages.jsonl", lambda rows: rows[0].update(allowed_claims=[]))
+    _resign(folder)
+    first = load_pack(folder).passages[0]
+    assert first.allowed_claims == ()
+
+
+def test_a_passage_that_names_no_allowed_claims_at_all_gets_its_kinds_defaults(tmp_path):
+    folder = _copy(tmp_path, "K2")
+    _rewrite(folder, "passages.jsonl", lambda rows: rows[0].pop("allowed_claims", None))
+    _resign(folder)
+    first = load_pack(folder).passages[0]
+    assert set(first.allowed_claims) and not assess_use(first, ClaimType.SET_VERDICT).allowed

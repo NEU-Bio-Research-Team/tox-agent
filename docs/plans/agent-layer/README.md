@@ -1,6 +1,6 @@
 # ToxAgent | Tài liệu thiết kế agent sau dự đoán
 
-**Bộ tài liệu nội bộ, 29–30/12/2026.** Mục tiêu là giúp người dùng hiểu kết quả của predictor và explainer, chất vấn dự đoán bằng bằng chứng và thảo luận khi chưa có dữ liệu trực tiếp. Hai tài liệu đầu là đề xuất sản phẩm. Hai tài liệu sau ghi nhận hành vi tại thời điểm kiểm toán, không phải trạng thái của mọi phiên bản.
+**Bộ tài liệu nội bộ, 29–31/12/2026.** Mục tiêu là giúp người dùng hiểu kết quả của predictor và explainer, chất vấn dự đoán bằng bằng chứng và thảo luận khi chưa có dữ liệu trực tiếp. Phân biệt thiết kế đề xuất với bằng chứng chạy thử tại từng phiên bản. Kế hoạch tích hợp K1–K5 là bước tiếp theo sau M0–M3, chưa phải bản phát hành.
 
 **Trạng thái triển khai M0-M3:** xem [implementation-status.md](implementation-status.md) (tiếng Anh, dành cho kỹ sư và nhóm khoa học): đã làm gì, kiểm chứng ở đâu, và việc nào chưa làm.
 
@@ -8,6 +8,8 @@
 
 | Bạn cần gì? | Mở tài liệu |
 |---|---|
+| Triển khai từng nguồn K1–K5, từ nhập dữ liệu đến cách agent đọc và dẫn đúng đoạn | [Kế hoạch tích hợp tri thức K1 đến K5](knowledge-integration-k1-k5.md) · [Lộ trình theo PR](knowledge-integration-k1-k5.md#lộ-trình-triển-khai-theo-pr) |
+| Tái lập các lỗi đọc nhầm, locator, thứ tự phép đo và kết quả tìm kiếm Việt–Anh | [Sổ kiểm chứng truy xuất K1 đến K5](../../internal/audit/agent-layer-2026-12-31/knowledge-retrieval.md) |
 | Hiểu vì sao chạy lâu nhưng không phát hành, kiểm tra luồng ngắn và sâu | [Điều tra và thiết kế phân bổ công sức](adaptive-research-2026-12-30.md) |
 | Thống nhất mục tiêu, phạm vi và phân công trong buổi họp | [Tóm tắt điều hành cho nhóm](executive-summary.md) |
 | Hình dung người dùng sẽ hỏi gì, xem gì và làm gì tiếp theo | [72 tình huống và thiết kế agent sau dự đoán](design-and-use-cases.md) |
