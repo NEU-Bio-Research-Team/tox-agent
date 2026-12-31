@@ -30,6 +30,7 @@ from ...domain.evidence import (
 from ...domain.evidence_text import EvidenceFullText, EvidencePassage
 from ...domain.events import EventType
 from ...knowledge import Hit, Pack, load_packaged
+from ...knowledge.identity import unit_dedupe_key, unit_locator
 from ...knowledge.packs import effective_forbidden
 
 PROVIDER = "knowledge_pack"
@@ -72,12 +73,16 @@ _SOURCE_TYPE = {"article": SourceType.ARTICLE, "database": SourceType.DATABASE,
 
 def _record_for(hit: Hit, *, session_id: str, now: datetime, purpose: str) -> EvidenceRecord:
     source, passage = hit.source, hit.passage
+    unit = unit_locator(hit.pack_id, hit.pack_version, passage)
     facts: dict[str, Any] = {
         "record_kind": "knowledge_passage",
         "knowledge": {
             "pack_id": hit.pack_id, "pack_version": hit.pack_version,
             "pack_approved": hit.approved, "passage_id": passage.passage_id,
-            "kind": passage.kind.value, "locator": passage.locator,
+            "kind": passage.kind.value,
+            # ``locator`` is what a claim cites and the stored passage is found under; ``position`` is
+            # where the pack says the unit sits in its work, for a person to read.
+            "locator": unit, "position": passage.locator,
             "topics": list(passage.topics), "scope_note": passage.scope_note,
             "allowed_claims": [c.value for c in passage.allowed_claims],
             "forbidden_claims": sorted(c.value for c in effective_forbidden(passage)),
@@ -92,7 +97,7 @@ def _record_for(hit: Hit, *, session_id: str, now: datetime, purpose: str) -> Ev
         identifier=SourceIdentifier(doi=source.doi if source else None,
                                     pmid=source.pmid if source else None,
                                     pmcid=source.pmcid if source else None,
-                                    other=f"knowledge:{passage.passage_id}"),
+                                    other=unit_dedupe_key(hit.pack_id, hit.pack_version, passage)),
         canonical_url=(source.url or None) if source else None,
         abstract_or_excerpt=passage.text, normalized_facts=facts,
         source_quality_tier=SourceQualityTier.UNKNOWN,
@@ -125,7 +130,8 @@ async def register_hits(
             await uow.evidence_text.add_if_absent(EvidenceFullText.retrieved(
                 evidence_id=candidate.id, session_id=session_id, run_id=run_id,
                 passages=(EvidencePassage(
-                    locator=hit.passage.locator, section=hit.passage.locator,
+                    locator=unit_locator(hit.pack_id, hit.pack_version, hit.passage),
+                    section=hit.passage.locator,
                     kind="abstract" if hit.passage.locator == "abstract" else "paragraph",
                     text=hit.passage.text),),
                 section_titles=(hit.passage.locator,), omitted={}, truncated=False,

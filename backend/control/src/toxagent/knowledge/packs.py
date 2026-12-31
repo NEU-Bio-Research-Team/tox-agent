@@ -97,8 +97,10 @@ def effective_forbidden(passage: Passage) -> frozenset[ClaimType]:
 
 def _passage(raw: Mapping[str, Any]) -> Passage:
     kind = PassageKind(raw["kind"])
-    allowed = _claims(raw.get("allowed_claims") or [c.value for c in sorted(
-        DEFAULT_ALLOWED[kind], key=lambda c: c.value)])
+    # An absent key means "the kind's defaults"; an explicit list, even an empty one, is the
+    # curator's decision and is not widened.
+    allowed = _claims(raw["allowed_claims"] if "allowed_claims" in raw else [
+        c.value for c in sorted(DEFAULT_ALLOWED[kind], key=lambda c: c.value)])
     return Passage(
         passage_id=raw["passage_id"], source_ref=raw["source_ref"], locator=raw["locator"],
         text=raw.get("text", ""), kind=kind, topics=tuple(raw.get("topics") or ()),

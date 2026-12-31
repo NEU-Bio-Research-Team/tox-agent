@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from ...application.investigation.knowledge_service import KnowledgeBase, register_hits
 from ...domain.errors import AnalysisNotFound
 from ...knowledge import Purpose, retrieve
+from ...knowledge.identity import unit_locator
 from ..registry import ToolContext, ToolDefinition, ToolOutput
 from ...application.conversation.subject_resolution import binding_of
 
@@ -61,7 +62,9 @@ def build(database, knowledge: KnowledgeBase) -> list[ToolDefinition]:
         results = [{
             "evidence_id": record.id, "passage_id": hit.passage.passage_id, "pack_id": hit.pack_id,
             "pack_version": hit.pack_version, "pack_approved": hit.approved,
-            "title": hit.source.title if hit.source else "", "locator": hit.passage.locator,
+            "title": hit.source.title if hit.source else "",
+            "locator": unit_locator(hit.pack_id, hit.pack_version, hit.passage),
+            "position": hit.passage.locator,
             "kind": hit.passage.kind.value, "scope_note": hit.passage.scope_note,
             "allowed_claims": [c.value for c in hit.passage.allowed_claims],
             "excerpt": _excerpt(hit.passage.text),

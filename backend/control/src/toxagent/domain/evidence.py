@@ -18,6 +18,11 @@ from .ids import EVIDENCE, SESSION, new_id, require_id
 from .provenance import content_sha256
 
 
+#: A knowledge unit's own key (``knowledge/identity.py``). It names one citable piece of a work, so it
+#: outranks the DOI or PMID of the work: two units of one paper are two records.
+UNIT_KEY_PREFIX = "kp2:"
+
+
 class SourceType(str, Enum):
     ARTICLE = "article"
     DATABASE = "database"
@@ -67,7 +72,10 @@ class SourceIdentifier:
     @property
     def dedupe_key(self) -> str | None:
         """The strongest stable identifier available. Two records sharing one
-        are the same source arriving twice, whatever their titles say."""
+        are the same source arriving twice, whatever their titles say. A unit key
+        names a part of a work, so it is stronger than the work's own identifiers."""
+        if self.other and self.other.startswith(UNIT_KEY_PREFIX):
+            return self.other
         for prefix, value in (
             ("doi", self.doi), ("pmid", self.pmid), ("pmcid", self.pmcid), ("cid", self.cid)
         ):

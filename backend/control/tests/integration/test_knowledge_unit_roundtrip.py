@@ -5,10 +5,9 @@ pair in K1R. The session's evidence record is the receipt for *one* unit, becaus
 ``knowledge`` block, one set of rights and one subject. These tests state that contract on the
 packaged packs.
 
-``KNOWN`` marks what is broken today. It is ``xfail(strict=True)``: CI stays green, the case is on
-record, and the pull request that fixes it fails until the mark is taken off, so no known defect
-can be fixed silently or left marked after it is fixed. The controls beside each one pass today
-and say what must not change.
+These were ``xfail(strict=True)`` reproductions from PR A to PR B, which made the dedupe key and the
+locator belong to the unit (``knowledge/identity.py``). They are plain tests now and stay as the guard;
+the controls (the same unit twice is one record, two sessions never share one) held on both sides.
 """
 from __future__ import annotations
 
@@ -21,6 +20,7 @@ import pytest
 from tests.integration.test_evidence_relations_wiring import rig
 from toxagent.application.investigation.knowledge_service import register_hits
 from toxagent.knowledge import Hit, load_packaged
+from toxagent.knowledge.identity import unit_locator
 from toxagent.persistence.sql.database import Database
 
 pytestmark = pytest.mark.anyio
@@ -28,10 +28,6 @@ pytestmark = pytest.mark.anyio
 NOW = datetime(2026, 12, 31, tzinfo=timezone.utc)
 ABSTRACT = ("K2", "K2:PMID26811972:abstract")
 CAPTION = ("K4", "K4:PMID26811972:f2:caption")
-
-KNOWN = pytest.mark.xfail(
-    strict=True, reason="PR B: the dedupe key is the paper's PMID, so two units of one paper are one record")
-
 
 def _hit(pack_id: str, passage_id: str) -> Hit:
     for pack in load_packaged():
@@ -44,17 +40,10 @@ def _hit(pack_id: str, passage_id: str) -> Hit:
     raise AssertionError(f"{passage_id} is not in pack {pack_id}")
 
 
-#: The widest locator a stored evidence record can hold today (the column is 80 characters). The
-#: packaged K5 pages have longer ones; that defect has its own test in test_knowledge_packs.py and is
-#: kept out of these sweeps so that each failure here is about what it says.
-STORABLE_LOCATOR = 80
-
-
-def _all_hits(*, storable_only: bool = True) -> list[Hit]:
+def _all_hits() -> list[Hit]:
     return [Hit(p, pack.source(p.source_ref), pack.manifest.pack_id, pack.manifest.version,
                 pack.manifest.approval.approved, 1.0)
-            for pack in load_packaged() for p in pack.passages
-            if not storable_only or len(p.locator) <= STORABLE_LOCATOR]
+            for pack in load_packaged() for p in pack.passages]
 
 
 async def _register(db, session, run, *hits: Hit):
@@ -67,35 +56,35 @@ async def _register(db, session, run, *hits: Hit):
 
 # --- two units of one paper --------------------------------------------------------------
 
-@KNOWN
 async def test_the_abstract_and_the_caption_of_one_paper_are_two_records(db):
     session, run, _ = await rig(db)
     abstract, caption = await _register(db, session, run, _hit(*ABSTRACT), _hit(*CAPTION))
     assert abstract.id != caption.id
 
 
-@KNOWN
 async def test_the_order_in_which_two_units_are_asked_for_does_not_matter(db):
     session, run, _ = await rig(db)
     caption, abstract = await _register(db, session, run, _hit(*CAPTION), _hit(*ABSTRACT))
     assert abstract.id != caption.id
 
 
-@KNOWN
 async def test_the_record_of_a_caption_is_the_caption_not_the_abstract(db):
     session, run, _ = await rig(db)
     _, caption = await _register(db, session, run, _hit(*ABSTRACT), _hit(*CAPTION))
     block = caption.normalized_facts["knowledge"]
-    assert (block["pack_id"], block["locator"]) == ("K4", _hit(*CAPTION).passage.locator)
+    caption_hit = _hit(*CAPTION)
+    assert (block["pack_id"], block["position"]) == ("K4", caption_hit.passage.locator)
+    assert block["locator"] == unit_locator("K4", caption_hit.pack_version, caption_hit.passage)
 
 
-@KNOWN
 async def test_the_stored_text_of_a_caption_is_found_under_the_caption_locator(db):
     session, run, _ = await rig(db)
     _, caption = await _register(db, session, run, _hit(*ABSTRACT), _hit(*CAPTION))
     async with db.unit_of_work() as uow:
         stored = await uow.evidence_text.get(caption.id, session_id=session.id)
-    assert [p.locator for p in stored.passages] == [_hit(*CAPTION).passage.locator]
+    caption_hit = _hit(*CAPTION)
+    assert [p.locator for p in stored.passages] == [unit_locator("K4", caption_hit.pack_version, caption_hit.passage)]
+    assert [p.section for p in stored.passages] == [caption_hit.passage.locator]
 
 
 async def test_the_same_unit_asked_for_twice_is_one_record(db):
@@ -149,13 +138,11 @@ async def _sweep(db):
     return hits, groups
 
 
-@KNOWN
 async def test_every_packaged_passage_gets_a_record_of_its_own(db):
     hits, groups = await _sweep(db)
     assert len(groups) == len(hits)
 
 
-@KNOWN
 async def test_a_record_never_stands_for_a_different_passage_than_the_one_asked_for(db):
     _, groups = await _sweep(db)
     wrong = Counter(group[0].pack_id for group in groups.values()
@@ -163,7 +150,6 @@ async def test_a_record_never_stands_for_a_different_passage_than_the_one_asked_
     assert wrong == Counter()
 
 
-@KNOWN
 async def test_a_record_never_mixes_two_subjects(db):
     _, groups = await _sweep(db)
     mixed = [eid for eid, group in groups.items() if len({h.passage.about_subject for h in group}) > 1]
@@ -171,7 +157,7 @@ async def test_a_record_never_mixes_two_subjects(db):
 
 
 async def test_every_packaged_passage_has_a_unique_id_so_one_record_per_unit_is_possible():
-    ids = [h.passage.passage_id for h in _all_hits(storable_only=False)]
+    ids = [h.passage.passage_id for h in _all_hits()]
     assert len(ids) == len(set(ids))
 
 

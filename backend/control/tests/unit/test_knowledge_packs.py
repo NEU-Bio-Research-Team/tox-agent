@@ -241,15 +241,8 @@ def test_k0_passages_are_documentation_that_cannot_be_used_to_say_anything_about
 
 
 # ---- PR A of the K1-K5 plan: what a pack promises once its units are stored and cited --------------
-# docs/plans/agent-layer/knowledge-integration-k1-k5.md. ``xfail(strict=True)`` marks a defect that
-# exists today; the pull request that fixes it removes the mark, and a fix that lands without
-# removing it fails the run.
-
-_LOCATOR_TOO_LONG = pytest.mark.xfail(
-    strict=True, reason="PR B: a packaged locator is not one the evidence column or the answer wire accepts")
-_EMPTY_WIDENED = pytest.mark.xfail(
-    strict=True, reason="PR B: an explicit empty allowed_claims is widened to the kind's defaults")
-
+# docs/plans/agent-layer/knowledge-integration-k1-k5.md. These began as ``xfail(strict=True)``
+# reproductions in PR A and became plain guards when PR B fixed them.
 
 def _every_passage():
     return [(pack.manifest.pack_id, passage) for pack in PACKS for passage in pack.passages]
@@ -266,28 +259,52 @@ def test_every_passage_names_a_source_its_own_pack_declares():
         assert {p.source_ref for p in pack.passages} <= refs, pack.manifest.pack_id
 
 
-@_LOCATOR_TOO_LONG
-def test_no_packaged_locator_is_longer_than_the_evidence_columns_allow():
-    too_long = [(pid, len(p.locator)) for pid, p in _every_passage() if len(p.locator) > 80]
-    assert too_long == []
+def test_every_unit_is_served_under_a_locator_the_evidence_tables_hold():
+    from toxagent.knowledge.identity import unit_locator
+
+    longest = max(len(unit_locator(pack.manifest.pack_id, pack.manifest.version, p))
+                  for pack in PACKS for p in pack.passages)
+    assert longest <= 80
 
 
-@_LOCATOR_TOO_LONG
-def test_every_packaged_locator_is_one_a_claim_may_cite():
+def test_every_unit_is_served_under_a_locator_a_claim_may_cite():
     from pydantic import ValidationError
 
+    from toxagent.knowledge.identity import unit_locator
     from toxagent.validation.answer.draft_wire import EvidenceSpanV2
 
     refused = []
-    for pack_id, passage in _every_passage():
-        try:
-            EvidenceSpanV2(evidence_id="evd_" + "0" * 32, locator=passage.locator)
-        except ValidationError:
-            refused.append(pack_id)
+    for pack in PACKS:
+        for passage in pack.passages:
+            try:
+                EvidenceSpanV2(evidence_id="evd_" + "0" * 32,
+                               locator=unit_locator(pack.manifest.pack_id, pack.manifest.version, passage))
+            except ValidationError:
+                refused.append(passage.passage_id)
     assert refused == []
 
 
-@_EMPTY_WIDENED
+def test_no_two_units_of_the_library_share_a_locator():
+    from toxagent.knowledge.identity import unit_locator
+
+    locators = [unit_locator(pack.manifest.pack_id, pack.manifest.version, p)
+                for pack in PACKS for p in pack.passages]
+    assert len(locators) == len(set(locators))
+
+
+def test_a_unit_whose_text_changes_is_a_different_unit():
+    from dataclasses import replace
+
+    from toxagent.knowledge.identity import unit_digest
+
+    pack = PACKS[2]
+    one = pack.passages[0]
+    assert unit_digest(pack.manifest.pack_id, pack.manifest.version, one) != unit_digest(
+        pack.manifest.pack_id, pack.manifest.version, replace(one, text=one.text + " (edited)"))
+    assert unit_digest(pack.manifest.pack_id, pack.manifest.version, one) != unit_digest(
+        pack.manifest.pack_id, "next-version", one)
+
+
 def test_an_explicit_empty_list_of_allowed_claims_stays_empty(tmp_path):
     folder = _copy(tmp_path, "K2")
     _rewrite(folder, "passages.jsonl", lambda rows: rows[0].update(allowed_claims=[]))

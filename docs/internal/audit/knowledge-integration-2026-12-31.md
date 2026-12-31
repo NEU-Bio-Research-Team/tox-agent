@@ -12,9 +12,12 @@ Working rules for this work (the same as the structure refactor of 2026-12-30):
   before anything is fixed. Until the fix lands the test is `xfail(strict=True)` with the pull
   request that owns the fix in its reason, so a fix that forgets to remove the mark fails the run.
   A negative control beside each one passes on both sides.
-- A phase is closed only when its tests are green in every backend lane (unit, contract,
-  integration, e2e, p0, and integration + e2e on PostgreSQL) and ruff is clean on the files it
-  touched. The next phase does not start before that.
+- A phase is closed only when the tests it touches are green on SQLite *and* on PostgreSQL
+  (a throwaway `postgres:16`, see the memory note on CI), the knowledge/standing/p0/contract
+  baseline is green, and ruff is clean. The full five-lane run on both databases is done once
+  after phases A-D and again before the merge, not after every phase: it takes the laptop
+  several minutes at a time and the touched-test run already covers what a phase can break.
+  The next phase does not start before the phase before it is closed.
 - The plan separates what code can fix from what a curator or the data owner must decide.
   Phases A-D are code and need no approval. Phases E-L need curators (task cards, rules,
   glossary), a data owner (rights, egress channels) and, for K1R, a frozen ChEMBL release. This
@@ -23,8 +26,8 @@ Working rules for this work (the same as the structure refactor of 2026-12-30):
 
 | Phase | Scope | Status |
 |---|---|---|
-| A | Reproduce the defects as tests, fix nothing; write the shared conventions | **in progress** |
-| B | One evidence record per citable unit; a locator the answer wire accepts; read back the right passage | open |
+| A | Reproduce the defects as tests, fix nothing; write the shared conventions | **closed 2026-12-31** |
+| B | One evidence record per citable unit; a locator the answer wire accepts; read back the right passage | **closed 2026-12-31** |
 | C | Read tools without an outside provider; `source_access`; unapproved packs are preview-only | open |
 | D | Standing is invariant under the order of rows | open |
 | E-L | Task cards, K2 ranking, K1R rows, K5 guidance, K4 tied to its paper, intake, files, acceptance | open; need approvals |
@@ -49,6 +52,32 @@ strict `xfail`.
 Counts 1-2 and 3 are measured by the sweep tests themselves (`379 == 457` storable passages
 getting their own record; `[('K5', 120)]`; 430 of 458 locators refused), not copied from the
 plan.
+
+## Phase B: one record per unit
+
+| What changed | Where |
+|---|---|
+| `knowledge/identity.py`: `unit_digest` over pack, version, passage id, source, position and text; `unit_locator` = `kp:v1:<32 hex>`; `unit_dedupe_key` = `kp2:<32 hex>` | new |
+| A unit key outranks the work's DOI/PMID as the dedupe key (`SourceIdentifier.dedupe_key`, `UNIT_KEY_PREFIX`) | `domain/evidence.py` |
+| The record carries the unit key in `identifier.other`, the cited `locator` and the pack's `position` in its `knowledge` block; the stored passage is found under the unit locator with the position as its `section` | `application/investigation/knowledge_service.py` |
+| `search_knowledge` returns the locator a claim must cite, and the position | `tools/definitions/knowledge.py` |
+| The answer wire accepts `kp:v1:<32 hex>` | `validation/answer/draft_wire.py` |
+| An explicit `allowed_claims: []` is kept, only an absent key means the kind's defaults | `knowledge/packs.py` |
+
+Guards: `test_knowledge_unit_roundtrip.py` (14 plain tests, 7 of them the former xfails),
+`test_knowledge_packs.py` (units served under a locator that fits and is accepted; no two share
+one; a changed text or version is a new unit; the empty list), `test_knowledge_serving_contract.py`
+(a claim citing a stored unit by its locator reaches the reviewer with that unit's text).
+
+Two deliberate limits. The K5 pack's 120-character positions are no longer a problem because the
+position lives in `section` (a `Text` column) and the locator is 38 characters; the packs are not
+edited. The theory brief's principle ref keeps the unit locator, not the readable position,
+because that ref is a pointer into the stored evidence; the frontend already shows an unknown
+locator as "đoạn trích" and never as a raw path.
+
+Verified: 51 SQLite tests in the three files; the same files plus `test_knowledge_evidence_relations.py` on
+PostgreSQL 16 (24 passed, 4 xfailed); 51 knowledge/standing e2e tests on PostgreSQL; baseline group +
+`tests/contract` on SQLite 450 passed, 6 xfailed.
 
 ## Conventions the later phases implement
 
