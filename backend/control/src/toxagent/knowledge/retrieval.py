@@ -8,7 +8,11 @@ an assay is exactly the one that never names the compound. The two are separate
 calls with separate receipts; an empty first call never closes the second.
 
 Ranking is BM25 over the passages in scope and nothing else: no network, no
-learned model, no embedding service. A dense layer is a documented extension
+learned model, no embedding service. A passage is scored on its source's title as well as its own text
+(the words that name a document are the ones a question uses), and the five that come back hold at most
+``per_work`` passages of any one document, taken from the best twenty: a question about a topic should
+meet more than the one guidance document that has two hundred pages of it. Reading one document in depth
+is not a search and is not capped. A dense layer is a documented extension
 that the data policy has to open first (the query would leave the machine), and
 it is kept only if it finds passages this does not on a held-out set.
 """
@@ -22,10 +26,11 @@ from enum import Enum
 from typing import Any, Iterable, Sequence
 
 from . import glossary
+from .tasks import is_definition, task_of, topic_key
 from .model import Pack, Passage, PassageKind, Source
 from .packs import effective_forbidden
 
-RANKING_VERSION = "bm25-knowledge-1"
+RANKING_VERSION = "bm25-knowledge-2"
 K1, B = 1.2, 0.75
 _TOKEN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 _STOP = frozenset("a an and are as at be by for from in is it of on or that the this to was were with".split())
@@ -113,9 +118,22 @@ def _bm25(docs: Sequence[list[str]], query: Sequence[str]) -> list[float]:
     return scores
 
 
+#: How many candidates are ranked before a document may take no more than ``per_work`` of the places.
+CANDIDATES = 20
+PER_WORK = 2
+
+
+def _work_of(source: Source | None, passage: Passage) -> str:
+    """What counts as one document when places are shared: its DOI, else its PMID, else its source."""
+    if source is not None:
+        return source.doi or source.pmid or source.source_ref
+    return passage.source_ref
+
+
 def retrieve(
     packs: Iterable[Pack], purpose: Purpose, query: str, *,
     subject: str | Sequence[str] | None = None, limit: int = 5, topics: Sequence[str] = (),
+    per_work: int | None = PER_WORK,
 ) -> Retrieval:
     """The passages in scope for ``purpose`` that best match ``query``.
 
@@ -128,12 +146,14 @@ def retrieve(
     expanded = glossary.expand(query)
     terms = tuple(dict.fromkeys(tokens(expanded)))
     kinds = _KINDS[purpose]
+    wanted = frozenset(topic_key(t) for t in topics)
+    names_a_task = any(task_of(t) for t in topics)
     pool: list[tuple[Pack, Passage]] = []
     searched: list[dict[str, Any]] = []
     for pack in packs:
         in_scope = [p for p in pack.passages if p.kind in kinds
                     and (purpose is Purpose.PRINCIPLE or (bool(subjects) and p.about_subject in subjects))
-                    and (not topics or set(topics) & set(p.topics))]
+                    and (not wanted or wanted & {topic_key(t) for t in p.topics})]
         searched.append({"pack_id": pack.manifest.pack_id, "version": pack.manifest.version,
                          "approved": pack.manifest.approval.approved,
                          "passages_in_scope": len(in_scope)})
@@ -147,12 +167,35 @@ def retrieve(
                   else "no pack holds a passage of this kind" + (" on these topics" if topics else ""))
         return Retrieval(purpose, query, terms, subject, (), tuple(searched), reason)
 
-    docs = [tokens(f"{p.text} {' '.join(p.topics)} {p.scope_note}") for _, p in pool]
+    def _title(pack: Pack, passage: Passage) -> str:
+        source = pack.source(passage.source_ref)
+        return source.title if source is not None else ""
+
+    docs = [tokens(f"{_title(pack, p)} {p.text} {' '.join(p.topics)} {p.scope_note}") for pack, p in pool]
     # For the subject there is nothing to rank away from: every in-scope passage
     # names it, so a query that matches none is still reported, unranked.
     scores = _bm25(docs, terms) if terms else [0.0] * len(pool)
-    order = sorted(range(len(pool)), key=lambda i: (-scores[i], pool[i][1].passage_id))
-    keep = [i for i in order if scores[i] > 0 or purpose is Purpose.ABOUT_SUBJECT][:limit]
+    # Asked about a task by name, the source's own description of the assay comes before anything a
+    # curator wrote about it, whatever the question's wording: a definition is looked up, not guessed.
+    def _rank(i: int) -> tuple[int, float, str]:
+        definition = names_a_task and is_definition(pool[i][1].locator)
+        return (0 if definition else 1, -scores[i], pool[i][1].passage_id)
+
+    order = sorted(range(len(pool)), key=_rank)
+    ranked = [i for i in order if scores[i] > 0 or purpose is Purpose.ABOUT_SUBJECT
+              or (names_a_task and is_definition(pool[i][1].locator))]
+    if per_work and purpose is Purpose.PRINCIPLE:
+        taken: Counter[str] = Counter()
+        keep = []
+        for i in ranked[:max(CANDIDATES, limit)]:
+            work = _work_of(pool[i][0].source(pool[i][1].source_ref), pool[i][1])
+            if taken[work] >= per_work:
+                continue
+            taken[work] += 1
+            keep.append(i)
+        keep = keep[:limit]
+    else:
+        keep = ranked[:limit]
     hits = tuple(
         Hit(passage=pool[i][1], source=pool[i][0].source(pool[i][1].source_ref),
             pack_id=pool[i][0].manifest.pack_id, pack_version=pool[i][0].manifest.version,

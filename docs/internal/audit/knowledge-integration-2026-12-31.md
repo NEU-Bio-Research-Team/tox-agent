@@ -30,7 +30,9 @@ Working rules for this work (the same as the structure refactor of 2026-12-30):
 | B | One evidence record per citable unit; a locator the answer wire accepts; read back the right passage | **closed 2026-12-31** |
 | C | Read tools without an outside provider; `source_access`; unapproved packs are preview-only | **closed 2026-12-31** |
 | D | Standing is invariant under the order of rows | **closed 2026-12-31** |
-| E-L | Task cards, K2 ranking, K1R rows, K5 guidance, K4 tied to its paper, intake, files, acceptance | open; need approvals |
+| E | K3: a task is a key; definitions before examples; reference task cards for NR-AR and NR-AR-LBD | **mechanism closed 2026-12-31; content awaits a curator** |
+| F | K2: title scoring, two places per document, glossary, depth stated; measured on the development set | **mechanism closed 2026-12-31; effect is measured on a development set only** |
+| G-L | K1R rows, K5 guidance versions, K4 tied to its paper, intake, files, acceptance | open |
 
 ## Phase A: defects reproduced
 
@@ -142,6 +144,58 @@ reading and the one the plan's table asks for (`undetermined`, both rows kept).
 | `ruff check backend devops`, `check_docs.py`, `export_openapi.py --check`, `flag_report.py --check` | clean |
 | `evals.runner --runtime scripted --packs suite:pr --trials 3` | 6 of 6 executed passed, critical 3 of 3 |
 | frontend `tsc -b --noEmit`, eslint on `src/shared`, policy and style lint, vitest `src/shared` | clean, 16 passed |
+
+## Phase E: K3, a task is a key
+
+What changed: `knowledge/tasks.py` (`topic_key`, `task_of`: `NR-AR`, `nr_ar`, `NR_AR`, `nr ar` are one key and
+`NR-AR-LBD` is another), retrieval compares topics by key, and a question that names a task gets the
+source's own description (`description:*`, `protocol`) before any example about it, even when the question's
+words do not match it; `knowledge/task_cards.py` + `knowledge/task_cards/k3-task-cards.json` (two cards:
+NR-AR 743040 and NR-AR-LBD 743053, each with its antagonist-mode record as *related, never a label*); the
+loader refuses a card that cites no passage, cites a passage that is not its AID's, marks a related record
+as a label, repeats a task or names one outside the twelve, or claims `verified_for_dataset` without a
+person, a date and a basis; `search_knowledge` returns the card and the passage's role (`label_source` or
+`related_record_not_a_label`) beside the result; a theory brief is blocked only by the standing of its own
+endpoint and task (`standing_for_brief`), so a hERG measurement no longer decides an NR-AR brief.
+
+Every statement on a card is read from the cited PubChem record (a test holds `MDA-kb2`, `ONE-Glo`,
+`HEK293`, `beta-lactamase` to the passage text). Guards: `tests/unit/test_knowledge_tasks.py` (28),
+the NR-AR e2e in `test_knowledge_through_the_product.py`.
+
+**Needs a person, and is not done:** a curator marks each card `verified_for_dataset` after matching the
+project's loader, dataset, labels, missing-value handling and model version to the Challenge record (both
+cards are `reference_only`); at least ten of the twelve K3 misreading examples go through expert review
+before they are shown (they are drafts, and the cards' notes say so); the ten other tasks are a backlog list
+in the plan, not cards.
+
+## Phase F: K2 and ranking
+
+What changed (`knowledge/retrieval.py`, `knowledge/glossary.py`): a passage is scored on its source's
+title as well as its text; the five results hold at most two passages of any one document, taken from the
+best twenty (a document is its DOI, else PMID, else source; reading one document in depth is not a search
+and is not capped; the cap does not touch `about_subject`); 26 Vietnamese phrase pairs were added to the
+glossary; `search_knowledge` returns `source_access` and `unit_kind` and its reminder says "the abstract
+reports", never "the paper shows"; the full-text policy line names `source_access`. `RANKING_VERSION` is
+`bm25-knowledge-2`.
+
+Measured with `python -m evals.search.pack_retrieval` (30 questions with known target documents, English and
+the same 30 written by hand in Vietnamese; `evals/search/gold_vi.jsonl`). The before column reproduces the
+audit's numbers exactly.
+
+| Group | Before: Hit@1 / Hit@5 / MRR@5 | After |
+|---|---|---|
+| Paper, EN (20) | 19 / 19 / 0.950 (misses p03) | 19 / 20 / 0.967 |
+| Paper, VI (20) | 12 / 15 / 0.675 (misses p03 p06 p09 p15 p17) | 16 / 18 / 0.842 (misses p03 p06) |
+| PubChem assay, EN (4) | 3 / 4 / 0.875 | 3 / 4 / 0.875 |
+| PubChem assay, VI (4) | 1 / 4 / 0.625 | 3 / 4 / 0.875 |
+| Agency page, EN (6) | 4 / 5 / 0.708 (misses s01) | 4 / 5 / 0.708 |
+| Agency page, VI (6) | 4 / 5 / 0.750 | 5 / 5 / 0.833 |
+
+Read it as the audit asks: the questions were written knowing their targets and the glossary terms were added
+after reading which Vietnamese ones failed, so this is a floor that stops a regression, not evidence for other
+questions. `s01` targets an OECD document that was never collected. Dense retrieval and rank fusion were not
+tried (the plan says only after a held-out set exists). Not done: the two `goal_contract` rules (U25/U26/U30/U41,
+say exactly how much was read) beyond the prompt and tool wording above, which need a live-model run to judge.
 
 ## Conventions the later phases implement
 

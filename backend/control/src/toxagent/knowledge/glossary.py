@@ -49,6 +49,35 @@ _PAIRS: tuple[tuple[str, str], ...] = (
     ("tu huynh quang", "autofluorescence"),
     ("te bao", "cell"),
     ("chat", "chemical compound"),
+    # Added 2026-12-31 (PR F of the K1-K5 plan), ordinary translations of words the development
+    # questions used. They were chosen after reading which of those questions failed, so the gain
+    # they show on that set (evals/search/pack_retrieval.py) is not evidence about other questions.
+    ("chu van", "agonist"),
+    ("doi khang", "antagonist"),
+    ("hoat tinh gia", "false positive"),
+    ("hieu chuan", "calibration"),
+    ("xac suat", "probability"),
+    ("kenh ion", "ion channel"),
+    ("chan kenh", "channel blocker"),
+    ("tim mach", "cardiac"),
+    ("loan nhip", "arrhythmia proarrhythmia"),
+    ("tien lam sang", "preclinical"),
+    ("tai cuc that", "ventricular repolarization"),
+    ("huong dan", "guidance"),
+    ("thu vien", "library"),
+    ("chat gay nhieu", "interference compound"),
+    ("sang loc", "screening"),
+    ("thong luong cao", "high throughput"),
+    ("con duong", "pathway"),
+    ("chat uc che", "inhibitor"),
+    ("huynh quang", "fluorescence"),
+    ("cau truc con", "substructure"),
+    ("kiem dinh cheo", "cross validation"),
+    ("chia tap theo thoi gian", "time split"),
+    ("mo hinh tinh toan", "in silico"),
+    ("chat chen", "blocker"),
+    ("kha nang song", "viability"),
+    ("thu the estrogen", "estrogen receptor"),
 )
 _ORDERED = tuple(sorted(_PAIRS, key=lambda pair: -len(pair[0])))
 

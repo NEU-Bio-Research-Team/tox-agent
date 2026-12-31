@@ -57,6 +57,24 @@ class SubmitTheoryBriefInput(_Input):
     hypotheses: list[TheoryHypothesisInput] = Field(min_length=1, max_length=tb.MAX_HYPOTHESES)
 
 
+def standing_for_brief(run_observations, endpoint: str, task: str | None):
+    """The latest standing check *of the prediction the brief starts from*, or ``None``.
+
+    A standing is about one endpoint (and, where it names one, one task). A hERG measurement that
+    settled a hERG prediction must not decide whether an NR-AR brief may stand on principles alone:
+    a different question, a different assay. A standing that names no task is the endpoint's own."""
+    for observation in reversed(list(run_observations)):
+        if observation.schema_version != STANDING_SCHEMA:
+            continue
+        about = (observation.canonical_payload or {}).get("prediction") or {}
+        if about.get("endpoint") != endpoint:
+            continue
+        if about.get("task") not in (None, task):
+            continue
+        return observation
+    return None
+
+
 def build(database) -> list[ToolDefinition]:
     async def submit(context: ToolContext, payload: SubmitTheoryBriefInput) -> ToolOutput:
         if payload.endpoint not in ("herg", "clintox", "tox21"):
@@ -91,7 +109,7 @@ def build(database) -> list[ToolDefinition]:
         prediction = next((o for o in analysis_obs if o.kind is ObservationKind.PREDICTION), None)
         if prediction is None:
             raise AnalysisNotFound("this analysis has no stored prediction", analysis_id=analysis_id)
-        standing = next((o for o in reversed(run_obs) if o.schema_version == STANDING_SCHEMA), None)
+        standing = standing_for_brief(run_obs, payload.endpoint, payload.task)
         mode = str((standing.canonical_payload or {}).get("mode")) if standing is not None else "unchecked"
 
         def principle_ref(evidence_id: str) -> tb.PrincipleRef:

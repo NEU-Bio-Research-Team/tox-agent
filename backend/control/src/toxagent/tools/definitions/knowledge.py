@@ -7,6 +7,7 @@ hands back passages as evidence records the agent reads and cites like any other
 """
 from __future__ import annotations
 
+import functools
 from datetime import datetime, timezone
 from typing import Literal
 
@@ -15,7 +16,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from ...application.investigation.knowledge_service import KnowledgeBase, register_hits
 from ...domain.errors import AnalysisNotFound
 from ...knowledge import Purpose, retrieve
-from ...knowledge.identity import unit_locator
+from ...knowledge.identity import source_access, unit_kind, unit_locator
+from ...knowledge.task_cards import aid_of, cards_citing
 from ..registry import ToolContext, ToolDefinition, ToolOutput
 from ...application.conversation.subject_resolution import binding_of
 
@@ -40,6 +42,29 @@ class SearchKnowledgeInput(_Input):
     limit: int = Field(default=5, ge=1, le=8)
 
 
+@functools.lru_cache(maxsize=1)
+def _cards():
+    from ...knowledge import load_packaged
+    from ...knowledge.task_cards import load_cards
+
+    return load_cards(load_packaged())
+
+
+def _task_card_of(cards, hit) -> dict:
+    """What task a passage defines, for a model asked to compare two: the Challenge record, the
+    assay's role, and -- the part that stops a mis-read -- whether the project's own mapping to it was
+    ever verified. A passage no card cites carries nothing."""
+    found = cards_citing(cards, hit.passage.passage_id)
+    record_aid = aid_of(hit.source.url) if hit.source is not None else ""
+    if not found:
+        return {}
+    return {"task_cards": [
+        {"task_id": c.task_id, "challenge_aid": c.challenge_aid, "assay_role": c.assay_role,
+         "mapping_status": c.mapping_status,
+         "role_of_this_passage": ("label_source" if record_aid == c.challenge_aid
+                                  else "related_record_not_a_label")} for c in found]}
+
+
 def _excerpt(text: str, size: int = 260) -> str:
     return text if len(text) <= size else text[: size - 1].rsplit(" ", 1)[0] + "…"
 
@@ -59,15 +84,20 @@ def build(database, knowledge: KnowledgeBase) -> list[ToolDefinition]:
                 uow, session_id=context.session_id, run_id=context.run_id, hits=found.hits,
                 purpose=purpose.value, now=now)
             await uow.commit()
+        cards = _cards()
         results = [{
             "evidence_id": record.id, "passage_id": hit.passage.passage_id, "pack_id": hit.pack_id,
             "pack_version": hit.pack_version, "pack_approved": hit.approved,
             "title": hit.source.title if hit.source else "",
             "locator": unit_locator(hit.pack_id, hit.pack_version, hit.passage),
             "position": hit.passage.locator,
-            "kind": hit.passage.kind.value, "scope_note": hit.passage.scope_note,
+            "kind": hit.passage.kind.value,
+            "unit_kind": unit_kind(hit.source, hit.passage),
+            "source_access": source_access(hit.source, hit.passage),
+            "scope_note": hit.passage.scope_note,
             "allowed_claims": [c.value for c in hit.passage.allowed_claims],
             "excerpt": _excerpt(hit.passage.text),
+            **_task_card_of(cards, hit),
         } for hit, record in registered]
         view = {
             "purpose": purpose.value, "query": payload.query,
@@ -78,7 +108,10 @@ def build(database, knowledge: KnowledgeBase) -> list[ToolDefinition]:
                 "get_evidence_record before citing it. A passage of kind general_principle or "
                 "model_documentation explains what an assay or method can and cannot show; it is "
                 "not this compound's measurement and it never changes the model's score or the "
-                "verdict. A pack marked pack_approved=false is a pilot seed: say so."),
+                "verdict. A pack marked pack_approved=false is a pilot seed: say so. A result whose "
+                "source_access is abstract_only or caption_only gives that part of a work, not the "
+                "work: say \"the abstract reports\" or \"the caption shows\", never \"the paper "
+                "shows\", and do not state what its body or tables contain."),
         }
         return ToolOutput(canonical=view, model_view=view, ui_view=view,
                           provenance={"purpose": purpose.value, "packs": [p.manifest.pack_id for p in packs],

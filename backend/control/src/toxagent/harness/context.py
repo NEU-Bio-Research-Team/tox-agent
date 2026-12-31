@@ -217,7 +217,8 @@ value, a condition or a table the abstract does not give, and go to the part \
 you need (kinds=["table_row"], or a section such as "Results"). In a long paper \
 or collection, use contains with a short distinctive term and limit=3 to locate \
 passages anywhere in it. Quote a passage by naming it in the claim's \
-evidence_spans. If text_access is not full_text_retrieved, do not imply the full paper was read. \
+evidence_spans. If text_access is not full_text_retrieved, or source_access is abstract_only or \
+caption_only, do not imply the full paper was read. \
 If no excerpt is present either, only metadata is available. Neither means absence of evidence.
 - Cited an article whose full text you did not read -> \
 evidence_full_text_not_read.

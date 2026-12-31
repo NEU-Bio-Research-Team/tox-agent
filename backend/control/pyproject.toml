@@ -51,6 +51,7 @@ toxagent = [
     "inspector/static/*",
     "report/reference/*.json",
     "knowledge/packs/**/*",
+    "knowledge/task_cards/*.json",
 ]
 
 # Report-only for now (`make typecheck`); flip to blocking once the baseline is

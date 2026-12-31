@@ -1,0 +1,40 @@
+{
+  "schema_version": "task-card-v1",
+  "task_order_version": "tox21-12task-v1",
+  "dataset_release": "tox21-challenge-2014",
+  "note": "Reference cards only. mapping_status stays reference_only until a person has matched the project's loader, dataset, labels, missing-value handling and model version to the Challenge record; nothing here says what the served model was trained on. Every field below is read from the PubChem record the card cites (a K3 passage) or from the Challenge table the plan names; none comes from the task's name.",
+  "cards": [
+    {
+      "task_id": "NR-AR",
+      "challenge_aid": "743040",
+      "assay_role": "agonist",
+      "target_form": "androgen receptor, as expressed in the MDA-kb2 AR-luc cell line (human breast carcinoma; the reporter also responds to the glucocorticoid receptor)",
+      "readout": "luciferase luminescence (ONE-Glo)",
+      "direction": "activation",
+      "related_aids": [
+        {"aid": "743054", "assay_role": "antagonist", "same_system": "MDA-kb2 AR-luc, with a cell-viability counter screen", "is_label_source": false}
+      ],
+      "aliases": ["NR-AR", "nr_ar", "AR agonist (MDA)"],
+      "label_transform": "not_established",
+      "mapping_status": "reference_only",
+      "quality_notes": "The reporter responds to the glucocorticoid receptor as well as to the androgen receptor, so an active call is not specific to AR (K3 misreading-01, a draft no curator has reviewed). A result of the antagonist record 743054 is a different readout and is never an NR-AR label.",
+      "refs": ["K3:PubChemAID743040:overview", "K3:PubChemAID743040:protocol", "K3:PubChemAID743054:overview"]
+    },
+    {
+      "task_id": "NR-AR-LBD",
+      "challenge_aid": "743053",
+      "assay_role": "agonist",
+      "target_form": "androgen receptor reporter AR-UAS-bla in HEK293 cells (the task's name says ligand-binding domain; the PubChem text cited does not)",
+      "readout": "beta-lactamase reporter (fluorescence); autofluorescence was tested for",
+      "direction": "activation",
+      "related_aids": [
+        {"aid": "743063", "assay_role": "antagonist", "same_system": "AR-bla in HEK293, with a cell-viability counter screen", "is_label_source": false}
+      ],
+      "aliases": ["NR-AR-LBD", "nr_ar_lbd", "AR agonist (LBD, bla)"],
+      "label_transform": "not_established",
+      "mapping_status": "reference_only",
+      "quality_notes": "A different assay from NR-AR; a result of one is not a result of the other. A fluorescent compound can read as active (K3 misreading-06, a draft no curator has reviewed). The antagonist record 743063 is never an NR-AR-LBD label.",
+      "refs": ["K3:PubChemAID743053:overview", "K3:PubChemAID743063:overview"]
+    }
+  ]
+}

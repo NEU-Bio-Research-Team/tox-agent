@@ -68,6 +68,10 @@ async def test_a_principle_is_found_read_and_cited_as_background_for_a_compound_
     assert any(r["passage_id"] == "K2:PMID25904095:abstract" for r in state["found"]["results"])
     assert all(r["kind"] == "general_principle" for r in state["found"]["results"])
     assert state["found"]["searched"] and "pack_approved" in state["found"]["results"][0]
+    # Each result says how much of its work the passage is, so "the paper shows" is never said of an abstract.
+    assert all(r["source_access"] and r["unit_kind"] for r in state["found"]["results"])
+    assert next(r for r in state["found"]["results"]
+                if r["passage_id"] == "K2:PMID25904095:abstract")["source_access"] == "abstract_only"
     # The record the model read carries what the passage may and may not be used for.
     facts = state["read"]["knowledge_use"]
     assert facts["pack_approved"] is False and facts["kind"] == "general_principle"
@@ -238,3 +242,29 @@ async def test_a_principle_the_run_never_read_is_refused(db):
     await _run_brief(db, state)
     assert state["brief"]["status"] == "error"
     assert "was not read in this run" in json.dumps(state["brief"])
+
+
+async def test_a_task_named_by_key_returns_the_assays_own_description_first_with_its_card(db):
+    state: dict = {}
+
+    async def script(turn) -> None:
+        found = await turn.call_tool("search_knowledge", {
+            "purpose": "principle", "query": "What are the limits of this assay?", "topics": ["NR-AR"]})
+        state["results"] = found["model_view"]["results"]
+        await turn.call_tool("submit_grounded_answer", {
+            "schema_version": "grounded-answer-v2", "answer_markdown": "Noted.", "claims": [],
+            "limitations": []})
+
+    async with api_client(db, StubPredictor()) as client:
+        await _install_scripted_runtime(client, script)
+        session_id = await _new_session(client)
+        await _analyse(client, session_id)
+        await _post(client, session_id, "What are the limits of the NR-AR assay?")
+    results = state["results"]
+    assert results and results[0]["passage_id"].endswith((":overview", ":protocol"))
+    first = results[0]["task_cards"][0]
+    assert (first["task_id"], first["challenge_aid"], first["assay_role"]) == ("NR-AR", "743040", "agonist")
+    # The mapping to the project's own dataset was never checked by a person, and the result says so.
+    assert first["mapping_status"] == "reference_only" and first["role_of_this_passage"] == "label_source"
+    # A passage no card cites carries no card.
+    assert all("task_cards" not in r for r in results if "misreading" in r["passage_id"])

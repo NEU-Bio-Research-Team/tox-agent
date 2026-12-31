@@ -1,0 +1,30 @@
+{"id": "p01", "query": "Stress tế bào hay độc tế bào có thể làm một phép thử Tox21 trông như có hoạt tính giả không?"}
+{"id": "p02", "query": "Khi phân tích dữ liệu sàng lọc định lượng thông lượng cao của Tox21 thì xử lý nhiễu thế nào?"}
+{"id": "p03", "query": "Mô hình con đường thụ thể androgen xây dựng từ nhiều phép thử thông lượng cao"}
+{"id": "p04", "query": "Dữ liệu hERG và điện sinh lý tiền lâm sàng liên quan thế nào đến kéo dài QT trên lâm sàng?"}
+{"id": "p05", "query": "Tổng quan về kênh kali hERG và loạn nhịp tim"}
+{"id": "p06", "query": "Đề xuất của nhóm chuyên gia về cách đánh giá nguy cơ gây loạn nhịp sau nghiên cứu QT toàn diện"}
+{"id": "p07", "query": "Cập nhật tiến độ đánh giá toàn diện nguy cơ gây loạn nhịp in vitro CiPA"}
+{"id": "p08", "query": "Cấu trúc kênh kali hERG ở trạng thái mở qua kính hiển vi điện tử lạnh"}
+{"id": "p09", "query": "Mô hình tính toán dự đoán chất chẹn kênh hERG"}
+{"id": "p10", "query": "Biến thiên dữ liệu sàng lọc kênh ion thông lượng cao và ý nghĩa với an toàn tim mạch"}
+{"id": "p11", "query": "So sánh các cách xác định miền áp dụng của mô hình QSAR"}
+{"id": "p12", "query": "Thực hành tốt khi xây dựng và kiểm định mô hình QSAR"}
+{"id": "p13", "query": "Chia tập theo thời gian thay vì kiểm định chéo ngẫu nhiên để ước lượng khả năng dự đoán tương lai"}
+{"id": "p14", "query": "Vì sao đường precision-recall hữu ích hơn ROC khi dữ liệu mất cân bằng?"}
+{"id": "p15", "query": "Hợp chất phát huỳnh quang gây nhiễu kết quả sàng lọc thông lượng cao"}
+{"id": "p16", "query": "Chất ức chế luciferase đom đóm gây dương tính giả trong phép thử gen báo cáo"}
+{"id": "p17", "query": "Bộ lọc cấu trúc con để nhận diện chất gây nhiễu nhiều phép thử và thường xuyên cho kết quả dương"}
+{"id": "p18", "query": "Hướng dẫn thực hành tốt khi suy từ chất gần giống để đánh giá an toàn hóa chất"}
+{"id": "p19", "query": "Sàng lọc thư viện Tox21 10K tìm chất chủ vận và đối kháng thụ thể estrogen alpha bằng dòng tế bào luciferase và beta-lactamase"}
+{"id": "p20", "query": "Mô hình hóa hồ sơ hóa chất Tox21 10K để dự đoán độc tính in vivo"}
+{"id": "a01", "query": "Mô tả phép thử chủ vận thụ thể androgen Tox21 dùng dòng tế bào MDA-kb2 và luciferase"}
+{"id": "a02", "query": "Tóm tắt phép thử chủ vận thụ thể androgen Tox21 dùng beta-lactamase và HEK293"}
+{"id": "a03", "query": "Tóm tắt phép thử đối kháng thụ thể androgen Tox21 trên dòng MDA kèm kiểm tra khả năng sống của tế bào"}
+{"id": "a04", "query": "Tóm tắt phép thử đối kháng thụ thể androgen Tox21 dùng GeneBLAzer beta-lactamase"}
+{"id": "s01", "query": "Hướng dẫn OECD về phép thử chuyển hoạt thụ thể androgen được chuyển nạp ổn định"}
+{"id": "s02", "query": "Hướng dẫn ICH S7B về đánh giá tiền lâm sàng tình trạng chậm tái cực thất"}
+{"id": "s03", "query": "Dữ liệu phép thử Tox21 trên bảng tra cứu hóa chất CompTox của EPA"}
+{"id": "s04", "query": "Chương trình Tox21 sàng lọc thông lượng cao các hóa chất môi trường và thuốc"}
+{"id": "s05", "query": "Hướng dẫn FDA E14 đánh giá kéo dài khoảng QT trên lâm sàng"}
+{"id": "s06", "query": "Mô hình con đường thụ thể androgen trong chương trình sàng lọc chất gây rối loạn nội tiết của EPA"}
