@@ -124,3 +124,20 @@ def test_the_sentence_follows_the_language():
     payload = stored(own("evd_d1", "50", origin="doc1"))
     vi = without(payload, ["evd_d1"], language="vi").sentence
     assert "Đây là phép thử giả định" in vi and "điểm của mô hình" in vi
+
+
+# PR D of the K1-K5 plan: a document that disagrees with itself is one source, whatever its row order.
+
+def test_a_document_that_contradicts_itself_is_undetermined_and_setting_it_aside_removes_every_row():
+    for rows in ([own("evd_a", "0.5", origin="doc1"), own("evd_b", "40", origin="doc1")],
+                 [own("evd_b", "40", origin="doc1"), own("evd_a", "0.5", origin="doc1")]):
+        payload = stored(*rows)
+        assert payload["verdict"] == "undetermined"
+        assert payload["why_undetermined"] == "direct_measurements_disagree"
+        assert payload["independent_origins"] == 1
+        scenario = without(payload, ["evd_a"])
+        # One row named, the whole document set aside: its other row goes with it.
+        assert scenario.what_if.verdict == "undetermined"
+        assert scenario.what_if.why_undetermined == "no_direct_measurement"
+        assert scenario.what_if.independent_origins == 0
+        assert payload["rungs"]["measured_here"]["findings"][0]["ref"] in {"evd_a", "evd_b"}

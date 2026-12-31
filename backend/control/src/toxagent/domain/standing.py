@@ -408,21 +408,49 @@ def _neighbour_reading(record: Record, predicted: Predicted) -> Reading:
 
 
 def _dedupe(readings: Sequence[Reading]) -> tuple[Reading, ...]:
-    """One reading per (origin, molecule): a document's repeated rows are one
-    experiment reported more than once. A reading with no origin is kept, since
-    nothing says it duplicates another."""
-    seen: set[tuple[str, str]] = set()
-    kept: list[Reading] = []
+    """One reading per (origin, molecule) -- and never by arrival order.
+
+    A document's repeated rows are one experiment reported more than once, so they stand as one
+    reading: the same one whichever row arrived first (``_representative``). But rows of one
+    document that *disagree* about which side of the cut-off the molecule is on are not a
+    repetition. Keeping only the first would let the order the rows arrived in decide between
+    ``corroborated`` and ``defer`` (PR D of the K1-K5 plan); the conflict is kept, every such
+    row, so the verdict rule sees it and answers ``undetermined``. A reading with no origin is
+    kept as it is, since nothing says it duplicates another."""
+    groups: dict[tuple[str, str], list[Reading]] = {}
+    arrival: list[tuple[str, str] | Reading] = []
     for reading in readings:
         if reading.origin is None:
-            kept.append(reading)
+            arrival.append(reading)
             continue
         key = (reading.origin, reading.molecule or "")
-        if key in seen:
+        if key not in groups:
+            groups[key] = []
+            arrival.append(key)
+        groups[key].append(reading)
+    kept: list[Reading] = []
+    for item in arrival:
+        if isinstance(item, Reading):
+            kept.append(item)
             continue
-        seen.add(key)
-        kept.append(reading)
+        rows = groups[item]
+        sides = {r.side for r in rows} - {"unsettled"}
+        if len(sides) > 1:
+            kept.extend(sorted(rows, key=_reading_order))
+        else:
+            kept.append(min(rows, key=_representative))
     return tuple(kept)
+
+
+def _reading_order(reading: Reading) -> tuple[str, str, str]:
+    return (reading.ref, reading.written or "", reading.unit or "")
+
+
+def _representative(reading: Reading) -> tuple[bool, str, str, str]:
+    """The row that stands for a group of agreeing rows: a row that settles the side beats one
+    that does not, then the lowest ref, so the choice is a property of the rows and not of their
+    order."""
+    return (reading.side == "unsettled", *_reading_order(reading))
 
 
 def _direct_verdict(readings: Sequence[Reading]) -> tuple[Deferral, Why | None]:

@@ -29,7 +29,7 @@ Working rules for this work (the same as the structure refactor of 2026-12-30):
 | A | Reproduce the defects as tests, fix nothing; write the shared conventions | **closed 2026-12-31** |
 | B | One evidence record per citable unit; a locator the answer wire accepts; read back the right passage | **closed 2026-12-31** |
 | C | Read tools without an outside provider; `source_access`; unapproved packs are preview-only | **closed 2026-12-31** |
-| D | Standing is invariant under the order of rows | open |
+| D | Standing is invariant under the order of rows | **closed 2026-12-31** |
 | E-L | Task cards, K2 ranking, K1R rows, K5 guidance, K4 tied to its paper, intake, files, acceptance | open; need approvals |
 
 ## Phase A: defects reproduced
@@ -106,6 +106,42 @@ change was made to profiles that do not run that check.
 Verified: unit lane 3524 passed; contract + p0 184 passed; integration + e2e on PostgreSQL 16 first
 run 604 passed and 2 failed (the two tests named above, then corrected); the two plus the knowledge
 tests re-run green. The full five-lane figures are recorded after phase D.
+
+## Phase D: the verdict does not depend on row order
+
+`domain/standing.py::_dedupe` kept the first row per `(origin, molecule)`. Two rows of one document
+on opposite sides of the cut-off therefore gave `corroborated` or `defer` depending on which came
+first. Now:
+
+- rows of one `(origin, molecule)` that agree on the side collapse to one **representative chosen by
+  the rows, not their order** (a row that settles the side beats one that does not, then the lowest
+  ref);
+- rows that **disagree** are not a repetition: every one is kept, the verdict rule sees both sides
+  and answers `undetermined` with `direct_measurements_disagree`, and the document still counts as
+  one origin;
+- a what-if that sets the document aside removes all of its rows (unchanged rule, now tested on a
+  conflicting document in either order).
+
+Guards: `tests/unit/test_standing.py` (the two PR A expected failures became eight tests, including
+every permutation of three rows, a neighbour molecule measured twice in one document, and a bound that
+does not settle the side) and `tests/unit/test_standing_scenario.py`.
+
+Two limits stated, not hidden. Same-document rows that agree on the side but differ in value still
+collapse to one finding, as before: the record has no assay or condition fields from which "a different
+measurement" could be established, and the plan's wording (keep rows of a different assay, condition or
+value) belongs to PR G with the structured K1R rows. And whether the expert accepts "a document that
+contradicts itself is undetermined, not an average" is the owner's science call; it is the conservative
+reading and the one the plan's table asks for (`undetermined`, both rows kept).
+
+### Five-lane verification after phases A-D (2026-12-31, branch `feat/knowledge-integration-k1-k5`)
+
+| Lane | Result |
+|---|---|
+| unit + contract + p0 (SQLite) | 3716 passed, 1 skipped |
+| integration + e2e (PostgreSQL 16, throwaway) | 607 passed, 1 skipped (reads a SQLite file), 1 expected failure (PR G) |
+| `ruff check backend devops`, `check_docs.py`, `export_openapi.py --check`, `flag_report.py --check` | clean |
+| `evals.runner --runtime scripted --packs suite:pr --trials 3` | 6 of 6 executed passed, critical 3 of 3 |
+| frontend `tsc -b --noEmit`, eslint on `src/shared`, policy and style lint, vitest `src/shared` | clean, 16 passed |
 
 ## Conventions the later phases implement
 
