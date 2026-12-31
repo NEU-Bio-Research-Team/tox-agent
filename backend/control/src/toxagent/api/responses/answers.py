@@ -19,7 +19,7 @@ LimitationCode = Literal[
     "activity_interval_is_marginal_coverage", "pic50_not_therapeutic_efficacy",
     "activity_model_not_admitted", "policy_decision_not_a_measurement",
     "toxicity_not_run_not_negative", "user_supplied_value_not_verified",
-    "background_not_measurement",
+    "background_not_measurement", "knowledge_pack_not_approved",
 ]
 
 

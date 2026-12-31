@@ -3042,7 +3042,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "uncalibrated_probability" | "applicability_is_rule_based" | "attribution_not_causality" | "endpoint_unavailable" | "evidence_scope_limited" | "screening_not_safety_assessment" | "evidence_full_text_not_read" | "activity_interval_is_marginal_coverage" | "pic50_not_therapeutic_efficacy" | "activity_model_not_admitted" | "policy_decision_not_a_measurement" | "toxicity_not_run_not_negative" | "user_supplied_value_not_verified" | "background_not_measurement";
+            code: "uncalibrated_probability" | "applicability_is_rule_based" | "attribution_not_causality" | "endpoint_unavailable" | "evidence_scope_limited" | "screening_not_safety_assessment" | "evidence_full_text_not_read" | "activity_interval_is_marginal_coverage" | "pic50_not_therapeutic_efficacy" | "activity_model_not_admitted" | "policy_decision_not_a_measurement" | "toxicity_not_run_not_negative" | "user_supplied_value_not_verified" | "background_not_measurement" | "knowledge_pack_not_approved";
             /** Text */
             text: string;
         };

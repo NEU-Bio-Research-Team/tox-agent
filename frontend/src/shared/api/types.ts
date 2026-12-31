@@ -313,7 +313,8 @@ export type LimitationCode =
   | 'policy_decision_not_a_measurement'
   | 'toxicity_not_run_not_negative'
   | 'user_supplied_value_not_verified'
-  | 'background_not_measurement';
+  | 'background_not_measurement'
+  | 'knowledge_pack_not_approved';
 
 export type Limitation = Schemas['Limitation'];
 

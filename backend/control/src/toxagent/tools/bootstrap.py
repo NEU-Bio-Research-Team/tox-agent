@@ -91,11 +91,14 @@ def build_registry(
         database, research_provider_configured=research_provider is not None
     ):
         add(definition)
-    if research_provider is not None:
-        for definition in evidence_tools.build(
-            database, research_provider, research_settings or ResearchSettings()
-        ):
-            add(definition)
+    # With a provider: search, read a record, and read its text if the provider can serve text.
+    # Without one the two readers are still registered, because a unit of a local knowledge pack is
+    # stored evidence and reading it needs no outside call; search stays absent, so the model is
+    # never shown a search it cannot run.
+    for definition in evidence_tools.build(
+        database, research_provider, research_settings or ResearchSettings()
+    ):
+        add(definition)
     # The report-builder surface. The explanation and report tools need no
     # provider, so they exist wherever a predictor does; ``resolve_compound_record``
     # follows the same rule as the evidence tools — an unconfigured substance

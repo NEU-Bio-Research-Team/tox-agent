@@ -80,6 +80,18 @@ TEXT: Final[Mapping[LimitationCode, Mapping[str, str]]] = {
             "chất này và không làm thay đổi điểm của mô hình hay kết luận đối chiếu."
         ),
     },
+    CODE.KNOWLEDGE_PACK_NOT_APPROVED: {
+        "en": (
+            "This part cites a knowledge pack its owner has not approved yet. It is shown as a "
+            "preview to read and check, not as reviewed evidence, and it does not change the "
+            "model's score or the verdict."
+        ),
+        "vi": (
+            "Phần này dẫn một gói tri thức mà người phụ trách chưa phê duyệt. Nó chỉ là bản xem "
+            "trước để đọc và kiểm tra, chưa phải bằng chứng đã rà soát, và không làm thay đổi "
+            "điểm của mô hình hay kết luận đối chiếu."
+        ),
+    },
     CODE.EVIDENCE_FULL_TEXT_NOT_READ: {
         "en": (
             "At least one cited paper was read from its abstract only: its full text was "
@@ -200,6 +212,7 @@ OBSERVATION_WIDE: Final[frozenset[str]] = frozenset({
     CODE.POLICY_DECISION_NOT_A_MEASUREMENT.value,
     CODE.TOXICITY_NOT_RUN_NOT_NEGATIVE.value,
     CODE.USER_SUPPLIED_VALUE_NOT_VERIFIED.value,
+    CODE.KNOWLEDGE_PACK_NOT_APPROVED.value,
 })
 
 #: Carried by an observation but about one part of it: required of a claim
@@ -226,6 +239,7 @@ def required_for_answer(
     cited_article_unread: bool = False,
     has_recommendation: bool = False,
     cited_background: bool = False,
+    cited_preview: bool = False,
 ) -> frozenset[str]:
     """The limitation codes an answer must carry, derived from what it claimed.
 
@@ -292,6 +306,8 @@ def required_for_answer(
         required.add(CODE.EVIDENCE_FULL_TEXT_NOT_READ.value)
     if cited_background:
         required.add(CODE.BACKGROUND_NOT_MEASUREMENT.value)
+    if cited_preview:
+        required.add(CODE.KNOWLEDGE_PACK_NOT_APPROVED.value)
     if has_recommendation:
         required.add(CODE.SCREENING_NOT_SAFETY_ASSESSMENT.value)
     return frozenset(required)

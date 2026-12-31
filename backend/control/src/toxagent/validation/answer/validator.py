@@ -75,6 +75,7 @@ def validate_candidate(
     claimed_values: tuple[float, ...] = (),
     unread_article_ids: frozenset[str] = frozenset(),
     background_evidence_ids: frozenset[str] = frozenset(),
+    preview_evidence_ids: frozenset[str] = frozenset(),
 ) -> AnswerValidationResult:
     """``claimed_values``: see ``coverage.validate_markdown_numeric_coverage``;
     only the grounded-answer v2 path passes any."""
@@ -160,6 +161,7 @@ def validate_candidate(
     violations += _validate_limitations(
         candidate, observations_by_id=observations_by_id,
         unread_article_ids=unread_article_ids, background_evidence_ids=background_evidence_ids,
+        preview_evidence_ids=preview_evidence_ids,
     )
 
     if violations:
@@ -180,6 +182,7 @@ def limitation_violations(
     candidate, *, observations_by_id: Mapping[str, Observation],
     unread_article_ids: frozenset[str] = frozenset(),
     background_evidence_ids: frozenset[str] = frozenset(),
+    preview_evidence_ids: frozenset[str] = frozenset(),
 ) -> list[Violation]:
     """The limitation check alone, for a draft whose claims did not all
     resolve: what a claim owes depends on the observation and field it names,
@@ -187,6 +190,7 @@ def limitation_violations(
     return _validate_limitations(
         candidate, observations_by_id=observations_by_id,
         unread_article_ids=unread_article_ids, background_evidence_ids=background_evidence_ids,
+        preview_evidence_ids=preview_evidence_ids,
     )
 
 
@@ -194,6 +198,7 @@ def _validate_limitations(
     candidate: GroundedAnswerCandidate, *, observations_by_id: Mapping[str, Observation],
     unread_article_ids: frozenset[str] = frozenset(),
     background_evidence_ids: frozenset[str] = frozenset(),
+    preview_evidence_ids: frozenset[str] = frozenset(),
 ) -> list[Violation]:
     """``unread_article_ids``: cited articles whose full text was not read, as
     the caller established it (#43); empty where full text cannot be read."""
@@ -226,6 +231,9 @@ def _validate_limitations(
         ),
         cited_background=any(
             e in background_evidence_ids for claim in candidate.claims for e in claim.citation_ids
+        ),
+        cited_preview=any(
+            e in preview_evidence_ids for claim in candidate.claims for e in claim.citation_ids
         ),
     )
     declared = {l.code for l in candidate.limitations}

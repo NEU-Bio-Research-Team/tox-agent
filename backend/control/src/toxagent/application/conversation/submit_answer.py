@@ -31,6 +31,7 @@ from ...domain.evidence_relation import (
 from ...domain.observation import Observation
 from ...domain.run import RunStatus
 from ...domain.subject import RunSubjectBinding, SubjectKind
+from ...knowledge import ClaimType, assess_record_use
 from ...platform.config import PolicySettings
 from ...research.measurement import is_measured_value
 from ...validation.answer.candidate_wire import GroundedAnswerCandidate
@@ -408,6 +409,7 @@ class SubmitAnswer:
             return [*draft.research_issues, *resolved.violations, *limitation_violations(
                 candidate, observations_by_id=draft.observations_by_id,
                 background_evidence_ids=self._background_ids(draft.evidence_by_id),
+                preview_evidence_ids=self._preview_ids(draft.evidence_by_id),
             )]
         draft.candidate = resolved.candidate
         draft.issued_ids = resolved.issued_ids
@@ -434,12 +436,15 @@ class SubmitAnswer:
                 uow, session_id=session_id, evidence_by_id=draft.evidence_by_id,
             ),
             background_evidence_ids=self._background_ids(draft.evidence_by_id),
+            preview_evidence_ids=self._preview_ids(draft.evidence_by_id),
         )
         result = await self._reject_claim_id_collisions(uow, candidate, result)
-        if draft.research_issues or draft.span_violations:
+        use_violations = self._knowledge_use_violations(candidate, draft.evidence_by_id)
+        if draft.research_issues or draft.span_violations or use_violations:
             result = replace(
                 result,
-                violations=(*draft.research_issues, *result.violations, *draft.span_violations),
+                violations=(*draft.research_issues, *result.violations, *draft.span_violations,
+                            *use_violations),
                 answer=None,
             )
 
@@ -648,6 +653,44 @@ class SubmitAnswer:
             if record.provider == "knowledge_pack"
             and ((record.normalized_facts or {}).get("knowledge") or {}).get("kind")
             != "direct_measurement")
+
+    @staticmethod
+    def _knowledge_use_violations(
+        candidate, evidence_by_id: Mapping[str, EvidenceRecord],
+    ) -> list[Violation]:
+        """A value the product itself produced -- a number or a class read from an observation --
+        cannot rest on a passage of a knowledge pack: no unit overrides a prediction or sets a
+        verdict (``assess_record_use``). The server decides this from what the record says it may
+        support; whether a prose claim fairly reflects the passage stays the reviewer's."""
+        found: list[Violation] = []
+        stands_for = {"numeric": ClaimType.OVERRIDE_PREDICTION, "classification": ClaimType.SET_VERDICT}
+        for index, claim in enumerate(candidate.claims):
+            claim_type = stands_for.get(str(getattr(claim.kind, "value", claim.kind)))
+            if claim_type is None:
+                continue
+            for evidence_id in claim.citation_ids:
+                record = evidence_by_id.get(evidence_id)
+                knowledge = (record.normalized_facts or {}).get("knowledge") if record else None
+                if record is None or record.provider != "knowledge_pack" or not isinstance(knowledge, dict):
+                    continue
+                verdict = assess_record_use(knowledge, claim_type)
+                if not verdict.allowed:
+                    found.append(Violation(
+                        "knowledge_use_not_allowed",
+                        f"claims[{index}] is a {claim.kind} value of this analysis and cites "
+                        f"{evidence_id}, a knowledge passage: {verdict.reason}. Cite the analysis "
+                        "observation for the value and the passage on a separate scientific claim",
+                        path=f"claims[{index}].citation_ids"))
+        return found
+
+    @staticmethod
+    def _preview_ids(evidence_by_id: Mapping[str, EvidenceRecord]) -> frozenset[str]:
+        """Cited units of a knowledge pack that has not been approved: a preview, so the answer
+        owes the reader that label (PR C of the K1-K5 plan)."""
+        return frozenset(
+            evidence_id for evidence_id, record in evidence_by_id.items()
+            if record.provider == "knowledge_pack"
+            and not ((record.normalized_facts or {}).get("knowledge") or {}).get("pack_approved"))
 
     async def _unread_articles(
         self, uow, *, session_id: str, evidence_by_id: Mapping[str, EvidenceRecord],

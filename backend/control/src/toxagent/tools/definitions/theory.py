@@ -165,7 +165,13 @@ def build(database) -> list[ToolDefinition]:
                               "hypothesis_ids": [h["id"] for h in brief["hypotheses"]],
                               "decision_limit_all": brief["decision_limit_all"]},
             provenance={"analysis_id": analysis_id, "schema_version": tb.SCHEMA_VERSION},
-            now=datetime.now(timezone.utc), required_limitations=("background_not_measurement",))
+            now=datetime.now(timezone.utc),
+            # A brief built on principles of a pack nobody has approved is a preview all the way
+            # down: the claim that cites it owes the reader that label.
+            required_limitations=(
+                "background_not_measurement",
+                *(("knowledge_pack_not_approved",) if any(
+                    not p.pack_approved for d in drafts for p in d.principles) else ())))
         async with database.unit_of_work() as uow:
             await uow.observations.add(observation, analysis_id=analysis_id)
             await uow.commit()

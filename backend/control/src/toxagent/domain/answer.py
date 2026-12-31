@@ -62,6 +62,10 @@ class LimitationCode(str, Enum):
     #: explains what an assay or method can show; it is not a measurement of the
     #: subject and does not change the prediction or the verdict.
     BACKGROUND_NOT_MEASUREMENT = "background_not_measurement"
+    #: PR C of the K1-K5 plan: the answer leaned on a unit of a knowledge pack that its owner has
+    #: not approved. It is a preview: it may be read and shown with this label, and it never
+    #: moves a verdict.
+    KNOWLEDGE_PACK_NOT_APPROVED = "knowledge_pack_not_approved"
 
 
 # identity | round:0..6 | percent:0..6 | difference | ratio

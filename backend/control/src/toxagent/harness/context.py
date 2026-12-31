@@ -187,8 +187,9 @@ If no source supports a claim, omit it; send claims=[] with stop.reason=sources_
 when none survive. Never turn a statement about search coverage into a scientific claim. \
 Use needs_user_input only for a missing input only the user has, naming it in needed_inputs. \
 Declare evidence_scope_limited for citations, evidence_full_text_not_read for an article without \
-full text read, background_not_measurement for background, screening_not_safety_assessment for \
-next steps. Say when a pack is unapproved.
+full text read, background_not_measurement for background, knowledge_pack_not_approved when a \
+cited passage comes from a pack with pack_approved=false, screening_not_safety_assessment for \
+next steps.
 """
 
 DEEP_POLICY = """\

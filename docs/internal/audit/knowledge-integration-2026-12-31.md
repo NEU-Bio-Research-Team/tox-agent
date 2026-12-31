@@ -28,7 +28,7 @@ Working rules for this work (the same as the structure refactor of 2026-12-30):
 |---|---|---|
 | A | Reproduce the defects as tests, fix nothing; write the shared conventions | **closed 2026-12-31** |
 | B | One evidence record per citable unit; a locator the answer wire accepts; read back the right passage | **closed 2026-12-31** |
-| C | Read tools without an outside provider; `source_access`; unapproved packs are preview-only | open |
+| C | Read tools without an outside provider; `source_access`; unapproved packs are preview-only | **closed 2026-12-31** |
 | D | Standing is invariant under the order of rows | open |
 | E-L | Task cards, K2 ranking, K1R rows, K5 guidance, K4 tied to its paper, intake, files, acceptance | open; need approvals |
 
@@ -78,6 +78,34 @@ locator as "đoạn trích" and never as a raw path.
 Verified: 51 SQLite tests in the three files; the same files plus `test_knowledge_evidence_relations.py` on
 PostgreSQL 16 (24 passed, 4 xfailed); 51 knowledge/standing e2e tests on PostgreSQL; baseline group +
 `tests/contract` on SQLite 450 passed, 6 xfailed.
+
+## Phase C: reading, depth and use
+
+Decision record: `docs/adr/0020-knowledge-units-and-their-use.md`.
+
+| What changed | Where |
+|---|---|
+| `get_evidence_record` and `read_evidence_text` are registered with no research provider (the latter serves stored text only); a provider that cannot serve text still gets no text tool | `tools/bootstrap.py`, `tools/definitions/evidence.py` |
+| `unit_kind` / `source_access` derived from source kind and position; stored on the record and in the stored text's provenance; `text_not_read` uses it; the read view and the reviewer's bundle say `abstract_only` / `caption_only`, not "full text" | `knowledge/identity.py`, `application/investigation/{knowledge_service,evidence_text,claim_review}.py` |
+| `scientific_use` (`preview_only` while unapproved) and `can_set_verdict: false` on every unit; `about_subject` kept in the record | `knowledge_service.py` |
+| New limitation `knowledge_pack_not_approved`: required of an answer citing an unapproved unit and carried by a brief built on one | `domain/answer.py`, `validation/{limitations,answer/validator}.py`, `application/conversation/submit_answer.py`, `tools/definitions/theory.py`, API enum, FE label and type, OpenAPI regenerated |
+| `assess_record_use` (the `assess_use` rule read from a stored record) and a gate: a `numeric` or `classification` claim citing a knowledge unit is refused (`knowledge_use_not_allowed`) | `knowledge/uses.py`, `submit_answer.py` |
+
+Findings 4, 6 and 7 are plain guards now (`test_knowledge_serving_contract.py`, 16 tests, one expected
+failure left for PR G). One existing e2e test pins the old rule that a provider which cannot serve text gets
+no text tool, and it still holds. Another had its answer's limitations extended by the new code. The only
+behaviour the owner should know about: every answer that cites a packaged unit now declares up to three
+caveats, which the repair loop and the prompt teach; the packs are unapproved, so this is correct.
+
+Residual, not closed by this phase: the plan also asks that *every* `evidence_spans` locator match one that
+was displayed in this run, including the template and repair paths. A knowledge unit has exactly one
+passage, so it cannot be mis-cited by locator; for literature records the existing check
+(`literature.check_draft`, `evidence_span_not_shown`) already requires it in the literature profile. No
+change was made to profiles that do not run that check.
+
+Verified: unit lane 3524 passed; contract + p0 184 passed; integration + e2e on PostgreSQL 16 first
+run 604 passed and 2 failed (the two tests named above, then corrected); the two plus the knowledge
+tests re-run green. The full five-lane figures are recorded after phase D.
 
 ## Conventions the later phases implement
 

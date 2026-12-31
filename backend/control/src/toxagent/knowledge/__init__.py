@@ -19,5 +19,5 @@ from .model import (  # noqa: F401
 )
 from .packs import PackError, load_pack, load_packaged  # noqa: F401
 from .retrieval import Hit, Purpose, Retrieval, retrieve  # noqa: F401
-from .uses import UseVerdict, assess_use  # noqa: F401
+from .uses import UseVerdict, assess_record_use, assess_use  # noqa: F401
 from .assets import AssetDecision, Display, asset_file, decide_display  # noqa: F401

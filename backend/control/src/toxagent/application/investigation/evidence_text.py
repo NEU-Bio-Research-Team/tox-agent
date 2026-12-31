@@ -23,6 +23,7 @@ from ...domain.evidence_text import (
     EvidenceFullText,
     EvidencePassage,
 )
+from ...knowledge.identity import ARTICLE_NOT_READ
 from ...research.interfaces import FullTextCapableProvider
 from ...research.text_access import TextAccess, access_of
 
@@ -171,10 +172,14 @@ def select(
 
 def text_not_read(record: EvidenceRecord, full_text: EvidenceFullText | None) -> bool:
     """Whether an article was cited without its text having been read --
-    abstract only, refused, or never asked for."""
+    abstract only, refused, or never asked for. A stored unit of a knowledge pack is
+    the text of *that unit*: when the unit is an abstract or a caption, the paper's
+    text was not read, whatever the unit's own state says."""
     if not is_article(record):
         return False
-    return full_text is None or full_text.state == ACCESS_FAILED
+    if full_text is None or full_text.state == ACCESS_FAILED:
+        return True
+    return (full_text.provenance or {}).get("source_access") in ARTICLE_NOT_READ
 
 
 #: How much of each passage an outline shows; the focus shows it whole.

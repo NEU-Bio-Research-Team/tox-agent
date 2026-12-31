@@ -22,7 +22,8 @@ pytestmark = pytest.mark.anyio
 
 LIMITS = [{"code": "evidence_scope_limited", "text": ""},
           {"code": "evidence_full_text_not_read", "text": ""},
-          {"code": "background_not_measurement", "text": ""}]
+          {"code": "background_not_measurement", "text": ""},
+          {"code": "knowledge_pack_not_approved", "text": ""}]
 CLAIM = "A review of Tox21 data analysis describes artefacts that can produce assay signals."
 
 
@@ -126,6 +127,8 @@ async def test_leaning_on_a_background_passage_owes_the_reader_the_caveat(db):
     refused = state["refused"]
     assert refused["status"] == "error"
     assert "background_not_measurement" in json.dumps(refused)
+    # Every packaged pack is still unapproved, so a preview owes its own label as well.
+    assert "knowledge_pack_not_approved" in json.dumps(refused)
     assert state["accepted"]["status"] == "completed", state["accepted"]
 
 

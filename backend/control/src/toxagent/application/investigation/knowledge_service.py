@@ -30,7 +30,7 @@ from ...domain.evidence import (
 from ...domain.evidence_text import EvidenceFullText, EvidencePassage
 from ...domain.events import EventType
 from ...knowledge import Hit, Pack, load_packaged
-from ...knowledge.identity import unit_dedupe_key, unit_locator
+from ...knowledge.identity import source_access, unit_dedupe_key, unit_kind, unit_locator
 from ...knowledge.packs import effective_forbidden
 
 PROVIDER = "knowledge_pack"
@@ -83,6 +83,13 @@ def _record_for(hit: Hit, *, session_id: str, now: datetime, purpose: str) -> Ev
             # ``locator`` is what a claim cites and the stored passage is found under; ``position`` is
             # where the pack says the unit sits in its work, for a person to read.
             "locator": unit, "position": passage.locator,
+            "unit_kind": unit_kind(source, passage), "source_access": source_access(source, passage),
+            # Whether a unit may be used as scientific evidence is the pack's approval, not the
+            # model's reading of the text. An unapproved pack is a preview, and no knowledge
+            # unit sets a verdict: that is the standing assessment's, from measurements.
+            "about_subject": passage.about_subject,
+            "scientific_use": "approved_background" if hit.approved else "preview_only",
+            "can_set_verdict": False,
             "topics": list(passage.topics), "scope_note": passage.scope_note,
             "allowed_claims": [c.value for c in passage.allowed_claims],
             "forbidden_claims": sorted(c.value for c in effective_forbidden(passage)),
@@ -137,7 +144,8 @@ async def register_hits(
                 section_titles=(hit.passage.locator,), omitted={}, truncated=False,
                 full_text_id=hit.passage.passage_id, now=now,
                 provenance={"provider": PROVIDER, "pack_id": hit.pack_id,
-                            "pack_version": hit.pack_version, "replayed": False}))
+                            "pack_version": hit.pack_version, "replayed": False,
+                            "source_access": source_access(hit.source, hit.passage)}))
             uow.emit(session_id=session_id, type=EventType.EVIDENCE_CREATED,
                      entity_type="evidence", entity_id=candidate.id, run_id=run_id,
                      payload={"provider": PROVIDER, "status": candidate.status.value,

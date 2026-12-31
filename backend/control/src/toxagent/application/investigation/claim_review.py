@@ -17,6 +17,7 @@ from typing import Any, Collection
 
 from ...domain.fieldpath import FieldPathError
 from ...research.measurement import is_measured_value, normalised_record
+from ...knowledge.identity import ARTICLE_NOT_READ
 from ...research.text_access import access_of
 
 #: Claims a reviewer judges: those that assert something a source must carry.
@@ -138,8 +139,12 @@ async def review_bundle(
                 # only against the words.
                 source["use_limits"] = {
                     key: knowledge[key] for key in (
-                        "pack_id", "pack_approved", "kind", "scope_note", "allowed_claims",
+                        "pack_id", "pack_approved", "kind", "unit_kind", "source_access",
+                        "scientific_use", "can_set_verdict", "scope_note", "allowed_claims",
                         "forbidden_claims") if key in knowledge}
+                if knowledge.get("source_access") in ARTICLE_NOT_READ:
+                    # The unit is an abstract or a caption: say that, not "full text retrieved".
+                    source["text_access"] = knowledge["source_access"]
                 source["role"] = (
                     "background from a reviewed pack: it can explain what an assay or method "
                     "can and cannot show; it is not a measurement of the subject"

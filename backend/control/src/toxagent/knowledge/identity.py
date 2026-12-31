@@ -24,7 +24,7 @@ import hashlib
 import json
 
 from ..domain.evidence import UNIT_KEY_PREFIX
-from .model import Passage
+from .model import Passage, Source
 
 LOCATOR_PREFIX = "kp:v1:"
 #: The shape of a unit locator, for the answer wire. 32 hex digits are 128 bits: collisions
@@ -47,3 +47,42 @@ def unit_locator(pack_id: str, pack_version: str, passage: Passage) -> str:
 
 def unit_dedupe_key(pack_id: str, pack_version: str, passage: Passage) -> str:
     return f"{UNIT_KEY_PREFIX}{unit_digest(pack_id, pack_version, passage)}"
+
+
+# --- what a unit is, and how much of its work was read ------------------------------------------
+#
+# A unit is a piece of a work, not the work. ``source_access`` says how much of the work the
+# deployment holds in this unit, so "the abstract was read" can never be reported as "the paper
+# was read". The values are derived from what the pack says about the unit's source and position,
+# never from the unit's text.
+
+ABSTRACT_ONLY = "abstract_only"
+CAPTION_ONLY = "caption_only"
+RECORD_SUMMARY = "record_summary"
+EXCERPT_ONLY = "excerpt_only"
+PAGE_TEXT = "page_text"
+#: Reserved for a unit that carries the whole text of its work. No packaged unit does today.
+FULL_TEXT = "full_text"
+
+#: The depths at which an *article* has been cited without its text having been read.
+ARTICLE_NOT_READ = frozenset({ABSTRACT_ONLY, CAPTION_ONLY, RECORD_SUMMARY, EXCERPT_ONLY})
+
+_CAPTION_POSITIONS = ("fig:", "figure:", "table-wrap:", "table:")
+
+
+def unit_kind(source: Source | None, passage: Passage) -> str:
+    position = passage.locator.lower()
+    if position.startswith("abstract"):
+        return "abstract"
+    if position.startswith(_CAPTION_POSITIONS):
+        return "caption"
+    if source is not None and source.kind == "database":
+        return "record_summary"
+    if source is not None and source.kind in ("regulatory", "documentation"):
+        return "page"
+    return "excerpt"
+
+
+def source_access(source: Source | None, passage: Passage) -> str:
+    return {"abstract": ABSTRACT_ONLY, "caption": CAPTION_ONLY, "record_summary": RECORD_SUMMARY,
+            "page": PAGE_TEXT, "excerpt": EXCERPT_ONLY}[unit_kind(source, passage)]

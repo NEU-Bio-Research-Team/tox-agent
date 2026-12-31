@@ -42,6 +42,8 @@ export const LIMITATION_LABEL_VI: Record<LimitationCode, string> = {
     'Đây là kết quả sàng lọc tính toán, không phải đánh giá an toàn hay khuyến nghị lâm sàng.',
   background_not_measurement:
     'Phần này dựa trên tài liệu nền từ gói tri thức đã rà soát: nó giải thích phép thử hay phương pháp có thể và không thể cho thấy điều gì, không phải phép đo của hợp chất này và không làm đổi điểm của mô hình hay kết luận đối chiếu.',
+  knowledge_pack_not_approved:
+    'Phần này dẫn một gói tri thức mà người phụ trách chưa phê duyệt: đây là bản xem trước để đọc và kiểm tra, chưa phải bằng chứng đã rà soát, và không làm đổi điểm của mô hình hay kết luận đối chiếu.',
   evidence_full_text_not_read:
     'Ít nhất một bài báo được trích dẫn chỉ được đọc phần tóm tắt; các kết quả chỉ có trong thân bài hoặc bảng chưa được kiểm tra.',
   activity_interval_is_marginal_coverage:
