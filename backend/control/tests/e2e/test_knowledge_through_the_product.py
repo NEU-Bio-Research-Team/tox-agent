@@ -268,3 +268,33 @@ async def test_a_task_named_by_key_returns_the_assays_own_description_first_with
     assert first["mapping_status"] == "reference_only" and first["role_of_this_passage"] == "label_source"
     # A passage no card cites carries no card.
     assert all("task_cards" not in r for r in results if "misreading" in r["passage_id"])
+
+
+async def test_figure_2_of_a_named_paper_is_looked_up_and_points_at_its_own_asset(db):
+    state: dict = {}
+
+    async def script(turn) -> None:
+        for key, query in (("named", "Hình 2 của PMID 26811972"), ("bare", "Figure 1"),
+                           ("absent", "Figure 9 of PMID 26811972"), ("panel", "Figure 2b of PMID 26811972")):
+            state[key] = (await turn.call_tool("search_knowledge", {
+                "purpose": "principle", "query": query}))["model_view"]
+        await turn.call_tool("submit_grounded_answer", {
+            "schema_version": "grounded-answer-v2", "answer_markdown": "Noted.", "claims": [],
+            "limitations": []})
+
+    async with api_client(db, StubPredictor()) as client:
+        await _install_scripted_runtime(client, script)
+        session_id = await _new_session(client)
+        await _analyse(client, session_id)
+        await _post(client, session_id, "Explain the assay limits for NR-AR in plain words.")
+    (named,) = state["named"]["results"]
+    assert named["passage_id"] == "K4:PMID26811972:f2:caption" and named["asset_ref"] == "K4:PMID26811972:f2"
+    assert named["display"]["mode"] == "link_only"          # the pack holds no pixels of it
+    assert state["named"]["lookup"]["status"] == "found" and state["named"]["ranking"] == "figure-reference-v1"
+    # Two papers have a Figure 1: the lookup asks which and returns neither.
+    assert state["bare"]["results"] == [] and "name the paper" in state["bare"]["empty_reason"]
+    assert len(state["bare"]["lookup"]["candidates"]) > 1
+    # A figure the paper does not have is not replaced by a similar one.
+    assert state["absent"]["results"] == [] and "no pack holds figure 9" in state["absent"]["empty_reason"]
+    # The pack holds the whole figure, and the result says not to describe one panel.
+    assert "panel_note" in state["panel"]["lookup"] and len(state["panel"]["results"]) == 1

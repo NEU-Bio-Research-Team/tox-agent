@@ -121,6 +121,43 @@ class Approval:
 
 
 @dataclass(frozen=True, slots=True)
+class SourceVersion:
+    """Which edition of a document a source is, when a person or a build recorded it (PR H).
+
+    Every field may be unknown, and unknown is a state: ``verified`` is true only when the edition's
+    own dates were read from the document or its issuer's page. A guideline's text collected on a
+    date is not that guideline's *effective* text on that date.
+    """
+
+    document_family: str = ""           # e.g. "ICH E14/S7B Q&A"
+    issuer: str = ""                    # e.g. "FDA"
+    jurisdiction: str = ""              # e.g. "US", "EU"
+    revision: str = ""                  # e.g. "R1"
+    issued_on: str = ""                 # ISO date
+    effective_from: str = ""            # ISO date
+    effective_to: str = ""              # ISO date; empty = no end recorded
+    supersedes: str = ""                # the source_ref of the edition it replaced
+    final_url: str = ""
+    content_hash: str = ""
+    verified: bool = False
+
+    def covers(self, day: str) -> bool | None:
+        """Whether this edition was in force on ``day`` (ISO), or ``None`` when its dates do not say.
+        Dates compare as ISO strings."""
+        if not (self.verified and self.effective_from):
+            return None
+        return self.effective_from <= day and (not self.effective_to or day <= self.effective_to)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"document_family": self.document_family, "issuer": self.issuer,
+                "jurisdiction": self.jurisdiction, "revision": self.revision,
+                "issued_on": self.issued_on, "effective_from": self.effective_from,
+                "effective_to": self.effective_to, "supersedes": self.supersedes,
+                "final_url": self.final_url, "content_hash": self.content_hash,
+                "verified": self.verified}
+
+
+@dataclass(frozen=True, slots=True)
 class Source:
     source_ref: str
     title: str
@@ -132,12 +169,25 @@ class Source:
     pmcid: str | None = None
     retrieved_on: str = ""
     origin: str = "verified_api"        # verified_api | fixture | computed
+    #: The edition, when one was recorded. ``None`` means nothing was: the source says when it was
+    #: collected (``retrieved_on``) and nothing about when it was in force.
+    version: SourceVersion | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {"source_ref": self.source_ref, "title": self.title, "kind": self.kind,
+        data = {"source_ref": self.source_ref, "title": self.title, "kind": self.kind,
                 "rights": self.rights.to_dict(), "url": self.url, "doi": self.doi,
                 "pmid": self.pmid, "pmcid": self.pmcid, "retrieved_on": self.retrieved_on,
                 "origin": self.origin}
+        if self.version is not None:
+            data["version"] = self.version.to_dict()
+        return data
+
+    @property
+    def edition_state(self) -> str:
+        """``verified`` | ``recorded_unverified`` | ``unknown``: what is known of which edition this is."""
+        if self.version is None:
+            return "unknown"
+        return "verified" if self.version.verified else "recorded_unverified"
 
 
 @dataclass(frozen=True, slots=True)

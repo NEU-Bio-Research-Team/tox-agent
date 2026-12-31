@@ -123,6 +123,15 @@ CANDIDATES = 20
 PER_WORK = 2
 
 
+def _in_force(source: Source | None, as_of: str | None) -> bool:
+    """A source is kept for a day unless its edition is *known* not to cover it. An edition whose dates
+    were never verified is kept and said to be unverified: a missing date is not a reason to drop the only
+    text there is, nor to present it as the text in force."""
+    if as_of is None or source is None or source.version is None:
+        return True
+    return source.version.covers(as_of) is not False
+
+
 def _work_of(source: Source | None, passage: Passage) -> str:
     """What counts as one document when places are shared: its DOI, else its PMID, else its source."""
     if source is not None:
@@ -133,7 +142,7 @@ def _work_of(source: Source | None, passage: Passage) -> str:
 def retrieve(
     packs: Iterable[Pack], purpose: Purpose, query: str, *,
     subject: str | Sequence[str] | None = None, limit: int = 5, topics: Sequence[str] = (),
-    per_work: int | None = PER_WORK,
+    per_work: int | None = PER_WORK, as_of: str | None = None,
 ) -> Retrieval:
     """The passages in scope for ``purpose`` that best match ``query``.
 
@@ -153,7 +162,8 @@ def retrieve(
     for pack in packs:
         in_scope = [p for p in pack.passages if p.kind in kinds
                     and (purpose is Purpose.PRINCIPLE or (bool(subjects) and p.about_subject in subjects))
-                    and (not wanted or wanted & {topic_key(t) for t in p.topics})]
+                    and (not wanted or wanted & {topic_key(t) for t in p.topics})
+                    and _in_force(pack.source(p.source_ref), as_of)]
         searched.append({"pack_id": pack.manifest.pack_id, "version": pack.manifest.version,
                          "approved": pack.manifest.approval.approved,
                          "passages_in_scope": len(in_scope)})

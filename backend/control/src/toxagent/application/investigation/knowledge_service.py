@@ -14,6 +14,7 @@ record that is not assessed ``direct``.
 """
 from __future__ import annotations
 
+import os
 import time
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
@@ -29,7 +30,7 @@ from ...domain.evidence import (
 )
 from ...domain.evidence_text import EvidenceFullText, EvidencePassage
 from ...domain.events import EventType
-from ...knowledge import Hit, Pack, load_packaged
+from ...knowledge import Hit, Pack, load_served
 from ...knowledge.identity import source_access, unit_dedupe_key, unit_kind, unit_locator
 from ...knowledge.packs import effective_forbidden
 
@@ -49,9 +50,12 @@ class KnowledgeBase:
     _k0: tuple[float, Pack | None] | None = None
 
     @classmethod
-    def packaged(cls, model_foundation: Callable[[], Awaitable[Pack | None]] | None = None
-                 ) -> "KnowledgeBase":
-        return cls(packs=load_packaged(), model_foundation=model_foundation)
+    def packaged(cls, model_foundation: Callable[[], Awaitable[Pack | None]] | None = None,
+                 *, mode: str | None = None) -> "KnowledgeBase":
+        """The shipped packs as ``mode`` serves them (``knowledge.packs.served``): ``pilot`` unless
+        ``TOXAGENT_KNOWLEDGE_MODE`` or ``mode`` says otherwise. Fixtures are in ``test`` mode only."""
+        return cls(packs=load_served(mode or os.environ.get("TOXAGENT_KNOWLEDGE_MODE") or "pilot"),
+                   model_foundation=model_foundation)
 
     async def all_packs(self) -> tuple[Pack, ...]:
         if self.model_foundation is None:

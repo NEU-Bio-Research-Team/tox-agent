@@ -15,7 +15,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ...application.investigation.knowledge_service import KnowledgeBase, register_hits
 from ...domain.errors import AnalysisNotFound
-from ...knowledge import Purpose, retrieve
+from ...knowledge import Hit, Purpose, decide_display, retrieve
+from ...knowledge import figures
+from ...knowledge.figures import caption_passage_id
+from ...knowledge.packs import PACKAGED_DIR
 from ...knowledge.identity import source_access, unit_kind, unit_locator
 from ...knowledge.task_cards import aid_of, cards_citing
 from ..registry import ToolContext, ToolDefinition, ToolOutput
@@ -65,6 +68,82 @@ def _task_card_of(cards, hit) -> dict:
                                   else "related_record_not_a_label")} for c in found]}
 
 
+def _edition_of(hit) -> dict:
+    """Which edition of a document a regulator or guideline passage is, and whether anyone verified it.
+    "Collected on a date" is not "in force on that date": a passage whose edition was never recorded says
+    ``unknown`` and the answer must not call it the current text."""
+    source = hit.source
+    if source is None or source.kind not in ("regulatory", "documentation") and source.version is None:
+        return {}
+    edition: dict = {"state": source.edition_state, "collected_on": source.retrieved_on}
+    if source.version is not None:
+        edition.update({k: v for k, v in source.version.to_dict().items() if v and k != "verified"})
+    return {"edition": edition}
+
+
+def _asset_of(packs, hit) -> dict:
+    """The figure or table a caption passage belongs to, and how it may be shown: a caption found by
+    meaning still points at its own figure, and a figure's presentation is a decision of its rights,
+    never of the model."""
+    for pack in packs:
+        if pack.manifest.pack_id != hit.pack_id:
+            continue
+        for asset in pack.assets:
+            if caption_passage_id(asset) == hit.passage.passage_id:
+                decision = decide_display(asset, pack.source(asset.source_ref),
+                                          file_root=PACKAGED_DIR / pack.manifest.pack_id)
+                return {"asset_ref": asset.asset_ref, "asset_label": asset.label,
+                        "display": {"mode": decision.mode.value, "reason": decision.reason}}
+    return {}
+
+
+class _FigureLookup:
+    """A question that names a figure or a table is answered by looking it up, with its own receipt."""
+
+    def __init__(self, ref, outcome, packs) -> None:
+        self.ref, self.outcome, self.packs = ref, outcome, packs
+
+    @property
+    def handled(self) -> bool:
+        # A label with no work that is held nowhere may still be an ordinary question that happens to
+        # mention "Figure 2"; only a lookup that found something, or one that named its work, is final.
+        return self.outcome.status != "not_found" or self.ref.names_a_work
+
+    def retrieval(self, purpose, query):
+        from ...knowledge.retrieval import Retrieval
+
+        hits = []
+        if self.outcome.status == "found":
+            for pack, asset in self.outcome.matches:
+                for passage in pack.passages:
+                    if passage.passage_id == caption_passage_id(asset):
+                        hits.append(Hit(passage, pack.source(passage.source_ref), pack.manifest.pack_id,
+                                        pack.manifest.version, pack.manifest.approval.approved, 1.0))
+        reason = None if hits else (self.outcome.reason or "no caption of that figure is held")
+        return Retrieval(purpose, query, (), None, tuple(hits),
+                         ({"pack_id": "lookup", "version": "figure-reference-v1", "approved": False,
+                           "passages_in_scope": len(hits)},), reason, "figure-reference-v1")
+
+    def view(self) -> dict:
+        view: dict = {"lookup": {"kind": self.ref.kind, "number": self.ref.number,
+                                 "work": self.ref.pmid or self.ref.pmcid or self.ref.doi,
+                                 "status": self.outcome.status}}
+        if self.outcome.panel_not_held:
+            view["lookup"]["panel_requested"] = self.ref.panel
+            view["lookup"]["panel_note"] = ("the pack holds the whole figure, not its panels; "
+                                            "do not describe one panel on its own")
+        if self.outcome.status == "ambiguous":
+            view["lookup"]["candidates"] = sorted({a.source_ref for _, a in self.outcome.matches})
+        return view
+
+
+def _figure_lookup(packs, purpose, query):
+    if purpose is not Purpose.PRINCIPLE:
+        return None
+    ref = figures.parse(query)
+    return None if ref is None else _FigureLookup(ref, figures.lookup(packs, ref), packs)
+
+
 def _excerpt(text: str, size: int = 260) -> str:
     return text if len(text) <= size else text[: size - 1].rsplit(" ", 1)[0] + "…"
 
@@ -76,8 +155,12 @@ def build(database, knowledge: KnowledgeBase) -> list[ToolDefinition]:
         subjects: list[str] = []
         if purpose is Purpose.ABOUT_SUBJECT:
             subjects = await _subject_keys(database, context)
-        found = retrieve(packs, purpose, payload.query, subject=subjects,
-                         limit=payload.limit, topics=payload.topics or ())
+        figure = _figure_lookup(packs, purpose, payload.query)
+        if figure is not None and figure.handled:
+            found = figure.retrieval(purpose, payload.query)
+        else:
+            found = retrieve(packs, purpose, payload.query, subject=subjects,
+                             limit=payload.limit, topics=payload.topics or ())
         now = datetime.now(timezone.utc)
         async with database.unit_of_work() as uow:
             registered = await register_hits(
@@ -97,9 +180,13 @@ def build(database, knowledge: KnowledgeBase) -> list[ToolDefinition]:
             "scope_note": hit.passage.scope_note,
             "allowed_claims": [c.value for c in hit.passage.allowed_claims],
             "excerpt": _excerpt(hit.passage.text),
+            **_edition_of(hit),
             **_task_card_of(cards, hit),
+            **_asset_of(packs, hit),
         } for hit, record in registered]
+        extra = figure.view() if figure is not None and figure.handled else {}
         view = {
+            **extra,
             "purpose": purpose.value, "query": payload.query,
             "searched": list(found.to_dict()["searched"]), "ranking": found.ranking_version,
             "results": results, "empty_reason": found.empty_reason,

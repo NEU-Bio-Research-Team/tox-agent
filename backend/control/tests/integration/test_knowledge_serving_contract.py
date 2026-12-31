@@ -127,19 +127,35 @@ async def test_the_record_of_an_unapproved_unit_is_marked_preview_only_and_canno
 
 # --- synthetic data must not be served beside curated data ---------------------------------------
 
-FIXTURE_SERVED = pytest.mark.xfail(
-    strict=True, reason="PR G: the four synthetic K1 profiles are loaded with the real packs")
-
-
 async def test_the_synthetic_pack_is_recognisable_by_its_origin():
     fixtures = [p for p in load_packaged() if p.manifest.origin == "fixture"]
     assert [p.manifest.pack_id for p in fixtures] == ["K1"]
 
 
-@FIXTURE_SERVED
 async def test_a_deployment_does_not_serve_a_pack_written_for_tests():
     served = KnowledgeBase.packaged().packs
     assert [p.manifest.pack_id for p in served if p.manifest.origin == "fixture"] == []
+
+
+async def test_nor_a_source_written_for_tests_inside_a_real_pack():
+    for pack in KnowledgeBase.packaged().packs:
+        assert all(s.origin != "fixture" for s in pack.sources), pack.manifest.pack_id
+        refs = {s.source_ref for s in pack.sources}
+        assert {p.source_ref for p in pack.passages} <= refs and {a.source_ref for a in pack.assets} <= refs
+
+
+async def test_test_mode_serves_everything_and_official_mode_serves_only_what_is_approved():
+    every = {p.manifest.pack_id for p in KnowledgeBase.packaged(mode="test").packs}
+    assert every == {p.manifest.pack_id for p in load_packaged()}
+    assert KnowledgeBase.packaged(mode="official").packs == ()      # nothing is approved yet
+
+
+async def test_the_mode_comes_from_the_environment_when_it_is_not_given(monkeypatch):
+    monkeypatch.setenv("TOXAGENT_KNOWLEDGE_MODE", "test")
+    assert "K1" in {p.manifest.pack_id for p in KnowledgeBase.packaged().packs}
+    monkeypatch.setenv("TOXAGENT_KNOWLEDGE_MODE", "nonsense")
+    with pytest.raises(ValueError, match="not one of"):
+        KnowledgeBase.packaged()
 
 
 # --- a claim can cite a unit by its locator, and the reviewer is shown that unit ---------------

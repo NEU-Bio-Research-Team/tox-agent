@@ -26,6 +26,13 @@ from tests.support.predictor import StubPredictor
 pytestmark = pytest.mark.anyio
 
 
+@pytest.fixture(autouse=True)
+def _the_figures_that_exist_only_to_be_refused(monkeypatch):
+    """The refusal cases use figures written for tests (``K4:fixture-denied``), which a deployment in its
+    default pilot mode does not serve (PR I of the K1-K5 plan); these tests serve them on purpose."""
+    monkeypatch.setenv("TOXAGENT_KNOWLEDGE_MODE", "test")
+
+
 async def _answer_id(client, session_id: str) -> str:
     messages = (await client.get(f"/v1/sessions/{session_id}/messages", headers=AUTH)).json()
     return next(p["content"]["answer_id"] for m in reversed(messages["messages"])
