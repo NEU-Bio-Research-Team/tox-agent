@@ -90,6 +90,13 @@ output.json
 
 # Datasets and local-only content
 data/
+# Study data kept beside the code in the local research checkout: Git holds the text only (.py .sh .md
+# .json .csv .log .svg up to 1 MB). Each file is listed with its sha256 in
+# backend/predictor/research/studies/left_out_of_git*.json.
+backend/predictor/evals/xai/token-results/*.jsonl
+backend/predictor/research/studies/**/*.npz
+# A book PDF the owner keeps at the root; not part of the product.
+writtingbook.pdf
 documents photos/
 
 # OS and editor files
