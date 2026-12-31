@@ -1,0 +1,30 @@
+{
+  "datasets": {
+    "herg": {
+      "seed": 20270101,
+      "fold_sizes": [
+        1884,
+        1882,
+        1881,
+        1883,
+        1881
+      ],
+      "adjusted_rand_vs_p1": 0.0033437353083480667,
+      "adjusted_rand_vs_p2": 0.004188510589205466,
+      "train_sha": "71acfc2d0879ca6971e6ba673b1265ddb744b13ca1f181d00f4e426141301163"
+    },
+    "tox21": {
+      "seed": 20270101,
+      "fold_sizes": [
+        2043,
+        2109,
+        2106
+      ],
+      "adjusted_rand_vs_p1": 0.6245766402035545,
+      "adjusted_rand_vs_p2": 0.590186102304912,
+      "train_sha": "977d6efc5b2b4bdade34936fb97d48585e81f9da6fe1d8fa615bc7d89df7818d"
+    }
+  },
+  "folds_sha": "55c99e8ea89ac89621d35f1cb4f18f5148452876323c507460cf59803d939a11",
+  "note": "drawn with assignment() of the rescue session"
+}

@@ -1,0 +1,2103 @@
+{
+ "schema": "left-out-of-git-v1",
+ "written": "2026-12-31",
+ "why": "Files that are results of the explainer and SMILESGNN studies but are data, not text: model predictions (.npz), per-molecule token rows (.jsonl) and the like. The rule is the one of 2026-12-29: Git holds .py .sh .md .json .csv .log .svg up to 1 MB. They stay in the working tree of the local main checkout, which is gitignored for the .npz, and are listed here so a missing one is noticed.",
+ "where": "the checkout /home/minhquang/tox-agent (the paths below are relative to it); a tar of the files that are not gitignored is in ~/.local/share/tox-agent/research/untracked-files-before-consolidation-20261231.tar.gz",
+ "files": [
+  {
+   "path": "backend/predictor/evals/xai/token-results/dev-round1-herg.rows.jsonl",
+   "bytes": 959591,
+   "sha256": "f4674d65efe234218d5b759436545eeee8c080213488e8befe88593f0891bf18"
+  },
+  {
+   "path": "backend/predictor/evals/xai/token-results/dev-round1-tox21.rows.jsonl",
+   "bytes": 2282726,
+   "sha256": "80da9699f369f3505f3cf4ff2c06c0daa5901ded10d33b4e0acfd83b76ff24ac"
+  },
+  {
+   "path": "backend/predictor/evals/xai/token-results/dev-round2-herg.rows.jsonl",
+   "bytes": 1064628,
+   "sha256": "9fb70c643ea60ff7984bae28c2442e7e605ebfd5be8629b4a95878d9f9ed1dbe"
+  },
+  {
+   "path": "backend/predictor/evals/xai/token-results/dev-round2-tox21.rows.jsonl",
+   "bytes": 567880,
+   "sha256": "d4f4dda7c4ed9e4b3f0755845ad5952b45bd767230430d7a935d92c035eb0a53"
+  },
+  {
+   "path": "backend/predictor/evals/xai/token-results/token-faithfulness-herg-20261227.rows.jsonl",
+   "bytes": 2296028,
+   "sha256": "c9a3e4fac3d0d207642c6c395ad3df87400eb0461a3e964f3008f80ddb529272"
+  },
+  {
+   "path": "backend/predictor/evals/xai/token-results/token-faithfulness-tox21-20261227.rows.jsonl",
+   "bytes": 3429425,
+   "sha256": "3c7994c57b289cb4bc0abdda804446931674dbced51cf85b376a1464b8bd0cdf"
+  },
+  {
+   "path": "backend/predictor/evals/xai/token-results/token-faithfulness-tox21-rest-20261228.rows.jsonl",
+   "bytes": 10311178,
+   "sha256": "ecf7022e61d4aea70f803ea122856a14931534acf3e76977c8f41c965ad594db"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-2026-12-27/results/ablation_clintox.json",
+   "bytes": 3417,
+   "sha256": "0097eb69b08516ef27340a9c0211844758f9c5849e90ed64b359a735d9f7ffba"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-2026-12-27/results/ablation_clintox_xattn.json",
+   "bytes": 824,
+   "sha256": "2ac222aa78c00f63ebe4e4645ebba6087f5799b39a3b66d83d55e1bb30b90894"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-2026-12-27/results/ablation_herg.json",
+   "bytes": 3438,
+   "sha256": "18ce5cff9ca6c0ef87966278f40de4ec14d12b88830365f296245589f57860d8"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-2026-12-27/results/ablation_herg_xattn.json",
+   "bytes": 851,
+   "sha256": "64b6f83ad36c505154aec1b61c59f883c1c06796f896631635af637408120715"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/clintox_norm_probe.txt",
+   "bytes": 1893,
+   "sha256": "e252f1c2df6034ce0ec43d1fcd1561689f0881c4af88ce31dca59b9c674dca3d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/cts5_baselines.txt",
+   "bytes": 198,
+   "sha256": "87b78eee3e140d209da86b3469d1769d2bc10c6aff56925a59622516a20fb1af"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/logs/s4.log",
+   "bytes": 5647,
+   "sha256": "8fd178269e3d86b87928bfd788f383258f2f3e80577bd6d657a84282abcf7ef5"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/logs/s4c.log",
+   "bytes": 1681,
+   "sha256": "dc006d1a6a9e2b2eb7b41e72af23d49fc90bce5aa5c1aee901814e290add4596"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/logs/s6.log",
+   "bytes": 9262,
+   "sha256": "f77b72a60df3c0f4ecdb120830b7cce78e133a406943415453314ee8d3dfe875"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/logs/screen.log",
+   "bytes": 15278,
+   "sha256": "eb3cac8a7819ac3036757fc29ed7615e2eabd780659388345ab4c4ddf401b7cb"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/base_s0.npz",
+   "bytes": 17489,
+   "sha256": "ed9fddbe9047b0c683b5374a5b359681ffa70b19b9faa5dc9c8489cc26934554"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/base_s1.npz",
+   "bytes": 17592,
+   "sha256": "61b136bbea4b94368466ea39fbb8586b6bd0f146adc9f73b7f8077f744615149"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/base_s2.npz",
+   "bytes": 17235,
+   "sha256": "7b59521a09bfd7d62634b3ab8637d946955c2791c25b76f5ed427f7d68580278"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/e_s0.npz",
+   "bytes": 16871,
+   "sha256": "062d7d67c030f1008e597ded23ff81f3688203ed8aa3531f2e8a2e5a80eac8dc"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/e_s1.npz",
+   "bytes": 17156,
+   "sha256": "5eb7b1968fb5146821bb1e5169257abefae3fe70c81d238c7bd555e816270024"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/e_s2.npz",
+   "bytes": 17170,
+   "sha256": "14da6dde15c6bbe3e086626664e05f77bb4033098da5276184af9fe2e38e18de"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/g_s0.npz",
+   "bytes": 16710,
+   "sha256": "c731f7e3bdf9b2eff1a275c2d8dcb6587ce6d1e4336728cbd3a5eedf4bd28435"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/g_s1.npz",
+   "bytes": 17429,
+   "sha256": "4d31d3537852b388a8153d25973fc954d301935512a6dda108f94a9179b7178c"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/g_s2.npz",
+   "bytes": 16936,
+   "sha256": "b9de50e6cbf3c6f52df312ac677d27ef223aca8262a8da594cd9658e6e8582c6"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/s_s0.npz",
+   "bytes": 17673,
+   "sha256": "089e4ce036df13455cd5aac253218d06594b98a4b21938a1f14e4dc636c7c576"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/s_s1.npz",
+   "bytes": 17202,
+   "sha256": "3603ede06d37d09f0a9b5c98b463a287b8997a2b80d2a4168785286381443103"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/s_s2.npz",
+   "bytes": 17456,
+   "sha256": "d90520d0d19bfb5bad466ef8d495819d8706bbe8fc4634ae4b34533c11b4a330"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/sge_aug_posw_s0.npz",
+   "bytes": 17499,
+   "sha256": "4f6c28d44c9af2f97b7247fcd5a23a8415b9437c859a65973f9da7a1a57f9395"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/sge_aug_posw_s1.npz",
+   "bytes": 16904,
+   "sha256": "d0b4db55ef6f5ee6b074dca70e21348ed4104f0a256092f962d419883fdbdbe1"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/sge_aug_posw_s2.npz",
+   "bytes": 17482,
+   "sha256": "6caa664bf11488978ed92677152d623cd799c51db4d760125ce639dc018183db"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/sge_aug_s0.npz",
+   "bytes": 17493,
+   "sha256": "1a6c76d2b977ee44aac685f3daa9a9bedd68ae85640dd0ea4386a45e233e3d8d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/sge_aug_s1.npz",
+   "bytes": 17532,
+   "sha256": "70c5206d6c8d73d4363001b0276cf116660cf77bd69e1de2c73960176e3d981a"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/sge_aug_s2.npz",
+   "bytes": 17542,
+   "sha256": "b8043136162b5c3c1d34bd320603a3a4e271525ea0340ff55842750795d35810"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/sge_s0.npz",
+   "bytes": 17605,
+   "sha256": "0672f7aabe2fc25a7ce86c3290f75ad6a8916d796e955f9c7f3e9e769a52237a"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/sge_s1.npz",
+   "bytes": 17066,
+   "sha256": "06d72d0c581ef05ab31d87615f3b82711b676375e29ee9b90bed24919f900d95"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f0/sge_s2.npz",
+   "bytes": 17454,
+   "sha256": "8b919ef77f3b074d5db1696c0a504d4b27fc68c903c07342d19bb9adc445c0a4"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/base_s0.npz",
+   "bytes": 12958,
+   "sha256": "696227ba5bb457b0cc0b0a758f897587650ca535da8683da98b712a0c14cc9b3"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/base_s1.npz",
+   "bytes": 12866,
+   "sha256": "c291eff5b05c4a0db2d7357861aad1da22356abd3dac0324526b61d562675bc6"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/base_s2.npz",
+   "bytes": 12899,
+   "sha256": "b24e84d7d52898cf56527f2a7f389a119740f334d4ef5d1aec411697aed2dcdf"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/e_s0.npz",
+   "bytes": 11752,
+   "sha256": "1252e6ad9145f533d74ecba3dd1b4974bb67583d85110cbdd9be48f739e2fb76"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/e_s1.npz",
+   "bytes": 12297,
+   "sha256": "09ceee2229e00349723693fb45e5756ab479db15da40cd700f3d7c34bca70078"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/e_s2.npz",
+   "bytes": 12488,
+   "sha256": "c3b4f3edd213604b4ce91f6c051c661a3aeb9a7721a1782f461985d4f5464e6c"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/g_s0.npz",
+   "bytes": 12701,
+   "sha256": "ab6f02141775c02f26a72dcaef31a3bb66735cbeefb515713fd2e8331f4f5406"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/g_s1.npz",
+   "bytes": 12789,
+   "sha256": "0a42ad71f4108aed72e800f0336fa4f95a406d52c66609f74718f5975f7f2a79"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/g_s2.npz",
+   "bytes": 12772,
+   "sha256": "118b27f889e20ca84c124cb2403a529eb5f6ba9eb23ab848f8a87283f1b5ab5f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/s_s0.npz",
+   "bytes": 12743,
+   "sha256": "8ffe884081761e37a5d28c796b73a90fe2ec8938134659768df49a670d0653f6"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/s_s1.npz",
+   "bytes": 12833,
+   "sha256": "2f18b50021d00a6a1b6c4996b264b2c05f7be0c01d18958f173fe2b48121afa7"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/s_s2.npz",
+   "bytes": 12553,
+   "sha256": "0a0d4e1e071da544960628d11f9ec0afee69029324ff31bc4589774458a3b74b"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/sge_aug_posw_s0.npz",
+   "bytes": 12881,
+   "sha256": "d7bf40c64f802bac3411e967264d2db1e9ff6edfbff6f1f4122b922d750125a3"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/sge_aug_posw_s1.npz",
+   "bytes": 12880,
+   "sha256": "06ee2da1b89a9ca840bcb06329bb173c72a0c40a5175a1ebf135c90477e63523"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/sge_aug_posw_s2.npz",
+   "bytes": 12910,
+   "sha256": "a6eec867687b657baf2f7babb78286795c09f069b6e439756c6329254957d794"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/sge_aug_s0.npz",
+   "bytes": 12872,
+   "sha256": "9c7356489e215cca93bdd0ced886b4cc12ddfa4ee407d4f5dd566493ad7b315f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/sge_aug_s1.npz",
+   "bytes": 12858,
+   "sha256": "c569f179b8dbd5881486d278ce51875352bda1e097802516e99ccf7f0c79119a"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/sge_aug_s2.npz",
+   "bytes": 12942,
+   "sha256": "453f5d2b168632ee0eb3846305ea7993bf6dd7e13b4b881ac0c4a563a178082f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/sge_s0.npz",
+   "bytes": 12934,
+   "sha256": "7b70d08adbe3130ee6a933b1197e6eb46462fcc09105b7a6b3ddae9ae06ef761"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/sge_s1.npz",
+   "bytes": 12796,
+   "sha256": "acf3d84869f63a569c643f891220d2de9c10042c7bd987a12b32a93ac171fb5c"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f1/sge_s2.npz",
+   "bytes": 12967,
+   "sha256": "4a9dc51711f3b2c7be4cc3797ab617e634a83173f5612ecbcb7b4bfb2336de9b"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/base_s0.npz",
+   "bytes": 11542,
+   "sha256": "fe679db366e32c12bb1eea757771edfbd0b06938390155da30846f2e97b7c3fd"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/base_s1.npz",
+   "bytes": 11824,
+   "sha256": "e029c9cca0f3312f336c7ecd7ba3b8cf130bf27577c281935542f52b406f6604"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/base_s2.npz",
+   "bytes": 11691,
+   "sha256": "1872e11fdc44deb7fce5c9eab6174a5175a9e6b2db162da51e2e0b8916434c50"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/e_s0.npz",
+   "bytes": 11353,
+   "sha256": "09d4cbbb788343bc97849b83ebe917fdf1345feccc3c15497cf660f2f9660c36"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/e_s1.npz",
+   "bytes": 11338,
+   "sha256": "dc29cb7ec0065ffda8111dffb55746cfe4583e97de145b1742015f9ac6a75706"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/e_s2.npz",
+   "bytes": 10910,
+   "sha256": "ff0c624063955d604d32417be697bcc26dfbf59d0b1d48507aedd2f51d519723"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/g_s0.npz",
+   "bytes": 11705,
+   "sha256": "e0f0ed0a59dde204e5a004edd932a8b8a44d53f6e895e2d4b1645be28f3c2096"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/g_s1.npz",
+   "bytes": 11763,
+   "sha256": "d72bca5d932064f33207ce77e8648b752633190c0155fe6a7589ce244051e822"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/g_s2.npz",
+   "bytes": 11659,
+   "sha256": "2896a648f4181fc7a3d558a9b1367fed07d203ee26a7276ffe999a4e3d67a5e9"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/s_s0.npz",
+   "bytes": 11454,
+   "sha256": "34ab723d73c8bb89f73b60656b79af54046b75a475ffe048c10d7c15c37d3995"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/s_s1.npz",
+   "bytes": 11824,
+   "sha256": "5d4bedc7b0722f4c69cfb5abd2bd73073c1bdadda0bb31f8e15b6dfda422bb29"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/s_s2.npz",
+   "bytes": 11658,
+   "sha256": "7752e3bd10f26fe410befc7c47934596e8ff9f1d735beba0af4374b4c0ede0d0"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/sge_aug_posw_s0.npz",
+   "bytes": 11420,
+   "sha256": "31119b2697fc0362c07ac532bcb77895600baf5e67b21367ac5b313277c6c085"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/sge_aug_posw_s1.npz",
+   "bytes": 11457,
+   "sha256": "8b7aa0676710977675f5f0239cbc69f2638fd795b5268324dcaff7a2c52e494c"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/sge_aug_posw_s2.npz",
+   "bytes": 11661,
+   "sha256": "93c912a648f80625e5234df46e915761ad6538ee0ab77609917a772156c0ed8a"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/sge_aug_s0.npz",
+   "bytes": 11352,
+   "sha256": "5d46037e1094cf14422e3f4991f19d0bb344bf8c064b0ea451f568b70cf95ffd"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/sge_aug_s1.npz",
+   "bytes": 11825,
+   "sha256": "8a85950f741d55b7a6d9600aa48e249f6861764c2c15d01c0f96737f8a5196da"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/sge_aug_s2.npz",
+   "bytes": 11546,
+   "sha256": "0c74064e677bd0f918273820a5bc893dea92303cfc21a7476764b5c02fe155eb"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/sge_s0.npz",
+   "bytes": 11777,
+   "sha256": "fc553c16ac8b13257e5227c0feaeefdc51acf2fa962485b07441b9357013bc9c"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/sge_s1.npz",
+   "bytes": 11434,
+   "sha256": "d6ce74adcdb638a0572e8addb3fa982767f94de6c7e4eec97ca2e586d7c3c7e4"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f2/sge_s2.npz",
+   "bytes": 11798,
+   "sha256": "811258f4aa41bbe4dd024b9db12403f258b56f33616b44678375829c7f171ebc"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/base_s0.npz",
+   "bytes": 16352,
+   "sha256": "fc1f666e6dc936f5e6bc0dfbbad0a649256416390cfbc5ba6e64dcc857d39615"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/base_s1.npz",
+   "bytes": 16422,
+   "sha256": "2576eaecb054d29afd1b02f0140922b46bb7c49e65c7937b4b895c29b256f988"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/base_s2.npz",
+   "bytes": 16451,
+   "sha256": "f4d176f84571becdacc727d6db4b7b43cb786fb8702ae2a17a05b233eab01f77"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/e_s0.npz",
+   "bytes": 16106,
+   "sha256": "205fda4d081a4442d2cd6d79fcc415816a7fb1e358507e0c51b783cf145a5265"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/e_s1.npz",
+   "bytes": 16091,
+   "sha256": "4050ba85bd4196cb4ab4c7680360c67693949b61e4cb1421b649d96e22836d16"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/e_s2.npz",
+   "bytes": 16226,
+   "sha256": "ed134ecbe3a1ecc85603ce7d1c5a5a7545fdeda676b02ec149c27d8c63b823b7"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/g_s0.npz",
+   "bytes": 16456,
+   "sha256": "ece178b7e286ad1f4f1f54d45f0f82309eed39151d0b6ebf8476de0b37a616d5"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/g_s1.npz",
+   "bytes": 16401,
+   "sha256": "529f88f2e2bf6a881dcbd16a6ccd2b309547ead4e287aec00d95753c8fe49c22"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/g_s2.npz",
+   "bytes": 16372,
+   "sha256": "ecca3eeb77124089e82ef8702b28b0886028e4f4e369b56036b614a263905378"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/s_s0.npz",
+   "bytes": 16399,
+   "sha256": "fd6a0badff6b2925ec898d2bb1329c6438b9ad743fb06bda6d867e0646223c46"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/s_s1.npz",
+   "bytes": 16224,
+   "sha256": "6d9be971328139bd2e9ab33934daefa378a540c70840b44ea3cc335cf959e857"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/s_s2.npz",
+   "bytes": 16348,
+   "sha256": "bd0f3ea55de681dbb27dff7852937a9176e0248d2b7b6deda004567e4efd5e17"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/sge_aug_posw_s0.npz",
+   "bytes": 16666,
+   "sha256": "4784b03c0a8e8cc459b444bbbf173c2b29eeefbb4f572caced26b7afacad9747"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/sge_aug_posw_s1.npz",
+   "bytes": 16488,
+   "sha256": "2c4304f287e91d000d3f217e673022ab6ac640dc3d03b7391d0533258d79e626"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/sge_aug_posw_s2.npz",
+   "bytes": 16374,
+   "sha256": "548e7ba47ef2b217e27f18417330634624e6d53d17c61989f439cb7a0498debf"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/sge_aug_s0.npz",
+   "bytes": 16306,
+   "sha256": "c8444a60741728b4161039bf03d8ee932c22810d7e8645c11814174f426f8719"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/sge_aug_s1.npz",
+   "bytes": 16644,
+   "sha256": "709b993d44621bc07881049aadd0c599e6da40c33c1f2d7051c1e2dadbdd33bb"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/sge_aug_s2.npz",
+   "bytes": 16557,
+   "sha256": "8577581aa02b3e2ec140ae65b348ed113574ee28abe48a9e12f7e766d0df5f52"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/sge_s0.npz",
+   "bytes": 16344,
+   "sha256": "effc8df4355b39106d73f596349b9ea7a585fb221051973ae310aaf00f78350d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/sge_s1.npz",
+   "bytes": 16462,
+   "sha256": "71b8a2f4111b993ddbbeb7c6d9f4c3217ce31af3d6c17a82006d5c5e685e9c97"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f3/sge_s2.npz",
+   "bytes": 16553,
+   "sha256": "6c29d9605d0711b59f0ddb3493db7923aed9a5a3c784c0f9858a292f73043f7a"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/base_s0.npz",
+   "bytes": 12885,
+   "sha256": "50810ef8c7675f3a3e925b3da78e45d56bfcd559a78847a51d06cc590b8354bd"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/base_s1.npz",
+   "bytes": 12525,
+   "sha256": "114419b4c3573c0786d0809b2e303fbe378b98ac2387bf966b359ef71ddc2f12"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/base_s2.npz",
+   "bytes": 12685,
+   "sha256": "6a03e7ae92c85d65fdd4776ea39b84606d5ff4c81d01522ea29bae1939aa4ca8"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/e_s0.npz",
+   "bytes": 12665,
+   "sha256": "d0aa984311b7a11caf3593ce64b9689452bcf3135cf1405cf313a975844e5653"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/e_s1.npz",
+   "bytes": 12814,
+   "sha256": "b1af4751211f24828d7354dd79e98306d26243dded0308b78523d5e3c2d59fc6"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/e_s2.npz",
+   "bytes": 12846,
+   "sha256": "10ae7da401c9f93163118095608fa398e54638bf51bf4b10fef55c4a7f7eb987"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/g_s0.npz",
+   "bytes": 12683,
+   "sha256": "ae7835aea501f295d400b608b0087c71db80870fe79d04992a6f7bd8202217f6"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/g_s1.npz",
+   "bytes": 12903,
+   "sha256": "2a50bf5d6276cf080d212a3409f14196addbbd911c772bcdd3129ab523468f81"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/g_s2.npz",
+   "bytes": 12815,
+   "sha256": "84096a16a641a5bd32bd467ac3caab741d66bdcc339e3a3f9f46a5eb4dabbcc9"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/s_s0.npz",
+   "bytes": 12938,
+   "sha256": "2af24908e71b3b64d1b09913cabcf9702a608d432ed2afaac99846bbe03f0743"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/s_s1.npz",
+   "bytes": 12846,
+   "sha256": "c1dcf4b7df29f237843a202d3b7f9c8f8ffa09705482ebeac29f8c15845f60a2"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/s_s2.npz",
+   "bytes": 12890,
+   "sha256": "61b58f4d04066becc9079e34eb2909a118ba7c80ff82bd309e4d913a5f5c11c9"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/sge_aug_posw_s0.npz",
+   "bytes": 12861,
+   "sha256": "e4396c3b817e090b86c588c702ab26fd2d80e72dc6e6c307ca9736768dda320f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/sge_aug_posw_s1.npz",
+   "bytes": 12472,
+   "sha256": "fe506c88693b07a5a8cbda41b6cc7d23ca7e4fe0325237981c7521315240985d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/sge_aug_posw_s2.npz",
+   "bytes": 12760,
+   "sha256": "a592aa7989c7bc9f1941ca7d5341f93f62a0f27e3051908efaa20676c8907cf8"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/sge_aug_s0.npz",
+   "bytes": 12536,
+   "sha256": "d76c7f1f613eee749ecc1513dce4772869006d7f972b17b50e2b7e51215561e5"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/sge_aug_s1.npz",
+   "bytes": 12495,
+   "sha256": "1f7d14968213404a57aff4ce71019c33110cf39a3329ecccefb2ea22aa5cfa19"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/sge_aug_s2.npz",
+   "bytes": 12999,
+   "sha256": "09347cdfc8eae6a6fa597492cdfdb5bca6ebcc9496fef2b6067ee2c0223bf902"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/sge_s0.npz",
+   "bytes": 12582,
+   "sha256": "b9a0f14d6791ca11c7c1c1656ee2399171efb5b3e57b7ec3c73afbd1467b235e"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/sge_s1.npz",
+   "bytes": 12885,
+   "sha256": "adc64159dc58a274c915de96131e4af6df62c677e14756eb0d817e1b44b0404e"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s1_cts5_f4/sge_s2.npz",
+   "bytes": 12944,
+   "sha256": "f2a5c2643e2f6c8b7f4a23a41c6c330e786a03dd8d3ddc0347c7e1aa30856b6d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/aug_s0.npz",
+   "bytes": 136205,
+   "sha256": "1402ffadaef2f915d35759c301989ab212957ac3511019434eb7298ef11c0d57"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/aug_s1.npz",
+   "bytes": 136023,
+   "sha256": "35e8c90f8394da0fa815dbaf52750645873a6422538e29060321add76ab6fead"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/aug_s2.npz",
+   "bytes": 135390,
+   "sha256": "eecaa62905b75f4afc9408ea76784feba6df429340d8fc24dbb4dc05cdf28207"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/base_s0.npz",
+   "bytes": 136579,
+   "sha256": "2c2f2f9a1cca6d38cc3b840e878109984e38cae400cd90cd061a3f6a9ce5eddf"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/base_s1.npz",
+   "bytes": 136365,
+   "sha256": "da6a0845efcd230519710efe6a07631b6204a37cb36ad4d4dfa3530fcbf5b3e6"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/base_s2.npz",
+   "bytes": 135307,
+   "sha256": "155c64c52f331317632123b0da200c7aab64d1b3870772c73725a5780ba18bb5"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/e_s0.npz",
+   "bytes": 117404,
+   "sha256": "eff2599297f436b083c8a8b36aa6cb5df9de1deae794dfbae118a2acaa6d046e"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/e_s1.npz",
+   "bytes": 117519,
+   "sha256": "54e9b7ceec48aacc22ad0abfe4e43ddfad57ca2482c07c1c9ea8dcf559f75fcb"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/e_s2.npz",
+   "bytes": 117871,
+   "sha256": "dd7198d3b8516f364e9ddde6fb3e77079ac73d5a61360006ccce08dc1d154d35"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/g_s0.npz",
+   "bytes": 136404,
+   "sha256": "54ad56818b8505df081a4d91f00446e5d60aab0cf4e867d2ee79e89ffc16a258"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/g_s1.npz",
+   "bytes": 134920,
+   "sha256": "2bacdaf7917d53858d58a7c09642d6f3ce0b9b3aeba72ad07236b7f7d1c1cb2c"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/g_s2.npz",
+   "bytes": 138558,
+   "sha256": "5da4a749ddd19cc26de78b8b670f4fcc6ab09dc4c4b1c0a016c6b95a4cbf38f4"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/s_s0.npz",
+   "bytes": 132845,
+   "sha256": "776e8b7c280387cf472a184e728a30e5c2e9530acf4223e836af3ee0c4ee39b1"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/s_s1.npz",
+   "bytes": 133351,
+   "sha256": "43545047454d031f5b19f0b333b3b70c55d6c15d0505b4e4105dd55727437eb0"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/s_s2.npz",
+   "bytes": 133316,
+   "sha256": "90c369d246bf66c3c0be01cf6dd48ff9a0691a380b846c1afed902de3f07e49b"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/sge_aug_s0.npz",
+   "bytes": 135986,
+   "sha256": "9407d53950d4346ef859acda98dedc71469e1d2936dfe39a8f5d0df77bd9714c"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/sge_aug_s1.npz",
+   "bytes": 136728,
+   "sha256": "629b65701a1933996f14429674b8cdc82088ad675fb6a002279f31583b43c762"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/sge_aug_s2.npz",
+   "bytes": 135356,
+   "sha256": "9f94c04d593653ec14723ec669c6fe4906cbdb99455771496ef25f8603cf93e3"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/sge_aug_xattn_s0.npz",
+   "bytes": 135416,
+   "sha256": "8e154da47f7a3037bf5dd5338dfd4216753e1f576d6a1beeeb856aebb24b64ad"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/sge_aug_xattn_s1.npz",
+   "bytes": 135720,
+   "sha256": "957444af81a8b5e0ca2d7b70bc7e9f6045044919ffc533c4f3331e88b7db16aa"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/sge_aug_xattn_s2.npz",
+   "bytes": 136141,
+   "sha256": "327dc11dbc40fd0ee687414a0b09bb52c47a7d28febe5f181ad064274e88bc7d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/sge_s0.npz",
+   "bytes": 136704,
+   "sha256": "0befab1647826d67f19bf61c3765c518f29166f1554798c5282b4f5048b41e9f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/sge_s1.npz",
+   "bytes": 136513,
+   "sha256": "281aa01469c5602c7ee4222654f4c794952d31daf037374da25271a21a4627d3"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s2_herg/sge_s2.npz",
+   "bytes": 135774,
+   "sha256": "d441ed6cdfbea72a3955804ec5518ca7bc6def1eaa29afcd3dc9688c2a66a6bc"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/aug_s0.npz",
+   "bytes": 43785,
+   "sha256": "620f3c692a3c1bd0d71d7d92b6023aff39f748de64a40ddfce96057227790b6f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/aug_s1.npz",
+   "bytes": 43620,
+   "sha256": "4fc904a464a1df0870e78c94a32cc8b608513a7bb8b237852ea23070c34412ab"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/aug_s2.npz",
+   "bytes": 43862,
+   "sha256": "6c44966478c7efb0ed1ec82fdfcab11815096b4ddb563129005a9b1aa8322a70"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/base_s0.npz",
+   "bytes": 43943,
+   "sha256": "fa930cacbe7c1ef75bc3fdb2d8ae4c8a8f7309e88e72a9fd613afb74bcecce77"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/base_s1.npz",
+   "bytes": 43594,
+   "sha256": "6e02907d7f9961685089a2b6e05dfd9ad19ff890b55d93c78ecaafb5f76387b8"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/base_s2.npz",
+   "bytes": 43887,
+   "sha256": "e16fc2e379524ce278cba200fa2ef83fda7d505f30401ec16f15cfefc21972fd"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/e_s0.npz",
+   "bytes": 43399,
+   "sha256": "4e72aae1fab01df6bd0e537943dcffcad19d7a3c006461eaa8e8310b20cb7c85"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/e_s1.npz",
+   "bytes": 43485,
+   "sha256": "7e483ad4cc72511fcaa2de6c2f761c5642bc8d495a1b772ab67fe81f0776c067"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/e_s2.npz",
+   "bytes": 43872,
+   "sha256": "9bb32c94743854680e9556c895a8bcadfcaa07b07b6dd29fc0aae8394d91f183"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/g_s0.npz",
+   "bytes": 41974,
+   "sha256": "f723d08728251f42112f5dc35920da544ad7a6b9840315a296cec99b4a666f7a"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/g_s1.npz",
+   "bytes": 42988,
+   "sha256": "a287febda663eb41062717f00897d2aa4040fb16029f3fb006a2a4949d695c22"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/g_s2.npz",
+   "bytes": 42357,
+   "sha256": "501de473d54dfde0b1dc90af0d71f7e3788c52eb15ee5091850b945fc28180ec"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/s_s0.npz",
+   "bytes": 43619,
+   "sha256": "e4b6f8da51bf3f874d3ea21be09472e40f5472f2a1265d0bfdf3c0db2736913b"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/s_s1.npz",
+   "bytes": 43569,
+   "sha256": "fc4d0f989a87810cffb174b684b5d5f5eaa1390eaf9707bfdc71030294d70926"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/s_s2.npz",
+   "bytes": 43704,
+   "sha256": "a99f2c255cb94b9daeb641487f0a6089a1fd0851d50e2fe8bfa0ab257e80913b"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/sge_aug_posw_s0.npz",
+   "bytes": 43027,
+   "sha256": "c84f2919631ad782cf8b64275f3b32b43775af879ea3cde6bfdb0549b53972ba"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/sge_aug_posw_s1.npz",
+   "bytes": 44456,
+   "sha256": "dcc52dfb7e780dba6cdd9205be9e3ea4f88a2fd680852f81a796d5e4048d93c8"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/sge_aug_posw_s2.npz",
+   "bytes": 43235,
+   "sha256": "628bd9566b5c7627a0eb57960d1274a2824c78e2a38c2af9d3a1f69f1bb89aee"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/sge_aug_s0.npz",
+   "bytes": 43824,
+   "sha256": "cc76730f9320e470be96c0ecd6c9e5f13f9c5c509b65cdf12efd5b845853c76d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/sge_aug_s1.npz",
+   "bytes": 44125,
+   "sha256": "d87200e70db045fccc88b4fe942d4f68a9925af137e09685bb06567b0b1b08dc"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/sge_aug_s2.npz",
+   "bytes": 44351,
+   "sha256": "f2aae34a36156b8a91837814c1add61eefbe257a3da50a24717d6b1e90a9fffd"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/sge_aug_xattn_s0.npz",
+   "bytes": 44020,
+   "sha256": "27de568863239bb1a9e201bce43d679e40a9e644e97d56caf436a45609ea3830"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/sge_aug_xattn_s1.npz",
+   "bytes": 42384,
+   "sha256": "c4d13a924eff6d5074548720fe50280bd4404a3456cc6788424e00e00ad36f76"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/sge_aug_xattn_s2.npz",
+   "bytes": 43724,
+   "sha256": "e8220baf3d44ad7ec31c46b4d9e52ed055a32f5d84816caac2c23236bbecb2f2"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/sge_s0.npz",
+   "bytes": 43851,
+   "sha256": "84f0c9497ba0dd8c51a2a9e27ad76566d13966284eecc497fd1ffabed7e05c69"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/sge_s1.npz",
+   "bytes": 43881,
+   "sha256": "6fa100e25c3aab73df208f065758959b711dcc27008f75062a105f240863ae1d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s3_tox21/sge_s2.npz",
+   "bytes": 44476,
+   "sha256": "184f95c56c18cbcaa6faf56b73c8c8f43a6213128758d2f8c8c187af827524d2"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f0/base_s0.npz",
+   "bytes": 201387,
+   "sha256": "dc73ceb4137f209e7b1339ca22fb43de85d0b8b9bc607d6d255c10a0f8e125de"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f0/base_s1.npz",
+   "bytes": 200570,
+   "sha256": "f0bae3b837d829870904f6bedbf52ec24d27d8c2810229fa3efa0283ff50ae4f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f0/base_s2.npz",
+   "bytes": 200923,
+   "sha256": "3420f8607cd970d7c82988f003612c2e3b621ffe05880f0357df5db1c05c5fdd"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f0/e_s0.npz",
+   "bytes": 182330,
+   "sha256": "8f49a80aa0e3ae58310f06fe813e71def6837186db42d5861e169ca864c45d3d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f0/e_s1.npz",
+   "bytes": 182993,
+   "sha256": "696efb6984fd8198a2e30ece1a9dd62c31c9eb6302247d20fc6ec62fe4928862"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f0/e_s2.npz",
+   "bytes": 182032,
+   "sha256": "ed9babd99b6ac0cd4c55699e30e00909c36ea9495833128a3b562280aa322cb8"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f0/sge_aug_s0.npz",
+   "bytes": 203980,
+   "sha256": "b65aa7d15ad9a98950014f15d0e5737b5e467d588c3488fd804febf40683a424"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f0/sge_aug_s1.npz",
+   "bytes": 205368,
+   "sha256": "0ed5a0847671b2231362671d505b5cb4661c2bc4c0dac1af2cb21529120959f0"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f0/sge_aug_s2.npz",
+   "bytes": 204385,
+   "sha256": "327c6a5dd84a913792ac702b82719407f7879b3a719c3c0cc4b825ab529786e8"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f1/e_s0.npz",
+   "bytes": 177274,
+   "sha256": "d6afb98dfda985f842976abf5035495aac2483ad47fb08ce91f95dc657255676"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f1/e_s1.npz",
+   "bytes": 177017,
+   "sha256": "036e7ac89a85343d6ce1e25b400cb4847cfc113c94bd8fa7330339e81d734887"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f1/e_s2.npz",
+   "bytes": 175082,
+   "sha256": "1613c48f103d81e41945c07f5cf6b6a1a003edaa7c7a5ef78be3170d72822091"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f1/sge_aug_s0.npz",
+   "bytes": 199222,
+   "sha256": "11cfb26fdfff0185aab65e8658c4b9976a9b28c6c6e63b9f7d6adef44dee5707"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f1/sge_aug_s1.npz",
+   "bytes": 198531,
+   "sha256": "325fd56733176df45a7124c944523a65df23ecfcdaaaffceb8a6237d2836f395"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f1/sge_aug_s2.npz",
+   "bytes": 201463,
+   "sha256": "881332b2a3ca8806568f5873eaa6a941b563cbf019235ce3acc6760a1c842497"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f2/e_s0.npz",
+   "bytes": 173458,
+   "sha256": "7ac6c595f52b4f8f59a51d84db6665587d0151969152c47b8c13b205c7c42a9d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f2/e_s1.npz",
+   "bytes": 178992,
+   "sha256": "8f39bc22f5ac739acb38373ca481cfb6c658b022be4d0d1af067b7e692fcab09"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f2/e_s2.npz",
+   "bytes": 175651,
+   "sha256": "5f2731f035707f59d88064aaa10daec575d7f12d5e434c3481ff5e4427c1f645"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f2/sge_aug_s0.npz",
+   "bytes": 197961,
+   "sha256": "1a2f6fc21c6ab9d53dbee2621f13618e747e2fea8023e5e048578abd56239386"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f2/sge_aug_s1.npz",
+   "bytes": 194202,
+   "sha256": "558614596b9df8356004bfb398c1696cd6956a09ee0ae830d72af764ea82568d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f2/sge_aug_s2.npz",
+   "bytes": 197099,
+   "sha256": "6fed8bbffc372d4e91052f96e2d3a95559659992946c1c27b894375f16625dd8"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f3/e_s0.npz",
+   "bytes": 179545,
+   "sha256": "c578e8ce9d1b0038185260793650d8ac511b3050167fa687661d50f3a8f561e3"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f3/e_s1.npz",
+   "bytes": 179606,
+   "sha256": "ed0499f8fec9d0e46c7819febde8ea7e9c7061502bf23ce1e99ecb0f97a4558c"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f3/e_s2.npz",
+   "bytes": 181836,
+   "sha256": "a98042281ea869d57ec03e177b3c0fccb9400687e9aee4b3d39e76f1522ca556"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f3/sge_aug_s0.npz",
+   "bytes": 201161,
+   "sha256": "aef326097e59d726afc74fa9a6166643f44fb6bfdecfa30a61bef23fd785adc7"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f3/sge_aug_s1.npz",
+   "bytes": 204035,
+   "sha256": "7e2c837181b1b4a4f3e5f43af2375262af1bc6a261f6cca615b451bce2925a42"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f3/sge_aug_s2.npz",
+   "bytes": 205904,
+   "sha256": "2bef796f5c25ec3505ca9fe372484b54f507cf362cdb365cc0208761c96822f5"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f4/e_s0.npz",
+   "bytes": 178331,
+   "sha256": "0caef101da3f26953c6dfaadbef93fc2acc4f7a02f2d9c68167463f84f0e0d5f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f4/e_s1.npz",
+   "bytes": 177721,
+   "sha256": "081e23883d28527adaf7e9d0189a0cc4b358ba679c96a2d44a6b4349834ca4ec"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f4/e_s2.npz",
+   "bytes": 176454,
+   "sha256": "8cf57720bad10c5d27ec7e8d126d689ec76b1ee659bdccfb74c07cb489b75ec3"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f4/sge_aug_s0.npz",
+   "bytes": 200902,
+   "sha256": "47345bcdeda27abdf83baebb2a57508f81fb920e9b4989a615b4f4964fbc5b56"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f4/sge_aug_s1.npz",
+   "bytes": 201265,
+   "sha256": "be06394b787cbdac56b3bb1437443e7cd59a753b417a009b7b5868994ababce8"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4_joint_f4/sge_aug_s2.npz",
+   "bytes": 200948,
+   "sha256": "31a210410c32e63b6c032580879e85cd34f988a12db183d23d5011a04ad34660"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4c_herg_guarded_f0/e_s0.npz",
+   "bytes": 117603,
+   "sha256": "bbcaa3b9ef04a75676e4001f590fbc8397760d468d5daf33d39e3ebc367f84a8"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4c_herg_guarded_f0/e_s1.npz",
+   "bytes": 117142,
+   "sha256": "a65978b235c3a17b40f373691e79c9a05629026fb7ef0a5ca9c6878113c7422c"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4c_herg_guarded_f0/e_s2.npz",
+   "bytes": 117246,
+   "sha256": "9b5972a4fd8575c0a8e1dfd9364ed1a8c7222879f12eb1bfe1457e2d6e067bdf"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4c_herg_guarded_f0/sge_aug_s0.npz",
+   "bytes": 135762,
+   "sha256": "546f14ff82e58245fa6d2b605a44a44dcb4cb1cd70c63cb543b81d2962b7c501"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4c_herg_guarded_f0/sge_aug_s1.npz",
+   "bytes": 136698,
+   "sha256": "01d50155a5e554e3c53bf9d8847a92538244ab6ed1b06ed50f3f01afb0e9fded"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4c_herg_guarded_f0/sge_aug_s2.npz",
+   "bytes": 134812,
+   "sha256": "1efb5dc4102155d3f4a8dd8700fad94c8adc0561110ed31b56c6af35f6039b57"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4c_tox21_guarded_f0/e_s0.npz",
+   "bytes": 43547,
+   "sha256": "97546a71be21214c57b803afba6b99ee1d1e1c23463f1a12ceb01db1fb76ca62"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4c_tox21_guarded_f0/e_s1.npz",
+   "bytes": 43319,
+   "sha256": "6feddda41a83038e0d24e00b3b597ccaa9b6ea2465f11a1795ec406461921da0"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4c_tox21_guarded_f0/e_s2.npz",
+   "bytes": 43509,
+   "sha256": "ca87359598360853401b0e4ca4b22d26ae7aa143427ec7a7bdda4063c002afca"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4c_tox21_guarded_f0/sge_aug_s0.npz",
+   "bytes": 43735,
+   "sha256": "4f80c0cfa3b53363546140ace98374a538b56ea9199d03712d7c3c6eccc4e284"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4c_tox21_guarded_f0/sge_aug_s1.npz",
+   "bytes": 43646,
+   "sha256": "4bec85643772dda0429bc2a8d8c7b8835db1c3802a45fa81dc0401ba8fe47da5"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s4c_tox21_guarded_f0/sge_aug_s2.npz",
+   "bytes": 44433,
+   "sha256": "4d75775ec04b4f9bbd313ab0da477629f728b2772fbdbefcb635027855d311fb"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f0/p_s0.npz",
+   "bytes": 17458,
+   "sha256": "10a4e0435c5ccd0bb28f762e9c2cd4bc6a2f60a2514ac070e5545a6fdcac24fc"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f0/p_s1.npz",
+   "bytes": 17374,
+   "sha256": "faf2921f39d41dfbb72d4ac3b109fae7f4048548cb89b0161787e325d4acfe8a"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f0/p_s2.npz",
+   "bytes": 17446,
+   "sha256": "9399f04d73fbdd163119eae642742721aa70801209edd10bde8012abc7cfa172"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f0/pe_rand_s0.npz",
+   "bytes": 17286,
+   "sha256": "a53dee2e30ab00f0c0aed5c84b913379ef3535fa0bd368e0050cdf2dbb10e7ee"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f0/pe_rand_s1.npz",
+   "bytes": 17448,
+   "sha256": "f81a3f5e304e5eafe05aff37b2bd2745d748ebeb245cc90cede5c07a966c38c6"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f0/pe_rand_s2.npz",
+   "bytes": 17645,
+   "sha256": "4bbe89b80b102b6c47a5814a5c3ac591207277675716dc3a3a693b67df1f3bfe"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f0/pe_s0.npz",
+   "bytes": 17526,
+   "sha256": "d0fb7d8326c1a8de67bde9043b7f1eedc5b2d410400d4ecc2b2909100fddff07"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f0/pe_s1.npz",
+   "bytes": 17443,
+   "sha256": "2d58332361aaa3a95e9f8174aa82cb4489430c5cec36d546c3f3e1a2881943fd"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f0/pe_s2.npz",
+   "bytes": 17396,
+   "sha256": "d20b777aa5c82dc220399ef2936c04ecd891a0471b8f8a26767fdb79b082f03b"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f0/spe_s0.npz",
+   "bytes": 17568,
+   "sha256": "eb27972582df39ae5f1d1be8293e3bd75b7fb0dbbe41ec515aedb4391a5809a8"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f0/spe_s1.npz",
+   "bytes": 17699,
+   "sha256": "d550f863b7451c0768641d2361aa3f426322594beffe9c4f0930fc6adcdfd29f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f0/spe_s2.npz",
+   "bytes": 17514,
+   "sha256": "1f6cf114cc63afab46fce2c08e8d16f915af21725b1615514c4892da99f3186b"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f1/p_s0.npz",
+   "bytes": 13031,
+   "sha256": "1beebf98d9147f8292bf5b472eaa294069eca0dcc177e07518e7cc3d02a53d3c"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f1/p_s1.npz",
+   "bytes": 12979,
+   "sha256": "d6f1116468ce9dfb0c1474b8b97f932774ba1543616110583ad9c7100ea95bb9"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f1/p_s2.npz",
+   "bytes": 12875,
+   "sha256": "130193bf275af4675f7cbab66b87d1a3c82645d3ebd749d0fdb142956958f165"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f1/pe_rand_s0.npz",
+   "bytes": 12853,
+   "sha256": "3b658a37a2e7d3690c80858d4add358b8c57a0e11494b1f31c3a2e4a597ebe53"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f1/pe_rand_s1.npz",
+   "bytes": 12770,
+   "sha256": "b43376b54eeefb38efb26d3d26ca469fda6f9bd6c552120fa51c4a0b9975e4ae"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f1/pe_rand_s2.npz",
+   "bytes": 12970,
+   "sha256": "bbc3a22f58070837bd7c061a5989edb1bed24191d4c3c2844d5525a3704ce1d6"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f1/pe_s0.npz",
+   "bytes": 12819,
+   "sha256": "bcd6d54b4377b6ffc54a33a168f279fafd79427ad6101d5e12113e89f793a6f6"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f1/pe_s1.npz",
+   "bytes": 12842,
+   "sha256": "5979edad91c5bed0359079170fa80924f23b0a2cca7fbd6d598f9afa381c365d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f1/pe_s2.npz",
+   "bytes": 12919,
+   "sha256": "50dc2d4a097e4cbfbc9e54c5eed4c111960cd0bc33abde705033a4ee5411368e"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f1/spe_s0.npz",
+   "bytes": 12836,
+   "sha256": "cf2bdb366baeef445dc6f969f84791b63fd34c6f6936dad8b200d3aff462ca3a"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f1/spe_s1.npz",
+   "bytes": 12991,
+   "sha256": "1e12845c485b793bff75ee407811d187fdbad60d66a15cee14b6f32d1b411f84"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f1/spe_s2.npz",
+   "bytes": 12909,
+   "sha256": "563be81c22a52f2671c84d4b1c63a6f7fd505327c8f9fa6eb5c84b43e2823766"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f2/p_s0.npz",
+   "bytes": 11669,
+   "sha256": "195f2a09c08efe89a4954cdb0585017e7942a197f55cfbcb6205e583f5c9d8bb"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f2/p_s1.npz",
+   "bytes": 11682,
+   "sha256": "22d2183bbefc8685fd78bde48b06349257de4ed8cb37369c4b46422a8a0e2ff1"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f2/p_s2.npz",
+   "bytes": 11847,
+   "sha256": "3a4f02e0f458959d1f6edb7f65f4ca36d15266b21f872b651311ae9cd3634209"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f2/pe_rand_s0.npz",
+   "bytes": 11822,
+   "sha256": "c05c84d1bbb3dbf5ebf9db3e7a92aba33eff69f0bb3c703bf3a736087695843c"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f2/pe_rand_s1.npz",
+   "bytes": 11576,
+   "sha256": "a5afc7f7a1e55519990219dc3305ac284ce61aa690fbad005c55a017bd0573f8"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f2/pe_rand_s2.npz",
+   "bytes": 11711,
+   "sha256": "eea935cc4d7263dd3122756b7f9caa9f621985fdbbe9377a549423134293de12"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f2/pe_s0.npz",
+   "bytes": 11748,
+   "sha256": "17177e01fe2f41e03c6758aa7b7c4638fbbc5fbbdf91d757bb9af02de5270e0f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f2/pe_s1.npz",
+   "bytes": 11742,
+   "sha256": "d06b7f46a80d6516b259ac4c6c9edb2a183630702d984dbfda1e0279cc4f6b68"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f2/pe_s2.npz",
+   "bytes": 11747,
+   "sha256": "a0ebb5b88556de98a0692d8e365cc24f08fdf12f2e3fad37e7a2618301146c8a"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f2/spe_s0.npz",
+   "bytes": 11715,
+   "sha256": "8232a23205535995f3f1bf5250af5eca69a19e3708822cee714b17bcffc68059"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f2/spe_s1.npz",
+   "bytes": 11696,
+   "sha256": "6c2ece9bc8f3ad1b51270599978cf88b2c72f6007892e823e55572fed0423c4b"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f2/spe_s2.npz",
+   "bytes": 11715,
+   "sha256": "4f814b87ddf822020f9686c43ab480dca7bf1958b20b28790718801515c1a242"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f3/p_s0.npz",
+   "bytes": 16525,
+   "sha256": "2b7903105b3e19e32df5e1410ae0737c930e6bd6838510d7bc7a0e6a393fdcd9"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f3/p_s1.npz",
+   "bytes": 16474,
+   "sha256": "79de497fa304971ccad05b59752e10e0bcf1bb19fa24762803200bb4da4edec6"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f3/p_s2.npz",
+   "bytes": 16395,
+   "sha256": "7e4292bb38760d70c2522b02c9d7911cb53108427f52239d3a936bb967d9370f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f3/pe_rand_s0.npz",
+   "bytes": 16502,
+   "sha256": "3c15d3196096d9d35f4f92864a63b50bc431b1ba1405adb1589b67b37c951f28"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f3/pe_rand_s1.npz",
+   "bytes": 16148,
+   "sha256": "a7b5202bcccfa1bfe07e9d57ae6d744e06dbfb32d295d187441625e849d21e48"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f3/pe_rand_s2.npz",
+   "bytes": 16551,
+   "sha256": "baa89288b3848cbb7b4c3f419fb442e6aa8cbd61af485c547e3776bc381eecda"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f3/pe_s0.npz",
+   "bytes": 16398,
+   "sha256": "611579011892d125ae9dc2298faa80de88d35f86c93f56644ad7370a3b5ae241"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f3/pe_s1.npz",
+   "bytes": 16322,
+   "sha256": "6fd0c87cfad3291349781009d53e32c5283df80963ab4477f943ca6b75c70c14"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f3/pe_s2.npz",
+   "bytes": 16324,
+   "sha256": "e7ade9494dedc47e65e6c0dd3aaad613adc95895ac8529bbce119fc122174959"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f3/spe_s0.npz",
+   "bytes": 16365,
+   "sha256": "183275b6e48da74ca2952fa435d84fa12dc55fc77750f38478dd3bca1637d768"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f3/spe_s1.npz",
+   "bytes": 16436,
+   "sha256": "a1487907531d9af48170009191ca3e190907e4680265c4cde51ce5f75650a77f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f3/spe_s2.npz",
+   "bytes": 16343,
+   "sha256": "a39bd49970e1d5554ccbec705112ee832cf16612f852d5c04eeb4c600467a9b0"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f4/p_s0.npz",
+   "bytes": 12967,
+   "sha256": "529338be9858e19525501b14590084199959e7c35b7c11ddcd3a4422e89beb92"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f4/p_s1.npz",
+   "bytes": 12791,
+   "sha256": "33b1542a0c9b2c9e3fee8a5bc1292fef7652cb42263b9afc9e5b8594c4e773d0"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f4/p_s2.npz",
+   "bytes": 13018,
+   "sha256": "e5e31ac81b371c94df83783874ddc352fb4fc51a8cc7883b2ec58e53e7a58fef"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f4/pe_rand_s0.npz",
+   "bytes": 12829,
+   "sha256": "7cbb2cafb0d4a7ea3f8ba896cee8ebac4cbfcacde711879f4697fe35b28c0a6d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f4/pe_rand_s1.npz",
+   "bytes": 12980,
+   "sha256": "0978876b9362f2cf300ae2294dde403e5f1883c9e7d87e0bae244342e637f72d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f4/pe_rand_s2.npz",
+   "bytes": 12912,
+   "sha256": "f22923b195fddfe71d6b3239f085f4174a7a56b5d3a55437b78da9451345d7a3"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f4/pe_s0.npz",
+   "bytes": 12810,
+   "sha256": "f5993723d7ec68e5c42eacb95a8aaed63927b5bc05ddfb9194a334b0495e1e86"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f4/pe_s1.npz",
+   "bytes": 12634,
+   "sha256": "ee494a5a9f8d0d9521b53601b214c1841953909dcde824d7d7ceb7a2e722cb9b"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f4/pe_s2.npz",
+   "bytes": 12908,
+   "sha256": "4ea68464b3e20b6099c9eef8c09af8fbb9691f25d78c77efc4cd9c1caf4c7483"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f4/spe_s0.npz",
+   "bytes": 12962,
+   "sha256": "c201067835fb9beb0284ac110268e277b8c91bf590d2b1b6e37d02f475f3cc65"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f4/spe_s1.npz",
+   "bytes": 12964,
+   "sha256": "291896c70edf87cb8845ae95d2d78a4c19465bd0f5af907deb34ab01e7141d91"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_cts5_f4/spe_s2.npz",
+   "bytes": 12701,
+   "sha256": "fbb46906036f3e4443f84a5d3e6c9eb0d6bfc0c0c4139b3c5817753b52beb132"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_herg/p_s0.npz",
+   "bytes": 133874,
+   "sha256": "da8d04336d9737fc06990390aa88397fd54612ffb665b5f45ac2b77ad3c731ba"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_herg/p_s1.npz",
+   "bytes": 133933,
+   "sha256": "ef6b6508ede2b5e5a45398b0d18e011bc4f96487f3bd425668ef0c0b07169e2b"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_herg/p_s2.npz",
+   "bytes": 133453,
+   "sha256": "fd26135af112e95af12d43f2e2155128853ba74d2465ad256197bd5f31838861"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_herg/pe_rand_s0.npz",
+   "bytes": 134525,
+   "sha256": "1a42cdd0316132b27029826996318ab3199781b186cf75077a2e9f68140c3bac"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_herg/pe_rand_s1.npz",
+   "bytes": 133852,
+   "sha256": "39c29178357755944aef8a4c7344066d9ca0160ced4992ffa848736ab443cd31"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_herg/pe_rand_s2.npz",
+   "bytes": 134244,
+   "sha256": "fc40bcead9c2d626464c5034af0c36970417e9bb8a4575fad606e46bf87aaa5e"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_herg/pe_s0.npz",
+   "bytes": 134643,
+   "sha256": "5447bef85527f51a51d3e64c4801f70ac181dbc119eabc717fffe8b1c941ead9"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_herg/pe_s1.npz",
+   "bytes": 134212,
+   "sha256": "4afd01f5aee36d07a5e8b646d4acc939eaf50a756760c7abfae265f98abb260e"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_herg/pe_s2.npz",
+   "bytes": 134488,
+   "sha256": "a6910d470a3a5aaca5cff3cb5c5e0aea9fc53d1d3c57384b8eab6e629816e763"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_herg/spe_s0.npz",
+   "bytes": 134335,
+   "sha256": "582b960e55dd71d606e08369af2bab6afc7175b7e6ce5f1a7dd106ac5b6c143c"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_herg/spe_s1.npz",
+   "bytes": 134293,
+   "sha256": "78f9a27bf3c375c62b5d0119dc6528c0fe1c21793a591db2b448b089f0533ca0"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_herg/spe_s2.npz",
+   "bytes": 133850,
+   "sha256": "614c8872ec549819736777e80eac157a315caaf8b7638da7b826105f484bd94f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_tox21/p_s0.npz",
+   "bytes": 43869,
+   "sha256": "8fd26a8c2d57f317990a839d482e44c2fe864d5c5421310061d03cbedf1749dd"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_tox21/p_s1.npz",
+   "bytes": 43916,
+   "sha256": "67f1989bfe8f37b008533d879144d5c69e9be938d178dfe3b0814a6d07156b5d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_tox21/p_s2.npz",
+   "bytes": 43796,
+   "sha256": "7043796b8ebb7b3358295af6bf4e0679a3f20654e6bfd847476522458a8afab3"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_tox21/pe_rand_s0.npz",
+   "bytes": 43831,
+   "sha256": "9940ad66bda7aa9b66a24e98b7dcc5253fe6338248ff2e3282b254176b8ff331"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_tox21/pe_rand_s1.npz",
+   "bytes": 43956,
+   "sha256": "b323cc5f057b7a94536443641f58998f5c3bae2ad884af822a736b6d8ec002da"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_tox21/pe_rand_s2.npz",
+   "bytes": 43020,
+   "sha256": "19f5eae5f389336ba316716c165e2d04c056842c34b8e6c5b21a649199d6d30d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_tox21/pe_s0.npz",
+   "bytes": 43935,
+   "sha256": "9ea1131f3ee0a60282d409c8d6803b41f7df37649b641b4f93f3e364e076b6ea"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_tox21/pe_s1.npz",
+   "bytes": 43511,
+   "sha256": "47e7ec589487641bf7607eceea71b8ba85bcd26b1fc0a2f4620dd0ac08624bb1"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_tox21/pe_s2.npz",
+   "bytes": 43487,
+   "sha256": "f9b3843250312abd419a3ebae92a6f0d1b8b036bfc031713bb49ef1e914a50d3"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_tox21/spe_s0.npz",
+   "bytes": 43699,
+   "sha256": "8d62ed980a2836c006c6ce2164fc2c0eae73f5d3569786ae55e2cf44bad78202"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_tox21/spe_s1.npz",
+   "bytes": 42608,
+   "sha256": "46825d228d660fd17f2c015292d5331fdcc43b224e9e7980ad70a6a5ce19f199"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/preds/s6_tox21/spe_s2.npz",
+   "bytes": 43524,
+   "sha256": "439c75f63cfb5d2cfba45147626686bc642f20333cdc6270d16219b95763e4d8"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s1_cts5_f0.jsonl",
+   "bytes": 11711,
+   "sha256": "6d9d79fe87d8d12ffd53b51068b44831f967328470c7f54349f2a0d087de2b1f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s1_cts5_f1.jsonl",
+   "bytes": 11709,
+   "sha256": "1384c0272def0b5e7763cdd7d7b26181a67945704c88e33523a75fc9745c9a50"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s1_cts5_f2.jsonl",
+   "bytes": 11695,
+   "sha256": "db25bd2439c0abe588adb03f57d1b0e689a74e0d631d7135f152d91ebb53b31f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s1_cts5_f3.jsonl",
+   "bytes": 11714,
+   "sha256": "7132c73eba04aeb2c7deb112b27e98d12cae0b8c83ac07754cc5ab87ca4aa4ba"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s1_cts5_f4.jsonl",
+   "bytes": 11696,
+   "sha256": "7adb1a58e25e070544a4104b4fe04076fc1ee791766bc4bf11c4dd4d9bd9ce5b"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s1_cts5_summary.txt",
+   "bytes": 752,
+   "sha256": "ef5fc18633af0a90e5dccd3c30be37ebfc1b162048f0feab35ba926ef0cf35a5"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s2_herg.jsonl",
+   "bytes": 13119,
+   "sha256": "a6d70fda5db295f06ff0b291693102bf83a9a5a12781b8abaa1a1c9ad81e960d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s2_herg_summary.txt",
+   "bytes": 819,
+   "sha256": "9bd58c30241c7a000343df1a60a175d1b6de635de83ac53564f5c329f9787459"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s3_tox21.jsonl",
+   "bytes": 13961,
+   "sha256": "3b33232fb6364acc07faadad996d418a8c12f90e769d69ca3dce990228c5c0ad"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s3_tox21_summary.txt",
+   "bytes": 907,
+   "sha256": "258fbe71d33d097ac051691a493015c66eabb79ffbb3763e2c37b993907a1e19"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s4_joint_f0.jsonl",
+   "bytes": 6036,
+   "sha256": "004c5ca82c6906c49fca5b944c698341cac58c07b5a6ad4209b429b6b31db55e"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s4_joint_f1.jsonl",
+   "bytes": 4025,
+   "sha256": "ba1b2fd2e4f2d26bbd157eacfac9a4e869f1695322a4e1834b092240338734a8"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s4_joint_f2.jsonl",
+   "bytes": 4025,
+   "sha256": "0995593227060238c8775ba873cc728c62f615fef6954791bded53e235078c11"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s4_joint_f3.jsonl",
+   "bytes": 4028,
+   "sha256": "f5f584aecbac9438348a60a5024b6eec788ea68324a24c86579a9f97bb96eb35"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s4_joint_f4.jsonl",
+   "bytes": 4023,
+   "sha256": "8bc33bffa2d5b090a10a3cca2df9dda6b9919f85d06e0b1f2fa2df008286e373"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s4c_herg_guarded_f0.jsonl",
+   "bytes": 3362,
+   "sha256": "b7a51bfbabeb286207a7ce3795c9219883abbb5027bf323db2c057e9be152bd9"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s4c_tox21_guarded_f0.jsonl",
+   "bytes": 3176,
+   "sha256": "500bb544a88d1ffd094a9a2b92907a8288ae7d53f0d688317d073ee507ea5a9e"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s6_cts5_f0.jsonl",
+   "bytes": 6687,
+   "sha256": "ef5b7cd1680afe092fbb6998c471ebf7214cf3f1724da86ffe27ef997b57d737"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s6_cts5_f1.jsonl",
+   "bytes": 6690,
+   "sha256": "3e809bf4593786e24df461c2191b9bda18b0b0c728f5201376454c9d5c59ae5d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s6_cts5_f2.jsonl",
+   "bytes": 6678,
+   "sha256": "5e8987eca6db89f9bab9692d18aecbab2a6dec6ad5eba9b62beafe0ac53fb4ae"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s6_cts5_f3.jsonl",
+   "bytes": 6688,
+   "sha256": "3fbe38aa6fce439d196710359af08a8cdaeb109cecdbb1079fe2b7523aae1201"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s6_cts5_f4.jsonl",
+   "bytes": 6681,
+   "sha256": "49ed2780d47982d98f8115f3942d452121cc3aaf1bfff084844b73f92347b9c2"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s6_cts5_summary.txt",
+   "bytes": 506,
+   "sha256": "6f75a6f6be0c1e8748fd2aff8788d1f3c3c476c814f4b4686a0b14ab17906a37"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s6_herg.jsonl",
+   "bytes": 6565,
+   "sha256": "71920af2c3698ae84693db081236bc12a459fadcbd2ccbcf09ad6cf23be2ea8a"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/s6_tox21.jsonl",
+   "bytes": 6191,
+   "sha256": "e07cab680398a0530a3985497336e93959f8fa287fb5b05dcec07d06afcbd604"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v2-2026-12-27/results/style_ladder_probe.txt",
+   "bytes": 948,
+   "sha256": "d840ed67f372bc33ccf9c9e37f9e16ec7260bc47c4e084c81fc43f640358eb6f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/_row_counts.json",
+   "bytes": 658,
+   "sha256": "b06f6bb51e722895475f2c1d104e45a0424add23495114d95b83a25f5b898e3a"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_cts5_f0_test.csv",
+   "bytes": 18180,
+   "sha256": "8cee171d5bb50e44fb728269e8d1ba24b80c59c383256229a5e5826b972a2ede"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_cts5_f0_train.csv",
+   "bytes": 47735,
+   "sha256": "a998ab2a1866e81f17914b2e6b9769398708b64b81610f2c1ea81182e5442d6e"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_cts5_f0_val.csv",
+   "bytes": 17258,
+   "sha256": "9df1581ea3298bfb0b8c000386f20ad20c4c70b3e2231c1a71cd10e0f1f84058"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_cts5_f1_test.csv",
+   "bytes": 17258,
+   "sha256": "9df1581ea3298bfb0b8c000386f20ad20c4c70b3e2231c1a71cd10e0f1f84058"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_cts5_f1_train.csv",
+   "bytes": 51182,
+   "sha256": "b585c9ed5db17fb47a4b21f2b8d252f5355fb1956f80bd449849f5b2b7465728"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_cts5_f1_val.csv",
+   "bytes": 14733,
+   "sha256": "52c910065cc0cdcada0522894979415cc8980cb0ded073433c13234425e24c9f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_cts5_f2_test.csv",
+   "bytes": 14733,
+   "sha256": "52c910065cc0cdcada0522894979415cc8980cb0ded073433c13234425e24c9f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_cts5_f2_train.csv",
+   "bytes": 52300,
+   "sha256": "c4d8cefb5c0e70cfdce603203047838f2469a86d365c6fa028b56302e24cd508"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_cts5_f2_val.csv",
+   "bytes": 16140,
+   "sha256": "596d5f90de216d75f44d035e9946d3f9100b68c540520cdcf72daccd7ab01d55"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_cts5_f3_test.csv",
+   "bytes": 16140,
+   "sha256": "596d5f90de216d75f44d035e9946d3f9100b68c540520cdcf72daccd7ab01d55"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_cts5_f3_train.csv",
+   "bytes": 50153,
+   "sha256": "7fe69bfe9fd4ed9e252957cdaecb77f732b5a0d79e0838427a93b23b6a030629"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_cts5_f3_val.csv",
+   "bytes": 16880,
+   "sha256": "e664feeb3ae0c736c51f7417975fee4c8eeb79238a51d0580f7fb1687c3ca3cd"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_cts5_f4_test.csv",
+   "bytes": 16880,
+   "sha256": "e664feeb3ae0c736c51f7417975fee4c8eeb79238a51d0580f7fb1687c3ca3cd"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_cts5_f4_train.csv",
+   "bytes": 48113,
+   "sha256": "0ba29601082e46551183b7565ebe460e7d0eb931c60a7ddb70cd35bc32f50e34"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_cts5_f4_val.csv",
+   "bytes": 18180,
+   "sha256": "8cee171d5bb50e44fb728269e8d1ba24b80c59c383256229a5e5826b972a2ede"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_paper_test.csv",
+   "bytes": 8216,
+   "sha256": "3436e06befb5cbc9791821e5754b49447c6318f029fcf558f68d7b35712ccb59"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_paper_train.csv",
+   "bytes": 74851,
+   "sha256": "553b57ea157421164d94260de9ae44b32d5d5d4300c0ec48b92b614917b14cef"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/clintox_paper_val.csv",
+   "bytes": 12276,
+   "sha256": "20c8975fbfc6602f5b9a326822b1527f82360c733aa3f2857dd718d21dca81a4"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/herg_test.csv",
+   "bytes": 165584,
+   "sha256": "8f63692f9ebdc71e1ef344a287dba120d9eaf1eee0133484a834f2f58bc9215c"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/herg_train.csv",
+   "bytes": 570153,
+   "sha256": "71acfc2d0879ca6971e6ba673b1265ddb744b13ca1f181d00f4e426141301163"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/herg_val.csv",
+   "bytes": 79787,
+   "sha256": "a9a6b6dea163ac555881521ee28df894985c9636f7f68218f29fb79a44363a64"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/tox21_test.csv",
+   "bytes": 73006,
+   "sha256": "665f35f6c3745ae7516ff40b01823d2126ed955ab18473dceb5e5e061716c0b3"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/tox21_train.csv",
+   "bytes": 467624,
+   "sha256": "977d6efc5b2b4bdade34936fb97d48585e81f9da6fe1d8fa615bc7d89df7818d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v3-cases-2026-12-27/data/splits/tox21_val.csv",
+   "bytes": 73260,
+   "sha256": "2577b307331ed1a677f5a7e365925343f89a1ec414fe51fc60d4f782852e9614"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/analysis_meta.npz",
+   "bytes": 129789,
+   "sha256": "9f830794fae714f0fe6d85db1f3b31438eb2a718c9df914323b2c9267442e4af"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1b_f0_s0.npz",
+   "bytes": 10580,
+   "sha256": "e54511a61776f10590ea6c6fac5acfde1a525271d382c43fe78451bc079da21b"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1b_f0_s1.npz",
+   "bytes": 10584,
+   "sha256": "578e3079426c92ef2eb8d0b0e22d552223d431307d3d81a97cc30b31dad6b339"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1b_f0_s2.npz",
+   "bytes": 10525,
+   "sha256": "4788bbdb5424f7910ef817b52161662896d673557a0684447b44611e2f883b8c"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1b_f1_s0.npz",
+   "bytes": 10563,
+   "sha256": "4011cd19a9f30221f1cafbd24449e60f42040cf6def0f4457753dd627a2564cb"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1b_f1_s1.npz",
+   "bytes": 10544,
+   "sha256": "c3db5941de07007a829c9edb443571a91810964d0f1b602d6bc5b1299a0448af"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1b_f1_s2.npz",
+   "bytes": 10541,
+   "sha256": "0d55744e0cbd32124132a41e8f6595fb92042a9dbf4a7213393c8e16d4377dfa"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1b_f2_s0.npz",
+   "bytes": 10520,
+   "sha256": "9c7e71c5563108e549f53ec1d3b2cf1b0e7c280cecc1770d558dd870e0c626e3"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1b_f2_s1.npz",
+   "bytes": 10510,
+   "sha256": "ad2503e88913effa5788b794ac3722548ef41719b8e9080bba4f317008cb9b43"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1b_f2_s2.npz",
+   "bytes": 10504,
+   "sha256": "a113e09827fde8d5c02e716815634a16a2df09e2b94ca5bacdb3c0a9f8358848"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1b_f3_s0.npz",
+   "bytes": 10534,
+   "sha256": "6d8be866f328a0afd0bce7e7fa0382745a23be9cba375df39ba5bd47a8370c5e"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1b_f3_s1.npz",
+   "bytes": 10524,
+   "sha256": "7d0ed4e61fa14ca4dcb4edd552a7b8126bf7456886e61be7fc22f5326927a098"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1b_f3_s2.npz",
+   "bytes": 10520,
+   "sha256": "c6c1aa8f8609b433bebc261d840e63f018b093c22a254e1599e7bca273f29a14"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1b_f4_s0.npz",
+   "bytes": 10554,
+   "sha256": "96a847135315db936d2ac77ae6c734ecc92eb6ccc5b9cb4682cf485fd42764b3"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1b_f4_s1.npz",
+   "bytes": 10493,
+   "sha256": "3a0c93b9c897bc1877a4af8cf1c238a67656ea1cb5664e6c23de2abc7481b9a5"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1b_f4_s2.npz",
+   "bytes": 10554,
+   "sha256": "719089978a21be2703be2cc6d53da8899aa36e06d2917a2620ae0cae8cc866a4"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1d_f0_s0.npz",
+   "bytes": 10527,
+   "sha256": "34dbc3aa4ac75f31a1825ece6cfda4b2d801f33b908688950220b8c2c15549df"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1d_f0_s1.npz",
+   "bytes": 10556,
+   "sha256": "ed5817c08fa7b02c90912af704d1c9aedc1979b4ef2aa878416b823cc7c95c3c"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1d_f0_s2.npz",
+   "bytes": 10507,
+   "sha256": "7cd1d12af3869fbfbe0bfa73cd575ca622504e84e44e53011f53760c10dd5ce0"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1d_f1_s0.npz",
+   "bytes": 10461,
+   "sha256": "a1b8285838fb706591ad9114de0b26b0f6478a7207bd646999bfc69f9bda5efd"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1d_f1_s1.npz",
+   "bytes": 10567,
+   "sha256": "afd1a6a61c412a1a7bfd83a90ec37f421224082b3d49cacd2cb423109b79ad11"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1d_f1_s2.npz",
+   "bytes": 10525,
+   "sha256": "5de217b42915d4fea0f1f76478cf4280c4046fb2fc88ab9b94b1a5d2d6b77b10"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1d_f2_s0.npz",
+   "bytes": 10535,
+   "sha256": "653b6b4c2c9d57c8eed3a1f59130ff2797ad4feb326a9607b4ea2cc28b2b7936"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1d_f2_s1.npz",
+   "bytes": 10483,
+   "sha256": "be6eb49776063d9415c9cfe16b8161a2645826b5ac1bfe15e83c1cbb424afa89"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1d_f2_s2.npz",
+   "bytes": 10510,
+   "sha256": "5e6372d28c5fbd58a4c5a8e442de23c4482f25f814fac737747ca01c42c7d03a"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1d_f3_s0.npz",
+   "bytes": 10482,
+   "sha256": "ec058b1df3df015e7a009fa2fe088ba4452614a4704ae12a8334391c886afbe2"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1d_f3_s1.npz",
+   "bytes": 10568,
+   "sha256": "b2431ed31ed8924b0d6e47fc538a40f92458561ac2856be5f60d7b711f4416d2"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1d_f3_s2.npz",
+   "bytes": 10456,
+   "sha256": "ac1889443e91c5330067e84b029153d93cfd7cdf19fc686b8d0172e92a250271"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1d_f4_s0.npz",
+   "bytes": 10528,
+   "sha256": "dc8ee5e8a874eba943981ac53922eb914281772cf546ff427856f575b8740ef2"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1d_f4_s1.npz",
+   "bytes": 10564,
+   "sha256": "5c27bd2eebd6ba5e824f74a98f57688a62f74258bf0f2e8cee48b46ce91513c5"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_P1d_f4_s2.npz",
+   "bytes": 10534,
+   "sha256": "543ffa1bbc340efdebe329ebd6084ae083f1d06ce7f13811c61c3727931edaba"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_RF_f0_s0.npz",
+   "bytes": 13072,
+   "sha256": "3859b96c635e4d4eb67442a706e4b0e674c2b07314b1fa43c7381568cde3502b"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_RF_f1_s0.npz",
+   "bytes": 13684,
+   "sha256": "ec360f9d679cd7d3b2d97ecdd5522c061f8dc750e61a8c56065b24a69a87941b"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_RF_f2_s0.npz",
+   "bytes": 13643,
+   "sha256": "d877d1598b8344d1f080df7257e56e1aaaf259f9c2c24c249be3b4d1d4351466"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_RF_f3_s0.npz",
+   "bytes": 13460,
+   "sha256": "97c3b295241b87e08b13e3685f994a021cdcf13420fb424373730dfbd578b694"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/herg_RF_f4_s0.npz",
+   "bytes": 12800,
+   "sha256": "a84c285d4b20b88b2b6d37dd77e8c4cde08304865eb547bc8ad53b9f0ce1ac72"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_P1b_f0_s0.npz",
+   "bytes": 95461,
+   "sha256": "49852b805b135e85066b191930719dbe56f8a8d982605d9ea2b7723300de73e3"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_P1b_f0_s1.npz",
+   "bytes": 95106,
+   "sha256": "4e3b02f218c1d87e26e2d2fd62c31bd4f984000a137831d8d931dbfcb6eb546d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_P1b_f0_s2.npz",
+   "bytes": 95284,
+   "sha256": "faa67317ee3090265c6f53ac537d83fa90a374faab7db3c2bf6d32167edbe17e"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_P1b_f1_s0.npz",
+   "bytes": 96148,
+   "sha256": "49a31154fd11c7c66cec86928f381a6a29edb8ba0354dad740ae34209f3bbb7f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_P1b_f1_s1.npz",
+   "bytes": 95873,
+   "sha256": "23c67c6466fa0ddebab4b31f632cd6aa88d2453d902624b0743b4a133bb8057b"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_P1b_f1_s2.npz",
+   "bytes": 96022,
+   "sha256": "51e4016daa1eae7aabcdd7e51a0453227ac852163fb6477c0c2e1ee32cecfd24"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_P1b_f2_s0.npz",
+   "bytes": 95377,
+   "sha256": "4486cee558991ee2f6edacbbf2bde47dbaf1e63dd987a2324324c26969879001"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_P1b_f2_s1.npz",
+   "bytes": 95535,
+   "sha256": "27562e6100c6b934b7e51e92401059043760c5e0fde918c7bc15465da4248a98"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_P1b_f2_s2.npz",
+   "bytes": 95432,
+   "sha256": "f29550c5d57d741396837d0dc5f66f5ee5df03a02cae62a37ba9f04bb6e995da"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_RF_f0_s0.npz",
+   "bytes": 74114,
+   "sha256": "f88dcaf888243e02f3266e10f30de17c611f2f1fe69856063ecbb0e184dc7c1f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_RF_f1_s0.npz",
+   "bytes": 74358,
+   "sha256": "50095ea104aa83daaa5630dbf2dc2aaa0aa6a507793b8d9f546ab33d5f18c84b"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_RF_f2_s0.npz",
+   "bytes": 83530,
+   "sha256": "27516b57cd3680162402bed73a83edc8b0508078c92cd2f7653490666c849831"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_CNN_f0_s0.npz",
+   "bytes": 95324,
+   "sha256": "4b7fc68b61ab0df3f4adbf310e76c10e637277ea4b9a6215a2f583d0bcc15424"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_CNN_f0_s1.npz",
+   "bytes": 95046,
+   "sha256": "7643d4db4657a5f37399597ee8f9015dee8ea87b94db03c52c91f50f52ff0ee9"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_CNN_f0_s2.npz",
+   "bytes": 95262,
+   "sha256": "d26bcbba14b77b31131aa9ccfb199295f2ccf19258ea169677f429804fd7d41f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_CNN_f1_s0.npz",
+   "bytes": 95840,
+   "sha256": "0e04da560bda1a4ec44ecdda332f2e9367136377712db9b757beb61e525bf00d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_CNN_f1_s1.npz",
+   "bytes": 96141,
+   "sha256": "af1c5baed2237cd979a997b514e8e6c01265de2366f0e8531ff2a36aa7a77233"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_CNN_f1_s2.npz",
+   "bytes": 95742,
+   "sha256": "0d51a2b6daddff8d0203512bdec439a252b4ef8c894769643604fcd4952aaa59"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_CNN_f2_s0.npz",
+   "bytes": 95356,
+   "sha256": "4ff066dabffcdbf95f8bcf8cea11d508717ef4bcc6538fd39827d71b356d206f"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_CNN_f2_s1.npz",
+   "bytes": 95627,
+   "sha256": "084f7a38171c27a8552e0778eb398e09d50d4671e5e1191992b879125e7f9515"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_CNN_f2_s2.npz",
+   "bytes": 95338,
+   "sha256": "5b38cf9d179260b898e48223db59a7e0a47a3099906d97f0155349c2d87fd5f8"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_atoms_f0_s0.npz",
+   "bytes": 95470,
+   "sha256": "030267178ab159cc15a3078c6c9121a02446c864d595b37b2bec88ba0aeca5d1"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_atoms_f0_s1.npz",
+   "bytes": 95088,
+   "sha256": "ebde0a1ed6635c898c3f376971c47da480fd70231a3ea6c4e00bfed4aac4e1c5"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_atoms_f0_s2.npz",
+   "bytes": 95328,
+   "sha256": "7048c8e4739ea42f0f7529d730f6dfda1acc7476f95ef14a6e689f93df8b58c7"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_atoms_f1_s0.npz",
+   "bytes": 95782,
+   "sha256": "77972927ae24259006734821ab8a0ba58b5a49e69537c9a1deecc7a59d7d09c5"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_atoms_f1_s1.npz",
+   "bytes": 95835,
+   "sha256": "67bc12ea94ad92f95575f17c73c8ef0a8a12b0487c1527e0fb9976e38f26b23d"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_atoms_f1_s2.npz",
+   "bytes": 95766,
+   "sha256": "60e9da14c6b4a264b7d12169248dcd7df979f1e50ced94bb0ff12ad74a2a86d1"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_atoms_f2_s0.npz",
+   "bytes": 95277,
+   "sha256": "20e4470a6439ea766631128aada353e4cb41e88a1124137189877dc63d70c7cb"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_atoms_f2_s1.npz",
+   "bytes": 95717,
+   "sha256": "c21d0946ecfecf63a627cd89a630ba2630a4d53a53070dcd07406e04d5a82755"
+  },
+  {
+   "path": "backend/predictor/research/studies/smilesgnn-v8-2026-12-29/smilesgnn-v8/inputs/partition2_predictions/tox21_Task_readout_atoms_f2_s2.npz",
+   "bytes": 95254,
+   "sha256": "b5a5358f482fca454933f6b90d4429ea593dc1e3df08f155a96dca0af05acd59"
+  }
+ ]
+}
