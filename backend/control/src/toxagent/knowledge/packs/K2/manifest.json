@@ -1,0 +1,16 @@
+{
+  "pack_id": "K2",
+  "version": "2026-12-30-seed1",
+  "title": "Principles and methods (pilot seed)",
+  "owner": "science team (to be assigned)",
+  "description": "Open sources on the limits of assays, the hERG channel and attribution methods.",
+  "approval": {
+    "status": "proposed",
+    "approver": "",
+    "on": ""
+  },
+  "content_sha256": "f8b250c51af15bccbae59df6d999f86d01c9e671c1e07b146a330a69cfc5ce8c",
+  "created_on": "2026-12-30",
+  "origin": "curated",
+  "notes": "Verified sources chosen for the pilot's gaps (about 28, against a target of about 25). Proposed, not approved."
+}

@@ -347,7 +347,9 @@ function reduceEvent(state: SessionEventsReducerState, event: ToxAgentEvent): Se
     }
 
     case 'agent.reasoning': {
-      if (!runId) return next;
+      // The server keeps the model's thinking out of the feed (audit P0): a
+      // redacted marker says a thought happened and carries no text to show.
+      if (!runId || event.payload.redacted) return next;
       return withTrace(next, runId, {
         kind: 'reasoning', id: event.entity_id, at: event.occurred_at, updatedAt: event.occurred_at,
         text: String(event.payload.text ?? ''), done: Boolean(event.payload.done),

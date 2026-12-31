@@ -82,6 +82,10 @@ def models(request: Request):
         except ArtifactError:
             required, blocked, capabilities = True, None, sorted(health.capabilities)
             display_name, notes, default_for = "", "", []
+        try:
+            supports_attribution = hasattr(registry.get(health.model_id), "token_attribution")
+        except ArtifactError:  # declared but not registered (blocked, or failed to load)
+            supports_attribution = False
         infos.append(
             ModelInfo(
                 model_id=health.model_id,
@@ -93,6 +97,7 @@ def models(request: Request):
                 display_name=display_name,
                 notes=notes,
                 default_for=default_for,
+                supports_attribution=supports_attribution,
             )
         )
     infos.sort(key=lambda m: m.model_id)

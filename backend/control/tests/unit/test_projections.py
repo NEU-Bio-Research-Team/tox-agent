@@ -79,6 +79,37 @@ def test_a_tox21_slice_addresses_one_assay():
     assert "not a severity score" in result["note"]
 
 
+def test_one_read_lists_every_assay_each_with_its_own_field_path():
+    """Thirteen reads, one per assay, to answer "which Tox21 signals stand out" (run 2d40b4)."""
+    from toxagent.predictor.contract import TOX21_TASKS
+
+    result = projections.slice_analysis(snapshot(), "tox21", task="all")
+    assert result["task"] == "all" and result["section"] == "tox21"
+    values = result["values"]
+    for assay in TOX21_TASKS:
+        for name in ("probability_activity", "active"):
+            entry = values[f"{assay}.{name}"]
+            assert entry["field_path"] == f"predictions.tox21.assays.{assay}.{name}"
+    assert len(values) == 2 * len(TOX21_TASKS)
+    # A listing, never a rollup: no count of active assays, no ranking, no combined score.
+    assert set(result) == {"analysis_id", "section", "task", "values", "required_limitations", "note"}
+    assert "not a severity score" in result["note"]
+    assert "uncalibrated_probability" in result["required_limitations"]
+
+
+def test_the_all_assays_read_takes_the_same_fields_a_single_assay_does():
+    narrow = projections.slice_analysis(snapshot(), "tox21", ["threshold"], task="all")
+    assert {k.split(".", 1)[1] for k in narrow["values"]} == {"threshold"}
+    with pytest.raises(InvalidRequest, match="not exposed for a Tox21 assay"):
+        projections.slice_analysis(snapshot(), "tox21", ["nonsense"], task="all")
+
+
+def test_the_all_assays_read_does_not_exist_for_an_endpoint_the_analysis_does_not_serve():
+    with pytest.raises(InvalidRequest, match="no tox21 section"):
+        projections.slice_analysis(snapshot(endpoints=("herg",), requested=("herg", "tox21")),
+                                   "tox21", task="all")
+
+
 def test_an_unknown_assay_is_refused():
     with pytest.raises(InvalidRequest, match="unknown Tox21 assay"):
         projections.slice_analysis(snapshot(), "tox21", task="SR-NOPE")

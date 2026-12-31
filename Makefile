@@ -87,13 +87,13 @@ TORCH_CPU = --extra-index-url https://download.pytorch.org/whl/cpu --index-strat
 
 lock:
 	cd backend/control && uv pip compile pyproject.toml --extra postgres $(LOCK_PY) $(LOCK_FLAGS) -o requirements.lock
-	cd backend/predictor && uv pip compile pyproject.toml $(LOCK_PY) $(LOCK_FLAGS) $(TORCH_CPU) \
+	cd backend/predictor && uv pip compile pyproject.toml --extra smilesgnn $(LOCK_PY) $(LOCK_FLAGS) $(TORCH_CPU) \
 		--no-emit-package torch -o requirements.lock
 	cd backend/ocr && uv pip compile pyproject.toml $(LOCK_PY_OCR) $(LOCK_FLAGS) $(TORCH_CPU) \
 		--override overrides.txt --no-emit-package torch -o requirements.lock \
 		&& sed -i 's/^torchvision==\(.*\)+cpu$$/torchvision==\1/' requirements.lock
 
-## The control plane's response models (api/responses.py) -> openapi.json ->
+## The control plane's response models (api/responses/) -> openapi.json ->
 ## the frontend's generated types. CI fails when either file is stale.
 openapi:
 	$(PYTHON) backend/control/scripts/export_openapi.py

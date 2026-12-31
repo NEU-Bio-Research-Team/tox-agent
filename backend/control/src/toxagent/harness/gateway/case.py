@@ -5,6 +5,7 @@ from ...application.investigation import decision_state_service, scientific_case
 from ...application.runs.scheduler import RunContext
 from ...domain import decision_state
 from ._common import log
+from .turn import PreparedTurn
 
 
 class ScientificCaseMixin:
@@ -110,8 +111,8 @@ class ScientificCaseMixin:
                     cause=type(exc).__name__,
                 ) from exc
 
-    async def _begin_decision_state(self, context: RunContext) -> None:
-        """Open the run's DecisionSupportStateV1 (TAB-Suite Wave 2)."""
+    async def _begin_decision_state(self, context: RunContext, turn: PreparedTurn) -> None:
+        """Open the run's DecisionSupportStateV1 (TAB-Suite Wave 2), from the turn's own contract."""
         from ...application.runs.budget import effective_run_budget
         from ...platform.config import PolicySettings
 
@@ -141,18 +142,19 @@ class ScientificCaseMixin:
                     )
                     if report is not None:
                         subjects.append(f"report:{report.get('report_id') or report.get('id')}")
+                admitted = turn.contract.get("budget")
                 await decision_state_service.begin(
                     uow, session_id=context.session_id, run_id=context.run_id,
                     goal=context.text or "", subject_refs=subjects,
-                    budget_snapshot=effective_run_budget(
+                    budget_snapshot=admitted or effective_run_budget(
                         context.intent.value, self._policy or PolicySettings(), self._settings
                     ).to_dict(),
                 )
                 await uow.commit()
-            contract = self._contracts.get(context.run_id)
+            contract = turn.contract
             if contract:
                 # #69: what the run was asked to do, fixed before dispatch.
-                route = self._routes.get(context.run_id)
+                route = turn.route
                 if route is not None:
                     contract = {**contract, "route_decision": route.to_dict()}
                 await decision_state_service.advance(

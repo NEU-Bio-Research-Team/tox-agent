@@ -1,0 +1,16 @@
+{
+ "source": "smilesgnn-delivery-2026-12-30.zip (sha256 0f25e2d7d9b1b4a35c3883b1c50481362daff92ad0c1f4c51ac4eb2c25d74a8d)",
+ "note": "verbatim copies; the layout is kept because the modules import each other by flat name and find the vocabulary next to corpus.py",
+ "files": {
+  "smilesgnn-v10-study/v10_memory.py": "57376a764353f906bf771a215ee323604c55c622cca31f58f6fb1039a93bba19",
+  "smilesgnn-v6/model.py": "9732471ab2865f99f5c79aec304026bf057887a762b9bee2cc2bf79d6891b444",
+  "smilesgnn-v7/batches.py": "d5e42d4985350b131ace4682fba363b2d1a2e94bb9f5ecb9232ee2e12ab65db6",
+  "smilesgnn-v7/corpus.py": "6a97e36fd564a4bcd223d648623e08e1469455d58d94a53f018160776f2e800a",
+  "smilesgnn-v7/data/vocab.json": "9461a6ecd83d62ade5158c9ae8cad41ae9565b2e93baead84d0fe46d145ff12a",
+  "smilesgnn-v7/features.py": "f48857c142c616e0a18dcea526080816741f6b8ab70931a9a8a41f7c8e665a2d",
+  "smilesgnn-v7/network.py": "40b2f462ae57a8a20e3834c19ff30da5bf4ca16e434f7853b526ec3f716ab6c1",
+  "smilesgnn-v8/s8models.py": "9fcb3d5a95ecc84a0316ed6c042bb4390ab534bbb05ef8dcbc40bc7ee9cd3d8a",
+  "smilesgnn-v8/s8paths.py": "d4482867cbffaca8fb292f4b8a46f4dd76c11dbefd53e692f788d8a61459d32b",
+  "v3-cases-run/smilesgnn-v3-cases/vendor/pretrained_gnn.py": "dbe5777f25ab5e3e10830f0586222ea188024d7a35cb32db9b97e23ab19a3fb7"
+ }
+}

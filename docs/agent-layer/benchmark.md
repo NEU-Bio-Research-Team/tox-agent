@@ -88,7 +88,8 @@ accepted.
 a cluster bootstrap, mandatory information, limitations, critical errors, grader
 agreement, completeness, retrieval, hallucination as atomic-claim precision,
 predictor adjudication, cost per arm and phase, and routing — routes per arm
-with the median turn time and tool calls, read apart from task success.
+with the median turn time and tool calls, and how each route's answers ended
+(review status, deterministic fallbacks), read apart from task success.
 
 Two things the card will tell you rather than hide: the dimensions have **no
 total score**, and routing *errors* are "not measured", because no gold file

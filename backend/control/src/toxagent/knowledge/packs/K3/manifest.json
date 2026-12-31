@@ -1,0 +1,16 @@
+{
+  "pack_id": "K3",
+  "version": "2026-12-30-seed1",
+  "title": "Tox21 NR-AR (pilot seed)",
+  "owner": "science team + evaluation (to be assigned)",
+  "description": "Task definitions of NR-AR and NR-AR-LBD and two antagonist records from PubChem, and twelve misreading examples drafted from their text.",
+  "approval": {
+    "status": "proposed",
+    "approver": "",
+    "on": ""
+  },
+  "content_sha256": "dd3aaaf694cdece527e08553bcdab4e78c02241dd52cd0324e6fc20b1e8c03b4",
+  "created_on": "2026-12-30",
+  "origin": "curated",
+  "notes": "The misreading examples are DRAFTED by the builder from the records' own sentences (each quote is verified verbatim at build time) and have not been reviewed by a curator."
+}

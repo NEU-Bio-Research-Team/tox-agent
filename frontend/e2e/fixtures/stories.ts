@@ -348,6 +348,7 @@ function caseBody(id: string, targetId: string, runs: string[], overrides: Parti
     data_scope: { external_search: true, reason: '', run_id: null }, status: 'open',
     context: [], hypotheses: [], evidence: [], uncertainties: [], actions: [], next_tests: [],
     conclusion: { can_say: [], cannot_say: [], what_would_change: [], approver: '', run_id: null },
+    trusted_conclusion: { basis: 'none', can_say: [], cannot_say: [], what_would_change: [], unpublished_proposal_present: false },
     runs: runs.map((runId) => ({ run_id: runId, goal: 'q', stop_reason: 'sufficient', answer_id: null })),
     coverage: COVERAGE, revision: 8, created_at: NOW, updated_at: NOW,
     subject: { kind: 'activity_screening', identity: { canonical_smiles: SMILES, target: { target_id: targetId }, assay_context: 'IC50|wild_type' } },

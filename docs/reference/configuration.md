@@ -114,6 +114,15 @@ The structure (SMILES, InChIKey) is sent to ChEMBL in the request path; product
 names are sent to openFDA. A case the researcher restricted to internal data sends
 neither.
 
+## Reviewed knowledge packs
+
+`search_knowledge` retrieves from the packs shipped with the product
+([ADR 0020](../adr/0020-knowledge-units-and-their-use.md)). Which of them a deployment serves is a mode:
+
+| Variable | Default | Effect |
+|---|---|---|
+| `TOXAGENT_KNOWLEDGE_MODE` | `pilot` | `pilot` serves every pack except what was written for tests (K1 and five K4 figures that exist only to be refused); unapproved packs are served as previews and an answer citing one declares `knowledge_pack_not_approved`. `official` serves only approved packs (none is yet). `test` serves everything, fixtures included, and logs a warning: **never set it on a deployment** |
+
 ## Benchmark-only settings
 
 These exist for TAB-Suite runs against a live stack and are never defaults.

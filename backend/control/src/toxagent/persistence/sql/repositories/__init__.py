@@ -21,6 +21,7 @@ from .analyses import (  # noqa: F401
     SqlObservationStore,
 )
 from .answer_drafts import SqlAnswerDraftStore  # noqa: F401
+from .answer_figures import SqlAnswerFigureStore  # noqa: F401
 from .answer_releases import SqlAnswerReleaseStore  # noqa: F401
 from .conversation import (  # noqa: F401
     SqlAnswerStore,

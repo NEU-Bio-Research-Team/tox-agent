@@ -12,7 +12,7 @@ import uuid
 
 import pytest
 from toxagent.persistence.schema import metadata
-from toxagent.tools.definitions.standing import PASSAGE_TEXT_ID_LIMIT, _passage_text_id
+from toxagent.application.investigation.standing_assessment import PASSAGE_TEXT_ID_LIMIT, _passage_text_id
 
 #: openFDA label sections, the longest names first.
 SECTIONS = (

@@ -13,6 +13,7 @@ provider that decides how much memory a multi-tenant deployment uses.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import quote, urlparse
@@ -22,7 +23,13 @@ import httpx
 from ...domain.errors import EvidenceUnavailable, ProviderRateLimited
 from ...platform.config import CompoundSettings
 from ..circuit_breaker import CircuitBreaker, CircuitOpen
-from ..compound import CompoundProperty, CompoundRecord
+from ..compound import (
+    MAX_NAME_CANDIDATES,
+    CompoundCandidate,
+    CompoundProperty,
+    CompoundRecord,
+    NameLookup,
+)
 from ..transport import rebuild_decoded_response, retry_transient
 
 #: The PUG REST property table this provider asks for. A closed list: a report
@@ -40,6 +47,31 @@ _PROPERTY_FIELDS: tuple[tuple[str, str, str | None], ...] = (
 )
 
 MAX_SYNONYMS = 10
+
+#: What a name lookup asks PubChem for. ``SMILES`` is the isomeric form (the name the
+#: property had before 2023 was ``IsomericSMILES``); the others are older spellings
+#: kept so a provider that has not renamed them still answers.
+_NAME_LOOKUP_FIELDS: tuple[str, ...] = (
+    "Title", "MolecularFormula", "MolecularWeight", "SMILES", "ConnectivitySMILES",
+    "InChIKey", "Charge", "HeavyAtomCount",
+)
+_SMILES_KEYS: tuple[str, ...] = (
+    "SMILES", "IsomericSMILES", "ConnectivitySMILES", "CanonicalSMILES",
+)
+
+
+def _as_float(value: Any) -> float | None:
+    try:
+        return float(value) if value not in (None, "") else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _as_int(value: Any) -> int | None:
+    try:
+        return int(value) if value not in (None, "") else None
+    except (TypeError, ValueError):
+        return None
 
 
 def _now() -> datetime:
@@ -144,6 +176,81 @@ class PubChemCompoundProvider:
             ),
             raw=record,
         )
+
+    async def find_by_name(
+        self, terms: Sequence[str], *, limit: int = MAX_NAME_CANDIDATES
+    ) -> NameLookup:
+        """The records PubChem holds under each of ``terms``, with their structures.
+
+        A name is looked up as written, whole: PubChem decides what it matches and
+        this method does not widen, translate or correct it. A term with no record
+        goes to ``not_found``. An outage or a rate limit raises, so that "nothing
+        found" is never confused with "could not ask". Several records under one
+        name are all returned (up to ``limit``): choosing between them is for the
+        person reading the list.
+        """
+        found: dict[int, str] = {}
+        not_found: list[str] = []
+        seen_terms: list[str] = []
+        truncated = False
+        for term in terms:
+            term = term.strip()
+            if not term or term in seen_terms:
+                continue
+            seen_terms.append(term)
+            response = await self._request(
+                "GET", f"/compound/name/{quote(term, safe='')}/cids/JSON"
+            )
+            if response.status_code == 404:
+                not_found.append(term)
+                continue
+            body = self._parse_json(response)
+            cids = [c for c in ((body.get("IdentifierList") or {}).get("CID")) or []
+                    if isinstance(c, int) and c > 0]
+            if not cids:
+                not_found.append(term)
+                continue
+            for cid in cids:
+                if cid in found:
+                    continue
+                if len(found) >= limit:
+                    truncated = True
+                    continue
+                found[cid] = term
+        candidates = await self._candidate_rows(found) if found else ()
+        return NameLookup(
+            provider=self.name, terms=tuple(seen_terms), candidates=candidates,
+            not_found=tuple(not_found), retrieved_at=_now(), truncated=truncated,
+        )
+
+    async def _candidate_rows(self, matched: dict[int, str]) -> tuple[CompoundCandidate, ...]:
+        fields = ",".join(_NAME_LOOKUP_FIELDS)
+        ids = ",".join(str(cid) for cid in matched)
+        response = await self._request("GET", f"/compound/cid/{ids}/property/{fields}/JSON")
+        if response.status_code == 404:
+            return ()
+        rows = ((self._parse_json(response).get("PropertyTable") or {}).get("Properties")) or []
+        by_cid = {row.get("CID"): row for row in rows if isinstance(row, dict)}
+        candidates: list[CompoundCandidate] = []
+        for cid, term in matched.items():
+            row = by_cid.get(cid)
+            if row is None:
+                continue
+            smiles = next((str(row[key]).strip() for key in _SMILES_KEYS if row.get(key)), "")
+            if not smiles:
+                # A record with no structure cannot be analysed; offering it would only
+                # lead to an error after the person had chosen it.
+                continue
+            candidates.append(CompoundCandidate(
+                cid=cid, name=row.get("Title") or None, matched_term=term, smiles=smiles,
+                canonical_url=f"https://pubchem.ncbi.nlm.nih.gov/compound/{cid}",
+                formula=row.get("MolecularFormula") or None,
+                molecular_weight=_as_float(row.get("MolecularWeight")),
+                inchikey=row.get("InChIKey") or None,
+                charge=_as_int(row.get("Charge")),
+                heavy_atoms=_as_int(row.get("HeavyAtomCount")),
+            ))
+        return tuple(candidates)
 
     async def same_connectivity_names(
         self, *, canonical_smiles: str, max_cids: int = 4, per_cid: int = 80,

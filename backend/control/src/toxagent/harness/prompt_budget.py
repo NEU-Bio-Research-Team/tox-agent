@@ -198,6 +198,7 @@ PROMPT_TARGETS: Mapping[str, int] = {
     # one most likely to actually trip `over_budget_by`; W8 tunes the number,
     # this PR only makes sure it is measured at all.
     "decision_support": 2_500,
+    "decision_support_literature": 2_500,
 }
 
 

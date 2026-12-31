@@ -13,16 +13,17 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Sequence
 
-from ..domain.answer import Claim, ClaimKind, GroundedAnswer, Limitation, LimitationCode
-from ..domain.ids import CLAIM, new_id
+from ..domain.answer import GroundedAnswer, Limitation, LimitationCode
 from ..domain.observation import Observation, ObservationKind
 from ..domain.standing import SCHEMA_VERSION as STANDING_SCHEMA
 from .limitations import required_for_answer, text_for
-
-#: (endpoint key in the predictor payload, probability field, label field)
-_PRIMARY_FIELDS: tuple[tuple[str, str, str], ...] = (
-    ("herg", "probability_blocker", "label"),
-    ("clintox", "probability_clinical_toxicity", "label"),
+from .public_facts import (
+    PublicFact,
+    compose,
+    fill,
+    lookup_state_segments,
+    prediction_facts,
+    standing_facts,
 )
 
 _MESSAGE = {
@@ -82,6 +83,23 @@ _NOT_VALIDATED_MESSAGE = {
 }
 
 
+def latest_standing(observations: Sequence[Observation], run_id: str) -> Observation | None:
+    """This run's own independent-evidence check that actually reached a verdict.
+
+    The newest one, not the first: a run may check, correct a premise and check
+    again, and the audit found 8 of 8 fallbacks with several checks quoting an
+    earlier one. A check that failed to complete (no verdict in its payload) is
+    skipped rather than preferred just for being newer; when none reached a
+    verdict the newest one is returned, so "could not be checked" is still said.
+    """
+    own = [o for o in observations if o.schema_version == STANDING_SCHEMA and o.run_id == run_id]
+    own.sort(key=lambda o: o.created_at)
+    for observation in reversed(own):
+        if isinstance(observation.canonical_payload.get("verdict"), str):
+            return observation
+    return own[-1] if own else None
+
+
 def build_fallback_answer(
     *,
     session_id: str,
@@ -94,7 +112,8 @@ def build_fallback_answer(
     prediction = next(
         (o for o in observations if o.kind is ObservationKind.PREDICTION), None
     )
-    if prediction is None:
+    facts = prediction_facts(prediction, language=language) if prediction is not None else []
+    if not facts:
         messages = _NOT_VALIDATED_MESSAGE if has_other_subject else _NO_DATA_MESSAGE
         return GroundedAnswer.create(
             session_id=session_id, run_id=run_id,
@@ -102,87 +121,76 @@ def build_fallback_answer(
             claims=(), now=now, is_fallback=True,
         )
 
-    claims = _primary_claims(prediction)
     # This run's own check, not an earlier run's: a verdict read for another question's
     # evidence would be a statement about work this run did not do.
-    standing = next(
-        (o for o in observations if o.schema_version == STANDING_SCHEMA and o.run_id == run_id),
-        None,
-    )
-    standing_claims = _standing_claims(standing) if standing is not None else ()
-    claims = (*claims, *standing_claims)
+    standing = latest_standing(observations, run_id)
+    segments: list[str | PublicFact] = [_MESSAGE.get(language, _MESSAGE["en"]), "\n\n"]
+    segments += _prediction_segments(facts, language)
+    standing_claims_present = False
+    if standing is not None:
+        by_field = {f.field_path: f for f in standing_facts(standing, language=language)}
+        if "verdict" in by_field and "mode" in by_field:
+            standing_claims_present = True
+            segments += ["\n\n", *fill(
+                _STANDING_MESSAGE.get(language, _STANDING_MESSAGE["en"]),
+                verdict=by_field["verdict"], mode=by_field["mode"])]
+        if "why_undetermined" in by_field:
+            segments += ["\n\n- ", by_field["why_undetermined"].label, ": ", by_field["why_undetermined"]]
+        asked = lookup_state_segments(standing, language)
+        if asked:
+            segments += ["\n\n", *asked]
+    markdown, claims = compose(segments)
     limits = {prediction.id: prediction.required_limitations}
-    if standing is not None and standing_claims:
+    if standing is not None and standing_claims_present:
         limits[standing.id] = standing.required_limitations
     # The observation declares evidence_scope_limited itself; the rule that reads a claim's
     # citations does not see an observation's own declaration, so it is asked for here.
     required = required_for_answer(claims, observation_limitations=limits,
-                                   cited_evidence=bool(standing_claims))
+                                   cited_evidence=standing_claims_present)
     limitations = tuple(
         Limitation(LimitationCode(code), text_for(LimitationCode(code), language))
         for code in sorted(required)
     )
-    markdown = _MESSAGE.get(language, _MESSAGE["en"])
-    if standing_claims and standing is not None:
-        payload = standing.canonical_payload
-        markdown += "\n\n" + _STANDING_MESSAGE.get(language, _STANDING_MESSAGE["en"]).format(
-            verdict=payload.get("verdict"), mode=payload.get("mode"))
     return GroundedAnswer.create(
         session_id=session_id, run_id=run_id, answer_markdown=markdown,
         claims=claims, limitations=limitations, now=now, is_fallback=True,
     )
 
 
-def _primary_claims(observation: Observation) -> tuple[Claim, ...]:
-    predictions = observation.canonical_payload.get("predictions", {})
-    claims: list[Claim] = []
-    for endpoint, probability_field, label_field in _PRIMARY_FIELDS:
-        section = predictions.get(endpoint)
-        if not section:
-            continue
-        probability_path = f"predictions.{endpoint}.{probability_field}"
-        probability = float(section[probability_field])
-        claims.append(
-            Claim(
-                claim_id=new_id(CLAIM), kind=ClaimKind.NUMERIC,
-                text=f"Predicted {endpoint} {probability_field.replace('_', ' ')} is "
-                     f"{probability:.3f}.",
-                observation_id=observation.id, field_path=probability_path,
-                source_value=probability, rendered_value=f"{probability:.3f}", transform="round:3",
-            )
-        )
-        label_path = f"predictions.{endpoint}.{label_field}"
-        label = section[label_field]
-        claims.append(
-            Claim(
-                claim_id=new_id(CLAIM), kind=ClaimKind.CLASSIFICATION,
-                text=f"The {endpoint} label is {label!r}.",
-                observation_id=observation.id, field_path=label_path,
-                source_value=label, rendered_value=str(label), transform="identity",
-            )
-        )
-    return tuple(claims)
+_COLUMNS = {
+    "en": ("Assay", "Score", "Threshold", "Result"),
+    "vi": ("Assay", "Điểm", "Ngưỡng", "Kết quả"),
+}
 
 
-def _standing_claims(observation: Observation) -> tuple[Claim, ...]:
-    """The independent-evidence check's own words, each a field of its observation.
+def _prediction_segments(facts: Sequence[PublicFact], language: str) -> list[str | PublicFact]:
+    """The stored prediction as a short list per endpoint and one table for Tox21.
 
-    Only what the server wrote: the verdict, the mode, and why a verdict is undetermined.
-    Never a reading of them (``may_say`` is the model's licence, and there is no model here).
+    Tox21's assays are separate measurements: each row is its own assay with
+    its own threshold, and nothing is counted, summed or ranked.
     """
-    payload = observation.canonical_payload
-    claims: list[Claim] = []
-    for field, what in (
-        ("verdict", "independent-evidence verdict"),
-        ("mode", "independent-evidence mode"),
-        ("why_undetermined", "reason the verdict is undetermined"),
-    ):
-        value = payload.get(field)
-        if isinstance(value, str) and value:
-            claims.append(Claim(
-                claim_id=new_id(CLAIM), kind=ClaimKind.CLASSIFICATION,
-                text=f"The {what} is {value!r}.",
-                observation_id=observation.id, field_path=field,
-                source_value=value, rendered_value=value, transform="identity",
-            ))
-    return tuple(claims)
+    lang = language if language in _COLUMNS else "en"
+    segments: list[str | PublicFact] = []
+    single = [f for f in facts if ".tox21.assays." not in f.field_path]
+    for fact in single:
+        segments += ["- ", fact.label, ": ", fact, "\n"]
+    rows: dict[str, dict[str, PublicFact]] = {}
+    for fact in facts:
+        if ".tox21.assays." not in fact.field_path:
+            continue
+        task, field = fact.field_path.split(".tox21.assays.")[1].split(".", 1)
+        rows.setdefault(task, {})[field] = fact
+    if rows:
+        if segments:
+            segments.append("\n")
+        head = _COLUMNS[lang]
+        segments += [f"| {' | '.join(head)} |\n", f"|{'---|' * len(head)}\n"]
+        for task, row in rows.items():
+            segments.append(f"| {task} | ")
+            for index, field in enumerate(("probability_activity", "threshold", "active")):
+                if field in row:
+                    segments.append(row[field])
+                else:
+                    segments.append("-")
+                segments.append(" | " if index < 2 else " |\n")
+    return segments

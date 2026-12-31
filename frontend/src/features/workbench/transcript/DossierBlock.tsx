@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { getRunDossier } from '../../../shared/api/endpoints';
 import type { HypothesisStatus } from '../../../shared/api/types';
+import { basisNote } from '../lib/trustedConclusion';
 
 /**
  * The decision dossier under a decision-support answer (W9-05, RETHINK
@@ -26,8 +27,12 @@ export function DossierBlock({ sessionId, runId }: { sessionId: string; runId: s
   });
   if (dossier.isLoading || dossier.isError || !dossier.data) return null;
   const d = dossier.data;
-  const empty = d.hypotheses.length === 0 && d.conclusion.can_say.length === 0
-    && d.conclusion.cannot_say.length === 0;
+  // The conclusion shown is the one the server says the case may be told to
+  // hold (published, or the last published one); never the run's own proposal.
+  const trusted = d.trusted_conclusion;
+  const note = basisNote(trusted);
+  const empty = d.hypotheses.length === 0 && trusted.can_say.length === 0
+    && trusted.cannot_say.length === 0 && !trusted.unpublished_proposal_present;
   if (empty) return null;
   const blocking = d.open_uncertainties.filter((u) => u.severity === 'blocking').length;
 
@@ -46,26 +51,27 @@ export function DossierBlock({ sessionId, runId }: { sessionId: string; runId: s
           ))}
         </ul>
       )}
-      {d.conclusion.can_say.length > 0 && (
+      {note && <p data-testid="conclusion-basis" style={{ color: 'var(--ink-secondary)' }}>{note}</p>}
+      {trusted.can_say.length > 0 && (
         <div>
           <p className="font-medium">Có thể nói</p>
           <ul className="list-disc pl-4">
-            {d.conclusion.can_say.map((line, index) => (
-              <li key={index}>{line.text} <span style={{ color: 'var(--ink-tertiary)' }}>({line.sources.length} nguồn)</span></li>
+            {trusted.can_say.map((line, index) => (
+              <li key={index}>{line.text} <span style={{ color: 'var(--ink-tertiary)' }}>({(line.sources ?? line.evidence_ids ?? []).length} nguồn)</span></li>
             ))}
           </ul>
         </div>
       )}
-      {d.conclusion.cannot_say.length > 0 && (
+      {trusted.cannot_say.length > 0 && (
         <div>
           <p className="font-medium">Chưa thể nói</p>
-          <ul className="list-disc pl-4">{d.conclusion.cannot_say.map((line, index) => <li key={index}>{line}</li>)}</ul>
+          <ul className="list-disc pl-4">{trusted.cannot_say.map((line, index) => <li key={index}>{line}</li>)}</ul>
         </div>
       )}
-      {d.conclusion.what_would_change.length > 0 && (
+      {trusted.what_would_change.length > 0 && (
         <div>
           <p className="font-medium">Điều gì sẽ thay đổi nhận định</p>
-          <ul className="list-disc pl-4">{d.conclusion.what_would_change.map((line, index) => <li key={index}>{line}</li>)}</ul>
+          <ul className="list-disc pl-4">{trusted.what_would_change.map((line, index) => <li key={index}>{line}</li>)}</ul>
         </div>
       )}
       <p style={{ color: 'var(--ink-tertiary)' }}>

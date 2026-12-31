@@ -232,7 +232,10 @@ async def predict_capabilities(request: Request, principal: Actor = Depends(acto
             "display_name": display_names[endpoint],
             "enabled": enabled,
             "model_id": model.get("model_id") if model else None,
-            "supports_explanation": enabled and endpoint in {"herg", "tox21"},
+            # An endpoint can be explained when a model that serves it can explain itself; one
+            # model that cannot (a random forest, a SMILESGNN network) does not remove that.
+            "supports_explanation": enabled and endpoint in {"herg", "tox21"} and any(
+                candidate.get("loaded") and candidate.get("supports_attribution") for candidate in matching),
             "explanation_target_required": endpoint == "tox21",
             "tasks": list(TOX21_TASKS) if endpoint == "tox21" else [],
             "blocked_reason": None if enabled else (model.get("blocked_reason") if model else "No reproducible model artifact is available for this endpoint."),

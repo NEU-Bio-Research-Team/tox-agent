@@ -69,10 +69,21 @@ def _script(state: dict, *, rounds: list, repair: dict[str, str] | None,
             state["repair_prompt"] = turn.system_prompt
             state["repair_profile"] = profile
             if repair is not None:
+                # The repair names only what it changes: for each claim the prompt lists as
+                # blocking, the text ``repair`` gives it, or its removal when ``repair`` drops it.
+                brief = json.loads(_BUNDLE.search(turn.system_prompt).group(1))
+                state["repair_brief"] = brief
+                edits = [
+                    ({"local_ref": item["local_ref"], "action": "revise",
+                      "text": repair[item["local_ref"]]}
+                     if item["local_ref"] in repair
+                     else {"local_ref": item["local_ref"], "action": "remove"})
+                    for item in brief["blocking"]
+                ]
                 state["texts"].update(repair)
-                state["repair_result"] = await turn.call_tool(
-                    "submit_grounded_answer", _draft(state["evidence_id"], repair),
-                )
+                state["repair_result"] = await turn.call_tool("submit_answer_repair", {
+                    "edits": edits, "answer_markdown": " ".join(repair.values()),
+                })
             return
         found = await turn.call_tool("search_toxicology_evidence", {
             "analysis_id": state["analysis_id"], "query": "hERG blockade", "limit": 3,
@@ -168,6 +179,12 @@ async def test_an_unsupported_claim_is_repaired_once_and_reviewed_again(db):
     assert release["repair"]["removal_only"] is True
     assert [c["text"] for c in answer["claims"]] == [SUPPORTED]
     assert len(release["reviews"]) == 2
+    # Only a claim the repair removed changed, so nothing was left for a reviewer to judge
+    # again: the claim it did accept keeps that verdict, and there was no second reviewer turn.
+    assert state["review_rounds"] == 1
+    assert release["reviews"][1]["scoped"] == {"judged_again": 0, "carried": 1}
+    (carried,) = [v for v in release["reviews"][1]["verdicts"] if v.get("carried_from")]
+    assert carried["verdict"] == "supported" and carried["checked_by"] == "reviewer"
 
     # Under the legacy policy no run result is recorded, but the result route
     # still reports the review the gate ran rather than "unknown".
@@ -180,11 +197,19 @@ async def test_an_unsupported_claim_is_repaired_once_and_reviewed_again(db):
     assert run_result["legacy_release"]["repaired"] is True
     assert run_result["legacy_release"]["unresolved_claim_count"] == 0
 
-    # The repair turn was told what to fix, by local_ref.
-    assert '"local_ref": "overreach"' in state["repair_prompt"]
-    # It was shown the draft as the model sent it (its own schema_version, which
-    # the server's rendering of an answer does not carry), not the rendering.
-    assert '"schema_version": "grounded-answer-v2"' in state["repair_prompt"]
+    # The repair turn was told what to fix, by local_ref, with what the reviewer saw of its
+    # sources, and was shown the claims that stand only as a label, a kind and a text.
+    brief = state["repair_brief"]
+    assert [b["local_ref"] for b in brief["blocking"]] == ["overreach"]
+    assert brief["blocking"][0]["sources_the_reviewer_saw"], "the sources it was judged against"
+    assert [k["local_ref"] for k in brief["kept"]] == ["lit"]
+    assert set(brief["kept"][0]) == {"local_ref", "kind", "text"}
+    assert "submit_answer_repair" in state["repair_prompt"]
+    assert "submit_grounded_answer" not in state["repair_prompt"]
+    # The repair was applied by the server to the draft the model sent, and says what it did.
+    applied = state["repair_result"]["model_view"]["repair"]
+    assert applied == {"revised": [], "removed": ["overreach"], "removed_with_them": [],
+                       "no_longer_in_the_answer": []}
     # ...and ran under the narrow repair profile, not the investigator's.
     assert state["repair_profile"] == "decision_support_repair"
     # ...with a prompt of its own: the question it is answering, no tool it cannot call, and
@@ -224,6 +249,10 @@ async def test_a_narrowing_repair_is_a_rewording_not_a_deletion(db):
     assert release["outcome"] == "repaired_and_reviewed"
     assert release["repair"]["reworded_claim_ids"] == ["overreach"]
     assert release["repair"]["removal_only"] is False
+    # The reviewer judged the claim the repair changed, and only that one.
+    assert state["review_rounds"] == 2
+    assert [c["text"] for c in state["bundles"][1]["claims"]] == [NARROWED]
+    assert release["reviews"][1]["scoped"] == {"judged_again": 1, "carried": 1}
 
 
 async def test_a_claim_still_unsupported_after_the_repair_is_released_and_named(db):

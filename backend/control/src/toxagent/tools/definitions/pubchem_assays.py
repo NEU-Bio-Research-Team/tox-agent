@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ...application.conversation.subject_resolution import binding_of
 from ...application.investigation import scientific_case_service
+from ...application.investigation.assay_subject import assay_subject
 from ...domain.errors import AnalysisNotFound, ToolDenied
 from ...domain.events import EventType
 from ...domain.evidence import EvidenceStatus
@@ -16,7 +17,6 @@ from ...research.policy import decide_acceptance
 from ...research.relevance import RELEVANCE_POLICY_VERSION
 from .. import trust
 from ..registry import ToolContext, ToolDefinition, ToolOutput
-from .primitives import _assay_subject
 
 TOOL_NAME = "get_pubchem_bioassays"
 
@@ -31,7 +31,7 @@ class PubChemAssayInput(BaseModel):
 def build(database, provider) -> list[ToolDefinition]:
     async def assays(context: ToolContext, payload: PubChemAssayInput) -> ToolOutput:
         binding = binding_of(context)
-        analysis_id, smiles = await _assay_subject(database, context, payload, binding)
+        analysis_id, smiles = await assay_subject(database, context, payload, binding)
         async with database.unit_of_work() as uow:
             snapshot = (await uow.analyses.get(analysis_id, session_id=context.session_id)
                         if analysis_id else None)

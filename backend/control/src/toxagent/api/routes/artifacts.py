@@ -1,6 +1,7 @@
 """Read access to a session's analyses, attributions, answers, observations and evidence."""
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from fastapi import Depends, Query, Request
@@ -12,8 +13,18 @@ from ...domain.errors import (
 )
 from ...domain.evidence import EvidenceStatus
 from ...domain import standing_words
+from ...domain import standing_scenario
 from ...domain.observation import ObservationKind
-from ...report.answer_visuals import STANDING_SCHEMA, compose_answer_visuals, compose_summary, standing_observation
+from ...report.answer_visuals import (
+    STANDING_SCHEMA,
+    compose_answer_visuals,
+    compose_summary,
+    compose_unchecked_summary,
+    standing_observation,
+)
+from ...domain import theory_brief
+from ...report.figure_composer import compose_spec_figures
+from ...report.theory_visuals import render_hypothesis_map
 from ..responses import (
     AnalysisProjection,
     AnswerVisualsResponse,
@@ -23,8 +34,13 @@ from ..responses import (
     EvidenceRecordView,
     GroundedAnswer,
     ObservationResponse,
+    PassageComparison,
+    StandingScenario,
 )
+from ..schemas import WhatIfRequest
 from ._common import _services, actor, router
+
+log = logging.getLogger(__name__)
 
 
 @router.get("/sessions/{session_id}/analyses/{analysis_id}", responses={200: {"model": AnalysisProjection}})
@@ -168,6 +184,7 @@ async def get_answer_visuals(
     """
     services = _services(request)
     session = await services.sessions.get(principal, session_id)
+    language = session.preferred_language.value
     async with services.database.unit_of_work() as uow:
         served = await _served_answer(uow, session_id, answer_id)
         if served is None:
@@ -179,19 +196,81 @@ async def get_answer_visuals(
             await uow.analyses.get(chosen.canonical_payload.get("analysis_id"), session_id=session_id)
             if chosen is not None and chosen.canonical_payload.get("analysis_id") else None
         )
+        # Figures the answer was given by spec (a score bar, a table, ...): drawn
+        # only from observations the answer cites, which are loaded here.
+        specs = list(await uow.answer_figures.list_for_answer(answer.id))
+        cited = {}
+        if specs:
+            for observation_id in sorted(answer.cited_observation_ids):
+                found = await uow.observations.get(observation_id, session_id=session_id)
+                if found is not None:
+                    cited[found.id] = found
+    packs = await services.knowledge.all_packs()
+    spec_figures = compose_spec_figures(specs, cited, language, packs=packs, standing=chosen)
+    # What the reader asked not to see of the independent-evidence check's own figures; the
+    # request is a row of its own, so taking it back is removing the row.
+    hidden = {row["spec"].get("target"): row["id"] for row in specs if row["kind"] == "hide_figure"}
+    from_specs = [
+        {**figure.visual.to_dict(), "figure_id": figure.figure_id,
+         "figure_revision": figure.revision, "figure_created_by": figure.created_by}
+        for figure in spec_figures if figure.visual is not None
+    ]
+    # The theory brief this run stored, as a diagram (M2): drawn from the stored
+    # brief, so it is exactly what the server checked.
+    briefs = [o for o in observations if o.schema_version == theory_brief.SCHEMA_VERSION]
+    if briefs:
+        latest = max(briefs, key=lambda o: o.created_at)
+        try:
+            drawn_map = render_hypothesis_map(latest.canonical_payload, latest.id, language)
+        except Exception:  # noqa: BLE001 - a figure is an addition to the answer
+            log.warning("could not draw the theory brief of answer %s", answer.id, exc_info=True)
+            drawn_map = None
+        if drawn_map is not None:
+            from_specs.append(drawn_map.to_dict())
+    undrawn = [{"figure_id": f.figure_id, "reason": f.reason} for f in spec_figures
+               if f.visual is None]
     if chosen is None:
-        return {"answer_id": answer.id, "visuals": [], "summary": None}
+        # An answer that rests on a model prediction and on no check says so.
+        prediction = next((o for o in cited.values() if o.kind is ObservationKind.PREDICTION), None)
+        if prediction is None and answer.cited_observation_ids:
+            async with services.database.unit_of_work() as uow:
+                for observation_id in sorted(answer.cited_observation_ids):
+                    found = await uow.observations.get(observation_id, session_id=session_id)
+                    if found is not None and found.kind is ObservationKind.PREDICTION:
+                        prediction = found
+                        break
+        unchecked = compose_unchecked_summary(prediction.id, language) if prediction else None
+        return {"answer_id": answer.id, "visuals": from_specs,
+                "summary": unchecked.to_dict() if unchecked else None,
+                **({"undrawn_figures": undrawn} if undrawn else {}),
+                **({"hidden_figures": [{"figure_id": fid, "target": t} for t, fid in hidden.items()]}
+                   if hidden else {})}
 
     async def depict(smiles: str) -> str | None:
         return await _depiction(services.predictor, smiles)
 
-    drawn = await compose_answer_visuals(
-        chosen.canonical_payload, chosen.id, session.preferred_language.value,
-        query_smiles=analysis.canonical_smiles if analysis is not None else None, depict=depict,
-    )
-    summary = compose_summary(chosen.canonical_payload, chosen.id, session.preferred_language.value)
-    return {"answer_id": answer.id, "visuals": [visual.to_dict() for visual in drawn],
-            "summary": summary.to_dict()}
+    # The statement is text composed from the stored check and needs no
+    # drawing; the figures are drawings and can fail (a structure service that
+    # is down, a renderer that raises). One must never take the other with it:
+    # a reader who loses the figure still reads what the check found.
+    summary = compose_summary(chosen.canonical_payload, chosen.id, language)
+    extra = {**({"undrawn_figures": undrawn} if undrawn else {}),
+             **({"hidden_figures": [{"figure_id": fid, "target": t} for t, fid in hidden.items()]}
+                if hidden else {})}
+    try:
+        drawn = await compose_answer_visuals(
+            chosen.canonical_payload, chosen.id, language,
+            query_smiles=analysis.canonical_smiles if analysis is not None else None,
+            depict=depict,
+        )
+    except Exception:  # noqa: BLE001 - figures are an addition to the statement
+        log.warning("could not draw the figures of answer %s", answer.id, exc_info=True)
+        return {"answer_id": answer.id, "visuals": from_specs, "summary": summary.to_dict(),
+                "visuals_unavailable": True, **extra}
+    return {"answer_id": answer.id,
+            "visuals": [*from_specs,
+                        *(visual.to_dict() for visual in drawn if visual.kind not in hidden)],
+            "summary": summary.to_dict(), **extra}
 
 
 #: Structures drawn for the neighbour panel, by SMILES. A drawing is a pure
@@ -212,6 +291,32 @@ async def _depiction(predictor, smiles: str) -> str | None:
             _DEPICTIONS.clear()
         _DEPICTIONS[smiles] = svg
     return svg
+
+
+@router.post("/sessions/{session_id}/observations/{observation_id}/what-if",
+             responses={200: {"model": StandingScenario}})
+async def explore_without_sources(
+    request: Request, session_id: str, observation_id: str, body: WhatIfRequest,
+    principal: Actor = Depends(actor),
+):
+    """What a stored independent-evidence check would say without some sources.
+
+    A read, not a write (hence no state changes on the server and nothing to
+    undo): the check is loaded, the named sources are set aside on a copy, and
+    the same rule is applied to the rest. An empty ``exclude`` is the stored
+    check as it stands, which is also how a client restores the original.
+    """
+    services = _services(request)
+    session = await services.sessions.get(principal, session_id)
+    async with services.database.unit_of_work() as uow:
+        observation = await uow.observations.get(observation_id, session_id=session_id)
+    if observation is None or observation.schema_version != STANDING_SCHEMA:
+        raise NotFound("no such independent-evidence check", observation_id=observation_id)
+    scenario = standing_scenario.without(
+        observation.canonical_payload, body.exclude,
+        language=session.preferred_language.value, observation_id=observation.id,
+    )
+    return scenario.to_dict()
 
 
 @router.get("/sessions/{session_id}/observations/{observation_id}", responses={200: {"model": ObservationResponse}})
@@ -406,3 +511,44 @@ async def get_evidence_passages(
         "passages": passage_outline(full_text) if (read and not locator) else [],
         "untrusted_external_content": True,
     }
+
+
+@router.get("/sessions/{session_id}/evidence/{evidence_id}/compare",
+            responses={200: {"model": PassageComparison}})
+async def compare_evidence_passages(
+    request: Request, session_id: str, evidence_id: str,
+    a: str = Query(..., min_length=1, max_length=120), b: str = Query(..., min_length=1, max_length=120),
+    principal: Actor = Depends(actor),
+):
+    """Two passages of one record side by side, with the numbers each states.
+
+    A passage is a locator the record's text holds (``table-wrap:1/row:3``) or ``abstract``. This
+    shows both verbatim and marks which numbers are only in one; it does not say which is right.
+    """
+    from ...domain import passage_compare
+
+    services = _services(request)
+    await services.sessions.get(principal, session_id)
+    async with services.database.unit_of_work() as uow:
+        record = await uow.evidence.get(evidence_id, session_id=session_id)
+        if record is None:
+            raise NotFound("no such evidence in this session", evidence_id=evidence_id)
+        full_text = await uow.evidence_text.get(evidence_id, session_id=session_id)
+
+    def passage(locator: str) -> dict:
+        if locator == "abstract":
+            if not record.abstract_or_excerpt:
+                raise NotFound("this record has no abstract", evidence_id=evidence_id)
+            return {"locator": "abstract", "section": "Abstract", "kind": "abstract",
+                    "text": record.abstract_or_excerpt}
+        found = full_text.passage(locator) if full_text is not None else None
+        if found is None:
+            raise NotFound("no such passage in this record's text", evidence_id=evidence_id, locator=locator)
+        text = " ".join((found.text, *found.cells)).strip()
+        return {"locator": found.locator, "section": found.section, "kind": found.kind, "text": text}
+
+    left, right = passage(a), passage(b)
+    return {"evidence_id": evidence_id, "a": left, "b": right,
+            "numbers": passage_compare.compare(left["text"], right["text"]),
+            "note": "The numbers each passage states, side by side. This does not say which is right "
+                    "or why they differ."}

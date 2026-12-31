@@ -85,7 +85,7 @@ async def test_a_runs_named_analysis_wins_over_a_session_that_moved_on(db):
         actor=ACTOR, session_id=session.id, run_id=run.id, intent=Intent.DECISION_SUPPORT,
         analysis_id=first.snapshot.id,
     )
-    system_prompt, _profile, _deadline, _hash = await gateway._prepare_context(context)
+    system_prompt = (await gateway._prepare_context(context)).system_prompt
 
     assert first.snapshot.id in system_prompt
     assert f"canonical SMILES={ASPIRIN}" in system_prompt

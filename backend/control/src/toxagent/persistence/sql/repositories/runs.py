@@ -103,6 +103,30 @@ class SqlRunStore:
         ).mappings().all()
         return [m.row_to_run(r) for r in rows]
 
+    async def find_admitted_for_message(
+        self, session_id: str, trigger_message_id: str
+    ) -> Run | None:
+        """The run a message was admitted as: its earliest run that is not a recovery.
+
+        A lookup by key. How many runs the session has started since is not part
+        of the question, which is why this is not ``list_for_session`` plus a
+        filter: that page is the newest N, and the run asked about falls out of
+        it as soon as the session has N newer ones.
+        """
+        row = (
+            await self._conn.execute(
+                select(runs)
+                .where(and_(
+                    runs.c.session_id == session_id,
+                    runs.c.trigger_message_id == trigger_message_id,
+                    runs.c.recovery_of_run_id.is_(None),
+                ))
+                .order_by(runs.c.created_at.asc())
+                .limit(1)
+            )
+        ).mappings().first()
+        return m.row_to_run(row) if row else None
+
     async def count_by_session(self, session_ids: Sequence[str]) -> dict[str, int]:
         """How many runs each session actually has.
 

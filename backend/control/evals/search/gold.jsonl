@@ -1,0 +1,30 @@
+{"id": "p01", "query": "can cell stress or cytotoxicity make a Tox21 assay look active when it is not", "targets": {"pmid": ["27208079"]}, "lanes": ["literature", "web"]}
+{"id": "p02", "query": "how are artifacts handled when analysing Tox21 quantitative high-throughput screening data", "targets": {"pmid": ["25904095"]}, "lanes": ["literature", "web"]}
+{"id": "p03", "query": "androgen receptor pathway model built from many high-throughput assays", "targets": {"pmid": ["27933809"]}, "lanes": ["literature", "web"]}
+{"id": "p04", "query": "how do preclinical hERG and electrophysiology data relate to clinical QT prolongation", "targets": {"pmid": ["12667944"]}, "lanes": ["literature", "web"]}
+{"id": "p05", "query": "hERG potassium channels and cardiac arrhythmia review", "targets": {"pmid": ["16554806"]}, "lanes": ["literature", "web"]}
+{"id": "p06", "query": "think tank proposal for a new proarrhythmia safety paradigm after the thorough QT study", "targets": {"pmid": ["24576511"]}, "lanes": ["literature", "web"]}
+{"id": "p07", "query": "CiPA comprehensive in vitro proarrhythmia assay progress update", "targets": {"pmid": ["27282641"]}, "lanes": ["literature", "web"]}
+{"id": "p08", "query": "cryo-EM structure of the open hERG potassium channel", "targets": {"pmid": ["28431243"]}, "lanes": ["literature", "web"]}
+{"id": "p09", "query": "predictive in silico models for hERG channel blockers", "targets": {"pmid": ["15718164"]}, "lanes": ["literature", "web"]}
+{"id": "p10", "query": "variability of high-throughput ion channel screening data and what it means for cardiac safety", "targets": {"pmid": ["23651875"]}, "lanes": ["literature", "web"]}
+{"id": "p11", "query": "comparing ways to define the applicability domain of QSAR models", "targets": {"pmid": ["22534664"]}, "lanes": ["literature", "web"]}
+{"id": "p12", "query": "best practices for developing and validating QSAR models", "targets": {"pmid": ["27463326"]}, "lanes": ["literature", "web"]}
+{"id": "p13", "query": "time-split validation instead of random cross-validation to estimate prospective prediction", "targets": {"pmid": ["23521722"]}, "lanes": ["literature", "web"]}
+{"id": "p14", "query": "why precision-recall plots are more informative than ROC on imbalanced data", "targets": {"pmid": ["25738806"]}, "lanes": ["literature", "web"]}
+{"id": "p15", "query": "fluorescent compounds interfering with high-throughput screening readouts", "targets": {"pmid": ["18363325"]}, "lanes": ["literature", "web"]}
+{"id": "p16", "query": "firefly luciferase inhibitors that cause false positives in reporter assays", "targets": {"pmid": ["22921073"]}, "lanes": ["literature", "web"]}
+{"id": "p17", "query": "substructure filters for pan assay interference compounds frequent hitters", "targets": {"pmid": ["20131845"]}, "lanes": ["literature", "web"]}
+{"id": "p18", "query": "good read-across practice guidance for chemical safety assessment", "targets": {"pmid": ["26863606"]}, "lanes": ["literature", "web"]}
+{"id": "p19", "query": "Tox21 10K library screened for estrogen receptor alpha agonists and antagonists with luciferase and beta-lactamase cell lines", "targets": {"pmid": ["25012808"]}, "lanes": ["literature", "web"]}
+{"id": "p20", "query": "modelling the Tox21 10K chemical profiles to predict in vivo toxicity", "targets": {"pmid": ["26811972"]}, "lanes": ["literature", "web"]}
+{"id": "a01", "query": "Tox21 androgen receptor agonist assay MDA-kb2 luciferase cell line description", "targets": {"aid": ["743040"]}, "lanes": ["web"]}
+{"id": "a02", "query": "Tox21 androgen receptor agonist beta-lactamase HEK293 summary bioassay", "targets": {"aid": ["743053"]}, "lanes": ["web"]}
+{"id": "a03", "query": "Tox21 androgen receptor antagonist assay MDA cell line cell viability counter screen summary", "targets": {"aid": ["743054"]}, "lanes": ["web"]}
+{"id": "a04", "query": "Tox21 androgen receptor antagonist GeneBLAzer beta-lactamase summary bioassay", "targets": {"aid": ["743063"]}, "lanes": ["web"]}
+{"id": "s01", "query": "OECD test guideline stably transfected androgen receptor transactivation assay", "targets": {"host_any": ["oecd.org"], "title_any": ["androgen", "458"]}, "lanes": ["web"], "soft": true}
+{"id": "s02", "query": "ICH S7B nonclinical evaluation of delayed ventricular repolarization guidance", "targets": {"host_any": ["fda.gov", "ema.europa.eu"], "title_any": ["s7b", "repolarization"]}, "lanes": ["web"], "soft": true}
+{"id": "s03", "query": "EPA CompTox Chemicals Dashboard Tox21 assay data", "targets": {"host_any": ["epa.gov"], "title_any": ["comptox", "dashboard", "tox21"]}, "lanes": ["web"], "soft": true}
+{"id": "s04", "query": "Tox21 program high-throughput screening of environmental chemicals and drugs", "targets": {"host_any": ["tox21.gov", "epa.gov", "ntp.niehs.nih.gov", "ncbi.nlm.nih.gov"], "title_any": ["tox21"]}, "lanes": ["web"], "soft": true}
+{"id": "s05", "query": "FDA guidance clinical evaluation of QT interval prolongation E14", "targets": {"host_any": ["fda.gov", "ema.europa.eu"], "title_any": ["e14", "qt"]}, "lanes": ["web"], "soft": true}
+{"id": "s06", "query": "EPA endocrine disruptor screening program androgen receptor pathway model", "targets": {"host_any": ["epa.gov"], "title_any": ["androgen", "endocrine"]}, "lanes": ["web"], "soft": true}

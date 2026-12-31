@@ -253,7 +253,13 @@ function renderAssistant(
   }
 
   if (textPart && isClarificationContent(textPart.content)) {
-    return <ClarificationCard content={textPart.content} onAction={onClarificationAction} />;
+    return (
+      <ClarificationCard
+        content={textPart.content}
+        onAction={onClarificationAction}
+        onUseSmiles={onUseRecognizedSmiles}
+      />
+    );
   }
 
   if (answerRefPart) {

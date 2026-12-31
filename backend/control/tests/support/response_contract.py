@@ -1,7 +1,7 @@
 """Hold every JSON response the suite produces to the model its route declares.
 
 Routes document their response shape with ``responses={200: {"model": X}}``
-(``toxagent/api/responses.py``) and return plain dicts, so production never
+(``toxagent/api/responses/``) and return plain dicts, so production never
 turns a shape mismatch into a 500. The mismatch is caught here instead: this
 wraps every route handler, validates each JSON body whose status code has a
 declared model, and records a violation that ``tests/conftest.py`` turns into a

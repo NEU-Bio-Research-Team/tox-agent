@@ -14,7 +14,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import pytest
-from toxagent.application.investigation import router
+from toxagent.application.investigation import investigation_router as router
 from toxagent.application.policy import Actor
 from toxagent.application.prediction.create_analysis import CreateAnalysis
 from toxagent.application.runs.scheduler import RunContext
@@ -69,7 +69,8 @@ async def test_the_turn_reads_its_contract_and_the_view(db, now, monkeypatch):
     gateway, context = await _seed(
         db, now, "Does the measured IC50 contradict the prediction?")
 
-    prompt, _profile, _deadline, _hash = await gateway._prepare_context(context)
+    turn = await gateway._prepare_context(context)
+    prompt = turn.system_prompt
 
     # the contract: route, what must be answered, the actions, the stops
     assert "Goal contract (investigate route)" in prompt
@@ -88,19 +89,18 @@ async def test_the_route_comes_from_what_the_run_is_bound_to(db, now, monkeypatc
     investigation -- and the turn is told so, so it does not search."""
     gateway, context = await _seed(db, now, "What is the hERG probability?")
 
-    prompt, _profile, _deadline, _hash = await gateway._prepare_context(context)
+    turn = await gateway._prepare_context(context)
+    prompt = turn.system_prompt
 
     assert "Goal contract (read_explain route)" in prompt
-    assert gateway._routes[context.run_id].route == router.READ_EXPLAIN
-    assert gateway._routes[context.run_id].confidence == "high"
+    assert turn.route.route == router.READ_EXPLAIN
+    assert turn.route.confidence == "high"
 
 
 async def test_an_assessment_question_is_not_routed_to_a_lookup(db, now, monkeypatch):
     gateway, context = await _seed(db, now, "Is this compound safe to take forward?")
 
-    await gateway._prepare_context(context)
-
-    decision = gateway._routes[context.run_id]
+    decision = (await gateway._prepare_context(context)).route
     assert decision.route == router.INVESTIGATE
     assert decision.confidence == "low"  # wording decided it, and the record says so
 
@@ -108,8 +108,8 @@ async def test_an_assessment_question_is_not_routed_to_a_lookup(db, now, monkeyp
 async def test_the_contract_is_recorded_where_a_grader_reads_it(db, now, monkeypatch):
     gateway, context = await _seed(db, now, "Does the measured IC50 contradict it?")
 
-    await gateway._prepare_context(context)
-    await gateway._begin_decision_state(context)
+    turn = await gateway._prepare_context(context)
+    await gateway._begin_decision_state(context, turn)
 
     async with db.unit_of_work() as uow:
         state = await uow.decision_states.get(context.run_id)

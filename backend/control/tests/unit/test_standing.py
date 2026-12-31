@@ -5,6 +5,8 @@ Pure code: no model, no network, no database.
 """
 from __future__ import annotations
 
+import itertools
+
 from toxagent.domain.deferral import Deferral
 from toxagent.domain.evidence_relation import Comparability
 from toxagent.domain.measurement_value import NumericConstraint
@@ -269,3 +271,74 @@ def test_an_unavailable_rung_stays_unavailable_and_a_not_run_one_stays_not_run()
     result = assess(BLOCKER, [], searched={Rung.MEASURED_HERE: SearchState.UNAVAILABLE})
     assert result.rung(Rung.MEASURED_HERE).state is SearchState.UNAVAILABLE
     assert result.rung(Rung.MEASURED_NEARBY).state is SearchState.NOT_RUN
+
+
+# ── PR D of the K1-K5 plan: the verdict does not depend on the order rows arrive in ─────────────
+# docs/plans/agent-layer/knowledge-integration-k1-k5.md, defect 5. ``_dedupe`` kept the first row of an
+# (origin, molecule) pair, so two readings of one document that point opposite ways were once
+# "corroborated" and once "defer", depending only on which came first. They began as strict
+# expected failures (PR A).
+
+
+def _verdicts_in_every_order(rows, predicted=BLOCKER):
+    return {assess(predicted, list(order)).verdict for order in itertools.permutations(rows)}
+
+
+def _findings_in_every_order(rows, rung=Rung.MEASURED_HERE):
+    return {frozenset(f.ref for f in assess(BLOCKER, list(order)).rung(rung).findings)
+            for order in itertools.permutations(rows)}
+
+
+def test_two_opposite_readings_of_one_origin_give_one_answer_in_either_order():
+    rows = [here("lo", "0.5", origin="doc1"), here("hi", "40", origin="doc1")]
+    assert len(_verdicts_in_every_order(rows)) == 1
+
+
+def test_a_document_that_contradicts_itself_is_undetermined_and_lists_both_rows():
+    rows = [here("lo", "0.5", origin="doc1"), here("hi", "40", origin="doc1")]
+    assert _verdicts_in_every_order(rows) == {Deferral.UNDETERMINED}
+    assert _findings_in_every_order(rows) == {frozenset({"lo", "hi"})}
+    for order in itertools.permutations(rows):
+        assert assess(BLOCKER, list(order)).why_undetermined is Why.DIRECT_MEASUREMENTS_DISAGREE
+
+
+def test_a_document_that_contradicts_itself_still_counts_as_one_origin():
+    rows = [here("lo", "0.5", origin="doc1"), here("hi", "40", origin="doc1")]
+    assert assess(BLOCKER, rows).independent_origins == 1
+
+
+def test_a_third_row_that_repeats_one_side_does_not_hide_the_conflict_in_any_order():
+    rows = [here("a", "0.5", origin="doc1"), here("b", "0.5", origin="doc1"),
+            here("c", "40", origin="doc1")]
+    assert _verdicts_in_every_order(rows) == {Deferral.UNDETERMINED}
+
+
+def test_opposite_readings_from_different_origins_are_undetermined_in_any_order():
+    rows = [here("lo", "0.5", origin="doc1"), here("hi", "40", origin="doc2")]
+    assert _verdicts_in_every_order(rows) == {Deferral.UNDETERMINED}
+
+
+def test_the_same_reading_repeated_in_one_origin_is_one_finding_in_any_order():
+    rows = [here("a", "0.5", origin="doc1"), here("b", "0.5", origin="doc1")]
+    assert _findings_in_every_order(rows) == {frozenset({"a"})}
+    for order in itertools.permutations(rows):
+        assert assess(BLOCKER, list(order)).verdict is assess(BLOCKER, [rows[0]]).verdict
+
+
+def test_a_row_that_settles_the_side_stands_for_its_document_before_one_that_does_not():
+    settling, bound = here("z-exact", "0.5", origin="doc1"), here("a-bound", "100", comparator="<",
+                                                                  origin="doc1")
+    assert _findings_in_every_order([settling, bound]) == {frozenset({"z-exact"})}
+
+
+def test_the_same_experiment_on_two_molecules_is_two_readings():
+    rows = [nearby("a", "0.5", origin="doc1"), nearby("b", "40", origin="doc1")]
+    assert _findings_in_every_order(rows, Rung.MEASURED_NEARBY) == {frozenset({"a", "b"})}
+
+
+def test_neighbour_rows_of_one_molecule_in_one_document_that_disagree_are_both_kept():
+    one = [nearby("a", "0.5", origin="doc1"), nearby("b", "40", origin="doc1")]
+    same = [Record(ref=r.ref, same_molecule=False, comparability=r.comparability,
+                   constraint=r.constraint, origin=r.origin, similarity=r.similarity,
+                   molecule="mol-same", smiles=None) for r in one]
+    assert _findings_in_every_order(same, Rung.MEASURED_NEARBY) == {frozenset({"a", "b"})}

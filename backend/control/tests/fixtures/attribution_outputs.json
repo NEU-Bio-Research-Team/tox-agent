@@ -1,0 +1,697 @@
+{
+  "a_task_on_an_endpoint_that_has_none": {
+    "call_id": "<call>",
+    "error": {
+      "code": "invalid_request",
+      "message": "task is only meaningful for tox21, not herg",
+      "retryable": false
+    },
+    "schema_version": "tool-result-v1",
+    "status": "error",
+    "tool_name": "get_attribution"
+  },
+  "an_endpoint_the_analysis_does_not_have": {
+    "call_id": "<call>",
+    "error": {
+      "code": "invalid_request",
+      "details": {
+        "served": [
+          "herg",
+          "tox21"
+        ]
+      },
+      "message": "this analysis has no clintox section",
+      "retryable": false
+    },
+    "schema_version": "tool-result-v1",
+    "status": "error",
+    "tool_name": "get_attribution"
+  },
+  "an_unknown_analysis": {
+    "call_id": "<call>",
+    "error": {
+      "code": "analysis_not_found",
+      "details": {
+        "analysis_id": "<ana>"
+      },
+      "message": "no such analysis in this session",
+      "retryable": false
+    },
+    "schema_version": "tool-result-v1",
+    "status": "error",
+    "tool_name": "get_attribution"
+  },
+  "explanation_slice": {
+    "attachments": [],
+    "call_id": "<call>",
+    "canonical": {
+      "analysis_id": "<ana>",
+      "atoms": null,
+      "binding": {
+        "can_paint_on_structure": false,
+        "matches_prediction": true,
+        "reasons": [
+          "the explanation lists no atoms to paint"
+        ],
+        "status": "atom_map_unverified",
+        "unchecked": []
+      },
+      "bonds": null,
+      "endpoint": "herg",
+      "metadata": {
+        "deterministic": true,
+        "method": "integrated_gradients_v1",
+        "model_id": "herg-tox21-chemberta-v1",
+        "note": null,
+        "timeout_ms": 30000
+      },
+      "method": null,
+      "observation_id": "<obs>",
+      "required_limitations": [
+        "attribution_not_causality"
+      ],
+      "status": "completed",
+      "task": null,
+      "tokens": [
+        {
+          "score": 0.44,
+          "token": "c1ccccc1"
+        },
+        {
+          "score": 0.12,
+          "token": "C"
+        }
+      ]
+    },
+    "model_view": {
+      "analysis_id": "<ana>",
+      "atoms": null,
+      "binding": {
+        "can_paint_on_structure": false,
+        "matches_prediction": true,
+        "reasons": [
+          "the explanation lists no atoms to paint"
+        ],
+        "status": "atom_map_unverified",
+        "unchecked": []
+      },
+      "bonds": null,
+      "endpoint": "herg",
+      "explainer_validation": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "metadata": {
+        "deterministic": true,
+        "method": "integrated_gradients_v1",
+        "model_id": "herg-tox21-chemberta-v1",
+        "note": null,
+        "timeout_ms": 30000
+      },
+      "method": null,
+      "observation_id": "<obs>",
+      "required_limitations": [
+        "attribution_not_causality"
+      ],
+      "status": "completed",
+      "task": null,
+      "tokens": [
+        {
+          "score": 0.44,
+          "token": "c1ccccc1"
+        },
+        {
+          "score": 0.12,
+          "token": "C"
+        }
+      ]
+    },
+    "observation_ids": [
+      "<obs>"
+    ],
+    "provenance": {
+      "analysis_id": "<ana>",
+      "artifact_hashes": [
+        "herg-tox21-chemberta-v1:tokenizer_sha256=ba6a21b7958b8aebf1f3ac341a883c430ae9906cba797b4f186ac79dcd00d785",
+        "herg-tox21-chemberta-v1:weights_sha256=c851e81541f8975f66589879ba9bd35c3068c3fbd57417bb7939214183f62690"
+      ],
+      "cache_key": "5d9a062a3c9bcfc5282a04d6c3ae0b4a59c9f6bca7bcbcaefa7af902bd894b89",
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "predictor_base_url_id": "toxpred-local",
+      "predictor_git_commit": "562b988de9714106fd842bb503072cfe8cd2852a",
+      "predictor_service_version": "0.1.0.dev0",
+      "raw": {
+        "artifacts": [
+          {
+            "model_id": "herg-tox21-chemberta-v1",
+            "tokenizer_sha256": "ba6a21b7958b8aebf1f3ac341a883c430ae9906cba797b4f186ac79dcd00d785",
+            "weights_sha256": "c851e81541f8975f66589879ba9bd35c3068c3fbd57417bb7939214183f62690"
+          }
+        ],
+        "git_commit": "562b988de9714106fd842bb503072cfe8cd2852a",
+        "models": [
+          "herg-tox21-chemberta-v1"
+        ],
+        "policy_version": "tox-policy-v1",
+        "predictor_version": "0.1.0.dev0",
+        "request_id": "ce2ffd98-ff45-4148-93de-c5e528b78970",
+        "tox21_task_order_version": "tox21-12task-v1",
+        "truncated_input": false
+      }
+    },
+    "schema_version": "tool-result-v1",
+    "status": "completed",
+    "tool_name": "get_explanation_slice",
+    "ui_view": {
+      "analysis_id": "<ana>",
+      "atoms": null,
+      "binding": {
+        "can_paint_on_structure": false,
+        "matches_prediction": true,
+        "reasons": [
+          "the explanation lists no atoms to paint"
+        ],
+        "status": "atom_map_unverified",
+        "unchecked": []
+      },
+      "bonds": null,
+      "endpoint": "herg",
+      "explainer_validation": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "counts": {
+          "molecules": 1000,
+          "paired_difference": 0.28,
+          "paired_difference_95ci": [
+            0.269,
+            0.292
+          ],
+          "spearman_grad_x_input": 0.18,
+          "spearman_integrated_gradients": 0.46
+        },
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
+        "spelling_invariance": "not_measured"
+      },
+      "metadata": {
+        "deterministic": true,
+        "method": "integrated_gradients_v1",
+        "model_id": "herg-tox21-chemberta-v1",
+        "note": null,
+        "timeout_ms": 30000
+      },
+      "method": null,
+      "observation_id": "<obs>",
+      "required_limitations": [
+        "attribution_not_causality"
+      ],
+      "status": "completed",
+      "task": null,
+      "tokens": [
+        {
+          "score": 0.44,
+          "token": "c1ccccc1"
+        },
+        {
+          "score": 0.12,
+          "token": "C"
+        }
+      ]
+    }
+  },
+  "herg_cached": {
+    "attachments": [],
+    "call_id": "<call>",
+    "canonical": {
+      "canonical_smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "endpoint": "herg",
+      "error": null,
+      "input_smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "message": null,
+      "metadata": {
+        "deterministic": true,
+        "method": "integrated_gradients_v1",
+        "model_id": "herg-tox21-chemberta-v1",
+        "note": null,
+        "timeout_ms": 30000
+      },
+      "probability": 0.73064,
+      "status": "completed",
+      "task": null,
+      "tokens": [
+        {
+          "score": 0.12,
+          "token": "C"
+        },
+        {
+          "score": 0.44,
+          "token": "c1ccccc1"
+        }
+      ]
+    },
+    "model_view": {
+      "analysis_id": "<ana>",
+      "endpoint": "herg",
+      "explainer_validation": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "observation_id": "<obs>",
+      "required_limitations": [
+        "attribution_not_causality"
+      ],
+      "status": "completed",
+      "task": null,
+      "top_tokens": [
+        {
+          "score": 0.44,
+          "token": "c1ccccc1"
+        },
+        {
+          "score": 0.12,
+          "token": "C"
+        }
+      ]
+    },
+    "observation_ids": [
+      "<obs>"
+    ],
+    "provenance": {
+      "analysis_id": "<ana>",
+      "artifact_hashes": [
+        "herg-tox21-chemberta-v1:tokenizer_sha256=ba6a21b7958b8aebf1f3ac341a883c430ae9906cba797b4f186ac79dcd00d785",
+        "herg-tox21-chemberta-v1:weights_sha256=c851e81541f8975f66589879ba9bd35c3068c3fbd57417bb7939214183f62690"
+      ],
+      "cache_key": "5d9a062a3c9bcfc5282a04d6c3ae0b4a59c9f6bca7bcbcaefa7af902bd894b89",
+      "cached": true,
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "predictor_base_url_id": "toxpred-local",
+      "predictor_git_commit": "562b988de9714106fd842bb503072cfe8cd2852a",
+      "predictor_service_version": "0.1.0.dev0",
+      "raw": {
+        "artifacts": [
+          {
+            "model_id": "herg-tox21-chemberta-v1",
+            "tokenizer_sha256": "ba6a21b7958b8aebf1f3ac341a883c430ae9906cba797b4f186ac79dcd00d785",
+            "weights_sha256": "c851e81541f8975f66589879ba9bd35c3068c3fbd57417bb7939214183f62690"
+          }
+        ],
+        "git_commit": "562b988de9714106fd842bb503072cfe8cd2852a",
+        "models": [
+          "herg-tox21-chemberta-v1"
+        ],
+        "policy_version": "tox-policy-v1",
+        "predictor_version": "0.1.0.dev0",
+        "request_id": "ce2ffd98-ff45-4148-93de-c5e528b78970",
+        "tox21_task_order_version": "tox21-12task-v1",
+        "truncated_input": false
+      }
+    },
+    "schema_version": "tool-result-v1",
+    "status": "completed",
+    "tool_name": "get_attribution",
+    "ui_view": {
+      "canonical_smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "endpoint": "herg",
+      "error": null,
+      "explainer_validation": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "counts": {
+          "molecules": 1000,
+          "paired_difference": 0.28,
+          "paired_difference_95ci": [
+            0.269,
+            0.292
+          ],
+          "spearman_grad_x_input": 0.18,
+          "spearman_integrated_gradients": 0.46
+        },
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
+        "spelling_invariance": "not_measured"
+      },
+      "input_smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "message": null,
+      "metadata": {
+        "deterministic": true,
+        "method": "integrated_gradients_v1",
+        "model_id": "herg-tox21-chemberta-v1",
+        "note": null,
+        "timeout_ms": 30000
+      },
+      "probability": 0.73064,
+      "status": "completed",
+      "task": null,
+      "tokens": [
+        {
+          "score": 0.12,
+          "token": "C"
+        },
+        {
+          "score": 0.44,
+          "token": "c1ccccc1"
+        }
+      ]
+    }
+  },
+  "herg_fresh": {
+    "attachments": [],
+    "call_id": "<call>",
+    "canonical": {
+      "canonical_smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "endpoint": "herg",
+      "error": null,
+      "input_smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "message": null,
+      "metadata": {
+        "deterministic": true,
+        "method": "integrated_gradients_v1",
+        "model_id": "herg-tox21-chemberta-v1",
+        "note": null,
+        "timeout_ms": 30000
+      },
+      "probability": 0.73064,
+      "status": "completed",
+      "task": null,
+      "tokens": [
+        {
+          "score": 0.12,
+          "token": "C"
+        },
+        {
+          "score": 0.44,
+          "token": "c1ccccc1"
+        }
+      ]
+    },
+    "model_view": {
+      "analysis_id": "<ana>",
+      "endpoint": "herg",
+      "explainer_validation": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "observation_id": "<obs>",
+      "required_limitations": [
+        "attribution_not_causality"
+      ],
+      "status": "completed",
+      "task": null,
+      "top_tokens": [
+        {
+          "score": 0.44,
+          "token": "c1ccccc1"
+        },
+        {
+          "score": 0.12,
+          "token": "C"
+        }
+      ]
+    },
+    "observation_ids": [
+      "<obs>"
+    ],
+    "provenance": {
+      "analysis_id": "<ana>",
+      "artifact_hashes": [
+        "herg-tox21-chemberta-v1:tokenizer_sha256=ba6a21b7958b8aebf1f3ac341a883c430ae9906cba797b4f186ac79dcd00d785",
+        "herg-tox21-chemberta-v1:weights_sha256=c851e81541f8975f66589879ba9bd35c3068c3fbd57417bb7939214183f62690"
+      ],
+      "cache_key": "5d9a062a3c9bcfc5282a04d6c3ae0b4a59c9f6bca7bcbcaefa7af902bd894b89",
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "predictor_base_url_id": "toxpred-local",
+      "predictor_git_commit": "562b988de9714106fd842bb503072cfe8cd2852a",
+      "predictor_service_version": "0.1.0.dev0",
+      "raw": {
+        "artifacts": [
+          {
+            "model_id": "herg-tox21-chemberta-v1",
+            "tokenizer_sha256": "ba6a21b7958b8aebf1f3ac341a883c430ae9906cba797b4f186ac79dcd00d785",
+            "weights_sha256": "c851e81541f8975f66589879ba9bd35c3068c3fbd57417bb7939214183f62690"
+          }
+        ],
+        "git_commit": "562b988de9714106fd842bb503072cfe8cd2852a",
+        "models": [
+          "herg-tox21-chemberta-v1"
+        ],
+        "policy_version": "tox-policy-v1",
+        "predictor_version": "0.1.0.dev0",
+        "request_id": "ce2ffd98-ff45-4148-93de-c5e528b78970",
+        "tox21_task_order_version": "tox21-12task-v1",
+        "truncated_input": false
+      }
+    },
+    "schema_version": "tool-result-v1",
+    "status": "completed",
+    "tool_name": "get_attribution",
+    "ui_view": {
+      "canonical_smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "endpoint": "herg",
+      "error": null,
+      "explainer_validation": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "counts": {
+          "molecules": 1000,
+          "paired_difference": 0.28,
+          "paired_difference_95ci": [
+            0.269,
+            0.292
+          ],
+          "spearman_grad_x_input": 0.18,
+          "spearman_integrated_gradients": 0.46
+        },
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
+        "spelling_invariance": "not_measured"
+      },
+      "input_smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "message": null,
+      "metadata": {
+        "deterministic": true,
+        "method": "integrated_gradients_v1",
+        "model_id": "herg-tox21-chemberta-v1",
+        "note": null,
+        "timeout_ms": 30000
+      },
+      "probability": 0.73064,
+      "status": "completed",
+      "task": null,
+      "tokens": [
+        {
+          "score": 0.12,
+          "token": "C"
+        },
+        {
+          "score": 0.44,
+          "token": "c1ccccc1"
+        }
+      ]
+    }
+  },
+  "tox21_with_a_task": {
+    "attachments": [],
+    "call_id": "<call>",
+    "canonical": {
+      "canonical_smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "endpoint": "tox21",
+      "error": null,
+      "input_smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "message": null,
+      "metadata": {
+        "deterministic": true,
+        "method": "integrated_gradients_v1",
+        "model_id": "herg-tox21-chemberta-v1",
+        "note": null,
+        "timeout_ms": 30000
+      },
+      "probability": 0.73064,
+      "status": "completed",
+      "task": "SR-p53",
+      "tokens": [
+        {
+          "score": 0.12,
+          "token": "C"
+        },
+        {
+          "score": 0.44,
+          "token": "c1ccccc1"
+        }
+      ]
+    },
+    "model_view": {
+      "analysis_id": "<ana>",
+      "endpoint": "tox21",
+      "explainer_validation": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-28",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "observation_id": "<obs>",
+      "required_limitations": [
+        "attribution_not_causality"
+      ],
+      "status": "completed",
+      "task": "SR-p53",
+      "top_tokens": [
+        {
+          "score": 0.44,
+          "token": "c1ccccc1"
+        },
+        {
+          "score": 0.12,
+          "token": "C"
+        }
+      ]
+    },
+    "observation_ids": [
+      "<obs>"
+    ],
+    "provenance": {
+      "analysis_id": "<ana>",
+      "artifact_hashes": [
+        "herg-tox21-chemberta-v1:tokenizer_sha256=ba6a21b7958b8aebf1f3ac341a883c430ae9906cba797b4f186ac79dcd00d785",
+        "herg-tox21-chemberta-v1:weights_sha256=c851e81541f8975f66589879ba9bd35c3068c3fbd57417bb7939214183f62690"
+      ],
+      "cache_key": "fa36d9a022931f88f6058e1ef38a8115652a36d795dab1deeb83c339b5136eff",
+      "method": "integrated_gradients_v1",
+      "model_id": "herg-tox21-chemberta-v1",
+      "predictor_base_url_id": "toxpred-local",
+      "predictor_git_commit": "562b988de9714106fd842bb503072cfe8cd2852a",
+      "predictor_service_version": "0.1.0.dev0",
+      "raw": {
+        "artifacts": [
+          {
+            "model_id": "herg-tox21-chemberta-v1",
+            "tokenizer_sha256": "ba6a21b7958b8aebf1f3ac341a883c430ae9906cba797b4f186ac79dcd00d785",
+            "weights_sha256": "c851e81541f8975f66589879ba9bd35c3068c3fbd57417bb7939214183f62690"
+          }
+        ],
+        "git_commit": "562b988de9714106fd842bb503072cfe8cd2852a",
+        "models": [
+          "herg-tox21-chemberta-v1"
+        ],
+        "policy_version": "tox-policy-v1",
+        "predictor_version": "0.1.0.dev0",
+        "request_id": "ce2ffd98-ff45-4148-93de-c5e528b78970",
+        "tox21_task_order_version": "tox21-12task-v1",
+        "truncated_input": false
+      }
+    },
+    "schema_version": "tool-result-v1",
+    "status": "completed",
+    "tool_name": "get_attribution",
+    "ui_view": {
+      "canonical_smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "endpoint": "tox21",
+      "error": null,
+      "explainer_validation": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "counts": {
+          "molecules": 499,
+          "paired_difference": 0.203,
+          "paired_difference_95ci": [
+            0.179,
+            0.225
+          ],
+          "spearman_grad_x_input": 0.16,
+          "spearman_integrated_gradients": 0.36
+        },
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-28",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "source": "docs/research/explainer-token-faithfulness-2026-12-27.md",
+        "spelling_invariance": "not_measured"
+      },
+      "input_smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "message": null,
+      "metadata": {
+        "deterministic": true,
+        "method": "integrated_gradients_v1",
+        "model_id": "herg-tox21-chemberta-v1",
+        "note": null,
+        "timeout_ms": 30000
+      },
+      "probability": 0.73064,
+      "status": "completed",
+      "task": "SR-p53",
+      "tokens": [
+        {
+          "score": 0.12,
+          "token": "C"
+        },
+        {
+          "score": 0.44,
+          "token": "c1ccccc1"
+        }
+      ]
+    }
+  },
+  "tox21_without_a_task": {
+    "call_id": "<call>",
+    "error": {
+      "code": "invalid_request",
+      "details": {
+        "allowed": [
+          "NR-AR",
+          "NR-AR-LBD",
+          "NR-AhR",
+          "NR-Aromatase",
+          "NR-ER",
+          "NR-ER-LBD",
+          "NR-PPAR-gamma",
+          "SR-ARE",
+          "SR-ATAD5",
+          "SR-HSE",
+          "SR-MMP",
+          "SR-p53"
+        ]
+      },
+      "message": "attributing tox21 requires a task: the twelve assays are independent and a combined attribution would not mean anything",
+      "retryable": false
+    },
+    "schema_version": "tool-result-v1",
+    "status": "error",
+    "tool_name": "get_attribution"
+  }
+}

@@ -42,7 +42,10 @@ and nothing else: each tool call goes through `ToolRunner`, the model sees the
 result's model view only, and the turn's final text is not product state. The
 step cap and the per-turn token ceiling are the loop's limits; the run deadline
 is the gateway's. Model access is one operator-set key, and agent runs are capped
-per user and per workspace per day (`application/runs/spend.py`).
+per user and per workspace per day (`application/runs/spend.py`). An accepted
+terminal submission ends that phase immediately: the adapter drains the batch
+without executing later calls or asking the model for a closing narration.
+Validation errors still allow correction, and a candidate still needs review.
 
 ## Subject binding
 
@@ -63,13 +66,18 @@ call.
 
 | Route | Taken when | Runs as |
 |---|---|---|
-| `read_explain` | The subject and its artifact are bound, the question is shaped as a read, and nothing in it asks for a judgement | Profile `decision_support_read`: artifact reads and the answer. No search, no case writes, no skills, no calculations |
-| `investigate` | Anything asking for a judgement, and the default | The full loop, profile `decision_support` |
+| `read_explain` | The subject and its artifact are bound, the question is shaped as a read (a value, a status, or which of the artifact's readings stand out), and nothing in it asks for a judgement or names an outside source | Profile `decision_support_read`: artifact reads and the answer. No search, no case writes, no skills, no calculations |
+| `investigate` | Judgement or research, including comparisons of papers without a bound subject | Bound: `decision_support`. Unbound: `decision_support_literature`, up to five tools for retrieval, reading and submission |
 | `update` | A researcher value is in force that the previous run of this subject did not see, or a changed premise left claims stale | The full loop; the contract names each new value and asks what it changes *and* what it leaves unchanged |
 | `compare_batch` | Comparison wording **and** more than one candidate | The full loop plus `compare_candidates`; one row per candidate, from that candidate's own artifact |
-| `undetermined` | No subject bound, or a comparison asked for with one candidate | Profile `decision_support_read`; the contract asks the clarifying question first |
+| `undetermined` | A comparison of session candidates with only one candidate | Profile `decision_support_read`; the contract asks the clarifying question first |
 
-Two rules the router will not break:
+An open question about possible confusion can have different evidence targets.
+If the context is missing, the message router asks for the scope before reserving
+a model run. Only an immediate selection resumes the question. Selecting all
+three scopes adds separate obligations to the goal contract.
+
+Rules the router will not break:
 
 - **A keyword never decides a research question.** Any assessment marker
   ("contradict", "margin", "should we", "why") outranks every read marker, so
@@ -86,7 +94,7 @@ Two rules the router will not break:
 Routing decisions carry reason codes, and the benchmark reports routes and
 their cost separately from task success.
 
-Code: `application/investigation/router.py`.
+Code: `application/investigation/investigation_router.py`.
 
 ## The goal contract
 
@@ -171,6 +179,13 @@ records the run already read:
 | `check_dependencies` | Which derived claims a changed premise left stale, plus unresolved references and cycles |
 | `compare_candidates` | The session's candidates on one declared criterion, grouped by scale, never a combined score |
 
+One read can list a whole artifact section. `get_analysis_slice` with
+`section="tox21"` and `task="all"` returns the score and the threshold decision of
+every assay in one call, each value under its own field path, because "which
+signals stand out" used to cost one call per assay (13 to 15 in the live runs).
+It is a listing, not a rollup: the twelve assays stay independent measurements
+and no count or ranking is computed.
+
 The procedure name is an enum, so an unknown one is a schema refusal before any
 code runs. A procedure reaches no provider, so a repeat is free and a frozen
 benchmark can replay it. A procedure proposes; the investigator commits.
@@ -226,8 +241,11 @@ Three gates, in order, and each one can only subtract:
 1. **The hard validator** (`validation/answer/`). Every number in the prose
    must be a claim; every numeric claim must cite an observation field that
    holds that value; every limitation the cited sources require must be
-   declared. A quoted passage must name the locator it came from. This is
-   mechanical and cannot be argued with.
+   declared. A quoted passage must name the locator it came from. A number
+   written as part of the title of a record the draft cites (an assay named
+   "... KCHN2 3.1: Wildtype") is a name, not a value, and passes; the same digits
+   beside any other word still have to come from a claim. This is mechanical and
+   cannot be argued with.
 2. **The semantic reviewer** (`claim_review.py`). An independent turn, one
    verdict per claim, judged against a bundle the *server* assembles: the
    passages the claim quotes, the measured value the record states, the scope
@@ -246,11 +264,30 @@ Three gates, in order, and each one can only subtract:
    for public decision support; v1 stays as it was because the study arms run under
    it, and each policy's blocking set is part of its hashed identity.
 
-   The repair turn runs under its own narrow profile, `decision_support_repair`
-   (re-read a cited source, submit the answer; no search, no case writes), not
-   the investigator's 23 tools, whose schemas were three quarters of its prompt.
-   It is shown the draft **as the model sent it** (placeholders, links between
-   claims, evidence relations), not the server's rendering of it.
+   **The repair is a patch, not a second answer.** It runs under its own narrow
+   profile, `decision_support_repair` (re-read a cited source, then
+   `submit_answer_repair`; no search, no case writes), not the investigator's 23
+   tools, whose schemas were three quarters of its prompt. It is shown the claims
+   the reviewer refused, with the remedy and the sources the reviewer saw, and the
+   other claims only as a label, a kind and a text. It answers with edits by
+   `local_ref` (`revise` or `remove`, plus the answer text when the prose has to
+   follow), and the server applies them to the draft **as the model sent it**
+   (`application/investigation/claim_patch.py`). Three rules, all enforced by the
+   server: only a refused claim, or one computed from it, may be edited; every
+   refused claim must be addressed; and a removed claim takes what is computed
+   from it, a recommendation that rested only on it, and a posture left without a
+   basis, each reported rather than silent. Everything the model did not name is
+   byte for byte what it submitted, so a repair can no longer drop an
+   `input_local_refs` link or reword a limitation (both seen in the live audit).
+   The patched draft goes through the same submission path as any draft, so the
+   hard validator, the evidence relations and the posture checks still run.
+
+   The second review is scoped the same way. Claims the repair changed, and the
+   claims computed from them, go back to the reviewer; the others keep the verdict
+   they already had, recorded with `carried_from`. A repair that only removes
+   claims leaves nothing for a reviewer to judge again, and the second round is
+   then recorded without a model turn. A profile with no `submit_answer_repair`
+   (the read routes) still hands back the whole answer and gets a whole review.
 
 Which policy runs is the deployment's choice (`TOXAGENT_RELEASE_POLICY`), and the
 code default is `legacy`, not one of the strict ones. Only
@@ -264,17 +301,23 @@ If a model spends both attempts and still fails validation, the server writes a
 **deterministic fallback** containing no model text at all — only facts read
 from the run's own bound subject, each with its field path. It answers about
 *that* subject, never whichever analysis the session touched last.
+An unbound literature fallback instead reports retrieval and access counts and
+the next useful input. A title, unread page or empty selection is not a finding.
+If `partial_facts` contains zero confirmed facts, neither the chat banner nor the
+release inspector marks a scientific finding as published.
 
 ## Budget
 
-One effective budget per run, named by a preset so it is a recorded fact rather
-than whatever the environment happened to say. It counts every logical tool
-invocation, reserves slots for the submission, the review and the repair, and
-caps invalid calls so a malformed-call loop cannot spend a run. Each call is
+Admission fixes the effective limits and reason in the run snapshot. The
+unbound literature route has focused, standard and deep ceilings. A preset or
+operator cap may lower them. The v1 action/read ceiling exempts submissions;
+the v2 preset counts all calls, reserves submission slots and caps invalid calls.
+Each call is
 recorded under its phase: `investigator`, `hard_correction`, `review_initial`,
 `semantic_repair`, `review_final`.
 
-Code: `application/runs/budget.py`, `tools/runner.py`.
+Code: `application/investigation/effort.py`, `application/runs/budget.py`,
+`tools/runner.py`. The incident analysis and the derivation of the ceilings are in the internal plan `agent-layer/adaptive-research-2026-12-30` (not shipped).
 
 ## State ownership
 
@@ -316,3 +359,36 @@ a failure is logged and never fails the run it describes.
 
 A skill read on demand (`read_scientific_skill`) appears as its tool call,
 with the skill id from its arguments.
+
+## What a reader is shown, and what no model writes
+
+Added with the agent-layer plan (M0-M3; its status is in `docs/plans/agent-layer/implementation-status.md`, which is not part of the shipped documents).
+The rule is the same throughout: the model proposes, the server decides what is shown, and
+anything the server can say from a stored value it says without a model.
+
+* **One event projection** (`streaming/public_events.py`). The SSE feed and `events:list` go
+  through the same function: a tool call previews only its selector arguments, and only for tools
+  that read (`domain/public_progress.py`); a rejection says which rule and where, never the
+  draft's words; model thinking is a marker. The same rule covers events stored before it existed.
+* **Where a number stands** (`claims.marks`). The resolver records the UTF-16 span of every
+  substituted value, so a chip is the claim the server placed there, not whatever claim shares the
+  text. An answer from before the column shows without guessing.
+* **One trusted conclusion** (`domain/scientific_case/trust.py`, served as `trusted_conclusion`):
+  the published conclusion, the last published one, or "none". A withheld proposal is shown only in
+  a closed, labelled block of the investigation board.
+* **Server-worded facts** (`validation/public_facts.py`): fallback, the message for a withheld
+  answer, a stored-field lookup and the score bar all use the server's label for a field and the
+  value it read. No claim sentence is copied.
+* **A plain field question is answered at admission** (`application/conversation/lookup.py`),
+  from the snapshot, with no model and no run counted. The parser accepts only a message every word
+  of which is part of a plain request; anything else is the investigator's.
+* **Figures are specs** (`answer_figures`, `domain/figure_spec.py`): a kind and names, drawn by the
+  server only from observations the answer cites. A reader can add a score bar, a table of the
+  check's sources or a paper's figure, or hide one of the check's figures; a change is a new
+  revision. The same requests can be made by saying so (`figure_commands.py`).
+* **Trying without a source** (`domain/standing_scenario.py`): the independent-evidence check
+  recomputed on a copy with the same rule (`standing.conclude`); nothing is written.
+* **Knowledge packs** (`knowledge/`): reviewed, versioned, rights per action. `search_knowledge`
+  makes a passage an accepted, contextual evidence record; a principle is never direct evidence and
+  never changes the verdict. `submit_theory_brief` is the contract for a compound with no
+  measurement. See [knowledge packs](knowledge-packs.md).

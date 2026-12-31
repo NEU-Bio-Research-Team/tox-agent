@@ -35,6 +35,15 @@ describe('the live trace', () => {
     expect(state.liveToolCalls.run_test[0]).toMatchObject({ call_id: 'call_1', state: 'completed' });
   });
 
+  it('shows no thinking text once the server redacts it, but still counts the tool calls', () => {
+    let state = createSessionEventsState(0);
+    state = receive(state, event(1, 'agent.reasoning', { entity_id: 'prt_1', payload: { part_id: 'prt_1', done: true, redacted: true } }));
+    state = receive(state, event(2, 'tool.started', { entity_id: 'call_1', payload: { tool_name: 'submit_grounded_answer', arguments_preview: null } }));
+    const trace = state.liveTrace.run_test;
+    expect(trace.map((item) => item.kind)).toEqual(['tool']);
+    expect(trace[0]).toMatchObject({ kind: 'tool', toolName: 'submit_grounded_answer', args: null });
+  });
+
   it('notes a rejected answer and the validation step', () => {
     let state = createSessionEventsState(0);
     state = receive(state, event(1, 'answer.rejected', { payload: { violations: [{}, {}] } }));

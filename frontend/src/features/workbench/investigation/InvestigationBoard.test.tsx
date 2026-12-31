@@ -57,6 +57,9 @@ const CASE: ScientificCase = {
   ],
   conclusion: { can_say: [{ text: 'In-house block is weak', evidence_ids: ['e2'] }],
     cannot_say: ['whether A is safe'], what_would_change: ['a free Cmax near 30 µM'], approver: '', run_id: 'run_2' },
+  trusted_conclusion: { basis: 'released', unpublished_proposal_present: false,
+    can_say: [{ text: 'In-house block is weak', evidence_ids: ['e2'] }],
+    cannot_say: ['whether A is safe'], what_would_change: ['a free Cmax near 30 µM'] },
   runs: [{ run_id: 'run_1', goal: 'q', stop_reason: 'sufficient', answer_id: 'ans_1' }],
   coverage: { hypotheses: 1, with_any_source: 1, with_independent_direct_evidence: 1,
     with_counterevidence_considered: 1, open_uncertainties: 1, blocking_uncertainties: 1 },
@@ -125,6 +128,26 @@ describe('InvestigationBoard', () => {
     expect(items[0]).toHaveTextContent('h1 → weakened: weak block');
     expect(items[1]).toHaveTextContent('#2 thêm bối cảnh · nhà nghiên cứu');
     expect(items[2]).toHaveTextContent('#1 mở hồ sơ · máy chủ');
+  });
+
+  it('keeps a proposal no published answer carries out of "Có thể nói"', async () => {
+    const proposed: ScientificCase = {
+      ...CASE,
+      conclusion: { ...CASE.conclusion, status: 'proposed',
+        can_say: [{ text: 'A blocks hERG at relevant exposure', evidence_ids: ['e1'] }] },
+      trusted_conclusion: { basis: 'none', unpublished_proposal_present: true,
+        can_say: [], cannot_say: [], what_would_change: [] },
+    };
+    listScientificCases.mockResolvedValue({ cases: [summary] });
+    getScientificCase.mockResolvedValue(proposed);
+    renderBoard();
+
+    expect(await screen.findByTestId('conclusion-basis')).toHaveTextContent('Chưa có kết luận được duyệt');
+    expect(screen.queryByText('Có thể nói')).toBeNull();
+    // The proposal is reachable, closed, under its own label.
+    const details = screen.getByTestId('unpublished-proposal');
+    expect(details).toHaveTextContent('Đề xuất chưa được duyệt (không phải kết luận)');
+    expect(details.hasAttribute('open')).toBe(false);
   });
 
   it('lets the researcher restrict the case to internal data, with a reason', async () => {

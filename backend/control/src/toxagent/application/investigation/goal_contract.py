@@ -170,13 +170,17 @@ class GoalContractV1:
                 "the researcher or a working provider can close."
             )
         declared = _budget_lines(self.budget)
+        if self.budget.get("research_effort"):
+            lines.append(f"Effort: {self.budget['research_effort']}. Limits are ceilings, "
+                         "not targets. Leave a step to submit and one for a correction.")
         if declared:
             lines.append("Budget: " + "; ".join(declared) +
                          ". A review and a repair are paid for out of this.")
         lines.append(
-            "Stop when one of these is true, and say which: "
+            "Stop when one of these is true: "
             + "; ".join(f"{name} — {meaning}" for name, meaning in self.stop_conditions.items())
-            + "."
+            + ". In stop.reason use sources_do_not_resolve for insufficient evidence or "
+            "provider failure, budget_reached for exhaustion."
         )
         return "\n".join(lines)
 
@@ -184,7 +188,8 @@ class GoalContractV1:
 def _budget_lines(budget: Mapping[str, Any]) -> list[str]:
     """The limits worth stating, in the order a run spends them."""
     named = (
-        ("deadline_s", "seconds"), ("max_tool_calls", "tool calls"),
+        ("turn_deadline_s" if budget.get("turn_deadline_s") else "deadline_s", "seconds"),
+        ("requested_step_cap", "model requests"), ("max_tool_calls", "tool calls"),
         ("max_searches", "searches"), ("max_evidence_reads", "record reads"),
         ("max_full_text_reads", "full-text reads"), ("max_repairs", "repair"),
     )

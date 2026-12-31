@@ -198,6 +198,11 @@ class DecisionSupportStateV1:
     #: question, the actions taken with the gap each served and one public
     #: reason, competing explanations, and the counter-evidence check.
     decision_loop: Mapping[str, Any] = field(default_factory=dict)
+    #: Distinguish an id seen in a search, a title actually opened and
+    #: substantive text delivered by a read. No provider prose is stored here.
+    evidence_access: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    #: Locators actually handed to this run, not every passage in the shared cache.
+    shown_passages: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     #: #70: what an insufficient stop is missing and which claim it limits.
     stop_detail: tuple[Mapping[str, Any], ...] = ()
     revision: int = 0
@@ -237,6 +242,10 @@ class DecisionSupportStateV1:
                if self.access_failures else {}),
             **({"goal_contract": dict(self.goal_contract)} if self.goal_contract else {}),
             **({"decision_loop": dict(self.decision_loop)} if self.decision_loop else {}),
+            **({"evidence_access": {k: list(v) for k, v in self.evidence_access.items()}}
+               if self.evidence_access else {}),
+            **({"shown_passages": {k: list(v) for k, v in self.shown_passages.items()}}
+               if self.shown_passages else {}),
             **({"stop_detail": [dict(d) for d in self.stop_detail]} if self.stop_detail else {}),
             "declared_stop": dict(self.declared_stop),
             "workflow": dict(self.workflow),
@@ -272,6 +281,8 @@ class DecisionSupportStateV1:
             access_failures=tuple(dict(f) for f in data.get("access_failures") or ()),
             goal_contract=dict(data.get("goal_contract") or {}),
             decision_loop=dict(data.get("decision_loop") or {}),
+            evidence_access={k: tuple(v) for k, v in (data.get("evidence_access") or {}).items()},
+            shown_passages={k: tuple(v) for k, v in (data.get("shown_passages") or {}).items()},
             stop_detail=tuple(dict(d) for d in data.get("stop_detail") or ()),
             revision=int(data.get("revision", 0)),
         )
@@ -342,7 +353,8 @@ def apply_plan(
 def apply_tool_result(
     state: DecisionSupportStateV1, *, tool_name: str, status: str,
     observation_ids: Sequence[str] = (), error_code: str | None = None,
-    found_evidence_ids: Sequence[str] = (),
+    found_evidence_ids: Sequence[str] = (), read_basis: str = "",
+    passage_locators: Sequence[str] = (), budget_denial: bool = False,
 ) -> DecisionSupportStateV1:
     if state.stop_reason is not None:
         return state
@@ -352,6 +364,8 @@ def apply_tool_result(
         usage["searches"] = usage.get("searches", 0) + 1
     if tool_name in _READ_TOOLS:
         usage["evidence_reads"] = usage.get("evidence_reads", 0) + 1
+        key = "record_reads" if tool_name == "get_evidence_record" else "full_text_reads"
+        usage[key] = usage.get(key, 0) + 1
     available = list(state.available_refs)
     if status == "completed":
         kind = _SOURCE_BY_TOOL.get(tool_name)
@@ -368,14 +382,39 @@ def apply_tool_result(
             ref = f"evidence:{identifier}"
             if ref not in found:
                 found.append(ref)
-        return _next(state, usage=usage, available_refs=tuple(available), found_refs=tuple(found))
+        if tool_name in _SEARCH_TOOLS:
+            usage["searches_completed"] = usage.get("searches_completed", 0) + 1
+            usage["searches_without_gain"] = (
+                0 if len(found) > len(state.found_refs) else usage.get("searches_without_gain", 0) + 1
+            )
+        elif tool_name == "search_knowledge":
+            usage["local_searches"] = usage.get("local_searches", 0) + 1
+        access = dict(state.evidence_access)
+        shown = dict(state.shown_passages)
+        if tool_name in _READ_TOOLS and read_basis in ("metadata", "record", "passage", "unavailable"):
+            for identifier in observation_ids:
+                if read_basis == "passage" and passage_locators:
+                    shown[identifier] = tuple(dict.fromkeys(
+                        (*shown.get(identifier, ()), *passage_locators)
+                    ))
+                previous = access.get(identifier, ())
+                if read_basis not in previous:
+                    access[identifier] = (*previous, read_basis)
+                    if read_basis in ("record", "passage"):
+                        usage["searches_without_gain"] = 0
+        return _next(state, usage=usage, available_refs=tuple(available), found_refs=tuple(found),
+                     evidence_access=access, shown_passages=shown)
     elif error_code == "tool_denied":
         usage["denied_calls"] = usage.get("denied_calls", 0) + 1
+        if budget_denial:
+            usage["budget_denials"] = usage.get("budget_denials", 0) + 1
     else:
         usage["failed_calls"] = usage.get("failed_calls", 0) + 1
     updated = _next(state, usage=usage, available_refs=tuple(available))
     provider = {
         "get_pubchem_bioassays": "pubchem",
+        "search_toxicology_evidence": "literature_search",
+        "read_evidence_text": "full_text",
     }.get(tool_name)
     if provider and error_code in {"tool_timeout", "evidence_unavailable", "provider_rate_limited"}:
         return record_access_failure(updated, provider=provider, asked_for=tool_name,
@@ -572,20 +611,60 @@ def record_sub_operations(
     return _next(state, usage=usage)
 
 
-def request_repair(state: DecisionSupportStateV1, *, answer_id: str) -> DecisionSupportStateV1:
+def request_repair(
+    state: DecisionSupportStateV1, *, answer_id: str,
+    blocking_local_refs: Sequence[str] | None = None,
+) -> DecisionSupportStateV1:
     """#47: the review blocked this candidate and its one repair is open.
-    submit_grounded_answer accepts one more answer for the run while this
-    names the run's current candidate."""
+    The answer tools accept one more answer for the run while this names the
+    run's current candidate.
+
+    ``blocking_local_refs`` is the repair's scope: the claims the reviewer blocked, by the
+    label the model gave them. A claim-scoped repair (``submit_answer_repair``) may edit
+    those and what is computed from them, and nothing else."""
     if state.stop_reason is not None:
         return state
-    return _next(state, claim_review={**state.claim_review, "repair_requested_for": answer_id})
+    claim_review = {**state.claim_review, "repair_requested_for": answer_id}
+    if blocking_local_refs is not None:
+        claim_review["repair_scope"] = {
+            "answer_id": answer_id, "blocking_local_refs": list(blocking_local_refs),
+        }
+    return _next(state, claim_review=claim_review)
+
+
+def scope_review(
+    state: DecisionSupportStateV1, *, answer_id: str, claim_ids: Sequence[str],
+) -> DecisionSupportStateV1:
+    """The claims of ``answer_id`` the next reviewer turn is to judge.
+
+    After a claim-scoped repair, the claims it left alone keep the verdict the reviewer
+    already gave them; only what changed, and what is computed from it, is judged again.
+    The reviewer's tool reads this to know which claims it owes a verdict for."""
+    if state.stop_reason is not None:
+        return state
+    return _next(state, claim_review={
+        **state.claim_review,
+        "review_scope": {"answer_id": answer_id, "claim_ids": list(claim_ids)},
+    })
+
+
+def model_limit_reached(state: DecisionSupportStateV1) -> DecisionSupportStateV1:
+    """The provider or gateway reached the investigation's request/time cap."""
+    return _next(state, usage={**state.usage, "model_limit_reached": 1})
 
 
 def _budget_reached(state: DecisionSupportStateV1) -> bool:
     usage, budget = state.usage, state.budget_snapshot
-    if usage.get("denied_calls", 0) > 0:
+    # An identical search, a privacy refusal or a no-progress stop is not
+    # exhaustion. Historical snapshots did not separate these denials.
+    denials = "budget_denials" if budget.get("effort_policy") else "denied_calls"
+    if usage.get(denials, 0) > 0 or usage.get("model_limit_reached"):
         return True
-    for used, limit in (("searches", "max_searches"), ("evidence_reads", "max_evidence_reads")):
+    # The two read ceilings are separate in the tool plane. Keep old states
+    # (which recorded only the combined count) readable.
+    record_key = "record_reads" if "record_reads" in usage or "full_text_reads" in usage else "evidence_reads"
+    for used, limit in (("searches", "max_searches"), (record_key, "max_evidence_reads"),
+                        ("full_text_reads", "max_full_text_reads")):
         ceiling = budget.get(limit)
         if ceiling is not None and usage.get(used, 0) >= ceiling:
             return True
@@ -601,6 +680,17 @@ def finalize(
         return state
     if run_status == "cancelled":
         reason = StopReason.CANCELLED
+    elif (run_status == "completed" and state.answer_outcome == "fallback"
+          and state.budget_snapshot.get("literature_only")):
+        if state.usage.get("model_limit_reached"):
+            reason = StopReason.BUDGET_EXHAUSTED
+        elif (state.access_failures or any("unavailable" in v for v in state.evidence_access.values())) \
+                and not any("record" in v or "passage" in v for v in state.evidence_access.values()):
+            reason = StopReason.PROVIDER_FAILURE
+        elif _budget_reached(state):
+            reason = StopReason.BUDGET_EXHAUSTED
+        else:
+            reason = StopReason.INSUFFICIENT_EVIDENCE
     elif run_status != "completed" or state.answer_outcome in (None, "fallback"):
         reason = StopReason.BLOCKED
     elif state.declared_stop.get("reason") == "needs_user_input" \
@@ -608,6 +698,12 @@ def finalize(
         # Only the answer can know it is waiting on the researcher; it named
         # what for, and that is the stop.
         reason = StopReason.NEEDS_USER_INPUT
+    elif (state.answer_basis.get("uncorroborated")
+          or (state.budget_snapshot.get("literature_only")
+              and state.declared_stop.get("reason") == "sources_do_not_resolve")):
+        # One verified finding may be publishable without settling the
+        # synthesis. Never mark a second attempt as corroboration.
+        reason = StopReason.INSUFFICIENT_EVIDENCE
     elif not state.unresolved:
         # No plan at all and an accepted answer with no relations is not
         # "sufficient" — nothing was established. If it read only what the
@@ -656,4 +752,3 @@ def checkpoint_summary(state: DecisionSupportStateV1, *, limit: int = 4) -> str:
     if unresolved:
         lines.append("Still open: " + "; ".join(p.question[:120] for p in unresolved))
     return "\n".join(lines)
-

@@ -23,46 +23,54 @@ import httpx
 
 from evals.external.scifact import data as data_module
 from evals.external.scifact import product as product_module
-from .harness import OUT_ROOT, TOKEN, configure, out_dir, predictor_url
+from .harness import REPO, TOKEN, configure, out_dir, predictor_url
 
 PORT = 8011
 BASE_RUN = Path(__file__).resolve().parents[1] / "external" / "scifact" / "runs"
-QWEN_RUN = OUT_ROOT / "study3" / "dev50-oracle-qwen4-standalone"
+#: Round 1's 50-claim run fixes the claim ids every later arm uses, whatever LADDER_ROUND names.
+QWEN_RUN = REPO / ".data" / "benchmarks" / "ladder-2026-12-24" / "study3" / "dev50-oracle-qwen4-standalone"
 OPUS_RUN = BASE_RUN / "dev50-oracle-anthropic-opus-20260925"
 CODEX_RUN = BASE_RUN / "dev50-oracle-openai-codex-20260925"
 
 
-def product(first: int, variant: str) -> int:
+def product(first: int, variant: str, oracle_corpus: bool = False) -> int:
+    """The product on SciFact. ``oracle_corpus`` serves only the abstracts the stand-alone judges are handed."""
     directory = out_dir("study3")
-    corpus = directory / "scifact-corpus.jsonl"
+    tag = "-oraclecorpus" if oracle_corpus else ""
+    port = PORT + 1 if oracle_corpus else PORT
+    corpus = directory / ("scifact-corpus-oracle%d.jsonl" % first if oracle_corpus else "scifact-corpus.jsonl")
+    selection = ["--oracle-corpus", "--claims-from", str(QWEN_RUN / "manifest.json"), "--first", str(first)] \
+        if oracle_corpus else []
     written = subprocess.run(
-        [sys.executable, "-m", "evals.external.scifact.product", "--write-corpus", str(corpus)],
+        [sys.executable, "-m", "evals.external.scifact.product", "--write-corpus", str(corpus), *selection],
         capture_output=True, text=True, check=True).stdout
     sha = json.loads(written)["sha256"]
-    db = directory / "product.db"
+    db = directory / ("product-oracle.db" if oracle_corpus else "product.db")
     configure(db, runtime="in_process", independent=True)
     env = {**os.environ, "TOXAGENT_RESEARCH_PROVIDER": "corpus", "TOXAGENT_RESEARCH_CORPUS_PATH": str(corpus),
            "TOXAGENT_RESEARCH_CORPUS_SHA256": sha, "TOXAGENT_PREDICTOR_URL": predictor_url()}
     server = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "evals.ladder.serve:create", "--factory", "--port", str(PORT),
-         "--log-level", "warning"], env=env, stdout=open(directory / "product-server.log", "w"),
+        [sys.executable, "-m", "uvicorn", "evals.ladder.serve:create", "--factory", "--port", str(port),
+         "--log-level", "warning"], env=env,
+        stdout=open(directory / ("product-oracle-server.log" if oracle_corpus else "product-server.log"), "w"),
         stderr=subprocess.STDOUT)
     try:
         for _ in range(60):
             try:
-                if httpx.get(f"http://127.0.0.1:{PORT}/health/ready", timeout=3).status_code == 200:
+                if httpx.get(f"http://127.0.0.1:{port}/health/ready", timeout=3).status_code == 200:
                     break
             except httpx.HTTPError:
                 pass
             time.sleep(2)
         else:
             raise SystemExit("the benchmark deployment did not become ready")
-        run_id = "dev-first%d-product-qwen4-%s" % (first, variant)
+        run_id = "dev-first%d-product-qwen4-%s%s" % (first, variant, tag)
         done = subprocess.run(
-            [sys.executable, "-m", "evals.external.scifact.product", "--base-url", f"http://127.0.0.1:{PORT}",
+            [sys.executable, "-m", "evals.external.scifact.product", "--base-url", f"http://127.0.0.1:{port}",
              "--token", TOKEN, "--split", "dev", "--claims-from", str(QWEN_RUN / "manifest.json"),
              "--first", str(first), "--question-variant", variant, "--run-id", run_id, "--out-root", str(directory),
-             "--compare-with", "dev50-oracle-qwen4-standalone", "--run-timeout", "900"],
+             "--compare-with", "dev50-oracle-qwen4-standalone", "--run-timeout", "900",
+             *(["--oracle-corpus"] if oracle_corpus else [])],
             env=env)
         return done.returncode
     finally:
@@ -110,9 +118,11 @@ def main() -> int:
     parser.add_argument("command", choices=("product", "compare", "diagnose"))
     parser.add_argument("--first", type=int, default=25)
     parser.add_argument("--variant", choices=("plain", "relations"), default="relations")
+    parser.add_argument("--oracle-corpus", action="store_true",
+                        help="the product reads only the abstracts the stand-alone judges are handed")
     args = parser.parse_args()
     if args.command == "product":
-        return product(args.first, args.variant)
+        return product(args.first, args.variant, args.oracle_corpus)
     if args.command == "diagnose":
         print(json.dumps(diagnose(args.first, args.variant), indent=1))
         return 0

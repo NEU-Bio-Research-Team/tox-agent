@@ -23,6 +23,7 @@ from ...domain.evidence_text import (
     EvidenceFullText,
     EvidencePassage,
 )
+from ...knowledge.identity import ARTICLE_NOT_READ
 from ...research.interfaces import FullTextCapableProvider
 from ...research.text_access import TextAccess, access_of
 
@@ -138,23 +139,27 @@ def select(
     locators: Sequence[str] | None = None,
     kinds: Iterable[str] | None = None,
     section: str | None = None,
+    contains: str | None = None,
     offset: int = 0,
     limit: int = 20,
 ) -> Selection:
     """A page of passages. Named ``locators`` come back in the order asked
     (a cell locator resolves to that one cell); otherwise passages are
-    filtered by kind and by a case-insensitive section substring, in document
-    order."""
+    filtered by kind, section and a literal passage substring, in document
+    order. Match before pagination so a finding late in a long paper costs
+    one read, not a page-by-page scan."""
     if locators:
         found = [full_text.passage(locator) for locator in locators]
         chosen = [p for p in found if p is not None]
     else:
         wanted_kinds = set(kinds or ())
         needle = (section or "").strip().casefold()
+        phrase = (contains or "").strip().casefold()
         chosen = [
             p for p in full_text.passages
             if (not wanted_kinds or p.kind in wanted_kinds)
             and (not needle or needle in p.section.casefold())
+            and (not phrase or phrase in p.text.casefold())
         ]
     start = max(0, offset)
     page = chosen[start:start + limit]
@@ -167,10 +172,19 @@ def select(
 
 def text_not_read(record: EvidenceRecord, full_text: EvidenceFullText | None) -> bool:
     """Whether an article was cited without its text having been read --
-    abstract only, refused, or never asked for."""
+    abstract only, refused, or never asked for. A stored unit of a knowledge pack is
+    the text of *that unit*: when the unit is an abstract or a caption, the paper's
+    text was not read, whatever the unit's own state says."""
     if not is_article(record):
         return False
-    return full_text is None or full_text.state == ACCESS_FAILED
+    if full_text is None or full_text.state == ACCESS_FAILED:
+        return True
+    depth = (full_text.provenance or {}).get("source_access")
+    if depth is None and record.provider == "knowledge_pack":
+        # A unit registered before the depth was recorded (a session older than this rule). The packs
+        # hold abstracts and captions of their articles, so an unrecorded depth is treated as not read.
+        return True
+    return depth in ARTICLE_NOT_READ
 
 
 #: How much of each passage an outline shows; the focus shows it whole.

@@ -20,6 +20,16 @@ def build_provider(settings: ResearchSettings) -> ResearchProvider | None:
     not register the evidence tools, rather than registering ones that would
     always fail (plan section 8.1)."""
     provider = _build_search_provider(settings)
+    if provider is not None and settings.provider == "europepmc":
+        # The web lanes are an addition to the literature index, never a replacement. The free lane
+        # (SearXNG) comes first; the keyed one (Tavily) answers when it cannot be asked.
+        lanes = _build_web_lanes(settings)
+        if lanes:
+            from .composite import LiteratureAndWebProvider
+            from .web_chain import FallbackWebProvider
+
+            provider = LiteratureAndWebProvider(
+                provider, lanes[0] if len(lanes) == 1 else FallbackWebProvider(lanes))
     if provider is None or settings.provider == "europepmc":
         if settings.full_text_path:
             raise ValueError(
@@ -52,6 +62,19 @@ def _frozen_full_text(settings: ResearchSettings, provider):
     if inline:
         return FrozenFullTextStore.from_document(inline, name=f"{provider.snapshot_name}#full_text")
     return None
+
+
+def _build_web_lanes(settings: ResearchSettings) -> list[ResearchProvider]:
+    lanes: list[ResearchProvider] = []
+    if settings.searxng_url:
+        from .searxng import SearxngProvider
+
+        lanes.append(SearxngProvider(settings))
+    if settings.web_api_key:
+        from .web_search import WebSearchProvider
+
+        lanes.append(WebSearchProvider(settings))
+    return lanes
 
 
 def _build_search_provider(settings: ResearchSettings) -> ResearchProvider | None:

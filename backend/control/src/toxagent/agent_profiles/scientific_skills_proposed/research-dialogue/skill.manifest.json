@@ -1,0 +1,16 @@
+{
+  "schema_version": "scientific-skill-manifest-v1",
+  "skill_id": "research-dialogue",
+  "version": "0.1.0",
+  "status": "draft",
+  "owner": "backend-scientific",
+  "allowed_profiles": ["decision_support"],
+  "required_capabilities": ["get_scientific_case", "update_scientific_case"],
+  "risk_tier": "medium",
+  "output_contract": "what changed and what did not, the researcher's reading recorded as theirs, and one distinguishing question",
+  "eval_set": {
+    "positive_tags": ["pushback", "new_source", "what_would_change"],
+    "negative_tags": ["numeric_lookup"]
+  },
+  "references": []
+}

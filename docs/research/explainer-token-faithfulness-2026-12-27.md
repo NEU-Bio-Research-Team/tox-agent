@@ -316,26 +316,30 @@ improved. The method was chosen on a different sample (191 molecules), which the
 confirmatory sample excludes; the choice of thresholds was made before the runs
 and is in section 2.
 
-## 6. Why the served default was not changed
+## 6. The served default was changed (decision 2026-12-31)
 
-Changing `method` from `grad_x_input` to `integrated_gradients` is not a one-line
-edit and the live site is served from this machine. Known consequences:
+The switch rule of section 2 was met on 2026-12-27 and not applied then, because the change
+reaches the live site and the control plane's statement of what has been measured. The owner
+decided on 2026-12-31 to adopt Integrated Gradients as the default; it was applied with the
+change list below.
 
-* Predictor: the default appears in `api/schemas.py` (two request models),
-  `application/attribution.py` and the provider signature; the response method
-  id becomes `integrated_gradients_v1`. Tests in `test_explain_service`,
-  `test_explain_model_selection`, `test_v1_api` and `test_explain_route` name the
-  default.
-* Control plane: `domain/explainer_validation.py` holds the "what has been
-  measured" statement shown beside every attribution, in the schema of the old
-  deletion benchmark (determinism, spelling invariance, wins against random,
-  medians). `integrated_gradients_v1` is deliberately `not_measured` there, so the
-  product would tell users the new method is unvalidated. Recording these results
-  needs a token-level field in that schema, not the old counts. The OpenAPI
-  snapshot `backend/control/src/toxagent/predictor/contract_snapshot.json` carries
-  the default and must be regenerated.
-* The provider's `ig_steps` default is 32 and the service does not pass it; 4.8
-  suggests a higher default (not timed) if IG is adopted.
-* Deployment is the owner's step.
+* **Predictor.** The default of `method` is `integrated_gradients` in both request models
+  (`api/schemas.py`), `AttributionService.attribute`, `ExplainService.explain` and the
+  provider's `token_attribution`; the response method id is `integrated_gradients_v1`. The
+  previous method is still available by asking for `grad_x_input`. The step count stays at 32,
+  the configuration every number above was measured at.
+* **Control plane.** `domain/explainer_validation.py` keeps the 2026-09-09 deletion benchmark
+  for gradient times input and adds `TOKEN_AGREEMENTS`, one record per row of 4.1 and 4.7,
+  held to this document by `tests/unit/test_explainer_validation.py`. For Integrated Gradients
+  the answer to "better than a random control" stays `not_measured`, because that benchmark was
+  never run on it; the statement a model sees says what 4.1 to 4.7 show and what they do not
+  (section 5). The OpenAPI snapshot (`contract_snapshot.json`) carries the new default.
+* **What is not changed.** 128 steps (4.8) would close the completeness tail at about four times
+  the cost and was not timed or run on hERG; it stays a candidate for a later default, not part of
+  this decision.
+* **Models that cannot be explained.** The SMILESGNN v2 models (ADR 0019) have no per-token
+  attribution. The predictor reports `supports_attribution` per model, and asking one for an
+  explanation is a 409 `attribution_not_supported`, not an outage.
 
-The change list is ready; it needs the owner's go-ahead.
+The rows, summaries and run metadata named in 4 are kept outside Git, in the owner's research
+store; they are the source of the tables above.

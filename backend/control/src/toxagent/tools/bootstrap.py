@@ -22,6 +22,7 @@ from .definitions import decision_plan as decision_plan_tools
 from .definitions import evidence as evidence_tools
 from .definitions import explanation as explanation_tools
 from .definitions import inventory as inventory_tools
+from .definitions import knowledge as knowledge_tools
 from .definitions import primitives as primitive_tools
 from .definitions import procedures as procedure_tools
 from .definitions import pubchem_assays as pubchem_assay_tools
@@ -30,12 +31,27 @@ from .definitions import scientific_case as scientific_case_tools
 from .definitions import scientific_skills as scientific_skill_tools
 from .definitions import skill_drafts as skill_draft_tools
 from .definitions import standing as standing_tools
+from .definitions import theory as theory_tools
 from .registry import FLAG_GATED_TOOLS, ToolDefinition, ToolRegistry
 
 
 def _gated_off(definition: ToolDefinition) -> bool:
     flag_name = FLAG_GATED_TOOLS.get(definition.name)
     return flag_name is not None and not is_enabled(flag_name)
+
+
+def _default_knowledge(predictor):
+    from ..application.investigation.knowledge_service import KnowledgeBase
+    from ..knowledge import model_foundation
+    from ..predictor.contract import TOX21_TASKS
+
+    async def computed():
+        models = await predictor.models()
+        return model_foundation.build([
+            {"model_id": m.model_id, "capabilities": list(m.capabilities), "loaded": m.loaded,
+             "blocked_reason": m.blocked_reason} for m in models.models], TOX21_TASKS)
+
+    return KnowledgeBase.packaged(model_foundation=computed if predictor is not None else None)
 
 
 def build_registry(
@@ -51,6 +67,7 @@ def build_registry(
     skill_catalog=None,
     pubchem_assay_provider=None,
     independent_evidence=None,
+    knowledge_base=None,
     extra: list | None = None,
 ) -> ToolRegistry:
     registry = ToolRegistry()
@@ -74,11 +91,14 @@ def build_registry(
         database, research_provider_configured=research_provider is not None
     ):
         add(definition)
-    if research_provider is not None:
-        for definition in evidence_tools.build(
-            database, research_provider, research_settings or ResearchSettings()
-        ):
-            add(definition)
+    # With a provider: search, read a record, and read its text if the provider can serve text.
+    # Without one the two readers are still registered, because a unit of a local knowledge pack is
+    # stored evidence and reading it needs no outside call; search stays absent, so the model is
+    # never shown a search it cannot run.
+    for definition in evidence_tools.build(
+        database, research_provider, research_settings or ResearchSettings()
+    ):
+        add(definition)
     # The report-builder surface. The explanation and report tools need no
     # provider, so they exist wherever a predictor does; ``resolve_compound_record``
     # follows the same rule as the evidence tools — an unconfigured substance
@@ -91,7 +111,9 @@ def build_registry(
     # profile's tool list or schema hash.
     for definition in report_synthesis_tools.build(database):
         add(definition)
-    # Gated by decision_state_plan_tool / scientific_case_v1 through FLAG_GATED_TOOLS.
+    # Always registered. The flags that used to gate these (decision_state_plan_tool,
+    # scientific_case_v1) were retired on 2026-12-21 and ``flag_gated_tools`` in
+    # tool_profiles.json is empty; which profile offers a tool is the profile's decision.
     for definition in decision_plan_tools.build(database):
         add(definition)
     for definition in scientific_case_tools.build(database):
@@ -101,14 +123,15 @@ def build_registry(
         from ..platform.config import PACKAGE_ROOT
 
         skill_catalog = load_catalog(PACKAGE_ROOT / "agent_profiles")
-    # Gated by scientific_skills_v1. Visibility is read at call time, from the
-    # finished registry: a skill is readable only if its required tools are.
+    # Always registered (scientific_skills_v1 retired 2026-12-21). Visibility is read
+    # at call time, from the finished registry: a skill is readable only if its
+    # required tools are.
     for definition in scientific_skill_tools.build(
         database, skill_catalog,
         lambda profile: [tool.name for tool in registry.visible_for(profile)],
     ):
         add(definition)
-    # Gated by scientific_primitives_v1 (W9-13).
+    # Always registered (scientific_primitives_v1, W9-13, retired 2026-12-21).
     for definition in primitive_tools.build(database):
         add(definition)
     if pubchem_assay_provider is not None:
@@ -121,6 +144,15 @@ def build_registry(
     if independent_evidence is not None:
         for definition in standing_tools.build(database, *independent_evidence):
             add(definition)
+    # Reviewed background passages (M2): local files, no provider, so the tool is
+    # registered wherever the profile lists it. K0 is computed from what the
+    # predictor serves; with the predictor down the other packs still answer.
+    for definition in knowledge_tools.build(
+        database, knowledge_base if knowledge_base is not None else _default_knowledge(predictor)
+    ):
+        add(definition)
+    for definition in theory_tools.build(database):
+        add(definition)
     # Gated by scientific_procedures_v1 (#66): determinate work over records
     # the run already read, so it reaches no provider and a repeat is free.
     for definition in procedure_tools.build(database):
@@ -128,11 +160,12 @@ def build_registry(
     # Gated by decision_loop_v1 (#70/#71): records the gap ledger, fetches nothing.
     for definition in decision_loop_tools.build(database):
         add(definition)
-    # Gated by claim_reviewer_v1 (W9-12); visible only under claim_review.
+    # Always registered (claim_reviewer_v1, W9-12, retired 2026-12-21); visible only
+    # under claim_review.
     for definition in claim_review_tools.build(database):
         add(definition)
-    # Gated by skill_drafts_v1 (W9-11): a proposal for expert review, never a
-    # change to the catalog this or any run is offered.
+    # Always registered (skill_drafts_v1, W9-11, retired 2026-12-21): a proposal for
+    # expert review, never a change to the catalog this or any run is offered.
     for definition in skill_draft_tools.build(database, skill_catalog):
         add(definition)
     if compound_provider is not None:

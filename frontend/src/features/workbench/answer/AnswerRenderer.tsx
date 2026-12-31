@@ -102,7 +102,9 @@ export function AnswerRenderer({
   summary?: ReactNode;
 }) {
   const linkedMarkdown = useMemo(
-    () => linkifyClaims(numberEvidenceMarkers(answer.answer_markdown, answer.claims), answer.claims),
+    // Link first: the server's spans index the markdown as it was stored, and
+    // numbering evidence ids moves text.
+    () => numberEvidenceMarkers(linkifyClaims(answer.answer_markdown, answer.claims), answer.claims),
     [answer],
   );
   const components = useMemo(() => buildComponents(sessionId, answer), [sessionId, answer]);
@@ -136,7 +138,7 @@ export function AnswerRenderer({
 
       {visuals}
 
-      <AnswerSources claims={answer.claims} sessionId={sessionId} />
+      <AnswerSources claims={answer.claims} sessionId={sessionId} answerId={answer.answer_id} />
 
       <LimitationBlock limitations={answer.limitations} />
 

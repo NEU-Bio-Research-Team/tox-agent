@@ -16,7 +16,9 @@ from pathlib import Path
 from typing import Any, Awaitable, Callable
 
 REPO = Path(__file__).resolve().parents[4]
-OUT_ROOT = REPO / ".data" / "benchmarks" / "ladder-2026-12-24"
+#: Round 1 is the default; a later round names its own directory so it cannot touch round 1's records
+#: (``LADDER_ROUND=ladder-2026-12-25-round2``).
+OUT_ROOT = REPO / ".data" / "benchmarks" / os.environ.get("LADDER_ROUND", "ladder-2026-12-24")
 LLM_ENV = ("TOXAGENT_PROVIDER_ID", "TOXAGENT_MODEL_ID", "TOXAGENT_LLM_API_KEY", "TOXAGENT_LLM_BASE_URL")
 TOKEN = "benchmark-token"
 AUTH = {"authorization": f"Bearer {TOKEN}"}
@@ -47,9 +49,13 @@ def load_llm_env() -> None:
             os.environ[key] = value
 
 
-def configure(db: Path, *, runtime: str, independent: bool, deadline_s: int = 900) -> None:
-    for suffix in ("", "-wal", "-shm"):
-        Path(str(db) + suffix).unlink(missing_ok=True)
+def configure(db: Path, *, runtime: str, independent: bool, deadline_s: int = 900, fresh: bool = True) -> None:
+    """``fresh`` starts the deployment's database from nothing. A resumed arm passes ``fresh=False``: round 1
+    deleted the database on every resume, so the rows (drafts, reviews, tool calls) of the runs that had
+    already finished were gone and only their records.jsonl line remained (protocol, Deviations)."""
+    if fresh:
+        for suffix in ("", "-wal", "-shm"):
+            Path(str(db) + suffix).unlink(missing_ok=True)
     os.environ.update({
         "TOXAGENT_DATABASE_URL": f"sqlite+aiosqlite:///{db}",
         "TOXAGENT_PREDICTOR_URL": predictor_url(),

@@ -140,8 +140,16 @@ def _merge_models(models: list[dict[str, Any]]) -> dict[str, Any]:
 class CodexCLIAdapter(_PlatformAdapter):
     binary = "codex"
 
+    def __init__(self, model: str | None = None, effort: str | None = None) -> None:
+        """``model`` and ``effort`` override the user's Codex configuration for this adapter's calls only;
+        left out, the configuration decides (what the study-2 grader relies on)."""
+        super().__init__()
+        self._model = model
+        self._effort = effort
+
     def describe(self) -> dict[str, Any]:
         return {**super().describe(), "configuration": codex_configuration(),
+                "model_requested": self._model, "reasoning_effort_requested": self._effort,
                 "tool_policy": "read-only sandbox in an empty temporary directory; ephemeral"}
 
     async def ask(self, prompt: str, workdir: Path) -> tuple[str, dict[str, Any], dict[str, Any]]:
@@ -151,6 +159,10 @@ class CodexCLIAdapter(_PlatformAdapter):
             "--sandbox", "read-only", "--color", "never", "--json",
             "--cd", str(workdir), "--output-last-message", str(last), "-",
         ]
+        if self._model:
+            command[2:2] = ["-m", self._model]
+        if self._effort:
+            command[2:2] = ["-c", f'model_reasoning_effort="{self._effort}"']
         code, stdout, stderr = await _run_process(command, prompt, cwd=workdir)
         events = [json.loads(line) for line in stdout.splitlines() if line.strip().startswith("{")]
         if code != 0 or not last.exists():
@@ -169,11 +181,11 @@ class CodexCLIAdapter(_PlatformAdapter):
                     usage[key] = usage.get(key, 0) + value
         model = {
             "provider": configured.get("provider") or configured.get("model_provider"),
-            "model_id_requested": None,
+            "model_id_requested": self._model,
             "model_id_configured": configured.get("model"),
             "model_id_reported": reported or None,
-            "model_id_resolved": (reported[0] if len(reported) == 1 else configured.get("model")),
-            "reasoning_effort": configured.get("model_reasoning_effort"),
+            "model_id_resolved": (reported[0] if len(reported) == 1 else (self._model or configured.get("model"))),
+            "reasoning_effort": self._effort or configured.get("model_reasoning_effort"),
         }
         return text, model, {"events": events, "stderr_tail": stderr[-2000:], "usage": usage,
                              "exit_code": code}

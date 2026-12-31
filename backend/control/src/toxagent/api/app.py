@@ -20,6 +20,7 @@ from .. import __version__
 from ..application.capabilities import CapabilityResolver
 from ..application.conversation.sessions import SessionService
 from ..application.conversation.submit_message import SubmitMessage
+from ..application.prediction.compound_names import ResolveCompoundName
 from ..application.prediction.create_analysis import CreateAnalysis, CreateAnalysisBatch
 from ..application.prediction.quick_predict import QuickPredict
 from ..application.prediction.recognize_structure import RecognizeStructure
@@ -37,6 +38,7 @@ from ..platform import observability
 from ..platform.config import Settings
 from ..predictor.client import PredictorClient
 from ..predictor.ocr_client import OcrClient
+from ..research.compound import CompoundNameResolver
 from ..research.interfaces import ResearchProvider
 from ..research.providers import build_compound_provider, build_provider
 from ..streaming.events import EventNotifier
@@ -104,6 +106,7 @@ def create_app(
     predictor: PredictorClient | None = None,
     runtime_provider: AgentRuntimeProvider | None = None,
     research_provider: ResearchProvider | None = None,
+    source_status_provider=None,
     ocr_client: OcrClient | None = None,
     object_store: ObjectStore | None = None,
     create_schema: bool = False,
@@ -227,6 +230,9 @@ def create_app(
                            OpenFdaProvider(settings.independent_evidence))
         ladder = None if independent is None else (
             *independent, compound_provider, settings.independent_evidence)
+        from ..tools.bootstrap import _default_knowledge
+
+        knowledge = _default_knowledge(client)
         registry = build_registry(
             db, client, analysis, settings.policy,
             research_provider=research_provider, research_settings=settings.research,
@@ -234,6 +240,7 @@ def create_app(
             skill_catalog=skill_catalog,
             pubchem_assay_provider=pubchem_assays,
             independent_evidence=ladder,
+            knowledge_base=knowledge,
         )
         runner = ToolRunner(
             registry, db,
@@ -297,8 +304,22 @@ def create_app(
         # Exposed for the stateless OCR proxy (Part B) and the capabilities
         # feature-detect; ``None`` when no OCR service is configured.
         app.state.ocr = ocr
+        # Looking a name up for a person who will choose (``POST /v1/compounds/resolve-name``);
+        # ``None`` when the configured compound provider cannot look names up, or there is none.
+        app.state.compound_names = (
+            ResolveCompoundName(compound_provider)
+            if isinstance(compound_provider, CompoundNameResolver) else None
+        )
         app.state.object_store = objects
         app.state.tool_registry = registry
+        app.state.knowledge = knowledge
+        status_provider = source_status_provider
+        if status_provider is None and settings.research.status_check_enabled:
+            from ..research.providers.crossref_status import CrossrefStatusProvider
+
+            status_provider = CrossrefStatusProvider(
+                base_url=settings.research.status_check_url, contact=settings.research.contact_email)
+        app.state.source_status = status_provider
         # #44: the frozen screenings a session may be given; the store is empty when
         # no file is configured, and a configured file's pin is checked here.
         from ..application.activity.replay import build_replay_store

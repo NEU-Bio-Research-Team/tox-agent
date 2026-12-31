@@ -1,0 +1,16 @@
+{
+  "schema_version": "scientific-skill-manifest-v1",
+  "skill_id": "prediction-discrepancy",
+  "version": "0.1.0",
+  "status": "draft",
+  "owner": "backend-scientific",
+  "allowed_profiles": ["decision_support"],
+  "required_capabilities": ["get_analysis_slice", "run_scientific_procedure", "assess_prediction_standing"],
+  "risk_tier": "medium",
+  "output_contract": "which kind of disagreement it is (snapshot, arithmetic, quantity, molecule or reference label) with the fields that show it; never a changed score or label",
+  "eval_set": {
+    "positive_tags": ["prediction_doubted", "conflicting_sources"],
+    "negative_tags": ["numeric_lookup", "no_disagreement"]
+  },
+  "references": []
+}

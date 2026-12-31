@@ -1,11 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Claim, EvidenceRecordView } from '../../../shared/api/types';
 
-const { listAllEvidence } = vi.hoisted(() => ({ listAllEvidence: vi.fn() }));
-vi.mock('../../../shared/api/endpoints', () => ({ listAllEvidence }));
+const { listAllEvidence, listKnowledgeAssets, createAnswerFigure, checkSourceStatus } = vi.hoisted(() => ({
+  listAllEvidence: vi.fn(), listKnowledgeAssets: vi.fn(), createAnswerFigure: vi.fn(), checkSourceStatus: vi.fn(),
+}));
+vi.mock('../../../shared/api/endpoints', () => ({ listAllEvidence, listKnowledgeAssets, createAnswerFigure, checkSourceStatus }));
 
 import { AnswerSources } from './AnswerSources';
 
@@ -41,12 +43,12 @@ function record(id: string, title: string): EvidenceRecordView {
   };
 }
 
-function renderSources(claims: Claim[]) {
+function renderSources(claims: Claim[], answerId?: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
-        <AnswerSources claims={claims} sessionId="ses_1" />
+        <AnswerSources claims={claims} sessionId="ses_1" answerId={answerId} />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -122,3 +124,81 @@ describe('AnswerSources', () => {
     expect(screen.getByRole('region', { name: /Nguồn được trích dẫn/ })).toBeTruthy();
   });
 });
+
+describe('a passage from a reviewed knowledge pack', () => {
+  it('says it is background, that its pack is not approved, and that it is not a measurement', async () => {
+    const id = 'evd_' + 'a'.repeat(32);
+    listAllEvidence.mockResolvedValue([{
+      ...record(id, 'A Data Analysis Pipeline Accounting for Artifacts in Tox21 qHTS'),
+      provider: 'knowledge_pack',
+      normalized_facts: { knowledge: { pack_id: 'K2', pack_approved: false, kind: 'general_principle' } },
+    }]);
+    renderSources([claim({ citation_ids: [id] })]);
+    const note = await screen.findByTestId('background-note');
+    expect(note).toHaveTextContent('gói K2 (chưa được nhóm khoa học duyệt)');
+    expect(note).toHaveTextContent('nguyên lý chung — không phải phép đo của hợp chất này');
+  });
+
+  it('shows no such note on an ordinary literature record', async () => {
+    const id = 'evd_' + 'b'.repeat(32);
+    listAllEvidence.mockResolvedValue([record(id, 'A paper')]);
+    renderSources([claim({ citation_ids: [id] })]);
+    await screen.findByText('A paper');
+    expect(screen.queryByTestId('background-note')).toBeNull();
+  });
+});
+
+describe('the figures of a cited paper', () => {
+  it('lists them with how each may be shown and opens one under the answer on request', async () => {
+    const id = 'evd_' + 'c'.repeat(32);
+    listAllEvidence.mockResolvedValue([{ ...record(id, 'A Tox21 paper'), identifier: { pmid: '26811972' } }]);
+    listKnowledgeAssets.mockResolvedValue({ assets: [
+      { asset_ref: 'K4:PMID26811972:f4', label: 'Figure 4', display: { mode: 'link_only' } },
+    ] });
+    createAnswerFigure.mockResolvedValue({ figure_id: 'afg_1', kind: 'source_figure', revision: 1, created: true });
+    renderSources([claim({ citation_ids: [id] })], 'ans_1');
+    fireEvent.click(await screen.findByText('Hình của bài báo'));
+    await screen.findByText(/Figure 4/);
+    expect(screen.getByTestId('source-figure-list')).toHaveTextContent('Figure 4 (chỉ có đường dẫn)');
+    expect(listKnowledgeAssets).toHaveBeenCalledWith({ pmid: '26811972' });
+    fireEvent.click(screen.getByRole('button', { name: 'Mở dưới câu trả lời' }));
+    await waitFor(() => expect(createAnswerFigure).toHaveBeenCalledWith(
+      'ses_1', 'ans_1', { kind: 'source_figure', spec: { asset_ref: 'K4:PMID26811972:f4' } }));
+  });
+
+  it('offers nothing without an answer to put a figure under', async () => {
+    const id = 'evd_' + 'd'.repeat(32);
+    listAllEvidence.mockResolvedValue([{ ...record(id, 'A Tox21 paper'), identifier: { pmid: '26811972' } }]);
+    renderSources([claim({ citation_ids: [id] })]);
+    await screen.findByText('A Tox21 paper');
+    expect(screen.queryByText('Hình của bài báo')).toBeNull();
+  });
+});
+
+describe('has a cited paper been corrected or retracted', () => {
+  const withDoi = (id: string) => ({ ...record(id, 'A paper with a DOI'), identifier: { doi: '10.1000/example.doi' } });
+
+  it('says a retraction plainly, what it did and how many claims rested on the paper', async () => {
+    const id = 'evd_' + 'e'.repeat(32);
+    listAllEvidence.mockResolvedValue([withDoi(id)]);
+    checkSourceStatus.mockResolvedValue({ evidence_id: id, doi: '10.1000/example.doi', state: 'retracted',
+      label: 'Có thông báo rút bài nêu tên bài báo này.', notices: [], checked_at: 't', record_rejected: true,
+      affected_claims: [{ claim_id: 'clm_1', answer_id: 'ans_1', text: 'x' }] });
+    renderSources([claim({ citation_ids: [id] })]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Kiểm tra đính chính / rút bài' }));
+    const result = await screen.findByTestId('status-result');
+    expect(result).toHaveTextContent('Có thông báo rút bài nêu tên bài báo này.');
+    expect(result).toHaveTextContent('Bản ghi đã bị loại khỏi các câu trả lời mới.');
+    expect(result).toHaveTextContent('1 nhận định đang dựa vào nguồn này cần được rà lại.');
+    expect(checkSourceStatus).toHaveBeenCalledWith('ses_1', id);
+  });
+
+  it('is not offered for a record with no DOI', async () => {
+    const id = 'evd_' + 'f'.repeat(32);
+    listAllEvidence.mockResolvedValue([{ ...record(id, 'A paper without one'), identifier: {} }]);
+    renderSources([claim({ citation_ids: [id] })]);
+    await screen.findByText('A paper without one');
+    expect(screen.queryByTestId('status-check')).toBeNull();
+  });
+});
+

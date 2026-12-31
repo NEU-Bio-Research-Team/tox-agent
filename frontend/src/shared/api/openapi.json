@@ -537,6 +537,18 @@
             ],
             "title": "Data"
           },
+          "figure_created_by": {
+            "title": "Figure Created By",
+            "type": "string"
+          },
+          "figure_id": {
+            "title": "Figure Id",
+            "type": "string"
+          },
+          "figure_revision": {
+            "title": "Figure Revision",
+            "type": "integer"
+          },
           "kind": {
             "title": "Kind",
             "type": "string"
@@ -588,6 +600,13 @@
             "title": "Answer Id",
             "type": "string"
           },
+          "hidden_figures": {
+            "items": {
+              "$ref": "#/components/schemas/HiddenFigure"
+            },
+            "title": "Hidden Figures",
+            "type": "array"
+          },
           "summary": {
             "anyOf": [
               {
@@ -598,12 +617,23 @@
               }
             ]
           },
+          "undrawn_figures": {
+            "items": {
+              "$ref": "#/components/schemas/UndrawnFigure"
+            },
+            "title": "Undrawn Figures",
+            "type": "array"
+          },
           "visuals": {
             "items": {
               "$ref": "#/components/schemas/AnswerVisual"
             },
             "title": "Visuals",
             "type": "array"
+          },
+          "visuals_unavailable": {
+            "title": "Visuals Unavailable",
+            "type": "boolean"
           }
         },
         "required": [
@@ -2139,6 +2169,16 @@
             "title": "Local Ref",
             "type": "string"
           },
+          "marks": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Marks",
+            "type": "array"
+          },
           "observation_id": {
             "title": "Observation Id",
             "type": "string"
@@ -2220,6 +2260,234 @@
           "probability_clinical_toxicity"
         ],
         "title": "ClintoxSection",
+        "type": "object"
+      },
+      "ComparedPassage": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "locator": {
+            "title": "Locator",
+            "type": "string"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "locator",
+          "section",
+          "kind",
+          "text"
+        ],
+        "title": "ComparedPassage",
+        "type": "object"
+      },
+      "CompoundCandidateView": {
+        "additionalProperties": false,
+        "description": "One record a name may mean. A suggestion: nothing is analysed until a person has\nread it and chosen it. ``name`` is the provider's own title, ``None`` when it has none.",
+        "properties": {
+          "canonical_url": {
+            "title": "Canonical Url",
+            "type": "string"
+          },
+          "caution_codes": {
+            "items": {
+              "enum": [
+                "charged",
+                "multi_component",
+                "very_small"
+              ],
+              "type": "string"
+            },
+            "title": "Caution Codes",
+            "type": "array"
+          },
+          "charge": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge"
+          },
+          "cid": {
+            "title": "Cid",
+            "type": "integer"
+          },
+          "formula": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formula"
+          },
+          "heavy_atoms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heavy Atoms"
+          },
+          "inchikey": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inchikey"
+          },
+          "matched_term": {
+            "title": "Matched Term",
+            "type": "string"
+          },
+          "molecular_weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Molecular Weight"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "smiles": {
+            "title": "Smiles",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cid",
+          "name",
+          "matched_term",
+          "smiles",
+          "formula",
+          "molecular_weight",
+          "inchikey",
+          "charge",
+          "heavy_atoms",
+          "caution_codes",
+          "canonical_url"
+        ],
+        "title": "CompoundCandidateView",
+        "type": "object"
+      },
+      "CompoundNameResult": {
+        "additionalProperties": false,
+        "description": "What a name led to. ``unavailable`` is \"could not ask\", never \"no such substance\".",
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CompoundCandidateView"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "not_found": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Found",
+            "type": "array"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompoundNameSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "found",
+              "not_found",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "terms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Terms",
+            "type": "array"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "query",
+          "terms",
+          "status",
+          "candidates",
+          "not_found",
+          "truncated",
+          "source"
+        ],
+        "title": "CompoundNameResult",
+        "type": "object"
+      },
+      "CompoundNameSource": {
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "retrieved_at": {
+            "title": "Retrieved At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "retrieved_at"
+        ],
+        "title": "CompoundNameSource",
         "type": "object"
       },
       "ConfigurationSnapshot": {
@@ -2459,6 +2727,9 @@
               }
             ],
             "title": "Stop Reason"
+          },
+          "trusted_conclusion": {
+            "$ref": "#/components/schemas/TrustedConclusion"
           }
         },
         "required": [
@@ -2473,6 +2744,7 @@
           "open_uncertainties",
           "next_tests",
           "conclusion",
+          "trusted_conclusion",
           "coverage",
           "stop_reason"
         ],
@@ -3543,6 +3815,70 @@
         "title": "ExtractedHighlights",
         "type": "object"
       },
+      "FigureCreated": {
+        "additionalProperties": false,
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "boolean"
+          },
+          "figure_id": {
+            "title": "Figure Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "figure_id",
+          "kind",
+          "revision",
+          "created"
+        ],
+        "title": "FigureCreated",
+        "type": "object"
+      },
+      "FigureRequest": {
+        "additionalProperties": false,
+        "description": "A figure to show beside an answer: a kind and the names of what it is drawn from.\n\n``spec`` carries short identifiers only (an endpoint, an asset reference, what to hide) --\nnever a value, a URL or an image.",
+        "properties": {
+          "kind": {
+            "maxLength": 32,
+            "title": "Kind",
+            "type": "string"
+          },
+          "replace_figure_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replace Figure Id"
+          },
+          "spec": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Spec",
+            "type": "object"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "FigureRequest",
+        "type": "object"
+      },
       "GroundedAnswer": {
         "additionalProperties": false,
         "properties": {
@@ -3781,6 +4117,25 @@
         "title": "HergSection",
         "type": "object"
       },
+      "HiddenFigure": {
+        "additionalProperties": false,
+        "properties": {
+          "figure_id": {
+            "title": "Figure Id",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "figure_id",
+          "target"
+        ],
+        "title": "HiddenFigure",
+        "type": "object"
+      },
       "ImageInput": {
         "additionalProperties": false,
         "description": "A structure-recognition attempt: image in, SMILES out through the\n``toxocr`` service (ADR 0006), then the same deterministic analysis\npipeline a typed SMILES already goes through. When no OCR service is\nconfigured, ``SubmitMessage`` answers ``capability_unavailable`` instead —\nsee ``SubmitMessage.structure_recognition_available``. ``data_base64`` is\ndecoded and size-checked at the route boundary (``routes.py``); only its\nbyte count survives past that point.",
@@ -3805,6 +4160,177 @@
           "data_base64"
         ],
         "title": "ImageInput",
+        "type": "object"
+      },
+      "KnowledgeAssetList": {
+        "additionalProperties": false,
+        "properties": {
+          "assets": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeAssetView"
+            },
+            "title": "Assets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "assets"
+        ],
+        "title": "KnowledgeAssetList",
+        "type": "object"
+      },
+      "KnowledgeAssetView": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_ref": {
+            "title": "Asset Ref",
+            "type": "string"
+          },
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "display": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Display",
+            "type": "object"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pack": {
+            "additionalProperties": true,
+            "title": "Pack",
+            "type": "object"
+          },
+          "panel": {
+            "title": "Panel",
+            "type": "string"
+          },
+          "rights": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Rights",
+            "type": "object"
+          },
+          "source": {
+            "additionalProperties": true,
+            "title": "Source",
+            "type": "object"
+          }
+        },
+        "required": [
+          "asset_ref",
+          "kind",
+          "label",
+          "caption",
+          "panel",
+          "source",
+          "pack",
+          "rights",
+          "display"
+        ],
+        "title": "KnowledgeAssetView",
+        "type": "object"
+      },
+      "KnowledgePackList": {
+        "additionalProperties": false,
+        "properties": {
+          "packs": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgePackSummary"
+            },
+            "title": "Packs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "packs"
+        ],
+        "title": "KnowledgePackList",
+        "type": "object"
+      },
+      "KnowledgePackSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "approval": {
+            "additionalProperties": true,
+            "title": "Approval",
+            "type": "object"
+          },
+          "assets": {
+            "title": "Assets",
+            "type": "integer"
+          },
+          "content_sha256": {
+            "title": "Content Sha256",
+            "type": "string"
+          },
+          "created_on": {
+            "title": "Created On",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string"
+          },
+          "pack_id": {
+            "title": "Pack Id",
+            "type": "string"
+          },
+          "passages": {
+            "title": "Passages",
+            "type": "integer"
+          },
+          "sources": {
+            "title": "Sources",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pack_id",
+          "version",
+          "title",
+          "owner",
+          "description",
+          "approval",
+          "content_sha256",
+          "created_on",
+          "origin",
+          "notes",
+          "sources",
+          "passages",
+          "assets"
+        ],
+        "title": "KnowledgePackSummary",
         "type": "object"
       },
       "LegacyRelease": {
@@ -3882,7 +4408,9 @@
               "activity_model_not_admitted",
               "policy_decision_not_a_measurement",
               "toxicity_not_run_not_negative",
-              "user_supplied_value_not_verified"
+              "user_supplied_value_not_verified",
+              "background_not_measurement",
+              "knowledge_pack_not_approved"
             ],
             "title": "Code",
             "type": "string"
@@ -4538,6 +5066,39 @@
         "title": "PassageColumn",
         "type": "object"
       },
+      "PassageComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "$ref": "#/components/schemas/ComparedPassage"
+          },
+          "b": {
+            "$ref": "#/components/schemas/ComparedPassage"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "numbers": {
+            "additionalProperties": true,
+            "title": "Numbers",
+            "type": "object"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "a",
+          "b",
+          "numbers",
+          "note"
+        ],
+        "title": "PassageComparison",
+        "type": "object"
+      },
       "PassageFocus": {
         "additionalProperties": false,
         "properties": {
@@ -5054,6 +5615,11 @@
           },
           "required": {
             "title": "Required",
+            "type": "boolean"
+          },
+          "supports_attribution": {
+            "default": false,
+            "title": "Supports Attribution",
             "type": "boolean"
           }
         },
@@ -6706,6 +7272,23 @@
         "title": "ReportTable",
         "type": "object"
       },
+      "ResolveNameRequest": {
+        "additionalProperties": false,
+        "description": "Body for the stateless ``POST /v1/compounds/resolve-name``.\n\nOnly a name. ``clean_name`` (not this model) decides whether it is one: a structure\npasted here is refused, because the name is sent to a third party and a structure\nbelongs in the SMILES field.",
+        "properties": {
+          "name": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ResolveNameRequest",
+        "type": "object"
+      },
       "RunDetail": {
         "additionalProperties": false,
         "properties": {
@@ -7532,6 +8115,144 @@
         "title": "RuntimeUsageEvent",
         "type": "object"
       },
+      "ScenarioOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "independent_origins": {
+            "title": "Independent Origins",
+            "type": "integer"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "proposal_direction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Direction"
+          },
+          "verdict": {
+            "title": "Verdict",
+            "type": "string"
+          },
+          "verdict_label": {
+            "title": "Verdict Label",
+            "type": "string"
+          },
+          "why_undetermined": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Why Undetermined"
+          }
+        },
+        "required": [
+          "verdict",
+          "verdict_label",
+          "mode",
+          "why_undetermined",
+          "independent_origins",
+          "proposal_direction"
+        ],
+        "title": "ScenarioOutcome",
+        "type": "object"
+      },
+      "ScenarioSetAside": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "enum": [
+              "named",
+              "same_document"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "reason"
+        ],
+        "title": "ScenarioSetAside",
+        "type": "object"
+      },
+      "ScenarioSource": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "measurement",
+              "statement",
+              "theory"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "molecule": {
+            "title": "Molecule",
+            "type": "string"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "relation": {
+            "title": "Relation",
+            "type": "string"
+          },
+          "rung": {
+            "title": "Rung",
+            "type": "string"
+          },
+          "set_aside": {
+            "title": "Set Aside",
+            "type": "boolean"
+          },
+          "side": {
+            "title": "Side",
+            "type": "string"
+          },
+          "similarity": {
+            "title": "Similarity",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "written": {
+            "title": "Written",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "rung",
+          "kind",
+          "set_aside"
+        ],
+        "title": "ScenarioSource",
+        "type": "object"
+      },
       "ScientificCase": {
         "additionalProperties": true,
         "description": "The case as ``ScientificCaseV1.to_dict`` writes it.",
@@ -7638,6 +8359,9 @@
             "title": "Subject Refs",
             "type": "array"
           },
+          "trusted_conclusion": {
+            "$ref": "#/components/schemas/TrustedConclusion"
+          },
           "uncertainties": {
             "items": {
               "$ref": "#/components/schemas/CaseUncertainty"
@@ -7668,6 +8392,7 @@
           "actions",
           "next_tests",
           "conclusion",
+          "trusted_conclusion",
           "runs",
           "coverage",
           "revision",
@@ -8933,6 +9658,185 @@
         "title": "SkillDraftReviewRequest",
         "type": "object"
       },
+      "SourceStatusResult": {
+        "additionalProperties": false,
+        "properties": {
+          "affected_claims": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Affected Claims",
+            "type": "array"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          },
+          "doi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doi"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "notices": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Notices",
+            "type": "array"
+          },
+          "record_rejected": {
+            "title": "Record Rejected",
+            "type": "boolean"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "doi",
+          "state",
+          "label",
+          "notices",
+          "checked_at",
+          "record_rejected",
+          "affected_claims"
+        ],
+        "title": "SourceStatusResult",
+        "type": "object"
+      },
+      "StandingScenario": {
+        "additionalProperties": false,
+        "description": "The independent-evidence check with some sources set aside, on a copy.\nComputed on request and never stored: the record is exactly what it was.",
+        "properties": {
+          "asked": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Asked",
+            "type": "array"
+          },
+          "base": {
+            "$ref": "#/components/schemas/ScenarioOutcome"
+          },
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Changed",
+            "type": "array"
+          },
+          "label": {
+            "const": "hypothetical",
+            "title": "Label",
+            "type": "string"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "observation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observation Id"
+          },
+          "record_changed": {
+            "const": false,
+            "title": "Record Changed",
+            "type": "boolean"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/ScenarioOutcome"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "set_aside": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioSetAside"
+            },
+            "title": "Set Aside",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "unchanged": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unchanged",
+            "type": "array"
+          },
+          "unknown_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unknown Refs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "schema_version",
+          "label",
+          "record_changed",
+          "observation_id",
+          "base",
+          "scenario",
+          "changed",
+          "unchanged",
+          "asked",
+          "set_aside",
+          "unknown_refs",
+          "missing",
+          "sources",
+          "sentence"
+        ],
+        "title": "StandingScenario",
+        "type": "object"
+      },
       "SubjectRefInput": {
         "additionalProperties": false,
         "description": "#44: the subject a message is about, by reference. The server reads\nwhat it is; a client names one of the session's subjects, never describes\none.",
@@ -9240,6 +10144,116 @@
         "title": "ToxAgentEvent",
         "type": "object"
       },
+      "TrustedCanSay": {
+        "additionalProperties": true,
+        "properties": {
+          "evidence_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sources"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "TrustedCanSay",
+        "type": "object"
+      },
+      "TrustedConclusion": {
+        "additionalProperties": true,
+        "description": "What the case may be said to conclude: the published conclusion, the\nlast published one when the newest is only a proposal, or nothing. One\nselector (``domain/scientific_case/trust.py``) serves every reader.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "released",
+              "earlier_release",
+              "none"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "can_say": {
+            "items": {
+              "$ref": "#/components/schemas/TrustedCanSay"
+            },
+            "title": "Can Say",
+            "type": "array"
+          },
+          "cannot_say": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cannot Say",
+            "type": "array"
+          },
+          "unpublished_proposal_present": {
+            "title": "Unpublished Proposal Present",
+            "type": "boolean"
+          },
+          "what_would_change": {
+            "items": {
+              "type": "string"
+            },
+            "title": "What Would Change",
+            "type": "array"
+          }
+        },
+        "required": [
+          "basis",
+          "can_say",
+          "cannot_say",
+          "what_would_change",
+          "unpublished_proposal_present"
+        ],
+        "title": "TrustedConclusion",
+        "type": "object"
+      },
+      "UndrawnFigure": {
+        "additionalProperties": false,
+        "properties": {
+          "figure_id": {
+            "title": "Figure Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "figure_id"
+        ],
+        "title": "UndrawnFigure",
+        "type": "object"
+      },
       "UpdateSessionRequest": {
         "additionalProperties": false,
         "properties": {
@@ -9416,6 +10430,22 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "WhatIfRequest": {
+        "additionalProperties": false,
+        "description": "Sources of a stored independent-evidence check to set aside on a copy.\n\nRefs only, never a value: the scenario is computed from what the check\nstored, so a client cannot try a number it made up.",
+        "properties": {
+          "exclude": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Exclude",
+            "type": "array"
+          }
+        },
+        "title": "WhatIfRequest",
+        "type": "object"
+      },
       "WorkspaceModels": {
         "additionalProperties": false,
         "description": "What the deployment's model key can be asked to run (ADR 0015).\n\n``available`` is false on a deployment with no agent runtime; then there is\nnothing to choose.",
@@ -9556,6 +10586,224 @@
         "summary": "Get Metrics",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/v1/compounds/resolve-name": {
+      "post": {
+        "description": "Name in, candidate structures out. Stateless: nothing is stored and no run is made.\n\nTwo-step by design, like ``/predict/recognize``: this returns every record PubChem\nholds under the name, with its structure, and the person reads them and chooses one\ninto the SMILES field before anything is analysed. The server never chooses, because a\nname does not say which structure is meant. Only the name is sent to PubChem; anything\nshaped like a structure is refused first.",
+        "operationId": "resolve_compound_name_v1_compounds_resolve_name_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveNameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompoundNameResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resolve Compound Name",
+        "tags": [
+          "toxagent"
+        ]
+      }
+    },
+    "/v1/knowledge/assets": {
+      "get": {
+        "description": "The figures and tables the packs hold for a source, each with how it may\nbe shown. A figure is found by its source and its own label (\"Figure 2\"),\nnever by what it looks like.",
+        "operationId": "list_knowledge_assets_v1_knowledge_assets_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "source_ref",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Ref"
+            }
+          },
+          {
+            "in": "query",
+            "name": "doi",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Doi"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pmid",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 20,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pmid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Label"
+            }
+          },
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "default": "project_view",
+              "pattern": "^(project_view|export)$",
+              "title": "Purpose",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeAssetList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Knowledge Assets",
+        "tags": [
+          "toxagent"
+        ]
+      }
+    },
+    "/v1/knowledge/assets/{asset_ref}/file": {
+      "get": {
+        "description": "The figure's own bytes -- only for an asset the rights allow the product\nto show. Anything else is 404, the same as an asset that does not exist.",
+        "operationId": "get_knowledge_asset_file_v1_knowledge_assets__asset_ref__file_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_ref",
+            "required": true,
+            "schema": {
+              "title": "Asset Ref",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Knowledge Asset File",
+        "tags": [
+          "toxagent"
+        ]
+      }
+    },
+    "/v1/knowledge/packs": {
+      "get": {
+        "description": "Which packs this deployment retrieves from, and what each is.",
+        "operationId": "list_knowledge_packs_v1_knowledge_packs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgePackList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Knowledge Packs",
+        "tags": [
+          "toxagent"
         ]
       }
     },
@@ -10158,6 +11406,122 @@
           }
         },
         "summary": "Get Answer",
+        "tags": [
+          "toxagent"
+        ]
+      }
+    },
+    "/v1/sessions/{session_id}/answers/{answer_id}/figures": {
+      "post": {
+        "description": "Add a figure -- a score bar, a table of the check's sources, a figure of a paper,\nor a request to leave one out. The spec names what to show; the server draws it from the\nstored values the answer rests on, and refuses what it does not.",
+        "operationId": "create_answer_figure_v1_sessions__session_id__answers__answer_id__figures_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "answer_id",
+            "required": true,
+            "schema": {
+              "title": "Answer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FigureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FigureCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Answer Figure",
+        "tags": [
+          "toxagent"
+        ]
+      }
+    },
+    "/v1/sessions/{session_id}/answers/{answer_id}/figures/{figure_id}": {
+      "delete": {
+        "description": "Take a figure back. The row is marked removed, not deleted: what was shown stays on record.",
+        "operationId": "delete_answer_figure_v1_sessions__session_id__answers__answer_id__figures__figure_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "answer_id",
+            "required": true,
+            "schema": {
+              "title": "Answer Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "figure_id",
+            "required": true,
+            "schema": {
+              "title": "Figure Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Answer Figure",
         "tags": [
           "toxagent"
         ]
@@ -10970,6 +12334,80 @@
         ]
       }
     },
+    "/v1/sessions/{session_id}/evidence/{evidence_id}/compare": {
+      "get": {
+        "description": "Two passages of one record side by side, with the numbers each states.\n\nA passage is a locator the record's text holds (``table-wrap:1/row:3``) or ``abstract``. This\nshows both verbatim and marks which numbers are only in one; it does not say which is right.",
+        "operationId": "compare_evidence_passages_v1_sessions__session_id__evidence__evidence_id__compare_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "a",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "A",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "b",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "B",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PassageComparison"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Compare Evidence Passages",
+        "tags": [
+          "toxagent"
+        ]
+      }
+    },
     "/v1/sessions/{session_id}/evidence/{evidence_id}/passages": {
       "get": {
         "description": "What a claim's quote can be checked against (AG-UI passage viewer).\n\nWith ``locator``: that passage, and for a table row or cell the table\naround it -- caption, header row, cells, the cited cell. Without: an\noutline of every passage read. Either way the access state (read,\nrefused with the provider's reason, or never read) and, for a structured\nrecord, its stated value with relation and unit.",
@@ -11034,6 +12472,58 @@
           }
         },
         "summary": "Get Evidence Passages",
+        "tags": [
+          "toxagent"
+        ]
+      }
+    },
+    "/v1/sessions/{session_id}/evidence/{evidence_id}/status-check": {
+      "post": {
+        "description": "Ask Crossref which notices name this record's DOI.\n\nA retraction takes the record out of use for *new* answers (it is rejected, with the notice as\nthe reason); a correction or a concern is reported and changes nothing. Either way the claims\nthat already cite the record are listed for review. An answer already given is not rewritten.",
+        "operationId": "check_source_status_v1_sessions__session_id__evidence__evidence_id__status_check_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceStatusResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Source Status",
         "tags": [
           "toxagent"
         ]
@@ -11201,6 +12691,68 @@
           }
         },
         "summary": "Get Observation",
+        "tags": [
+          "toxagent"
+        ]
+      }
+    },
+    "/v1/sessions/{session_id}/observations/{observation_id}/what-if": {
+      "post": {
+        "description": "What a stored independent-evidence check would say without some sources.\n\nA read, not a write (hence no state changes on the server and nothing to\nundo): the check is loaded, the named sources are set aside on a copy, and\nthe same rule is applied to the rest. An empty ``exclude`` is the stored\ncheck as it stands, which is also how a client restores the original.",
+        "operationId": "explore_without_sources_v1_sessions__session_id__observations__observation_id__what_if_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "observation_id",
+            "required": true,
+            "schema": {
+              "title": "Observation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatIfRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandingScenario"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Explore Without Sources",
         "tags": [
           "toxagent"
         ]

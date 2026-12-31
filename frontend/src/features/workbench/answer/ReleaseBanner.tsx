@@ -3,6 +3,8 @@ import type { RunResult } from '../../../shared/api/endpoints';
 import { Callout, type Tone } from '../../../shared/ui/callout';
 import { cn } from '../../../shared/ui/utils';
 
+export const NO_CONFIRMED_FACTS = 'Chưa có dữ kiện đủ căn cứ để công bố';
+
 /**
  * Cách một câu trả lời đã được kiểm tra, nói bằng lời thường (#47, §10.3).
  *
@@ -181,6 +183,29 @@ export function releaseView(result: RunResult): ReleaseView {
   const needed = neededInputs(result);
   const facts = listOf(result, 'confirmed_facts').length;
   const unresolved = listOf(result, 'unresolved_claim_ids').length;
+  // partial_facts can also be a server coverage note or a withheld draft.
+  // Neither a non-null answer reference nor this disposition proves a fact.
+  if (result.disposition === 'partial_facts' && facts === 0) {
+    const skipped = reviewed === 'not_applicable';
+    const reason = result.execution_outcome === 'provider_failed'
+      ? 'Không truy cập được nguồn cần kiểm tra. Bạn có thể thử lại hoặc cung cấp tài liệu cụ thể.'
+      : skipped
+        ? 'Chưa có nhận định nào đủ căn cứ để đối chiếu. Thông tin về lượt tra cứu không phải là kết luận khoa học.'
+        : reviewed === 'blocked'
+          ? 'Nguồn trích dẫn chưa hỗ trợ đầy đủ cho nhận định trong bản nháp. Hệ thống đã giữ lại bản nháp.'
+          : 'Việc kiểm chứng chưa hoàn tất nên chưa thể công bố kết luận.';
+    return {
+      title: NO_CONFIRMED_FACTS,
+      detail: reason + (needed.length ? ` Cần thêm: ${needed.join('; ')}.` : ''),
+      tone: 'warning',
+      Icon: CircleAlert,
+      steps: [
+        { label: 'Viết nháp', state: skipped ? 'skipped' : 'done' },
+        { label: 'Đối chiếu nguồn', state: skipped ? 'skipped' : 'issue' },
+        { label: 'Công bố', state: 'todo' },
+      ],
+    };
+  }
   return {
     title: result.disposition === 'partial_facts' ? 'Chỉ công bố dữ kiện xác nhận được' : 'Kết quả bị giữ lại, chưa công bố',
     detail:

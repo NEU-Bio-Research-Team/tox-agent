@@ -332,7 +332,8 @@ class GroundedAnswerDraftV2(_Wire):
 #: Locators as research/fulltext.py mints them (evals/investigation/
 #: case_validator.py checks gold spans against the same grammar).
 EVIDENCE_LOCATOR_PATTERN = (
-    r"^(abstract|sec:\d+/p:\d+|body/p:\d+|table-wrap:\d+(/row:\d+(/cell:\d+)?)?)$"
+    r"^(abstract|sec:\d+/p:\d+|body/p:\d+|table-wrap:\d+(/row:\d+(/cell:\d+)?)?"
+    r"|kp:v1:[0-9a-f]{32})$"
 )
 
 

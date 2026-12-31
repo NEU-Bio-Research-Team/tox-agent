@@ -4,8 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AnswerVisual } from '../../../shared/api/types';
 
 const getAnswerVisuals = vi.fn();
+const deleteAnswerFigure = vi.fn();
 vi.mock('../../../shared/api/endpoints', () => ({
   getAnswerVisuals: (...args: unknown[]) => getAnswerVisuals(...args),
+  deleteAnswerFigure: (...args: unknown[]) => deleteAnswerFigure(...args),
+  getKnowledgeAssetFile: vi.fn(),
+  exploreWithoutSources: vi.fn(),
 }));
 import { AnswerSummaryCard, AnswerVisuals } from './AnswerVisuals';
 
@@ -37,6 +41,7 @@ function renderIt() {
 afterEach(() => {
   cleanup();
   getAnswerVisuals.mockReset();
+  deleteAnswerFigure.mockReset();
 });
 
 describe('AnswerVisuals', () => {
@@ -132,5 +137,133 @@ describe('AnswerSummaryCard', () => {
     const { container } = renderBoth();
     await waitFor(() => expect(getAnswerVisuals).toHaveBeenCalled());
     expect(container.querySelector('[data-testid="answer-summary"]')).toBeNull();
+  });
+});
+
+describe('a figure asked for by spec', () => {
+  const bar = (): AnswerVisual => visual({
+    visual_id: 'vis_bar', kind: 'score_bar', title: 'hERG: điểm so với ngưỡng',
+    caption: 'hERG: điểm 0,731 so với ngưỡng 0,500 (blocker).',
+    alt_text: 'Thanh điểm: điểm hERG là 0,731, nằm bên phải ngưỡng 0,500. Nhãn là blocker.',
+    figure_id: 'afg_1', figure_revision: 1, figure_created_by: 'server',
+    data: { type: 'score_bar', rows: [
+      { name: 'hERG điểm', value: '0,731', ref: { observation_id: 'obs_1', field_path: 'predictions.herg.probability_blocker' } },
+      { name: 'hERG ngưỡng', value: '0,500', ref: { observation_id: 'obs_1', field_path: 'predictions.herg.threshold' } },
+    ] },
+  });
+
+  it('shows the picture, its alternative text and the same numbers as a table', async () => {
+    getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [bar()] });
+    renderIt();
+    expect(await screen.findByAltText(/Thanh điểm: điểm hERG là 0,731/)).toBeTruthy();
+    fireEvent.click(screen.getByText('Xem bảng dữ liệu của hình'));
+    const table = screen.getByRole('table', { name: 'Dữ liệu của hình' });
+    expect(table).toHaveTextContent('hERG điểm0,731');
+    expect(table).toHaveTextContent('hERG ngưỡng0,500');
+  });
+
+  it('is not presented as the independent-evidence check, which it is not', async () => {
+    getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [bar()] });
+    renderIt();
+    await screen.findByTestId('answer-requested-figures');
+    expect(screen.queryByTestId('answer-visuals')).toBeNull();
+    expect(screen.queryByText(/Đối chiếu với bằng chứng độc lập/)).toBeNull();
+  });
+
+  it('keeps the evidence figures in their own block beside it', async () => {
+    getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [bar(), visual()] });
+    renderIt();
+    await screen.findByTestId('answer-requested-figures');
+    expect(screen.getByTestId('answer-visuals')).toHaveTextContent('Đối chiếu với bằng chứng độc lập (1 hình)');
+  });
+});
+
+
+describe('the statement above the answer', () => {
+  it('offers to try without a source only when there is a check to try it on', async () => {
+    const summary = (verdict: string) => ({ verdict, verdict_label: verdict, sentence: 's', values: '', observation_id: 'obs_1' });
+    getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [], summary: summary('defer') });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { rerender } = render(<QueryClientProvider client={client}><AnswerSummaryCard sessionId="ses_1" answerId="ans_1" /></QueryClientProvider>);
+    expect(await screen.findByTestId('what-if-toggle')).toBeTruthy();
+
+    cleanup();
+    getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_2', visuals: [], summary: summary('not_checked') });
+    const other = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={other}><AnswerSummaryCard sessionId="ses_1" answerId="ans_2" /></QueryClientProvider>);
+    expect(await screen.findByTestId('answer-summary')).toBeTruthy();
+    expect(screen.queryByTestId('what-if-toggle')).toBeNull();
+    void rerender;
+  });
+});
+
+describe('a hypothesis map', () => {
+  it('is shown on its own with its caption and a table of its nodes, not as the evidence check', async () => {
+    const map = visual({
+      visual_id: 'vis_map', kind: 'hypothesis_map', title: 'Các cách đọc kết quả này',
+      caption: 'Không giả thuyết nào ở đây là phát hiện về hợp chất này.',
+      alt_text: 'Sơ đồ 1 giả thuyết.',
+      data: { type: 'hypothesis_map', rows: [{ name: 'Giả thuyết', value: 'Tín hiệu có thể là nhiễu của phép thử.' }] },
+    });
+    getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [map] });
+    renderIt();
+    expect(await screen.findByAltText('Sơ đồ 1 giả thuyết.')).toBeTruthy();
+    expect(screen.getByText('Không giả thuyết nào ở đây là phát hiện về hợp chất này.')).toBeTruthy();
+    fireEvent.click(screen.getByText('Xem bảng dữ liệu của hình'));
+    expect(screen.getByRole('table', { name: 'Dữ liệu của hình' })).toHaveTextContent('Tín hiệu có thể là nhiễu của phép thử.');
+    expect(screen.queryByTestId('answer-visuals')).toBeNull();
+  });
+});
+
+
+describe('the figures the reader asked for by saying so', () => {
+  const user = (over: Partial<AnswerVisual>): AnswerVisual => visual({
+    figure_id: 'afg_1', figure_revision: 1, figure_created_by: 'user', ...over });
+
+  it('shows the sources of the check as rows and lets the reader take the table back', async () => {
+    const table = user({
+      visual_id: 'vis_table', kind: 'evidence_table', title: 'Các nguồn của lần kiểm tra', svg: '',
+      media_type: 'application/json', caption: 'Mỗi dòng là một nguồn.',
+      data: { type: 'evidence_table', columns: ['Nguồn', 'Giá trị'], rows: [
+        { ref: 'evd_1', cells: ['evd_1', '45000 nM'] }, { ref: 'evd_2', cells: ['evd_2', '3000 nM'] }] },
+    });
+    getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [table] });
+    deleteAnswerFigure.mockResolvedValue(undefined);
+    renderIt();
+    const grid = await screen.findByRole('table', { name: 'Các nguồn của lần kiểm tra' });
+    expect(grid).toHaveTextContent('45000 nM');
+    expect(grid).toHaveTextContent('3000 nM');
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ hình này' }));
+    await waitFor(() => expect(deleteAnswerFigure).toHaveBeenCalledWith('ses_1', 'ans_1', 'afg_1'));
+  });
+
+  it('offers a figure of a paper as a caption, its licence and a link when the product may not show it', async () => {
+    const card = user({
+      visual_id: 'vis_src', kind: 'source_figure', title: 'Figure 4 - A Tox21 paper', svg: '',
+      media_type: 'application/json', caption: 'Figure 4. AUC-ROC values of predictive models.',
+      data: { type: 'source_figure', asset_ref: 'K4:PMID26811972:f4', label: 'Figure 4',
+        source: { title: 'A Tox21 paper' }, pack: { approved: false }, file_url: null,
+        display: { mode: 'link_only', reason: 'the rights allow it, but the product holds no copy; open the original',
+          attribution: 'A Tox21 paper - CC BY 4.0', url: 'https://europepmc.org/article/MED/26811972' } },
+    });
+    getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [card] });
+    renderIt();
+    const rights = await screen.findByTestId('figure-rights');
+    expect(rights).toHaveTextContent('Không hiển thị ảnh: the rights allow it, but the product holds no copy');
+    expect(rights).toHaveTextContent('CC BY 4.0');
+    expect(rights).toHaveTextContent('gói chưa được nhóm khoa học duyệt');
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Mở bài gốc' })).toHaveAttribute('href', 'https://europepmc.org/article/MED/26811972');
+  });
+
+  it('says what is hidden and brings it back with one click', async () => {
+    getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [visual()],
+      hidden_figures: [{ figure_id: 'afg_h', target: 'neighbour_panel' }] });
+    deleteAnswerFigure.mockResolvedValue(undefined);
+    renderIt();
+    const note = await screen.findByTestId('hidden-figures');
+    expect(note).toHaveTextContent('Đang ẩn: phần chất gần giống');
+    fireEvent.click(screen.getByRole('button', { name: 'Hiện lại' }));
+    await waitFor(() => expect(deleteAnswerFigure).toHaveBeenCalledWith('ses_1', 'ans_1', 'afg_h'));
   });
 });

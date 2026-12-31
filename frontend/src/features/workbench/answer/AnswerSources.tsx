@@ -1,6 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { listAllEvidence } from '../../../shared/api/endpoints';
+import { checkSourceStatus, createAnswerFigure, listAllEvidence, listKnowledgeAssets } from '../../../shared/api/endpoints';
 import { citedEvidenceOrder } from '../lib/answerMarkdown';
 import type { Claim, EvidenceRecordView } from '../../../shared/api/types';
 
@@ -23,9 +24,12 @@ import type { Claim, EvidenceRecordView } from '../../../shared/api/types';
 export function AnswerSources({
   claims,
   sessionId,
+  answerId,
 }: {
   claims: Claim[];
   sessionId: string;
+  /** Given, a cited paper whose figures the packs hold offers them: "Hình của bài báo". */
+  answerId?: string;
 }) {
   // Ordered by first appearance, so the numbering matches reading order (and
   // the "[n]" numberEvidenceMarkers writes into the prose).
@@ -83,6 +87,11 @@ export function AnswerSources({
                   {` · ${record.provider}`}
                 </span>
               )}
+              {record && <BackgroundNote record={record} />}
+              {record && record.identifier?.doi && <StatusCheck sessionId={sessionId} evidenceId={evidenceId} />}
+              {record && answerId && record.identifier?.pmid && (
+                <SourceFigures sessionId={sessionId} answerId={answerId} pmid={record.identifier.pmid} />
+              )}
               {!record && !query.isLoading && (
                 <span className="ml-1 italic text-ink-tertiary">
                   (không đọc được bản ghi)
@@ -93,5 +102,107 @@ export function AnswerSources({
         })}
       </ol>
     </section>
+  );
+}
+
+type KnowledgeFacts = {
+  pack_id?: string; pack_approved?: boolean; kind?: string; scope_note?: string;
+};
+
+const KIND_LABEL: Record<string, string> = {
+  general_principle: 'nguyên lý chung',
+  model_documentation: 'tài liệu về mô hình',
+  direct_measurement: 'bản ghi đo trên chính hợp chất',
+  same_subject_context: 'bối cảnh về chính hợp chất',
+  analogue: 'chất gần giống',
+};
+
+/** A passage from a reviewed knowledge pack says what it is and what it is not: a background
+ * source explains what an assay or method can show; it is never this compound's measurement. */
+function BackgroundNote({ record }: { record: EvidenceRecordView }) {
+  const facts = (record.normalized_facts as { knowledge?: KnowledgeFacts } | undefined)?.knowledge;
+  if (record.provider !== 'knowledge_pack' || !facts) return null;
+  const background = facts.kind !== 'direct_measurement';
+  return (
+    <span data-testid="background-note" className="block text-2xs text-ink-tertiary">
+      Tài liệu nền · gói {facts.pack_id}{facts.pack_approved ? '' : ' (chưa được nhóm khoa học duyệt)'}
+      {' · '}{KIND_LABEL[facts.kind ?? ''] ?? facts.kind}
+      {background ? ' — không phải phép đo của hợp chất này' : ''}
+    </span>
+  );
+}
+
+const MODE_LABEL: Record<string, string> = {
+  embed: 'hiển thị được', link_only: 'chỉ có đường dẫn', unavailable: 'không có',
+};
+
+/** "Hình của bài báo": the figures the packs hold for a cited paper, found by its own id and the
+ * figure's own label. Each says how it may be shown; asking for one adds it under the answer. */
+function SourceFigures({ sessionId, answerId, pmid }: { sessionId: string; answerId: string; pmid: string }) {
+  const [open, setOpen] = useState(false);
+  const client = useQueryClient();
+  const query = useQuery({
+    queryKey: ['knowledge-assets', pmid],
+    queryFn: () => listKnowledgeAssets({ pmid }),
+    enabled: open,
+    staleTime: Infinity,
+  });
+  const add = useMutation({
+    mutationFn: (assetRef: string) => createAnswerFigure(sessionId, answerId, { kind: 'source_figure', spec: { asset_ref: assetRef } }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['answer-visuals', sessionId, answerId] }),
+  });
+  return (
+    <details className="mt-0.5 print:hidden" onToggle={(event) => setOpen((event.currentTarget as HTMLDetailsElement).open)}>
+      <summary className="cursor-pointer select-none text-2xs text-link underline">Hình của bài báo</summary>
+      {open && (
+        <ul className="mt-1 space-y-1" data-testid="source-figure-list">
+          {(query.data?.assets ?? []).map((asset) => (
+            <li key={asset.asset_ref}>
+              {asset.label} <span className="text-ink-tertiary">({MODE_LABEL[asset.display.mode] ?? asset.display.mode})</span>{' '}
+              <button type="button" className="font-medium text-link underline" onClick={() => add.mutate(asset.asset_ref)}>
+                Mở dưới câu trả lời
+              </button>
+            </li>
+          ))}
+          {query.data && query.data.assets.length === 0 && (
+            <li className="text-ink-tertiary">Chưa có hình nào của bài này trong kho.</li>
+          )}
+          {add.isError && <li className="text-danger" role="alert">Không mở được hình này.</li>}
+        </ul>
+      )}
+    </details>
+  );
+}
+
+const STATE_TONE: Record<string, string> = {
+  retracted: 'text-danger', partially_retracted: 'text-danger', expression_of_concern: 'text-danger',
+};
+
+/** "Đã bị đính chính hoặc rút chưa?": asks for the notices that name the paper's DOI. "No notice found" is
+ * said as that, never as "nothing is wrong", and an outage is said as an outage. */
+function StatusCheck({ sessionId, evidenceId }: { sessionId: string; evidenceId: string }) {
+  const client = useQueryClient();
+  const check = useMutation({
+    mutationFn: () => checkSourceStatus(sessionId, evidenceId),
+    onSuccess: (result) => {
+      if (result.record_rejected) void client.invalidateQueries({ queryKey: ['evidence', sessionId] });
+    },
+  });
+  const result = check.data;
+  return (
+    <span className="block print:hidden" data-testid="status-check">
+      <button type="button" className="text-2xs font-medium text-link underline" disabled={check.isPending}
+        onClick={() => check.mutate()}>
+        {check.isPending ? 'Đang kiểm tra…' : 'Kiểm tra đính chính / rút bài'}
+      </button>
+      {check.isError && <span className="ml-1 text-2xs text-danger" role="alert">Không kiểm tra được (kênh này có thể chưa được bật).</span>}
+      {result && (
+        <span className={`ml-1 text-2xs ${STATE_TONE[result.state] ?? 'text-ink-secondary'}`} data-testid="status-result">
+          {result.label}
+          {result.record_rejected ? ' Bản ghi đã bị loại khỏi các câu trả lời mới.' : ''}
+          {result.affected_claims.length > 0 ? ` ${result.affected_claims.length} nhận định đang dựa vào nguồn này cần được rà lại.` : ''}
+        </span>
+      )}
+    </span>
   );
 }

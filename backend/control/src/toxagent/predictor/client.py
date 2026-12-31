@@ -19,6 +19,7 @@ import httpx
 from ..domain.analysis import PredictorProvenance
 from ..domain.errors import (
     EndpointUnavailable,
+    ExplanationNotSupported,
     InvalidSmiles,
     PredictorNotReady,
     PredictorProtocolError,
@@ -260,6 +261,8 @@ class PredictorClient:
             # SCI-08: a molecule the predictor cannot parse is a validation
             # failure, never a prediction of zero risk.
             raise InvalidSmiles(message, **detail)
+        if response.status_code == 409 and code == "attribution_not_supported":
+            raise ExplanationNotSupported(message, **detail)
         if response.status_code in (400, 422):
             raise PredictorProtocolError(message, status=response.status_code, predictor_code=code)
         if response.status_code == 503:

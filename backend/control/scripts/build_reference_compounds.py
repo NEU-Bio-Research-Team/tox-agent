@@ -37,7 +37,7 @@ from toxagent.domain import standing as st  # noqa: E402
 from toxagent.domain.evidence_relation import Comparability  # noqa: E402
 from toxagent.platform.config import IndependentEvidenceSettings  # noqa: E402
 from toxagent.research.providers.chembl import ChemblProvider  # noqa: E402
-from toxagent.tools.definitions.standing import _record  # noqa: E402
+from toxagent.application.investigation.standing_assessment import _record  # noqa: E402
 
 OUT = ROOT / "src" / "toxagent" / "report" / "reference" / "herg_ic50_v1.json"
 

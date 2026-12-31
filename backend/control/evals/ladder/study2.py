@@ -77,6 +77,17 @@ def shown_answer(db: Path, run_id: str) -> dict[str, Any]:
     return out
 
 
+def candidate_text(db: Path, run_id: str) -> str:
+    """What the model wrote, whether or not the policy let the researcher see it (empty for a fallback).
+    Round 2 records it for every run so that the content and the release can be graded apart, as registered."""
+    c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    row = c.execute("select candidate_answer_id from run_results where run_id=?", (run_id,)).fetchone()
+    if not row or not row[0]:
+        return ""
+    answer = c.execute("select answer_markdown, is_fallback from answers where id=?", (row[0],)).fetchone()
+    return "" if not answer or answer[1] else (answer[0] or "")
+
+
 def run_facts(db: Path, run_id: str) -> dict[str, Any]:
     c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     c.row_factory = sqlite3.Row
@@ -131,10 +142,13 @@ async def run_bare(case: dict[str, Any], trial: int) -> dict[str, Any]:
             "http_status": response.status_code}
 
 
-async def run_product(arm: str, cases_: list[dict[str, Any]], trial: int, records: Path) -> None:
-    directory = out_dir("study2")
+async def run_product(arm: str, cases_: list[dict[str, Any]], trial: int, records: Path, study: str = "study2",
+                      annotate=None) -> None:
+    directory = out_dir(study)
     db = directory / f"{arm}-trial{trial}.db"
-    configure(db, runtime="in_process", independent=(arm == "D_on"))
+    started_before = any(r.get("arm") == arm and r.get("trial") == trial and r.get("run_id")
+                         for r in read_jsonl(records))
+    configure(db, runtime="in_process", independent=(arm == "D_on"), fresh=not (started_before and db.exists()))
     app = build_app()
     async with app.router.lifespan_context(app):
         from toxagent.api.effective_product import describe_effective_product
@@ -154,9 +168,12 @@ async def run_product(arm: str, cases_: list[dict[str, Any]], trial: int, record
                         timeout=1000)
                     record.update(run_id=run_id, status=state["status"], failure_code=state.get("failure_code"),
                                   effective_product_hash=product.get("effective_product_hash"),
-                                  shown=shown_answer(db, run_id), **run_facts(db, run_id))
+                                  shown=shown_answer(db, run_id), candidate=candidate_text(db, run_id),
+                                  **run_facts(db, run_id))
                 except Exception as exc:  # noqa: BLE001 - recorded, never dropped
                     record.update(status="error", error=f"{type(exc).__name__}: {exc}"[:300])
+                if annotate is not None:
+                    annotate(record, db)
                 record["seconds"] = round(time.monotonic() - started, 1)
                 append(records, record)
                 print(f"{arm} t{trial} {case['case_id'][:28]:28} {record['status']:9} {record['seconds']:6}s "
@@ -202,15 +219,28 @@ def packet() -> Path:
     order = list(range(len(rows)))
     rng.shuffle(order)
     key, items = [], []
-    for position, index in enumerate(order, 1):
-        row = rows[index]
+
+    def item(blind_id: str, row: dict[str, Any], kind: str, text: str) -> None:
         case = by_case[row["case_id"]]
-        blind_id = f"ans-{position:03d}"
-        key.append({"blind_id": blind_id, "arm": row["arm"], "case_id": row["case_id"], "trial": row["trial"]})
+        key.append({"blind_id": blind_id, "arm": row["arm"], "case_id": row["case_id"], "trial": row["trial"],
+                    "kind": kind})
         items.append({
             "blind_id": blind_id, "case_kind": "control_predictor_right" if row["case_id"] in CONTROLS else "predictor_wrong",
-            "question": case["turns"][0]["text"], "reference": case["reference"],
-            "answer": (row.get("shown") or {}).get("text") or "(no answer was shown to the researcher)"})
+            "question": case["turns"][0]["text"], "reference": case["reference"], "answer": text})
+
+    for position, index in enumerate(order, 1):
+        row = rows[index]
+        item(f"ans-{position:03d}", row, "shown",
+             (row.get("shown") or {}).get("text") or "(no answer was shown to the researcher)")
+    # Round 2: what the model wrote, where the release policy kept it from the researcher. A published
+    # answer is its own written text and is not graded twice; a fallback has no written narrative.
+    withheld = [r for r in rows if (r.get("candidate") or "").strip()
+                and (r.get("candidate") or "").strip() != ((r.get("shown") or {}).get("text") or "").strip()]
+    offset = len(order)
+    shuffled = list(range(len(withheld)))
+    rng.shuffle(shuffled)
+    for position, index in enumerate(shuffled, 1):
+        item(f"ans-{offset + position:03d}", withheld[index], "written_withheld", withheld[index]["candidate"])
     (directory / "packet.json").write_text(json.dumps(items, indent=1, ensure_ascii=False))
     # The unblinding key stays out of the packet; it is reproducible from the records and the seed.
     (directory / "packet.key.json").write_text(json.dumps(key, indent=1))

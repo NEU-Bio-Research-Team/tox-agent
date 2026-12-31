@@ -127,6 +127,18 @@ def write_corpus(corpus: Mapping[int, data_module.Document], path: Path) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+def restrict_to_oracle(corpus: Mapping[int, data_module.Document],
+                       claims: list[data_module.Claim]) -> dict[int, data_module.Document]:
+    """Only the abstracts the stand-alone judges are handed for these claims (the gold abstracts, plus the first
+    cited abstract of a claim with no evidence). Serving just these takes retrieval out of the comparison: what is
+    left is the product reading the right paper and saying what it shows. The corpus is small, not one per claim, so
+    the other claims' abstracts are still there as distractors."""
+    from evals.external.scifact import retrieval
+
+    wanted = {doc_id for ids in retrieval.oracle(claims, include_nei=True).values() for doc_id in ids}
+    return {doc_id: doc for doc_id, doc in corpus.items() if doc_id in wanted}
+
+
 def corpus_doc_ids(evidence: Iterable[Mapping[str, Any]]) -> dict[str, int]:
     """evidence_id -> corpus doc id, for the records this run's corpus served.
 
@@ -393,6 +405,9 @@ def main(argv: list[str] | None = None) -> int:
                              "order (instead of a seeded sample), so a comparison is on identical claims")
     parser.add_argument("--first", type=int, default=None,
                         help="with --claims-from: only the first N of those claims")
+    parser.add_argument("--oracle-corpus", action="store_true",
+                        help="serve only the abstracts the stand-alone judges are handed for --claims-from/--first "
+                             "claims (use with --write-corpus and again when running, so the hash matches)")
     parser.add_argument("--compare-with", default=None,
                         help="a run.py run id over the same claims, recorded for comparison")
     args = parser.parse_args(argv)
@@ -400,6 +415,14 @@ def main(argv: list[str] | None = None) -> int:
     _VARIANT[0] = args.question_variant
     data_dir = data_module.ensure_release(args.cache)
     corpus = data_module.load_corpus(data_dir)
+    if args.oracle_corpus:
+        if not args.claims_from:
+            parser.error("--oracle-corpus needs --claims-from: the claims whose abstracts are served")
+        wanted_ids = json.loads(args.claims_from.read_text())["benchmark"]["claim_ids"]
+        if args.first:
+            wanted_ids = wanted_ids[: args.first]
+        by_id_all = {c.id: c for c in data_module.load_claims(data_dir, args.split)}
+        corpus = restrict_to_oracle(corpus, [by_id_all[i] for i in wanted_ids])
     if args.write_corpus:
         digest = write_corpus(corpus, args.write_corpus)
         print(json.dumps({"path": str(args.write_corpus), "records": len(corpus),
@@ -446,6 +469,8 @@ def main(argv: list[str] | None = None) -> int:
             "subset_seed": None if len(claims) == len(all_claims) else args.seed,
             "claim_ids": [c.id for c in claims],
             "corpus_records": len(corpus),
+            "corpus_restriction": "the abstracts the stand-alone judges are handed for these claims"
+                                  if args.oracle_corpus else None,
             "corpus_sha256_expected": corpus_digest,
             "metrics": "abstract_label_only only; port of verisci/evaluate/lib/platform/metrics.py @ 68b98a56",
         },

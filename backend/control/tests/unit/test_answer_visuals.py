@@ -399,7 +399,10 @@ def test_the_summary_states_the_verdict_and_what_it_rests_on():
 def test_an_undetermined_summary_gives_the_reason_and_no_values():
     summary = compose_summary(payload([nearby("n", "60")]), "obs_x", "en")
     assert summary.verdict == "undetermined"
-    assert summary.sentence == "Undetermined: no comparable measurement of this molecule was found."
+    # Only a neighbour was measured: said as a lead, not as "nothing found".
+    assert summary.sentence == (
+        "Undetermined: no comparable measurement of this molecule was found. There are leads from "
+        "other molecules or other kinds of record; none of them verifies this molecule.")
     assert summary.values == ""
 
 

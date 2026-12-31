@@ -42,6 +42,9 @@ from .predict import (  # noqa: F401
 from .models import (  # noqa: F401
     list_workspace_models,
 )
+from .compounds import (  # noqa: F401
+    resolve_compound_name,
+)
 from .sessions import (  # noqa: F401
     list_sessions,
     create_session,
@@ -67,6 +70,18 @@ from .runs import (  # noqa: F401
     list_evidence_relations,
     list_answer_drafts,
     cancel_run,
+)
+from .source_status import (  # noqa: F401
+    check_source_status,
+)
+from .figures import (  # noqa: F401
+    create_answer_figure,
+    delete_answer_figure,
+)
+from .knowledge import (  # noqa: F401
+    list_knowledge_packs,
+    list_knowledge_assets,
+    get_knowledge_asset_file,
 )
 from .cases import (  # noqa: F401
     _case_summary,

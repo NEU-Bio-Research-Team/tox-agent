@@ -37,6 +37,7 @@ from dataclasses import dataclass, field
 from typing import Any, Mapping, Sequence
 
 from ..conversation.intent_matching import matched_terms, normalize
+from ..conversation.intent_router import RESEARCH_TERMS
 
 ROUTE_SCHEMA_VERSION = "serving-route-v1"
 
@@ -85,6 +86,22 @@ _LOOKUP_PATTERNS = tuple(re.compile(p) for p in (
     r"\b(?:mô hình|model|predictor) (?:[\w-]+ ){0,3}?(?:dự đoán|ước tính) (?:[\w-]+ ){0,2}?gì\b",
 ))
 
+#: Asking which of an artifact's readings stand out: "which Tox21 signals are notable". It is a
+#: read of what the run holds -- every assay of the analysis, listed -- not a judgement about what
+#: they mean, and it used to fall to the full loop, which then read the twelve assays one call at a
+#: time (four live runs of one such question, 2026-12-28/29: 13 to 15 reads, 17 to 25 tool calls).
+#: Same rule as the other lookup shapes: it only moves a question whose subject and artifact are
+#: bound and that asks for no judgement and names no outside source.
+_SCAN_PATTERNS = tuple(re.compile(p) for p in (
+    r"\b(?:which|what) (?:[\w-]+ ){0,3}?(?:signals?|assays?|flags?) (?:[\w-]+ ){0,3}?"
+    r"(?:notable|noteworthy|stand out|stands out|active|flagged|positive|fired|triggered)\b",
+    r"\b(?:any|are there (?:any )?) ?(?:[\w-]+ ){0,2}?(?:notable|noteworthy) (?:[\w-]+ ){0,3}?"
+    r"(?:signals?|assays?|flags?)\b",
+    # "Có tín hiệu Tox21 nào đáng chú ý?" -- which signals stand out.
+    r"\b(?:tín hiệu|assay) (?:[\w-]+ ){0,3}?nào (?:[\w-]+ ){0,3}?"
+    r"(?:đáng chú ý|đáng lưu ý|nổi bật|dương tính|hoạt động|active)\b",
+))
+
 #: Asking for a named field of an artifact: an ask-verb and a field noun
 #: together ("give me the decision threshold", "cho tôi biết nhãn hERG"). Either
 #: alone is not a lookup -- "tell me about the literature" has the verb, and
@@ -120,9 +137,8 @@ _ASSESSMENT_MARKERS = (
 #: the literature say about caffeine and hERG?" matches a lookup pattern).
 #: Outranks every lookup marker, like the assessment markers.
 _SOURCE_MARKERS = (
-    "literature", "paper", "papers", "pubmed", "study", "studies", "publication",
-    "publications", "published", "search", "evidence", "mechanism", "mechanisms",
-    "tài liệu", "bài báo", "nghiên cứu", "công bố", "tìm kiếm", "bằng chứng", "cơ chế",
+    *RESEARCH_TERMS, "search", "mechanism", "mechanisms",
+    "tìm kiếm", "cơ chế", "đối chiếu", "phản biện", "phản chứng", "chuyên sâu",
 )
 
 #: Phrases that mean the researcher just supplied something new.
@@ -220,6 +236,13 @@ def classify(
             reason_codes=tuple(codes),
         )
 
+    # Comparing published studies with no bound molecule is not a request
+    # to compare the session's (nonexistent) candidate analyses.
+    if not has_subject:
+        return RouteDecision(
+            INVESTIGATE, confidence="high", reason_codes=("subjectless_research",),
+        )
+
     compare = _has(text, _COMPARE_MARKERS)
     if compare:
         # Wording asks for a comparison; the session decides whether one can
@@ -232,20 +255,19 @@ def classify(
                 COMPARE_BATCH, confidence="high", reason_codes=tuple(codes),
                 detail={"candidates": candidate_count, "marker": compare},
             )
+        if _has(text, RESEARCH_TERMS):
+            # The comparison is between sources, or a prediction and the
+            # literature. A second molecule would not answer this question.
+            return RouteDecision(
+                INVESTIGATE, confidence="medium", reason_codes=("compare_sources",),
+                detail={"marker": compare},
+            )
         return RouteDecision(
             UNDETERMINED, confidence="high",
             reason_codes=("compare_wording", "one_candidate"),
             clarification="This session holds one candidate. Which others should it be "
                           "compared with?",
             detail={"candidates": candidate_count, "marker": compare},
-        )
-
-    if not has_subject and not artifact_refs:
-        # A run with no subject is a literature question: the message router asks
-        # for a molecule whenever the question needs one, so a run that reaches
-        # this point is subjectless research, and it has to be able to search.
-        return RouteDecision(
-            INVESTIGATE, confidence="high", reason_codes=("subjectless_research",),
         )
 
     assessment = _has(text, _ASSESSMENT_MARKERS)
@@ -261,7 +283,7 @@ def classify(
                              detail={"marker": sourcing})
 
     lookup = (_has(text, _LOOKUP_MARKERS) or _matches(text, _LOOKUP_PATTERNS)
-              or _asks_for_field(text))
+              or _matches(text, _SCAN_PATTERNS) or _asks_for_field(text))
     if lookup and has_subject and artifact_refs:
         # Only here: subject bound, artifact in hand, and nothing in the text
         # asking for a judgement.
@@ -283,6 +305,8 @@ LIGHT_ROUTES: frozenset[str] = frozenset({READ_EXPLAIN, UNDETERMINED})
 #: labelled cheaper.
 READ_PROFILE = "decision_support_read"
 FULL_PROFILE = "decision_support"
+LITERATURE_PROFILE = "decision_support_literature"
+LITERATURE_REPAIR_PROFILE = "decision_support_literature_repair"
 
 
 #: What a repair turn runs under when the investigator ran under FULL_PROFILE.
@@ -297,7 +321,9 @@ def opens_hypotheses(route: str) -> bool:
     return route not in LIGHT_ROUTES
 
 
-def profile_for(route: str) -> str:
+def profile_for(route: str, *, subjectless: bool = False) -> str:
+    if subjectless:
+        return LITERATURE_PROFILE
     return READ_PROFILE if route in LIGHT_ROUTES else FULL_PROFILE
 
 
@@ -307,6 +333,8 @@ def repair_profile_for(profile: str) -> str:
     Only the full loop is narrowed. A read route's repair already runs under
     the read profile, which has no search, writes or skills to take away.
     """
+    if profile == LITERATURE_PROFILE:
+        return LITERATURE_REPAIR_PROFILE
     return REPAIR_PROFILE if profile == FULL_PROFILE else profile
 
 

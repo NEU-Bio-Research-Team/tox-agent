@@ -179,6 +179,8 @@ def slice_analysis(
             unavailable=list(snapshot.unavailable_endpoints),
         )
 
+    if section == "tox21" and task == ALL_ASSAYS:
+        return _tox21_all_assays_slice(snapshot, fields)
     if section == "tox21" and task is not None:
         return _tox21_assay_slice(snapshot, task, fields)
 
@@ -203,6 +205,56 @@ def slice_analysis(
         "section": section,
         "values": values,
         "required_limitations": list(required_limitations(snapshot)),
+    }
+
+
+#: ``task`` value that reads every Tox21 assay in one call. The twelve assays are still twelve
+#: independent measurements: each keeps its own field paths, and no value combines them.
+ALL_ASSAYS: Final[str] = "all"
+
+#: What a read of every assay returns when ``fields`` is not given: the score, and whether it
+#: crossed that assay's threshold. The threshold and its source differ by assay, so they stay
+#: available by name (``fields``) rather than tripling every scan.
+SCAN_ASSAY_FIELDS: Final[tuple[str, ...]] = ("probability_activity", "active")
+
+
+def _tox21_all_assays_slice(
+    snapshot: AnalysisSnapshot, fields: Iterable[str] | None
+) -> dict[str, Any]:
+    """Every Tox21 assay of an analysis in one read, each value with its own field path.
+
+    "Which Tox21 signals stand out" used to take thirteen reads, one per assay, because a claim
+    must cite the exact field of one assay. Here the values are keyed ``<assay>.<field>`` and each
+    carries the path a claim cites, so one read is enough to answer and to cite. It is a listing,
+    not a summary: no count of active assays and no ranking, because the assays are independent
+    and a count of them is not a severity (SCI-02)."""
+    requested = tuple(fields) if fields else SCAN_ASSAY_FIELDS
+    unknown = sorted(set(requested) - set(TOX21_ASSAY_FIELDS))
+    if unknown:
+        raise InvalidRequest(
+            f"fields {unknown} are not exposed for a Tox21 assay", allowed=list(TOX21_ASSAY_FIELDS),
+        )
+    values: dict[str, Any] = {}
+    for assay in TOX21_TASKS:
+        prefix = f"predictions.tox21.assays.{assay}"
+        for name in requested:
+            path = f"{prefix}.{name}"
+            try:
+                values[f"{assay}.{name}"] = {
+                    "value": resolve(snapshot.predictor_response, path), "field_path": path,
+                }
+            except KeyError:
+                continue  # an assay this analysis did not report is absent, not zero
+    return {
+        "analysis_id": snapshot.id,
+        "section": "tox21",
+        "task": ALL_ASSAYS,
+        "values": values,
+        "required_limitations": list(required_limitations(snapshot)),
+        "note": (
+            "Tox21 assays are independent measurements; the count of active assays is not "
+            "a severity score. Cite each value by its own field_path."
+        ),
     }
 
 

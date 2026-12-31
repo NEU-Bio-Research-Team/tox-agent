@@ -6,6 +6,7 @@ import {
 } from '../../../shared/api/endpoints';
 import type { CaseEvidenceEntry, HypothesisStatus, ScientificCase, ScientificCaseEvent } from '../../../shared/api/types';
 import { CaseChanges } from './CaseChanges';
+import { basisNote } from '../lib/trustedConclusion';
 import { NativeSelect } from '../../../shared/ui/native-select';
 
 /**
@@ -216,6 +217,49 @@ function CaseScope({ sessionId, data }: { sessionId: string; data: ScientificCas
   );
 }
 
+/**
+ * What the case may be said to conclude. The server picks the conclusion
+ * (`trusted_conclusion`); a proposal no published answer carries is shown only
+ * inside a closed, separately labelled block, never under "Có thể nói".
+ */
+function ConclusionSection({ data }: { data: ScientificCase }) {
+  const trusted = data.trusted_conclusion;
+  const note = basisNote(trusted);
+  const proposal = data.conclusion.status === 'proposed' ? data.conclusion : null;
+  return (
+    <>
+      {note && <p data-testid="conclusion-basis" className="text-xs text-ink-secondary">{note}</p>}
+      {trusted.can_say.length > 0 && (
+        <div className="text-xs text-ink">
+          <p className="font-medium">Có thể nói</p>
+          <ul className="list-disc pl-4">
+            {trusted.can_say.map((line, index) => <li key={index}>{line.text} <span style={{ color: 'var(--ink-tertiary)' }}>({line.evidence_ids.join(', ')})</span></li>)}
+          </ul>
+        </div>
+      )}
+      {trusted.cannot_say.length > 0 && (
+        <div className="text-xs text-ink">
+          <p className="font-medium">Chưa thể nói</p>
+          <ul className="list-disc pl-4">{trusted.cannot_say.map((line, index) => <li key={index}>{line}</li>)}</ul>
+        </div>
+      )}
+      <div className="text-xs text-ink">
+        <p className="font-medium">Điều gì sẽ thay đổi nhận định</p>
+        {trusted.what_would_change.length === 0
+          ? <p style={{ color: 'var(--ink-tertiary)' }}>Chưa được nêu.</p>
+          : <ul className="list-disc pl-4">{trusted.what_would_change.map((line, index) => <li key={index}>{line}</li>)}</ul>}
+      </div>
+      {proposal && trusted.unpublished_proposal_present && (
+        <details data-testid="unpublished-proposal" className="text-xs text-ink-secondary">
+          <summary>Đề xuất chưa được duyệt (không phải kết luận)</summary>
+          <p className="mt-1">Lượt này viết đề xuất dưới đây nhưng câu trả lời của lượt chưa được công bố. Hãy coi đó là điều cần kiểm tra, không phải điều case có thể nói.</p>
+          <ul className="list-disc pl-4">{proposal.can_say.map((line, index) => <li key={index}>{line.text}</li>)}</ul>
+        </details>
+      )}
+    </>
+  );
+}
+
 function CaseBody({ sessionId, data }: { sessionId: string; data: ScientificCase }) {
   const queryClient = useQueryClient();
   const [key, setKey] = useState('');
@@ -295,26 +339,7 @@ function CaseBody({ sessionId, data }: { sessionId: string; data: ScientificCase
       </Section>
 
       <Section title="Kết luận có điều kiện">
-        {data.conclusion.can_say.length > 0 && (
-          <div className="text-xs text-ink">
-            <p className="font-medium">Có thể nói</p>
-            <ul className="list-disc pl-4">
-              {data.conclusion.can_say.map((line, index) => <li key={index}>{line.text} <span style={{ color: 'var(--ink-tertiary)' }}>({line.evidence_ids.join(', ')})</span></li>)}
-            </ul>
-          </div>
-        )}
-        {data.conclusion.cannot_say.length > 0 && (
-          <div className="text-xs text-ink">
-            <p className="font-medium">Chưa thể nói</p>
-            <ul className="list-disc pl-4">{data.conclusion.cannot_say.map((line, index) => <li key={index}>{line}</li>)}</ul>
-          </div>
-        )}
-        <div className="text-xs text-ink">
-          <p className="font-medium">Điều gì sẽ thay đổi nhận định</p>
-          {data.conclusion.what_would_change.length === 0
-            ? <p style={{ color: 'var(--ink-tertiary)' }}>Chưa được nêu.</p>
-            : <ul className="list-disc pl-4">{data.conclusion.what_would_change.map((line, index) => <li key={index}>{line}</li>)}</ul>}
-        </div>
+        <ConclusionSection data={data} />
       </Section>
 
       <Section title="Phép thử đề xuất">

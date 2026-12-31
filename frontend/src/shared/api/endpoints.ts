@@ -26,8 +26,14 @@ import type {
   QuickPredictCompareResult,
   QuickPredictRequest,
   QuickPredictResult,
+  CompoundNameResult,
   RecognizedStructure,
   ReportArtifact,
+  FigureCreated,
+  KnowledgeAssetList,
+  PassageComparison,
+  SourceStatusResult,
+  StandingScenario,
   RunDetail,
   ScientificCase,
   ScientificCaseEventsResponse,
@@ -236,6 +242,13 @@ export function recognizeStructure(input: {
   return apiRequest('/v1/predict/recognize', { method: 'POST', body: input });
 }
 
+/** A substance name → every structure PubChem holds under it. Two-step by design, like
+ * `recognizeStructure`: the person reads the candidates and chooses one into the SMILES
+ * field. Only the name leaves the server; a structure is refused with a 400. */
+export function resolveCompoundName(name: string): Promise<CompoundNameResult> {
+  return apiRequest('/v1/compounds/resolve-name', { method: 'POST', body: { name } });
+}
+
 /** Atom-level attribution for one served endpoint (one tox21 assay at a time).
  * `atom_index` is into `canonical_smiles`; depict that exact string. */
 export function explainPrediction(input: ExplainRequest): Promise<AtomAttribution> {
@@ -270,6 +283,51 @@ export function getAnswer(sessionId: string, answerId: string): Promise<Grounded
  * when its run never ran the independent-evidence check). */
 export function getAnswerVisuals(sessionId: string, answerId: string): Promise<AnswerVisualsResponse> {
   return apiRequest(`/v1/sessions/${sessionId}/answers/${answerId}/visuals`);
+}
+
+/** What a stored independent-evidence check would say without some sources. A read:
+ * nothing is written, and an empty list is the stored check as it stands. */
+export function exploreWithoutSources(
+  sessionId: string, observationId: string, exclude: string[],
+): Promise<StandingScenario> {
+  return apiRequest(`/v1/sessions/${sessionId}/observations/${observationId}/what-if`, {
+    method: 'POST', body: { exclude },
+  });
+}
+
+/** Ask for a figure beside an answer. The spec names what to show; the server draws it from what
+ * the answer rests on, or refuses with a reason. */
+export function createAnswerFigure(
+  sessionId: string, answerId: string, input: { kind: string; spec: Record<string, string>; replace_figure_id?: string },
+): Promise<FigureCreated> {
+  return apiRequest(`/v1/sessions/${sessionId}/answers/${answerId}/figures`, { method: 'POST', body: input });
+}
+
+/** Take a figure back (or a request to hide one). Marked removed on the server, never deleted. */
+export function deleteAnswerFigure(sessionId: string, answerId: string, figureId: string): Promise<void> {
+  return apiRequest(`/v1/sessions/${sessionId}/answers/${answerId}/figures/${figureId}`, { method: 'DELETE' });
+}
+
+/** Ask which notices (retraction, correction, concern) name a cited record's DOI. A retraction takes the
+ * record out of use for new answers; the claims that cite it are listed, never rewritten. */
+export function checkSourceStatus(sessionId: string, evidenceId: string): Promise<SourceStatusResult> {
+  return apiRequest(`/v1/sessions/${sessionId}/evidence/${evidenceId}/status-check`, { method: 'POST' });
+}
+
+/** Two passages of one record side by side with the numbers each states ("abstract" or a locator).
+ * It marks which numbers are only in one and decides nothing about which is right. */
+export function comparePassages(sessionId: string, evidenceId: string, a: string, b: string): Promise<PassageComparison> {
+  return apiRequest(`/v1/sessions/${sessionId}/evidence/${evidenceId}/compare`, { query: { a, b } });
+}
+
+/** The figures the packs hold for a source (found by pmid or doi), each with how it may be shown. */
+export function listKnowledgeAssets(query: { pmid?: string; doi?: string; source_ref?: string }): Promise<KnowledgeAssetList> {
+  return apiRequest('/v1/knowledge/assets', { query });
+}
+
+/** A figure's own bytes: only for an asset the rights let the product show. */
+export function getKnowledgeAssetFile(assetRef: string): Promise<Blob> {
+  return apiBlob(`/v1/knowledge/assets/${assetRef}/file`);
 }
 
 export function getObservation(sessionId: string, observationId: string): Promise<ObservationResponse> {

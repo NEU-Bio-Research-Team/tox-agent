@@ -7,7 +7,7 @@ with the session and run it came from, and reaches the catalog only if an
 expert approves it and a reviewed change ships it. Nothing the model writes
 here is offered to any run, including its own.
 
-Registered only while ``skill_drafts_v1`` is on (FLAG_GATED_TOOLS).
+Always registered; ``skill_drafts_v1`` was retired on 2026-12-21.
 """
 from __future__ import annotations
 

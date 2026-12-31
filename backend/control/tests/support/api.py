@@ -87,6 +87,7 @@ async def api_client(
     pubchem_assay_provider=None,
     independent_evidence_providers=None,
     compound_provider=None,
+    source_status_provider=None,
 ) -> AsyncIterator[httpx.AsyncClient]:
     app = create_app(
         config or settings(),
@@ -98,6 +99,7 @@ async def api_client(
         pubchem_assay_provider=pubchem_assay_provider,
         independent_evidence_providers=independent_evidence_providers,
         compound_provider=compound_provider,
+        source_status_provider=source_status_provider,
     )
     async with app.router.lifespan_context(app):
         async with httpx.AsyncClient(

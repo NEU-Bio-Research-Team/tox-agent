@@ -12,7 +12,6 @@ into a run that has already reported an outcome.
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import time
 from datetime import datetime, timezone
@@ -29,13 +28,14 @@ from ..domain.run import Intent
 from ..platform.config import run_budget_preset, total_call_accounting
 from . import envelope
 from .activities import activity_for_tool
-from .definitions.answer import ANSWER_TOOL_NAME
+from .definitions.answer import ANSWER_TOOL_NAME, REPAIR_TOOL_NAME
 from .definitions.claim_review import CLAIM_REVIEW_TOOL_NAME
+from ..domain.public_progress import public_arguments_preview
 from .registry import ToolContext, ToolRegistry
 
 #: The submissions a run must always be able to make: under total accounting
 #: they may use the reserved slots of the call budget.
-_SUBMISSION_TOOLS = frozenset({ANSWER_TOOL_NAME, CLAIM_REVIEW_TOOL_NAME})
+_SUBMISSION_TOOLS = frozenset({ANSWER_TOOL_NAME, REPAIR_TOOL_NAME, CLAIM_REVIEW_TOOL_NAME})
 
 log = logging.getLogger("toxagent.tools")
 
@@ -107,7 +107,7 @@ class ToolRunner:
 
         try:
             await self._reserve(context, tool_name, arguments_hash,
-                                arguments_preview=_arguments_preview(arguments))
+                                arguments_preview=public_arguments_preview(tool_name, arguments))
         except ToxAgentError as exc:
             return envelope.failed(
                 call_id=call_id, tool_name=tool_name, code=exc.code, message=exc.message,
@@ -149,6 +149,8 @@ class ToolRunner:
         await self._record_finish(context, tool_name, output.observation_ids, duration_ms)
         await self._observe_decision_state(
             context, tool_name, status="completed", observation_ids=output.observation_ids,
+            read_basis=output.provenance.get("read_basis", ""),
+            passage_locators=tuple(output.provenance.get("passage_locators") or ()),
             found_evidence_ids=tuple(
                 item["evidence_id"] for item in (output.model_view or {}).get("results", ())
                 if isinstance(item, dict) and item.get("evidence_id")
@@ -259,7 +261,10 @@ class ToolRunner:
                 payload={"tool_name": tool_name, "error_code": denial.code},
             )
             await uow.commit()
-        await self._observe_decision_state(context, tool_name, status="denied", error_code=denial.code)
+        await self._observe_decision_state(
+            context, tool_name, status="denied", error_code=denial.code,
+            budget_denial=("max_calls" in denial.detail or denial.detail.get("reason") == "invalid_call_budget"),
+        )
         raise denial
 
     def _budget_for(self, context: ToolContext, tool_name: str) -> int | None:
@@ -275,17 +280,19 @@ class ToolRunner:
         less the reserved submission slots -- so gathering can never spend
         the calls the answer, its review and its one repair need.
         """
-        if total_call_accounting() and context.intent == Intent.DECISION_SUPPORT.value:
+        decision = context.intent == Intent.DECISION_SUPPORT.value
+        limit = min(self._max_calls, (context.budget or {}).get("max_tool_calls", self._max_calls))
+        if total_call_accounting() and decision:
             _, preset = run_budget_preset()
-            total = int(preset.get("max_tool_calls", self._max_calls))
+            total = min(limit, int(preset.get("max_tool_calls", self._max_calls)))
             if tool_name in _SUBMISSION_TOOLS:
                 return total
             return max(0, total - int(preset.get("reserved_submission_slots") or 0))
-        if tool_name in {ANSWER_TOOL_NAME, CLAIM_REVIEW_TOOL_NAME}:
+        if tool_name in _SUBMISSION_TOOLS:
             return None
         if context.intent == Intent.BUILD_REPORT.value:
             return self._max_calls_report
-        return self._max_calls
+        return limit if decision else self._max_calls
 
     async def _chain_calls(self, uow, run) -> int:
         """Calls the runs this one recovers spent (#46): a recovery continues
@@ -359,7 +366,8 @@ class ToolRunner:
     async def _observe_decision_state(
         self, context: ToolContext, tool_name: str, *, status: str,
         observation_ids: tuple[str, ...] = (), error_code: str | None = None,
-        found_evidence_ids: tuple[str, ...] = (),
+        found_evidence_ids: tuple[str, ...] = (), read_basis: str = "",
+        passage_locators: tuple[str, ...] = (), budget_denial: bool = False,
     ) -> None:
         """Advance the run's DecisionSupportStateV1 (TAB-Suite Wave 2).
 
@@ -378,7 +386,8 @@ class ToolRunner:
             lambda state: ds.apply_tool_result(
                 state, tool_name=tool_name, status=status,
                 observation_ids=observation_ids, error_code=error_code,
-                found_evidence_ids=found_evidence_ids,
+                found_evidence_ids=found_evidence_ids, read_basis=read_basis,
+                passage_locators=passage_locators, budget_denial=budget_denial,
             ),
         )
 
@@ -437,7 +446,10 @@ class ToolRunner:
                 payload=activity_for_tool(tool_name, status="failed", intent=context.intent),
             )
             await uow.commit()
-        await self._observe_decision_state(context, tool_name, status="error", error_code=code)
+        await self._observe_decision_state(
+            context, tool_name, status="error", error_code=code,
+            budget_denial=bool({"max_searches", "max_records", "max_pages"}.intersection(details or {})),
+        )
         return envelope.failed(
             call_id=context.call_id, tool_name=tool_name, code=code, message=message,
             retryable=retryable, details=details, retry_after_ms=retry_after_ms,
@@ -456,25 +468,3 @@ def _schema_errors(exc: ValidationError, limit: int = 8) -> list[dict[str, str]]
         {"loc": ".".join(str(part) for part in error.get("loc", ())), "type": error.get("type", "")}
         for error in exc.errors(include_input=False)[:limit]
     ]
-
-
-#: How much of a call's arguments the chat's live log shows.
-ARGUMENTS_PREVIEW_CHARS = 240
-
-
-def _arguments_preview(arguments: dict[str, Any]) -> str | None:
-    """A one-line, bounded rendering of what the model asked for.
-
-    For the live log only: the full arguments are hashed for the audit and are
-    the model's own request, never a credential (those are server-injected and
-    never pass through here).
-    """
-    if not arguments:
-        return None
-    try:
-        text = json.dumps(arguments, ensure_ascii=False, sort_keys=True, default=str)
-    except (TypeError, ValueError):
-        return None
-    if len(text) > ARGUMENTS_PREVIEW_CHARS:
-        text = text[: ARGUMENTS_PREVIEW_CHARS - 1] + "…"
-    return text

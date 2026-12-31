@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Sequence
 
+from ..application.investigation.investigation_router import FULL_PROFILE, LITERATURE_PROFILE
 from ..domain.message import Message, PartType
 
 #: Plan section 2.2. Restated to every runtime turn because these are the
@@ -52,6 +53,21 @@ call it, and call it before you run out of turns rather than after your last \
 tool read.
 """
 
+#: The role of the claim-scoped repair turn. The investigator's role ends "call
+#: submit_grounded_answer", a tool this turn does not have; a repair that was told to call
+#: one tool and offered another would spend its turn on the difference.
+SCOPED_REPAIR_ROLE = """\
+You are ToxAgent, a decision-support assistant over a fixed toxicity predictor. You \
+answered the researcher's question; an independent reviewer then judged each claim of \
+your answer against the sources it cites, and refused some. You are not the source of \
+truth for any number: the tools are.
+
+There is exactly one way this turn ends: call submit_answer_repair with your edits. A \
+plain-text reply is never a valid final turn, and nothing you write outside that call \
+reaches the researcher. Call it before you run out of turns rather than after your last \
+read.
+"""
+
 #: Plan section 9.1/11 (ADR 0010, W4). decision_support is the one profile
 #: where the model, not a keyword, decides whether to read a pinned reference,
 #: reuse an existing observation, or search — this is the only place that
@@ -59,8 +75,8 @@ tool read.
 #: about *when* evidence is needed (only bounds on how much, once it decides
 #: to look).
 DECISION_SUPPORT_POLICY = """\
-This turn answers a goal, not a fixed sequence. Call get_artifact_inventory \
-first: it tells you what already exists (the active analysis, the latest \
+This turn answers a goal, not a fixed sequence. Use get_artifact_inventory \
+only if the pins leave it unclear what already exists (the active analysis, the latest \
 report and its gaps/recommendations, which explanations already exist, which \
 evidence is already accepted, and which tools this deployment actually has) \
 without spending budget reading any of it. Read the pinned references above \
@@ -151,15 +167,45 @@ submit_grounded_answer still ends the turn.
 #: molecule in the session. Stated only then, so the model does not go looking
 #: for an analysis that does not exist.
 SUBJECTLESS_RESEARCH_POLICY = """\
-This question names no molecule this session has analysed, so there is no \
-prediction to read. Answer it from the literature: call \
-search_toxicology_evidence without an analysis_id (give an endpoint when the \
-question is about hERG, Tox21 or ClinTox, so results are checked against it), \
-read what you cite with get_evidence_record, and cite only accepted records. \
-Say plainly when the retrieved literature does not settle the question. If the \
-question is really about a specific compound's predicted toxicity, say that the \
-researcher can add the molecule for a prediction.
+This question names no molecule this session has analysed, so there is no prediction to read. \
+Answer the question directly, without discussing the absent prediction, internal tools or a \
+work log. Start with one short query for the main concept and ONE qualifier. Split different \
+meanings into separate questions, never a single long AND query. When a query misses, keep the \
+main concept and change the qualifier, not just the order. Read promising records together. \
+Never infer what a study found, or did not find, from its title, a search hit or missing text. \
+No hits and access failure are different limitations; neither proves absence. A knowledge pack \
+explains a principle, not a measurement. Do not fill a gap with an unrelated citation.
 """
+
+LITERATURE_FORMAT = """\
+Use submit_grounded_answer. Each scientific sentence must be a claim with a unique local_ref, \
+kind=scientific, and citation_ids of accepted records read this turn. Insert it once with \
+{{local_ref}}. The product renders citations: never invent a chip placeholder, URL or link. \
+Use evidence_spans for exact passages. Do not type numbers in prose. Cite only what each source \
+states, separate observations from interpretation, and keep the whole answer in one language. \
+If no source supports a claim, omit it; send claims=[] with stop.reason=sources_do_not_resolve \
+when none survive. Never turn a statement about search coverage into a scientific claim. \
+Use needs_user_input only for a missing input only the user has, naming it in needed_inputs. \
+Declare evidence_scope_limited for citations, evidence_full_text_not_read for an article without \
+full text read, background_not_measurement for background, knowledge_pack_not_approved when a \
+cited passage comes from a pack with pack_approved=false, screening_not_safety_assessment for \
+next steps.
+"""
+
+DEEP_POLICY = """\
+Synthesis: break the request into decisive questions. Seek original evidence on each, then \
+actively check for counter-evidence or an alternative explanation. Compare methods, scope and \
+limitations. Read the relevant passage when an abstract cannot settle a claim. Aim for two \
+distinct, independently originating sources where available; two records of one study count \
+once. Never pad the answer to meet a quota. If corroboration is missing, explain exactly what \
+remains unresolved and stop with sources_do_not_resolve, not sufficient. Do not spend the \
+whole budget once the questions are settled or no further accessible evidence can help.
+"""
+
+
+def _reply_language(language: str) -> str:
+    return ("Write all user-facing prose, claims and limitations in Vietnamese."
+            if language == "vi" else "Write all user-facing prose, claims and limitations in English.")
 
 #: #43 (flag evidence_full_text_v1): reading a paper beyond its abstract, and
 #: the limitation an answer owes when it did not. Stated only with the tool, so
@@ -168,10 +214,12 @@ FULL_TEXT_POLICY = """\
 read_evidence_text reads an accepted paper's full text as located passages: \
 section paragraphs, and tables row by row. Use it when the question turns on a \
 value, a condition or a table the abstract does not give, and go to the part \
-you need (kinds=["table_row"], or a section such as "Results") rather than \
-paging through the whole paper. Quote a passage by naming it in the claim's \
-evidence_spans. If text_access is not full_text_retrieved, that paper was read \
-from its abstract only: say so, and do not report it as an absence of evidence.
+you need (kinds=["table_row"], or a section such as "Results"). In a long paper \
+or collection, use contains with a short distinctive term and limit=3 to locate \
+passages anywhere in it. Quote a passage by naming it in the claim's \
+evidence_spans. If text_access is not full_text_retrieved, or source_access is abstract_only or \
+caption_only, do not imply the full paper was read. \
+If no excerpt is present either, only metadata is available. Neither means absence of evidence.
 - Cited an article whose full text you did not read -> \
 evidence_full_text_not_read.
 """
@@ -300,11 +348,38 @@ def answer_format_for(correction_attempts: int) -> str:
 #: evidence record, and nothing else a pinned reference points at (decision_support_repair).
 REPAIR_PINNED_KINDS = ("analysis", "evidence")
 
+#: How many messages before the turn's own the prompt carries. The gateway reads
+#: exactly this many from the end of the conversation and the renderer keeps all
+#: of them; the two used to agree only by coincidence (a page of 100 and a slice of 12).
+RECENT_MESSAGE_WINDOW = 12
+
 REPAIR_PROFILE_NAME = "decision_support_repair"
+
+
+#: What a claim-scoped repair needs to know about the answer's format. It edits an answer
+#: that exists, so none of "how to build a claim from a tool's recipe" applies; what is left
+#: is what the server still refuses in an edit, and how a claim's text is judged.
+SCOPED_REPAIR_FORMAT = """\
+You are repairing an answer that already exists, not writing a new one. Its claims, \
+citations and links are the server's copy of what you submitted; you edit only the claims \
+named under "blocking", and you send the edits.
+- A claim's text says what its cited record says, in the record's own terms (the readout, \
+relation, value, unit, which side of the cut-off). The reviewer reads the claim against that \
+record, and one claim that says more holds back the whole narrative. A qualifier the record \
+does not state (in vitro, weak, potent, only at high concentrations), a link between records \
+the sources do not make, and what a compound should be used as are your own reasoning: if \
+you want to keep them, write them in answer_markdown, not in a claim.
+- A {{placeholder}} stands for a claim of the answer. The server inserts its value, so a \
+number you write in answer_markdown yourself must be the value of one of the answer's \
+numeric or comparison claims, or it is refused. Write no URL or markdown link.
+- A claim you correct keeps its kind. To say something of another kind, remove this claim \
+and put the sentence in answer_markdown.
+{corrections}"""
 
 
 def build_repair_prompt(
     *, question: str, pinned: Sequence["PinnedReference"], correction_attempts: int,
+    scoped: bool = False, capability_profile: str = REPAIR_PROFILE_NAME, language: str = "en",
 ) -> str:
     """The base of the one repair turn: what it needs to rewrite an answer, and no more.
 
@@ -315,11 +390,14 @@ def build_repair_prompt(
     question, and the two things a repair can re-read.
     """
     sections = [
-        PRODUCT_ROLE,
+        SCOPED_REPAIR_ROLE if scoped else PRODUCT_ROLE,
         SCIENTIFIC_INVARIANTS,
-        f"Capability profile for this turn: {REPAIR_PROFILE_NAME}. Only the tools provided "
+        _reply_language(language),
+        f"Capability profile for this turn: {capability_profile}. Only the tools provided "
         "with this turn exist; do not assume any other tool is available.",
-        answer_format_for(correction_attempts),
+        (SCOPED_REPAIR_FORMAT.replace("{corrections}", (
+            f"{correction_sentence(correction_attempts)} if the server refuses the repaired answer."
+        )) if scoped else answer_format_for(correction_attempts)),
         REQUIRED_LIMITATIONS_GUIDE,
         FULL_TEXT_POLICY,
     ]
@@ -395,7 +473,9 @@ def _render_ref_parts(message: Message) -> list[str]:
     return refs
 
 
-def render_recent_messages(messages: Sequence[Message], *, limit: int = 12) -> str:
+def render_recent_messages(
+    messages: Sequence[Message], *, limit: int = RECENT_MESSAGE_WINDOW
+) -> str:
     lines: list[str] = []
     for message in messages[-limit:]:
         speaker = {"user": "User", "assistant": "Assistant", "system_event": "System"}[
@@ -419,6 +499,9 @@ def build_system_prompt(
     scientific_skills: str = "",
     subjectless: bool = False,
     correction_attempts: int = 1,
+    available_tools: Sequence[str] | None = None,
+    effort: str = "",
+    language: str = "en",
 ) -> str:
     """Plan section 10.4: product/system role, invariants, profile, checkpoint,
     pinned references, recent messages — in that order, always.
@@ -431,19 +514,34 @@ def build_system_prompt(
     sections = [
         PRODUCT_ROLE,
         SCIENTIFIC_INVARIANTS,
+        _reply_language(language),
         f"Capability profile for this turn: {capability_profile}. Only the tools "
         "provided with this turn exist; do not assume any other tool is available.",
-        answer_format_for(correction_attempts),
-        REQUIRED_LIMITATIONS_GUIDE,
     ]
-    if capability_profile in ("decision_support", "evidence_research"):
+    if capability_profile == LITERATURE_PROFILE:
+        sections.extend((SUBJECTLESS_RESEARCH_POLICY, LITERATURE_FORMAT,
+                         correction_sentence(correction_attempts) + "."))
+        if available_tools and "search_toxicology_evidence" in available_tools:
+            sections.append("Search without analysis_id or screening_id. Give endpoint when "
+                            "relevant. Use get_evidence_record for the abstract_or_excerpt.")
+        else:
+            sections.append("External search is not configured; do not claim to have searched it.")
+        if effort == "focused":
+            sections.append("One narrow question: a single adequate source is enough. "
+                            "Answer briefly as soon as it is supported.")
+    else:
+        sections.extend((answer_format_for(correction_attempts), REQUIRED_LIMITATIONS_GUIDE))
+    if effort == "deep":
+        sections.append(DEEP_POLICY)
+    if ("read_evidence_text" in available_tools if available_tools is not None
+            else capability_profile in (FULL_PROFILE, "evidence_research")):
         sections.append(FULL_TEXT_POLICY)
-    if capability_profile == "decision_support":
+    if capability_profile == FULL_PROFILE:
         sections.append(DECISION_SUPPORT_POLICY)
         sections.append(ACTIVITY_REPLAY_POLICY)
         if subjectless:
             sections.append(SUBJECTLESS_RESEARCH_POLICY)
-    if scientific_case:
+    if scientific_case and capability_profile == FULL_PROFILE:
         sections.append(SCIENTIFIC_CASE_POLICY)
     if scientific_skills:
         sections.append(scientific_skills)

@@ -41,6 +41,10 @@ _COMMA_DECIMAL_LANGUAGES = frozenset({"vi"})
 #: the model names the claim and the server writes the number (W9-02).
 _PLACEHOLDER = re.compile(r"\{\{\s*([a-z][a-z0-9_]{0,31})\s*\}\}")
 
+#: The same pattern, public: a repair checks that the prose it is handed no longer names
+#: a claim it removed (application/investigation/claim_patch.py).
+PLACEHOLDER_PATTERN = _PLACEHOLDER
+
 
 @dataclass(frozen=True)
 class ResolvedDraft:
@@ -285,10 +289,14 @@ def resolve_draft(
         ref: next((c.rendered_value for c in claims if c.claim_id == claim_id), None)
         for ref, claim_id in ids_by_ref.items()
     }
-    answer_markdown, placeholder_violations = _fill_placeholders(
+    answer_markdown, placeholder_violations, marks_by_ref = _fill_placeholders(
         draft.answer_markdown, rendered_by_ref,
         {claim.local_ref: claim.text for claim in draft.claims},
     )
+    for ref, spans in marks_by_ref.items():
+        position = next((i for i, c in enumerate(claims) if c.claim_id == ids_by_ref[ref]), None)
+        if position is not None:
+            claims[position] = replace_claim(claims[position], marks=spans)
     violations.extend(placeholder_violations)
 
     if violations:
@@ -315,9 +323,14 @@ def resolve_draft(
     )
 
 
+def _utf16_length(text: str) -> int:
+    """Length in UTF-16 code units: what JavaScript's ``String.length`` counts."""
+    return len(text.encode("utf-16-le")) // 2
+
+
 def _fill_placeholders(
     markdown: str, rendered_by_ref: Mapping[str, str | None], text_by_ref: Mapping[str, str],
-) -> tuple[str, list[Violation]]:
+) -> tuple[str, list[Violation], dict[str, list[tuple[int, int]]]]:
     """Replace every ``{{local_ref}}`` with that claim's server-rendered value,
     or, for a claim that carries no value, with the claim's own text.
 
@@ -327,10 +340,23 @@ def _fill_placeholders(
     26 first drafts. Their text is what the model asserted and cited, and it is
     checked by every wording rule once it is in the prose, so putting it where
     the model marked it is what the draft meant.
+
+    The third return value is what the audit of 2026-12-29 found missing: where
+    each substitution landed. The server knows which claim a placeholder stood
+    for at the moment it fills it; a reader that has to find the value again by
+    searching the prose links the wrong claim whenever two fields share a value
+    (28 of 482 chips on the D_on replay). Spans are in UTF-16 code units of the
+    *output* markdown.
     """
     violations: list[Violation] = []
-
-    def fill(match: re.Match) -> str:
+    marks: dict[str, list[tuple[int, int]]] = {}
+    out: list[str] = []
+    cursor = 0      # position in ``markdown``
+    length = 0      # UTF-16 length of what has been written to ``out``
+    for match in _PLACEHOLDER.finditer(markdown):
+        before = markdown[cursor:match.start()]
+        out.append(before)
+        length += _utf16_length(before)
         ref = match.group(1)
         if ref not in rendered_by_ref:
             violations.append(Violation(
@@ -340,11 +366,17 @@ def _fill_placeholders(
                 "or write the words yourself (headings and next steps are written, not placed)",
                 path="answer_markdown", actual=match.group(0),
             ))
-            return match.group(0)
-        value = rendered_by_ref[ref]
-        return value if value is not None else text_by_ref[ref]
-
-    return _PLACEHOLDER.sub(fill, markdown), violations
+            placed = match.group(0)
+        else:
+            value = rendered_by_ref[ref]
+            placed = value if value is not None else text_by_ref[ref]
+            width = _utf16_length(placed)
+            marks.setdefault(ref, []).append((length, length + width))
+        out.append(placed)
+        length += _utf16_length(placed)
+        cursor = match.end()
+    out.append(markdown[cursor:])
+    return "".join(out), violations, marks
 
 
 def replace_claim(claim: ClaimCandidate, **changes: Any) -> ClaimCandidate:

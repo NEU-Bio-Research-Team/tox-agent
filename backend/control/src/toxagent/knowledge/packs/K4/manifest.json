@@ -1,0 +1,16 @@
+{
+  "pack_id": "K4",
+  "version": "2026-12-30-seed1",
+  "title": "Figures and tables with their rights (pilot seed)",
+  "owner": "data editing + frontend (to be assigned)",
+  "description": "Captions and rights of the figures and tables of four open papers, three local public-domain drawings and five synthetic refusal cases.",
+  "approval": {
+    "status": "proposed",
+    "approver": "",
+    "on": ""
+  },
+  "content_sha256": "57b688964cd5b24dcdab97e7b7e29f96ac109f17b6110435d62d5fde8ab1e0e3",
+  "created_on": "2026-12-30",
+  "origin": "curated",
+  "notes": "Real assets: 5 figures of one CC BY paper, 6 figures/tables of two more CC BY papers, 3 figures of one CC BY-NC paper (project use only), 3 public-domain drawings held as files. Five synthetic refusal cases remain, flagged as fixtures. Rights decide per action; nothing here is approved."
+}

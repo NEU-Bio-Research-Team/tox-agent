@@ -227,6 +227,58 @@ def repair_answer_view(answer: Any) -> dict[str, Any]:
     }
 
 
+def scoped_repair_brief(
+    draft: Mapping[str, Any],
+    *,
+    blocking: Sequence[Mapping[str, Any]],
+    sources: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
+) -> dict[str, Any]:
+    """What a claim-scoped repair is shown: the refused claims in full, the rest briefly.
+
+    ``draft`` is the answer as the model sent it. ``blocking`` is one entry per refused
+    claim (``local_ref``, ``review``). ``sources`` are what the reviewer was shown for a
+    claim, keyed by ``local_ref``. A claim that was not refused appears as its label, kind
+    and text only -- enough to see what the prose rests on, not enough to retype it -- so the
+    repair's prompt grows with what is wrong with the answer, not with how long the answer is.
+    """
+    from . import claim_patch
+
+    claims = list(draft.get("claims") or ())
+    refused = [b["local_ref"] for b in blocking]
+    dependents = claim_patch.computed_from(claims, refused)
+    by_ref = {c["local_ref"]: c for c in claims}
+    blocked_view: list[dict[str, Any]] = []
+    for item in blocking:
+        ref = item["local_ref"]
+        claim = by_ref.get(ref) or {}
+        cites = {k: claim[k] for k in ("observation_id", "field_path", "transform",
+                                       "citation_ids", "evidence_spans")
+                 if claim.get(k) not in (None, [], "identity")}
+        entry: dict[str, Any] = {
+            "local_ref": ref, "kind": claim.get("kind"), "text": claim.get("text"),
+            "cites": cites, "review": item.get("review"),
+        }
+        if sources and sources.get(ref):
+            entry["sources_the_reviewer_saw"] = list(sources[ref])
+        if dependents.get(ref):
+            entry["computed_from_it"] = dependents[ref]
+        blocked_view.append(entry)
+    kept = []
+    for claim in claims:
+        if claim["local_ref"] in refused:
+            continue
+        view = {k: claim[k] for k in ("local_ref", "kind", "text") if k in claim}
+        if claim.get("input_local_refs"):
+            view["computed_from"] = list(claim["input_local_refs"])
+        kept.append(view)
+    return {
+        "blocking": blocked_view,
+        "kept": kept,
+        "answer_markdown": draft.get("answer_markdown"),
+        "limitations": [item.get("code") for item in draft.get("limitations") or ()],
+    }
+
+
 def _limitation_codes(answer: Any) -> set[str]:
     codes: set[str] = set()
     for limitation in getattr(answer, "limitations", ()):

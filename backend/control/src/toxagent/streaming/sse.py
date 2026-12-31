@@ -13,6 +13,7 @@ from typing import Any, AsyncIterator
 
 from ..domain.events import Event
 from .events import EventNotifier
+from .public_events import public_event_dict
 
 #: How long to wait on a notification before polling anyway. Also the heartbeat
 #: interval, which keeps proxies from closing an idle stream.
@@ -62,5 +63,5 @@ def _envelope(event: Event) -> dict[str, Any]:
     return {
         "event": event.type.value,
         "id": str(event.sequence),
-        "data": json.dumps(event.to_dict(), ensure_ascii=False),
+        "data": json.dumps(public_event_dict(event), ensure_ascii=False),
     }

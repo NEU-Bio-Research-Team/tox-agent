@@ -26,13 +26,11 @@ to the same value the older writer meant.
 """
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Mapping
+from typing import Any, Mapping
 
 from ...domain.run import Intent
 from ..policy import Actor
-
-if TYPE_CHECKING:  # pragma: no cover - import cycle broken at runtime
-    from .scheduler import RunContext
+from .context import RunContext
 
 #: Bumped only for a change a reader cannot absorb by ignoring a key. Stored so
 #: an envelope written by a version this process does not understand is left
@@ -53,7 +51,7 @@ class UnreadableEnvelope(ValueError):
     """The envelope cannot be decoded by this build."""
 
 
-def to_envelope(context: "RunContext") -> dict[str, Any]:
+def to_envelope(context: RunContext) -> dict[str, Any]:
     envelope = {
         "v": SUBJECT_ENVELOPE_VERSION if context.subject else LEGACY_ENVELOPE_VERSION,
         "actor": {
@@ -91,12 +89,7 @@ def to_envelope(context: "RunContext") -> dict[str, Any]:
     return envelope
 
 
-def from_envelope(envelope: Mapping[str, Any]) -> "RunContext":
-    # Imported here rather than at module scope: `run_scheduler` imports this
-    # module for the codec, so a top-level import would be a cycle that only
-    # resolves when the scheduler happens to be imported first.
-    from .scheduler import RunContext
-
+def from_envelope(envelope: Mapping[str, Any]) -> RunContext:
     version = envelope.get("v", 0)
     if not isinstance(version, int) or version > ENVELOPE_VERSION:
         raise UnreadableEnvelope(

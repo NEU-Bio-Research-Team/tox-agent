@@ -25,6 +25,7 @@ from . import mapping as m
 from .repositories import (
     SqlAnalysisStore,
     SqlAnswerDraftStore,
+    SqlAnswerFigureStore,
     SqlAnswerReleaseStore,
     SqlAnswerStore,
     SqlAttachmentStore,
@@ -122,6 +123,7 @@ class SqlUnitOfWork:
         self.explanation_checkpoints = SqlExplanationCheckpointStore(conn)
         self.answers = SqlAnswerStore(conn)
         self.answer_drafts = SqlAnswerDraftStore(conn)
+        self.answer_figures = SqlAnswerFigureStore(conn)
         self.answer_releases = SqlAnswerReleaseStore(conn)
         self.run_results = SqlRunResultStore(conn)
         self.runtime_bindings = SqlRuntimeBindingStore(conn)

@@ -132,3 +132,61 @@ async def test_the_runner_writes_the_official_format_and_counts_failures(tmp_pat
     assert statuses == ["error", "ok", "ok"]
     metrics = compute_metrics(result["predictions"], gold_of(claims))
     assert metrics["abstract_rationalized"]["f1"] == 1.0
+
+
+async def test_a_codex_judge_can_name_its_model_and_effort_and_the_default_leaves_the_configuration_alone(monkeypatch, tmp_path):
+    from pathlib import Path
+
+    from evals.investigation.adapters import platform_cli
+
+    seen: list[list[str]] = []
+
+    async def fake_run(command, prompt, cwd):
+        seen.append(command)
+        Path(command[command.index("--output-last-message") + 1]).write_text("{}")
+        return 0, '{"model": "gpt-6-luna"}\n', ""
+
+    monkeypatch.setattr(platform_cli, "_run_process", fake_run)
+    await platform_cli.CodexCLIAdapter().ask("p", tmp_path)
+    _, model, _ = await platform_cli.CodexCLIAdapter("gpt-6-luna", "low").ask("p", tmp_path)
+    assert "-m" not in seen[0] and "-c" not in seen[0]                     # the user's configuration decides
+    assert seen[1][seen[1].index("-m") + 1] == "gpt-6-luna"
+    assert 'model_reasoning_effort="low"' in seen[1]
+    assert model["model_id_requested"] == "gpt-6-luna" and model["reasoning_effort"] == "low"
+    assert judges.make_judge("codex:gpt-6-luna:low").name == "openai:codex:gpt-6-luna:low"
+    assert judges.make_judge("codex").name == "openai:codex"
+    assert judges.make_judge("claude:sonnet").name == "anthropic:sonnet"
+
+
+async def test_a_stopped_run_resumes_from_its_own_judgments_and_asks_only_for_the_rest(tmp_path):
+    from evals.external.scifact.data import Document as Doc
+
+    claims = [Claim(id=1, claim="a", evidence={}, cited_doc_ids=()), Claim(id=2, claim="b", evidence={}, cited_doc_ids=())]
+    doc = Doc(doc_id=10, title="t", sentences=("s0", "s1"))
+    asked: list[tuple[int, int]] = []
+
+    class StubJudge:
+        name = "stub"
+
+        async def judge(self, claim, document):
+            asked.append((claim.id, document.doc_id))
+            return judges.Judgment("SUPPORT", [0], "{}", duration_s=0.0)
+
+    (tmp_path / "judgments.jsonl").write_text(
+        json.dumps({"claim_id": 1, "doc_id": 10, "status": "ok", "label": "SUPPORT", "sentences": [0]}) + "\n"
+        + json.dumps({"claim_id": 2, "doc_id": 10, "status": "error", "error": "boom", "label": "NOT_ENOUGH_INFO"}) + "\n")
+    result = await run(claims=claims, corpus={10: doc}, retrieved={1: [10], 2: [10]}, judge=StubJudge(), out=tmp_path)
+    assert asked == [(2, 10)]                       # the finished judgment is not asked again; the failed one is
+    assert result["resumed"] == 1 and len(result["judgments"]) == 2
+    assert result["predictions"][1][10]["label"] == "SUPPORT" and result["predictions"][2][10]["label"] == "SUPPORT"
+
+
+
+def test_the_oracle_corpus_serves_only_what_the_stand_alone_judges_are_handed():
+    from evals.external.scifact.data import Document as Doc
+    from evals.external.scifact.product import restrict_to_oracle
+
+    corpus = {i: Doc(doc_id=i, title=f"t{i}", sentences=("s",)) for i in (10, 11, 20, 21, 30)}
+    claims = [Claim(id=1, claim="a", evidence={10: {"label": "SUPPORT", "rationales": [[0]]}}, cited_doc_ids=(10, 11)),
+              Claim(id=2, claim="b", evidence={}, cited_doc_ids=(20, 21))]     # an NEI claim: its first cited abstract
+    assert sorted(restrict_to_oracle(corpus, claims)) == [10, 20]               # 11, 21 and 30 are not served

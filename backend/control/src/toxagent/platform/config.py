@@ -494,6 +494,22 @@ class ResearchSettings:
     #: one a frozen deployment has no text tool. Benchmarks only.
     full_text_path: str = ""
     full_text_sha256: str = ""
+    #: The controlled web lane (M2 pilot, research/providers/web_search.py). Off
+    #: unless a key is set; it reaches only the named domains. Never in logs.
+    #: The source-status check (M3, research/providers/crossref_status.py): asks Crossref which
+    #: notices name a DOI. Another outward channel, so off until a person turns it on.
+    status_check_enabled: bool = False
+    status_check_url: str = "https://api.crossref.org"
+    web_api_key: str = ""
+    web_url: str = "https://api.tavily.com"
+    web_domains: tuple[str, ...] = (
+        "ncbi.nlm.nih.gov", "europepmc.org", "epa.gov", "fda.gov", "oecd.org",
+        "efsa.europa.eu", "ema.europa.eu", "pubchem.ncbi.nlm.nih.gov", "comptox.epa.gov",
+        "tox21.gov", "ntp.niehs.nih.gov",
+    )
+    #: A SearXNG instance the deployment runs (research/providers/searxng.py). Off unless set. It is
+    #: the free web lane; Tavily, when it has a key, answers if SearXNG cannot.
+    searxng_url: str = ""
 
     @classmethod
     def from_env(cls) -> "ResearchSettings":
@@ -520,6 +536,12 @@ class ResearchSettings:
             corpus_sha256=_env("TOXAGENT_RESEARCH_CORPUS_SHA256"),
             full_text_path=_env("TOXAGENT_RESEARCH_FULL_TEXT_PATH"),
             full_text_sha256=_env("TOXAGENT_RESEARCH_FULL_TEXT_SHA256"),
+            status_check_enabled=_env("TOXAGENT_SOURCE_STATUS_ENABLED").lower() in ("1", "true", "yes"),
+            status_check_url=_env("TOXAGENT_SOURCE_STATUS_URL", cls.status_check_url),
+            web_api_key=_env("TOXAGENT_WEB_SEARCH_API_KEY"),
+            web_url=_env("TOXAGENT_WEB_SEARCH_URL", cls.web_url),
+            web_domains=_list("TOXAGENT_WEB_ALLOWED_DOMAINS", cls.web_domains),
+            searxng_url=_env("TOXAGENT_SEARXNG_URL").rstrip("/"),
         )
 
 

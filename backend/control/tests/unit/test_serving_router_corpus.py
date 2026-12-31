@@ -1,4 +1,4 @@
-"""A corpus for the serving router (investigation/router.py): read, or investigate.
+"""A corpus for the serving router (investigation/investigation_router.py): read, or investigate.
 
 Probed on 2026-12-24 against the router as it was, with a subject and an artifact
 bound:
@@ -20,7 +20,7 @@ from __future__ import annotations
 import unicodedata
 
 import pytest
-from toxagent.application.investigation import router
+from toxagent.application.investigation import investigation_router as router
 
 READS = [
     "Xác suất ức chế hERG của phân tử này là bao nhiêu?",
@@ -38,6 +38,13 @@ READS = [
     "Give me the decision threshold for hERG",
     "Show me the Tox21 results",
     "Which stage failed?",
+    # Which readings stand out among those the run holds (live, 2026-12-28/29).
+    "CC(=O)Nc1ccc(O)cc1 có tín hiệu Tox21 nào đáng chú ý?",
+    "Có tín hiệu Tox21 nào nổi bật không?",
+    "Assay Tox21 nào dương tính?",
+    "Which Tox21 signals are notable?",
+    "Which assays are active for this molecule?",
+    "Are there any noteworthy Tox21 signals?",
 ]
 
 #: The answer is in sources outside the run's artifacts: the read route cannot
@@ -52,6 +59,9 @@ SOURCES = [
     "IC50 của caffeine trên hERG trong các bài báo là bao nhiêu?",
     "Tell me about the literature on the hERG label",
     "Cho tôi biết các nghiên cứu về nhãn hERG",
+    # A scan shape, but the signals asked about are in the literature.
+    "Which Tox21 signals are notable in the literature for caffeine?",
+    "Có tín hiệu Tox21 nào đáng chú ý trong các nghiên cứu đã công bố?",
 ]
 
 #: A judgement, not a field: printing the value does not answer it.
@@ -64,6 +74,10 @@ JUDGEMENTS = [
     "Caffeine có nguy cơ ức chế hERG không?",
     "Why is the hERG probability low?",
     "Does this contradict the literature?",
+    # A scan shape that asks what the signals mean, not which there are.
+    "Are the active Tox21 signals reliable?",
+    "Which Tox21 signals are notable, and why?",
+    "Tín hiệu Tox21 nào đáng chú ý và có an toàn không?",
 ]
 
 

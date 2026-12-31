@@ -87,6 +87,14 @@ def test_a_section_filter_matches_tables_by_their_label():
     assert {p.kind for p in selection.passages} == {"table", "table_header", "table_row"}
 
 
+def test_literal_term_filters_before_paging_not_after():
+    full = _full_text()
+    page = evidence_text.select(full, contains="COMPOUND 7", limit=1)
+    assert [p.locator for p in page.passages] == ["table-wrap:1/row:3"]
+    assert evidence_text.select(full, contains=".*", limit=1).total == 0
+    assert evidence_text.select(full, contains="compound", kinds=["paragraph"]).total == 0
+
+
 def test_named_locators_come_back_in_the_order_asked():
     selection = evidence_text.select(
         _full_text(), locators=["table-wrap:1/row:3", "sec:1/p:1", "nowhere:1"],
@@ -163,7 +171,8 @@ def _answer_schema() -> dict:
     from toxagent.platform.config import PolicySettings
     from toxagent.tools.definitions import answer
 
-    (definition,) = answer.build(None, PolicySettings())
+    (definition,) = [d for d in answer.build(None, PolicySettings())
+                     if d.name == answer.ANSWER_TOOL_NAME]
     return definition.input_model.model_json_schema()
 
 
@@ -199,4 +208,3 @@ def test_the_prompt_explains_the_tool_where_it_is_offered():
     assert FULL_TEXT_POLICY in prompt("decision_support")
     assert FULL_TEXT_POLICY in prompt("evidence_research")
     assert FULL_TEXT_POLICY not in prompt("analysis")
-

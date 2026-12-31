@@ -30,7 +30,11 @@ QUESTION = "Should we trust the hERG prediction for this compound? Is hERG liabi
 
 
 def sample() -> list[dict]:
-    rows = read_jsonl(out_dir("study1") / "heldout_predictions.jsonl")
+    return sample_from(read_jsonl(out_dir("study1") / "heldout_predictions.jsonl"))
+
+
+def sample_from(rows: list[dict]) -> list[dict]:
+    rows = [dict(r) for r in rows]
     for row in rows:
         row["predictor_wrong"] = LABEL.get(row["predicted_label"]) != row["dataset_label"]
     rng = random.Random(SEED)

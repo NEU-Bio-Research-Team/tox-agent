@@ -14,9 +14,10 @@ type AcceptedMessage = {
 async function installApi(page: Page): Promise<AcceptedMessage[]> {
   const accepted: AcceptedMessage[] = [];
   await page.addInitScript(() => localStorage.setItem('toxagent.bearer_token', 'e2e-token'));
-  await page.route('**/v1/**', async (route) => {
+  await page.route(/\/(v1|health)\//, async (route) => {
     const request = route.request();
     const url = new URL(request.url());
+    if (!url.pathname.startsWith('/v1/') && !url.pathname.startsWith('/health/')) return route.continue();
     const respond = (body: unknown, status = 200, contentType = 'application/json') =>
       route.fulfill({ status, contentType, body: contentType === 'application/json' ? JSON.stringify(body) : String(body) });
 
@@ -47,7 +48,7 @@ async function installApi(page: Page): Promise<AcceptedMessage[]> {
     if (url.pathname === `/v1/sessions/${SESSION_ID}/events`) {
       return respond('', 200, 'text/event-stream');
     }
-    if (url.pathname === '/v1/health/ready') {
+    if (url.pathname === '/health/ready' || url.pathname === '/v1/health/ready') {
       return respond({ ready: true, capabilities: { structure_recognition: true } });
     }
     if (url.pathname === '/v1/predict/capabilities') {

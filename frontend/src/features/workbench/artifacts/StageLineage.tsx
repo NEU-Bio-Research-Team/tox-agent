@@ -6,6 +6,7 @@ import { getDeveloperModeEnabled } from '../../../shared/lib/preferences';
 import { Callout, type Tone } from '../../../shared/ui/callout';
 import { StatusPill } from '../../../shared/ui/status-pill';
 import { cn } from '../../../shared/ui/utils';
+import { NO_CONFIRMED_FACTS } from '../answer/ReleaseBanner';
 
 /**
  * Hành trình của một câu trả lời (AG-UI audit, §10.2, §14.2): bản nháp đầu, các
@@ -199,6 +200,7 @@ function ClaimRow({ claim, technical }: { claim: LineageClaim; technical: boolea
 
 function Missing({ lineage }: { lineage: RunStageLineage }) {
   const missing = lineage.missing;
+  const noFacts = lineage.disposition === 'partial_facts' && missing.confirmed_fact_count === 0;
   const lost = missing.lost_limitation_codes.map((code) => (LIMITATION_LABEL_VI as Record<string, string>)[code] ?? code);
   const lines = [
     missing.needed_inputs.length > 0 && `Cần thêm: ${missing.needed_inputs.join('; ')}`,
@@ -206,9 +208,9 @@ function Missing({ lineage }: { lineage: RunStageLineage }) {
     lost.length > 0 && `Bản sửa làm mất lưu ý: ${lost.join(' ')}`,
     missing.failure_code && `Dừng vì: ${ERROR_CODE_LABEL_VI[missing.failure_code] ?? 'một lỗi hệ thống'}`,
   ].filter(Boolean) as string[];
-  if (lines.length === 0 && !missing.reason) return null;
+  if (!noFacts && lines.length === 0 && !missing.reason) return null;
   return (
-    <Callout tone="warning" title="Bạn không nhận được gì, và vì sao" className="text-xs">
+    <Callout tone="warning" title={noFacts ? NO_CONFIRMED_FACTS : 'Bạn không nhận được gì, và vì sao'} className="text-xs">
       {missing.reason && <p className="text-ink-secondary">{missing.reason}</p>}
       {lines.map((line) => <p key={line} className="text-ink-secondary">{line}</p>)}
     </Callout>

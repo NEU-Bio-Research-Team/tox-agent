@@ -28,6 +28,15 @@ class ArtifactError(RuntimeError):
     """Raised when an artifact is missing, incomplete or fails verification."""
 
 
+class AttributionNotSupported(Exception):
+    """The model named for an explanation is a working, loaded model that does not explain itself.
+
+    Not an ``ArtifactError``: nothing is missing or corrupt, and answering 503 "model not ready"
+    would tell a caller to retry something that can never succeed. Random forests, graph memories
+    and the SMILESGNN networks have no per-token attribution; the ChemBERTa release has.
+    """
+
+
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as fh:

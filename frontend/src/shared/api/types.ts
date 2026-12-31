@@ -2,7 +2,7 @@
  * The control-plane API contract, for the browser.
  *
  * Response shapes are generated: `openapi.d.ts` comes from the control plane's
- * OpenAPI document (`backend/control/src/toxagent/api/responses.py` ->
+ * OpenAPI document (`backend/control/src/toxagent/api/responses/` ->
  * `backend/control/scripts/export_openapi.py` -> `openapi.json` ->
  * `npm run openapi:types`), and each response type below is an alias into it.
  * A field renamed on the server is a type error here, not a silent undefined.
@@ -144,6 +144,10 @@ export type PredictCapabilities = Schemas['PredictCapabilities'];
 /** `POST /v1/predict/recognize` — image → SMILES, stateless. */
 export type RecognizedStructure = Schemas['RecognizedStructure'];
 
+/** A name looked up on PubChem: every record it holds under the name, for the person to choose from. */
+export type CompoundNameResult = Schemas['CompoundNameResult'];
+export type CompoundCandidate = Schemas['CompoundCandidateView'];
+
 /** Body for `POST /v1/predict/explain`. One assay per call for tox21. */
 export interface ExplainRequest {
   smiles: string;
@@ -238,6 +242,8 @@ export interface ClarificationTextContent {
   question: string;
   options?: string[];
   message?: string;
+  /** The substance the request named, offered back to look up on PubChem. */
+  name_hint?: string;
   [key: string]: unknown;
 }
 
@@ -306,7 +312,9 @@ export type LimitationCode =
   | 'activity_model_not_admitted'
   | 'policy_decision_not_a_measurement'
   | 'toxicity_not_run_not_negative'
-  | 'user_supplied_value_not_verified';
+  | 'user_supplied_value_not_verified'
+  | 'background_not_measurement'
+  | 'knowledge_pack_not_approved';
 
 export type Limitation = Schemas['Limitation'];
 
@@ -316,6 +324,15 @@ export type GroundedAnswer = Schemas['GroundedAnswer'];
 export type AnswerVisual = Schemas['AnswerVisual'];
 export type AnswerVisualsResponse = Schemas['AnswerVisualsResponse'];
 export type AnswerSummary = Schemas['AnswerSummary'];
+
+/** The independent-evidence check with some sources set aside, on a copy; never stored. */
+export type StandingScenario = Schemas['StandingScenario'];
+export type FigureCreated = Schemas['FigureCreated'];
+export type SourceStatusResult = Schemas['SourceStatusResult'];
+export type PassageComparison = Schemas['PassageComparison'];
+export type KnowledgeAssetList = Schemas['KnowledgeAssetList'];
+export type KnowledgeAssetView = Schemas['KnowledgeAssetView'];
+export type ScenarioSource = Schemas['ScenarioSource'];
 
 // -- evidence -----------------------------------------------------------------
 

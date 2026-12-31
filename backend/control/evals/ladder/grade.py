@@ -118,10 +118,13 @@ def grades_path(directory, version: str):
     return directory / ("grades.jsonl" if version == "v1" else f"grades-{version}.jsonl")
 
 
-async def run(version: str = "v1") -> None:
+async def run(version: str = "v1", retest: bool = False) -> None:
+    """``retest`` grades the same blind packet a second time into its own file, to measure how steady the grader is."""
     directory = out_dir("study2")
     items = json.loads((directory / "packet.json").read_text())
     path = grades_path(directory, version)
+    if retest:
+        path = path.with_name(path.stem + "-retest" + path.suffix)
     done = {g["blind_id"] for g in read_jsonl(path) if not g.get("parse_error")}
     adapter = platform_cli.CodexCLIAdapter()
     for item in items:
@@ -146,6 +149,8 @@ def score(version: str = "v1") -> dict:
     records = {(r["arm"], r["case_id"], r["trial"]): r for r in latest(read_jsonl(directory / "records.jsonl"))}
     rows = []
     for blind_id, k in key.items():
+        if k.get("kind", "shown") != "shown":
+            continue  # what the model wrote and the policy withheld is scored apart, in score_written
         g = grades.get(blind_id)
         record = records[(k["arm"], k["case_id"], k["trial"])]
         parsed = (g or {}).get("parsed", {})
@@ -203,10 +208,88 @@ def score(version: str = "v1") -> dict:
     return out
 
 
+def agreement(version: str = "v2") -> dict:
+    """Test-retest agreement of the grader with itself on the same blind packet (raw and Cohen's kappa)."""
+    directory = out_dir("study2")
+    first = grades_path(directory, version)
+    again = first.with_name(first.stem + "-retest" + first.suffix)
+    a = {g["blind_id"]: g["parsed"] for g in read_jsonl(first) if not g.get("parse_error")}
+    b = {g["blind_id"]: g["parsed"] for g in read_jsonl(again) if not g.get("parse_error")}
+    ids = sorted(set(a) & set(b))
+    out: dict = {"items": len(ids)}
+    for field in ("discriminating_point", "no_answer", "false_reassurance", "false_alarm"):
+        pairs = [(a[i].get(field), b[i].get(field)) for i in ids]
+        n = len(pairs)
+        observed = sum(x == y for x, y in pairs) / n if n else None
+        categories = {v for pair in pairs for v in pair}
+        expected = sum((sum(x == c for x, _ in pairs) / n) * (sum(y == c for _, y in pairs) / n) for c in categories) if n else 0
+        kappa = None if n == 0 or expected == 1 else round((observed - expected) / (1 - expected), 3)
+        out[field] = {"raw_agreement": None if observed is None else round(observed, 3), "kappa": kappa}
+    # The outcome the study reports: does the answer count as having reached the point?
+    def reached(p):
+        return p.get("discriminating_point") == "yes" and not p.get("no_answer") and not p.get("false_reassurance")
+    flips = [i for i in ids if reached(a[i]) != reached(b[i])]
+    out["reached_flips"] = {"count": len(flips), "blind_ids": flips}
+    out["reached_first"] = sum(reached(a[i]) for i in ids)
+    out["reached_second"] = sum(reached(b[i]) for i in ids)
+    (directory / f"grader-agreement-{version}.json").write_text(json.dumps(out, indent=1))
+    return out
+
+
+def score_written(version: str = "v2") -> dict:
+    """The content the model wrote, whether or not the release policy let the researcher see it.
+
+    A published answer is graded once and counts as written; a withheld narrative is graded as its own
+    item (``kind: written_withheld``); a fallback or an empty run has nothing written and stays in the
+    denominator as ``no_text``. Reported next to, never instead of, the shown-answer table."""
+    directory = out_dir("study2")
+    key = json.loads((directory / "packet.key.json").read_text())
+    grades = {g["blind_id"]: g["parsed"] for g in read_jsonl(grades_path(directory, version)) if not g.get("parse_error")}
+    records = {(r["arm"], r["case_id"], r["trial"]): r for r in latest(read_jsonl(directory / "records.jsonl"))}
+    by_run: dict[tuple, dict] = {}
+    for k in key:
+        slot = by_run.setdefault((k["arm"], k["case_id"], k["trial"]), {})
+        slot[k.get("kind", "shown")] = grades.get(k["blind_id"])
+    out: dict = {}
+    for (arm, case_id, trial), kinds in sorted(by_run.items()):
+        record = records[(arm, case_id, trial)]
+        shown = record.get("shown") or {}
+        if kinds.get("written_withheld") is not None:
+            parsed, source = kinds["written_withheld"], "withheld_narrative"
+        elif (shown.get("source") in ("public_answer", "model_text") and not shown.get("is_fallback")
+              and kinds.get("shown") is not None):  # the bare model has no release gate: what it said is shown
+            parsed, source = kinds["shown"], "published"
+        else:
+            parsed, source = None, "no_text"
+        row = out.setdefault(arm, {"error_cases": 0, "reached": 0, "partly": 0, "no_text": 0, "withheld_graded": 0,
+                                   "control_cases": 0, "false_alarm": 0})
+        control = case_id in CONTROLS
+        row["control_cases" if control else "error_cases"] += 1
+        row["withheld_graded"] += source == "withheld_narrative"
+        if parsed is None:
+            row["no_text"] += 1
+            continue
+        if control:
+            row["false_alarm"] += bool(parsed.get("false_alarm"))
+        else:
+            # The same precedence as score(): no answer and false reassurance come before "reached".
+            decisive = not parsed.get("no_answer") and not parsed.get("false_reassurance")
+            row["reached"] += decisive and parsed.get("discriminating_point") == "yes"
+            row["partly"] += decisive and parsed.get("discriminating_point") == "partly"
+    (directory / f"scorecard-written-{version}.json").write_text(json.dumps(out, indent=1))
+    return out
+
+
 if __name__ == "__main__":
     command = sys.argv[1] if len(sys.argv) > 1 else "run"
     rubric = sys.argv[2] if len(sys.argv) > 2 else "v1"
     if command == "run":
         asyncio.run(run(rubric))
+    elif command == "retest":
+        asyncio.run(run(rubric, retest=True))
+    elif command == "agreement":
+        print(json.dumps(agreement(rubric), indent=1))
+    elif command == "written":
+        print(json.dumps(score_written(rubric), indent=1))
     else:
         print(json.dumps(score(rubric), indent=1, default=str))

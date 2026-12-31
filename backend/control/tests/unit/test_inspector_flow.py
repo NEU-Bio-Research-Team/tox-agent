@@ -168,6 +168,37 @@ def test_each_reviewer_node_shows_only_its_own_round():
     assert "second-round reason" in _text_of(final) and "first-round reason" not in _text_of(final)
 
 
+def test_a_claim_scoped_second_review_says_how_much_it_judged_again():
+    run_ = _repaired_run()
+    reviews = run_["release"]["detail"]["reviews"]
+    reviews[1] = {**reviews[1], "scoped": {"judged_again": 1, "carried": 4}}
+    flow = build_flow(run_)
+    final = next(n for n in flow["nodes"] if n["title"] == "Reviewer (after repair)")
+    result = next(s for s in final["sections"] if s["title"] == "Review result")
+    items = dict(result["items"])
+    assert items["judged again"] == "1" and items["kept from first review"] == "4"
+    # The first round was a whole review: it carries no such line.
+    first = next(n for n in flow["nodes"] if n["title"] == "Reviewer")
+    assert "judged again" not in dict(next(
+        s for s in first["sections"] if s["title"] == "Review result")["items"])
+
+
+def test_the_repairs_edit_call_is_matched_to_its_draft_like_the_answer_call():
+    run_ = _repaired_run()
+    run_["tool_calls"][2] = tool("t3", "submit_answer_repair", 40, phase="semantic_repair")
+    run_["drafts"] = [{
+        "id": "d1", "generation": 3, "outcome": "candidate", "phase": "semantic_repair",
+        "payload": {"answer_markdown": "the repaired text"}, "violations": [],
+        "created_at": at(40.5),
+    }]
+    flow = build_flow(run_)
+    repair_call = next(n for n in flow["nodes"] if n["title"] == "submit_answer_repair")
+    draft_section = next(sec for sec in repair_call["sections"] if sec["title"] == "Answer draft")
+    assert dict(draft_section["items"])["generation"] == "3"
+    assert any(sec["title"] == "Draft text" and "the repaired text" in sec["body"]
+               for sec in repair_call["sections"])
+
+
 def test_the_result_node_adds_no_time_to_the_timeline():
     """It sits at the moment the run ended. Given the whole run's time as its
     duration it drew a bar from the end of the run to a run-length past it."""

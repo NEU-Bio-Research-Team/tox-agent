@@ -104,9 +104,15 @@ Add it to `tool_profiles.json` as a closed set and wire whatever chooses it
 than an existing profile, assert the subset relation in a test: cheaper must
 mean *can do less*, never *can do something the full profile cannot*.
 
-Remember the repair turn. It reuses the investigator's prompt, so it must run
-under the same profile — otherwise the prompt lists one tool set and the turn
-is handed another.
+Remember the repair turn. The full loop's repair runs under
+`decision_support_repair` and finishes with `submit_answer_repair`, edits that
+the server applies to the submitted draft. Any other profile's repair reuses the
+investigator's prompt and hands back the whole answer through
+`submit_grounded_answer`, so it must run under the same profile — otherwise the
+prompt lists one tool set and the turn is handed another. A profile gets the
+scoped repair by listing `submit_answer_repair` (`harness/gateway/release.py`
+decides by that, not by the profile's name), and a test must show the prompt it
+produces names no tool the profile lacks (`tests/unit/test_repair_prompt.py`).
 
 ## A rule for all of it
 

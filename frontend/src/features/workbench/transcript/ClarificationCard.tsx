@@ -1,5 +1,6 @@
 import type { ClarificationTextContent } from '../../../shared/api/types';
 import { Button } from '../../../shared/ui/button';
+import { CompoundNameLookup } from '../../compound-lookup/CompoundNameLookup';
 
 /** Every option the router can send is a UI action, never literal text to
  * resend as a chat message — sending the raw option string back (the
@@ -9,12 +10,19 @@ const OPTION_LABEL_VI: Record<string, string> = {
   submit_smiles: 'Nhập SMILES',
 };
 
+/** The two questions that are waiting for a structure. A name can answer them, once a person
+ * has looked it up and chosen among the records PubChem holds under it. */
+const ASKS_FOR_A_STRUCTURE = new Set(['molecule_missing', 'smiles_missing']);
+
 export function ClarificationCard({
   content,
   onAction,
+  onUseSmiles,
 }: {
   content: ClarificationTextContent;
   onAction: (action: string) => void;
+  /** Prefill only: the user keeps the final edit and the send. */
+  onUseSmiles?: (smiles: string) => void;
 }) {
   // `out_of_scope` and `capability_unavailable` both carry their text in
   // `.message`; an ordinary clarification carries it in `.question`. OCR
@@ -48,6 +56,9 @@ export function ClarificationCard({
             </Button>
           ))}
         </div>
+      )}
+      {onUseSmiles && ASKS_FOR_A_STRUCTURE.has(code) && (
+        <CompoundNameLookup initialName={content.name_hint ?? ''} onUseSmiles={onUseSmiles} />
       )}
     </div>
   );

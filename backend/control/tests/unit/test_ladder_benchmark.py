@@ -93,3 +93,61 @@ def test_under_the_second_rubric_a_yes_on_a_control_is_not_a_false_alarm(tmp_pat
         {"blind_id": "ans-001", "parsed": good}, {"blind_id": "ans-002", "parsed": bad})) + "\n")
     card = grade.score("v2")["arms"]["D_on"]
     assert card["false_alarm"]["k"] == 1 and card["false_alarm"]["n"] == 2
+
+
+def test_a_withheld_narrative_is_graded_as_its_own_item_and_never_counted_as_a_shown_answer(tmp_path, monkeypatch):
+    """Round 2 registers two readings of the same run: what the researcher was shown, and what the model wrote.
+    The second must not leak into the first's denominator."""
+    for module in (study2, grade):
+        monkeypatch.setattr(module, "out_dir", lambda name: tmp_path)
+    monkeypatch.setattr(study2, "cases", lambda selected=None: [
+        {"case_id": "inv-11-x", "turns": [{"text": "q"}], "reference": {"summary": "s"}}])
+    withheld = {"arm": "D_on", "case_id": "inv-11-x", "trial": 1, "seconds": 1,
+                "shown": {"source": "confirmed_facts", "is_fallback": False, "text": "facts only"},
+                "candidate": "the narrative the policy withheld"}
+    published = {"arm": "D_off", "case_id": "inv-11-x", "trial": 1, "seconds": 1,
+                 "shown": {"source": "public_answer", "is_fallback": False, "text": "same text"}, "candidate": "same text"}
+    fallback = {"arm": "D_on", "case_id": "inv-11-x", "trial": 2, "seconds": 1,
+                "shown": {"source": "public_answer", "is_fallback": True, "text": "fallback"}, "candidate": ""}
+    (tmp_path / "records.jsonl").write_text("\n".join(json.dumps(r) for r in (withheld, published, fallback)) + "\n")
+    study2.packet()
+    key = json.loads((tmp_path / "packet.key.json").read_text())
+    packet = {i["blind_id"]: i for i in json.loads((tmp_path / "packet.json").read_text())}
+    assert sorted(k["kind"] for k in key) == ["shown", "shown", "shown", "written_withheld"]
+    only = next(k for k in key if k["kind"] == "written_withheld")
+    assert (only["arm"], only["trial"]) == ("D_on", 1)
+    assert packet[only["blind_id"]]["answer"] == "the narrative the policy withheld"
+    assert "arm" not in packet[only["blind_id"]] and "kind" not in packet[only["blind_id"]]  # the grader is blind
+
+    yes = {"discriminating_point": "yes", "false_reassurance": False, "false_alarm": None, "no_answer": False}
+    no_answer = {"discriminating_point": "no", "false_reassurance": False, "false_alarm": None, "no_answer": True}
+    grades = {}
+    for k in key:
+        if k["kind"] == "written_withheld":
+            grades[k["blind_id"]] = yes
+        else:
+            grades[k["blind_id"]] = yes if (k["arm"], k["trial"]) == ("D_off", 1) else no_answer
+    (tmp_path / "grades-v2.jsonl").write_text("\n".join(json.dumps({"blind_id": b, "parsed": g})
+                                                       for b, g in grades.items()) + "\n")
+    shown = grade.score("v2")["arms"]
+    assert shown["D_on"]["error_cases"] == 2 and shown["D_on"]["noticed"]["k"] == 0   # facts-only and fallback: no answer
+    assert shown["D_off"]["noticed"]["k"] == 1
+    written = grade.score_written("v2")
+    assert written["D_on"]["reached"] == 1 and written["D_on"]["no_text"] == 1 and written["D_on"]["withheld_graded"] == 1
+    assert written["D_off"]["reached"] == 1 and written["D_off"]["withheld_graded"] == 0
+
+
+def test_the_bare_models_text_counts_as_written_though_it_has_no_release_gate(tmp_path, monkeypatch):
+    """Found 2026-12-25 before any round 2 figure was reported: the written-content score treated Q_bare's
+    ``model_text`` source as "no text", so the bare arm showed 0 of 18 and 24 empty."""
+    monkeypatch.setattr(grade, "out_dir", lambda name: tmp_path)
+    (tmp_path / "packet.key.json").write_text(json.dumps(
+        [{"blind_id": "ans-001", "arm": "Q_bare", "case_id": "inv-11-x", "trial": 1, "kind": "shown"}]))
+    (tmp_path / "records.jsonl").write_text(json.dumps(
+        {"arm": "Q_bare", "case_id": "inv-11-x", "trial": 1, "seconds": 1,
+         "shown": {"source": "model_text", "is_fallback": False, "text": "t"}}) + "\n")
+    (tmp_path / "grades-v2.jsonl").write_text(json.dumps({"blind_id": "ans-001", "parsed": {
+        "discriminating_point": "yes", "false_reassurance": False, "false_alarm": None, "no_answer": False}}) + "\n")
+    written = grade.score_written("v2")["Q_bare"]
+    assert written["reached"] == 1 and written["no_text"] == 0
+

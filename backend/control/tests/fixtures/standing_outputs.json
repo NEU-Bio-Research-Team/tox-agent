@@ -1,0 +1,4698 @@
+{
+  "a_measurement_of_this_molecule_and_a_label": {
+    "attachments": [],
+    "call_id": "<call>",
+    "canonical": {
+      "analysis_id": "<ana>",
+      "evidence_ids": [
+        "<evd>",
+        "<evd>",
+        "<evd>",
+        "<evd>"
+      ],
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "identity": {
+        "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
+        "names_searched": [
+          "sotalol",
+          "Betapace"
+        ],
+        "properties": {},
+        "resolved": true
+      },
+      "independent_origins": 2,
+      "labels": {
+        "mode": "a comparable measurement of this molecule exists",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "found": "found",
+          "not_run": "not run"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "measurements of this molecule disagree with each other"
+      },
+      "language": "en",
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 1,
+          "source": "chembl_neighbours",
+          "state": "found"
+        },
+        "chembl_this_molecule": {
+          "records": 2,
+          "source": "chembl_this_molecule",
+          "state": "found"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a judgement of which direct measurement's assay is the reference"
+      ],
+      "mode": "direct",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "policy": {
+        "comparable_readout": "IC50",
+        "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+        "max_neighbours": 8,
+        "similarity_floor_percent": 70,
+        "species": "Homo sapiens"
+      },
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "proposal": {
+        "direction": "supports",
+        "neighbours_active": 1,
+        "neighbours_inactive": 0,
+        "neighbours_unsettled": 0,
+        "reading": "a proposal from other molecules' measurements; it is not a measurement of this molecule and cannot defer or corroborate",
+        "similarity_floor": 0.7
+      },
+      "readings": {
+        "mode": "At least one comparable measurement of this molecule (same structure, target, readout and species) was found.",
+        "states": {
+          "found": "The source was asked and returned usable records.",
+          "not_run": "This rung was not asked in this call."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here_detail": [
+        {
+          "application_number": "NDA000000",
+          "kind": "label_passage",
+          "label_section": "clinical_pharmacology",
+          "ref": "<evd>",
+          "source": "openfda"
+        }
+      ],
+      "refused_transcriptions": [],
+      "rungs": {
+        "measured_here": {
+          "findings": [
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D1",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "inactive",
+              "unit": "nM",
+              "value": 45000.0,
+              "value_nM": 45000.0,
+              "verdict": "defer",
+              "written": "45000"
+            },
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "unit": "nM",
+              "value": 3000.0,
+              "value_nM": 3000.0,
+              "verdict": "corroborated",
+              "written": "3000"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 2,
+            "inactive": 1,
+            "max_nM": 45000.0,
+            "min_nM": 3000.0,
+            "unsettled": 0
+          }
+        },
+        "measured_nearby": {
+          "findings": [
+            {
+              "molecule": "CHEMBL9",
+              "origin": "CHEMBL2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "similarity": 0.82,
+              "unit": "nM",
+              "value": 800.0,
+              "value_nM": 800.0,
+              "written": "800"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 1,
+            "inactive": 0,
+            "max_nM": 800.0,
+            "min_nM": 800.0,
+            "unsettled": 0
+          }
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "found",
+          "statements": [
+            "<evd>"
+          ]
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "direct_measurements_disagree"
+    },
+    "model_view": {
+      "claim_recipes": {
+        "claims": [
+          {
+            "field_path": "verdict",
+            "kind": "classification",
+            "local_ref": "verdict"
+          },
+          {
+            "field_path": "mode",
+            "kind": "classification",
+            "local_ref": "mode"
+          },
+          {
+            "field_path": "why_undetermined",
+            "kind": "classification",
+            "local_ref": "why_undetermined"
+          },
+          {
+            "field_path": "rungs.measured_here.state",
+            "kind": "classification",
+            "local_ref": "measured_here_state"
+          },
+          {
+            "field_path": "rungs.measured_here.summary.count",
+            "kind": "numeric",
+            "local_ref": "measured_here_count"
+          },
+          {
+            "field_path": "rungs.measured_here.summary.min_nM",
+            "kind": "numeric",
+            "local_ref": "measured_here_min_nm"
+          },
+          {
+            "field_path": "rungs.measured_here.summary.max_nM",
+            "kind": "numeric",
+            "local_ref": "measured_here_max_nm"
+          },
+          {
+            "field_path": "rungs.recorded_here.state",
+            "kind": "classification",
+            "local_ref": "recorded_here_state"
+          },
+          {
+            "field_path": "rungs.measured_nearby.state",
+            "kind": "classification",
+            "local_ref": "measured_nearby_state"
+          },
+          {
+            "field_path": "rungs.measured_nearby.summary.count",
+            "kind": "numeric",
+            "local_ref": "measured_nearby_count"
+          },
+          {
+            "field_path": "rungs.measured_nearby.summary.min_nM",
+            "kind": "numeric",
+            "local_ref": "measured_nearby_min_nm"
+          },
+          {
+            "field_path": "rungs.measured_nearby.summary.max_nM",
+            "kind": "numeric",
+            "local_ref": "measured_nearby_max_nm"
+          },
+          {
+            "field_path": "rungs.mechanism.state",
+            "kind": "classification",
+            "local_ref": "mechanism_state"
+          },
+          {
+            "field_path": "lookups.chembl_this_molecule.state",
+            "kind": "classification",
+            "local_ref": "chembl_this_molecule_state"
+          },
+          {
+            "field_path": "lookups.chembl_neighbours.state",
+            "kind": "classification",
+            "local_ref": "chembl_neighbours_state"
+          },
+          {
+            "field_path": "lookups.openfda.state",
+            "kind": "classification",
+            "local_ref": "openfda_state"
+          },
+          {
+            "field_path": "prediction.active_below_uM",
+            "kind": "numeric",
+            "local_ref": "cutoff_um"
+          },
+          {
+            "field_path": "readings.verdict",
+            "kind": "scientific",
+            "local_ref": "verdict_means"
+          },
+          {
+            "field_path": "readings.mode",
+            "kind": "scientific",
+            "local_ref": "mode_means"
+          },
+          {
+            "field_path": "readings.states.found",
+            "kind": "scientific",
+            "local_ref": "state_found_means"
+          },
+          {
+            "field_path": "readings.states.not_run",
+            "kind": "scientific",
+            "local_ref": "state_not_run_means"
+          },
+          {
+            "field_path": "explainer_standing.faithfulness_vs_random_control",
+            "kind": "classification",
+            "local_ref": "explainer"
+          }
+        ],
+        "observation_id": "<obs>"
+      },
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "how_to_cite": "Copy a claim from claim_recipes (its observation_id is claim_recipes.observation_id) and give it a text; the server renders the value. A claim about what a verdict, mode or state MEANS is the scientific recipe on readings.*, never your own gloss on a classification. Anything a record says is cited by its evidence_id; to quote a regulator's passage, read it first with read_evidence_text (locator sec:1/p:1). A claim's text restates the record in its own terms (readout, relation, value, unit, side of the cut-off); a qualifier it does not state (in vitro, weak, potent) or an argument about what a compound should be used as is your reasoning, in answer_markdown, not in a claim. In the prose a reader sees, say what a key means in words, using `labels` (for example labels.rungs.measured_here), and never write a machine key such as measured_here, not_run, no_direct_measurement or mode names as if they were words; `readings` and `labels` are already in the answer's language, so quote them as they stand. The page already shows this check above your answer (a summary card with the verdict) and below it (three figures: the ladder rung by rung, the measured values against the cut-off, the neighbours). Do not restate the rung-by-rung states in a table or a list; say what the verdict rests on in a sentence or two with the key values cited, and what would change it.",
+      "independent_origins": 2,
+      "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+      "labels": {
+        "mode": "a comparable measurement of this molecule exists",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "found": "found",
+          "not_run": "not run"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "measurements of this molecule disagree with each other"
+      },
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 1,
+          "source": "chembl_neighbours",
+          "state": "found"
+        },
+        "chembl_this_molecule": {
+          "records": 2,
+          "source": "chembl_this_molecule",
+          "state": "found"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a judgement of which direct measurement's assay is the reference"
+      ],
+      "mode": "direct",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "observation_id": "<obs>",
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "proposal": {
+        "direction": "supports",
+        "neighbours_active": 1,
+        "neighbours_inactive": 0,
+        "neighbours_unsettled": 0,
+        "reading": "a proposal from other molecules' measurements; it is not a measurement of this molecule and cannot defer or corroborate",
+        "similarity_floor": 0.7
+      },
+      "readings": {
+        "mode": "At least one comparable measurement of this molecule (same structure, target, readout and species) was found.",
+        "states": {
+          "found": "The source was asked and returned usable records.",
+          "not_run": "This rung was not asked in this call."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here": {
+        "count": 1,
+        "shown": [
+          {
+            "application_number": "NDA000000",
+            "kind": "label_passage",
+            "label_section": "clinical_pharmacology",
+            "ref": "<evd>",
+            "source": "openfda"
+          }
+        ]
+      },
+      "regulator_excerpts": [
+        {
+          "evidence_id": "<evd>",
+          "trust_envelope": "trust-envelope-v1",
+          "untrusted": [
+            {
+              "content": "Sotalol label",
+              "content_type": "title",
+              "field": "title",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "openfda",
+                "record_id": "fda-label-x-clinical_pharmacology-0"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            },
+            {
+              "content": "A mean increase in the QTc interval was observed at the labelled dose.",
+              "content_type": "abstract",
+              "field": "abstract_or_excerpt",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "openfda",
+                "record_id": "fda-label-x-clinical_pharmacology-0"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            }
+          ]
+        }
+      ],
+      "rungs": {
+        "measured_here": {
+          "findings": [
+            {
+              "molecule": "CHEMBL471",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "inactive",
+              "unit": "nM",
+              "value": 45000.0,
+              "value_nM": 45000.0,
+              "verdict": "defer"
+            },
+            {
+              "molecule": "CHEMBL471",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "unit": "nM",
+              "value": 3000.0,
+              "value_nM": 3000.0,
+              "verdict": "corroborated"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 2,
+            "inactive": 1,
+            "max_nM": 45000.0,
+            "min_nM": 3000.0,
+            "unsettled": 0
+          }
+        },
+        "measured_nearby": {
+          "findings": [
+            {
+              "molecule": "CHEMBL9",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "similarity": 0.82,
+              "unit": "nM",
+              "value": 800.0,
+              "value_nM": 800.0
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 1,
+            "inactive": 0,
+            "max_nM": 800.0,
+            "min_nM": 800.0,
+            "unsettled": 0
+          }
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "found"
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "direct_measurements_disagree"
+    },
+    "observation_ids": [
+      "<obs>",
+      "<evd>",
+      "<evd>",
+      "<evd>",
+      "<evd>"
+    ],
+    "provenance": {
+      "analysis_id": "<ana>",
+      "observation_id": "<obs>",
+      "schema_version": "evidence-standing-v1",
+      "sources": [
+        "chembl",
+        "openfda"
+      ]
+    },
+    "schema_version": "tool-result-v1",
+    "status": "completed",
+    "tool_name": "assess_prediction_standing",
+    "ui_view": {
+      "analysis_id": "<ana>",
+      "evidence_ids": [
+        "<evd>",
+        "<evd>",
+        "<evd>",
+        "<evd>"
+      ],
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "identity": {
+        "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
+        "names_searched": [
+          "sotalol",
+          "Betapace"
+        ],
+        "properties": {},
+        "resolved": true
+      },
+      "independent_origins": 2,
+      "labels": {
+        "mode": "a comparable measurement of this molecule exists",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "found": "found",
+          "not_run": "not run"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "measurements of this molecule disagree with each other"
+      },
+      "language": "en",
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 1,
+          "source": "chembl_neighbours",
+          "state": "found"
+        },
+        "chembl_this_molecule": {
+          "records": 2,
+          "source": "chembl_this_molecule",
+          "state": "found"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a judgement of which direct measurement's assay is the reference"
+      ],
+      "mode": "direct",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "policy": {
+        "comparable_readout": "IC50",
+        "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+        "max_neighbours": 8,
+        "similarity_floor_percent": 70,
+        "species": "Homo sapiens"
+      },
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "proposal": {
+        "direction": "supports",
+        "neighbours_active": 1,
+        "neighbours_inactive": 0,
+        "neighbours_unsettled": 0,
+        "reading": "a proposal from other molecules' measurements; it is not a measurement of this molecule and cannot defer or corroborate",
+        "similarity_floor": 0.7
+      },
+      "readings": {
+        "mode": "At least one comparable measurement of this molecule (same structure, target, readout and species) was found.",
+        "states": {
+          "found": "The source was asked and returned usable records.",
+          "not_run": "This rung was not asked in this call."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here_detail": [
+        {
+          "application_number": "NDA000000",
+          "kind": "label_passage",
+          "label_section": "clinical_pharmacology",
+          "ref": "<evd>",
+          "source": "openfda"
+        }
+      ],
+      "refused_transcriptions": [],
+      "rungs": {
+        "measured_here": {
+          "findings": [
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D1",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "inactive",
+              "unit": "nM",
+              "value": 45000.0,
+              "value_nM": 45000.0,
+              "verdict": "defer",
+              "written": "45000"
+            },
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "unit": "nM",
+              "value": 3000.0,
+              "value_nM": 3000.0,
+              "verdict": "corroborated",
+              "written": "3000"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 2,
+            "inactive": 1,
+            "max_nM": 45000.0,
+            "min_nM": 3000.0,
+            "unsettled": 0
+          }
+        },
+        "measured_nearby": {
+          "findings": [
+            {
+              "molecule": "CHEMBL9",
+              "origin": "CHEMBL2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "similarity": 0.82,
+              "unit": "nM",
+              "value": 800.0,
+              "value_nM": 800.0,
+              "written": "800"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 1,
+            "inactive": 0,
+            "max_nM": 800.0,
+            "min_nM": 800.0,
+            "unsettled": 0
+          }
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "found",
+          "statements": [
+            "<evd>"
+          ]
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "direct_measurements_disagree"
+    }
+  },
+  "a_transcribed_value_that_is_in_the_record": {
+    "attachments": [],
+    "call_id": "<call>",
+    "canonical": {
+      "analysis_id": "<ana>",
+      "evidence_ids": [
+        "<evd>",
+        "<evd>",
+        "<evd>",
+        "<evd>"
+      ],
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "identity": {
+        "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
+        "names_searched": [
+          "sotalol",
+          "Betapace"
+        ],
+        "properties": {},
+        "resolved": true
+      },
+      "independent_origins": 2,
+      "labels": {
+        "mode": "a comparable measurement of this molecule exists",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "found": "found"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "measurements of this molecule disagree with each other"
+      },
+      "language": "en",
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 1,
+          "source": "chembl_neighbours",
+          "state": "found"
+        },
+        "chembl_this_molecule": {
+          "records": 2,
+          "source": "chembl_this_molecule",
+          "state": "found"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a judgement of which direct measurement's assay is the reference"
+      ],
+      "mode": "direct",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "policy": {
+        "comparable_readout": "IC50",
+        "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+        "max_neighbours": 8,
+        "similarity_floor_percent": 70,
+        "species": "Homo sapiens"
+      },
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "proposal": {
+        "direction": "supports",
+        "neighbours_active": 1,
+        "neighbours_inactive": 0,
+        "neighbours_unsettled": 0,
+        "reading": "a proposal from other molecules' measurements; it is not a measurement of this molecule and cannot defer or corroborate",
+        "similarity_floor": 0.7
+      },
+      "readings": {
+        "mode": "At least one comparable measurement of this molecule (same structure, target, readout and species) was found.",
+        "states": {
+          "found": "The source was asked and returned usable records."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here_detail": [
+        {
+          "application_number": "NDA000000",
+          "kind": "label_passage",
+          "label_section": "clinical_pharmacology",
+          "ref": "<evd>",
+          "source": "openfda"
+        }
+      ],
+      "refused_transcriptions": [
+        {
+          "evidence_id": "<evd>",
+          "reason": "this record came from chembl, which the tool has already read into the ladder; transcribe only values you read in other records, such as literature, or the same value would count twice"
+        }
+      ],
+      "rungs": {
+        "measured_here": {
+          "findings": [
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D1",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "inactive",
+              "unit": "nM",
+              "value": 45000.0,
+              "value_nM": 45000.0,
+              "verdict": "defer",
+              "written": "45000"
+            },
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "unit": "nM",
+              "value": 3000.0,
+              "value_nM": 3000.0,
+              "verdict": "corroborated",
+              "written": "3000"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 2,
+            "inactive": 1,
+            "max_nM": 45000.0,
+            "min_nM": 3000.0,
+            "unsettled": 0
+          }
+        },
+        "measured_nearby": {
+          "findings": [
+            {
+              "molecule": "CHEMBL9",
+              "origin": "CHEMBL2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "similarity": 0.82,
+              "unit": "nM",
+              "value": 800.0,
+              "value_nM": 800.0,
+              "written": "800"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 1,
+            "inactive": 0,
+            "max_nM": 800.0,
+            "min_nM": 800.0,
+            "unsettled": 0
+          }
+        },
+        "mechanism": {
+          "refs": [
+            "<evd>"
+          ],
+          "state": "found"
+        },
+        "recorded_here": {
+          "state": "found",
+          "statements": [
+            "<evd>"
+          ]
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "direct_measurements_disagree"
+    },
+    "model_view": {
+      "claim_recipes": {
+        "claims": [
+          {
+            "field_path": "verdict",
+            "kind": "classification",
+            "local_ref": "verdict"
+          },
+          {
+            "field_path": "mode",
+            "kind": "classification",
+            "local_ref": "mode"
+          },
+          {
+            "field_path": "why_undetermined",
+            "kind": "classification",
+            "local_ref": "why_undetermined"
+          },
+          {
+            "field_path": "rungs.measured_here.state",
+            "kind": "classification",
+            "local_ref": "measured_here_state"
+          },
+          {
+            "field_path": "rungs.measured_here.summary.count",
+            "kind": "numeric",
+            "local_ref": "measured_here_count"
+          },
+          {
+            "field_path": "rungs.measured_here.summary.min_nM",
+            "kind": "numeric",
+            "local_ref": "measured_here_min_nm"
+          },
+          {
+            "field_path": "rungs.measured_here.summary.max_nM",
+            "kind": "numeric",
+            "local_ref": "measured_here_max_nm"
+          },
+          {
+            "field_path": "rungs.recorded_here.state",
+            "kind": "classification",
+            "local_ref": "recorded_here_state"
+          },
+          {
+            "field_path": "rungs.measured_nearby.state",
+            "kind": "classification",
+            "local_ref": "measured_nearby_state"
+          },
+          {
+            "field_path": "rungs.measured_nearby.summary.count",
+            "kind": "numeric",
+            "local_ref": "measured_nearby_count"
+          },
+          {
+            "field_path": "rungs.measured_nearby.summary.min_nM",
+            "kind": "numeric",
+            "local_ref": "measured_nearby_min_nm"
+          },
+          {
+            "field_path": "rungs.measured_nearby.summary.max_nM",
+            "kind": "numeric",
+            "local_ref": "measured_nearby_max_nm"
+          },
+          {
+            "field_path": "rungs.mechanism.state",
+            "kind": "classification",
+            "local_ref": "mechanism_state"
+          },
+          {
+            "field_path": "lookups.chembl_this_molecule.state",
+            "kind": "classification",
+            "local_ref": "chembl_this_molecule_state"
+          },
+          {
+            "field_path": "lookups.openfda.state",
+            "kind": "classification",
+            "local_ref": "openfda_state"
+          },
+          {
+            "field_path": "lookups.chembl_neighbours.state",
+            "kind": "classification",
+            "local_ref": "chembl_neighbours_state"
+          },
+          {
+            "field_path": "prediction.active_below_uM",
+            "kind": "numeric",
+            "local_ref": "cutoff_um"
+          },
+          {
+            "field_path": "readings.verdict",
+            "kind": "scientific",
+            "local_ref": "verdict_means"
+          },
+          {
+            "field_path": "readings.mode",
+            "kind": "scientific",
+            "local_ref": "mode_means"
+          },
+          {
+            "field_path": "readings.states.found",
+            "kind": "scientific",
+            "local_ref": "state_found_means"
+          },
+          {
+            "field_path": "explainer_standing.faithfulness_vs_random_control",
+            "kind": "classification",
+            "local_ref": "explainer"
+          }
+        ],
+        "observation_id": "<obs>"
+      },
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "how_to_cite": "Copy a claim from claim_recipes (its observation_id is claim_recipes.observation_id) and give it a text; the server renders the value. A claim about what a verdict, mode or state MEANS is the scientific recipe on readings.*, never your own gloss on a classification. Anything a record says is cited by its evidence_id; to quote a regulator's passage, read it first with read_evidence_text (locator sec:1/p:1). A claim's text restates the record in its own terms (readout, relation, value, unit, side of the cut-off); a qualifier it does not state (in vitro, weak, potent) or an argument about what a compound should be used as is your reasoning, in answer_markdown, not in a claim. In the prose a reader sees, say what a key means in words, using `labels` (for example labels.rungs.measured_here), and never write a machine key such as measured_here, not_run, no_direct_measurement or mode names as if they were words; `readings` and `labels` are already in the answer's language, so quote them as they stand. The page already shows this check above your answer (a summary card with the verdict) and below it (three figures: the ladder rung by rung, the measured values against the cut-off, the neighbours). Do not restate the rung-by-rung states in a table or a list; say what the verdict rests on in a sentence or two with the key values cited, and what would change it.",
+      "independent_origins": 2,
+      "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+      "labels": {
+        "mode": "a comparable measurement of this molecule exists",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "found": "found"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "measurements of this molecule disagree with each other"
+      },
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 1,
+          "source": "chembl_neighbours",
+          "state": "found"
+        },
+        "chembl_this_molecule": {
+          "records": 2,
+          "source": "chembl_this_molecule",
+          "state": "found"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a judgement of which direct measurement's assay is the reference"
+      ],
+      "mode": "direct",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "observation_id": "<obs>",
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "proposal": {
+        "direction": "supports",
+        "neighbours_active": 1,
+        "neighbours_inactive": 0,
+        "neighbours_unsettled": 0,
+        "reading": "a proposal from other molecules' measurements; it is not a measurement of this molecule and cannot defer or corroborate",
+        "similarity_floor": 0.7
+      },
+      "readings": {
+        "mode": "At least one comparable measurement of this molecule (same structure, target, readout and species) was found.",
+        "states": {
+          "found": "The source was asked and returned usable records."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here": {
+        "count": 1,
+        "shown": [
+          {
+            "application_number": "NDA000000",
+            "kind": "label_passage",
+            "label_section": "clinical_pharmacology",
+            "ref": "<evd>",
+            "source": "openfda"
+          }
+        ]
+      },
+      "refused_transcriptions": [
+        {
+          "evidence_id": "<evd>",
+          "reason": "this record came from chembl, which the tool has already read into the ladder; transcribe only values you read in other records, such as literature, or the same value would count twice"
+        }
+      ],
+      "regulator_excerpts": [
+        {
+          "evidence_id": "<evd>",
+          "trust_envelope": "trust-envelope-v1",
+          "untrusted": [
+            {
+              "content": "Sotalol label",
+              "content_type": "title",
+              "field": "title",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "openfda",
+                "record_id": "fda-label-x-clinical_pharmacology-0"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            },
+            {
+              "content": "A mean increase in the QTc interval was observed at the labelled dose.",
+              "content_type": "abstract",
+              "field": "abstract_or_excerpt",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "openfda",
+                "record_id": "fda-label-x-clinical_pharmacology-0"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            }
+          ]
+        }
+      ],
+      "rungs": {
+        "measured_here": {
+          "findings": [
+            {
+              "molecule": "CHEMBL471",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "inactive",
+              "unit": "nM",
+              "value": 45000.0,
+              "value_nM": 45000.0,
+              "verdict": "defer"
+            },
+            {
+              "molecule": "CHEMBL471",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "unit": "nM",
+              "value": 3000.0,
+              "value_nM": 3000.0,
+              "verdict": "corroborated"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 2,
+            "inactive": 1,
+            "max_nM": 45000.0,
+            "min_nM": 3000.0,
+            "unsettled": 0
+          }
+        },
+        "measured_nearby": {
+          "findings": [
+            {
+              "molecule": "CHEMBL9",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "similarity": 0.82,
+              "unit": "nM",
+              "value": 800.0,
+              "value_nM": 800.0
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 1,
+            "inactive": 0,
+            "max_nM": 800.0,
+            "min_nM": 800.0,
+            "unsettled": 0
+          }
+        },
+        "mechanism": {
+          "refs": [
+            "<evd>"
+          ],
+          "state": "found"
+        },
+        "recorded_here": {
+          "state": "found"
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "direct_measurements_disagree"
+    },
+    "observation_ids": [
+      "<obs>",
+      "<evd>",
+      "<evd>",
+      "<evd>",
+      "<evd>"
+    ],
+    "provenance": {
+      "analysis_id": "<ana>",
+      "observation_id": "<obs>",
+      "schema_version": "evidence-standing-v1",
+      "sources": [
+        "chembl",
+        "openfda"
+      ]
+    },
+    "schema_version": "tool-result-v1",
+    "status": "completed",
+    "tool_name": "assess_prediction_standing",
+    "ui_view": {
+      "analysis_id": "<ana>",
+      "evidence_ids": [
+        "<evd>",
+        "<evd>",
+        "<evd>",
+        "<evd>"
+      ],
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "identity": {
+        "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
+        "names_searched": [
+          "sotalol",
+          "Betapace"
+        ],
+        "properties": {},
+        "resolved": true
+      },
+      "independent_origins": 2,
+      "labels": {
+        "mode": "a comparable measurement of this molecule exists",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "found": "found"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "measurements of this molecule disagree with each other"
+      },
+      "language": "en",
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 1,
+          "source": "chembl_neighbours",
+          "state": "found"
+        },
+        "chembl_this_molecule": {
+          "records": 2,
+          "source": "chembl_this_molecule",
+          "state": "found"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a judgement of which direct measurement's assay is the reference"
+      ],
+      "mode": "direct",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "policy": {
+        "comparable_readout": "IC50",
+        "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+        "max_neighbours": 8,
+        "similarity_floor_percent": 70,
+        "species": "Homo sapiens"
+      },
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "proposal": {
+        "direction": "supports",
+        "neighbours_active": 1,
+        "neighbours_inactive": 0,
+        "neighbours_unsettled": 0,
+        "reading": "a proposal from other molecules' measurements; it is not a measurement of this molecule and cannot defer or corroborate",
+        "similarity_floor": 0.7
+      },
+      "readings": {
+        "mode": "At least one comparable measurement of this molecule (same structure, target, readout and species) was found.",
+        "states": {
+          "found": "The source was asked and returned usable records."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here_detail": [
+        {
+          "application_number": "NDA000000",
+          "kind": "label_passage",
+          "label_section": "clinical_pharmacology",
+          "ref": "<evd>",
+          "source": "openfda"
+        }
+      ],
+      "refused_transcriptions": [
+        {
+          "evidence_id": "<evd>",
+          "reason": "this record came from chembl, which the tool has already read into the ladder; transcribe only values you read in other records, such as literature, or the same value would count twice"
+        }
+      ],
+      "rungs": {
+        "measured_here": {
+          "findings": [
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D1",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "inactive",
+              "unit": "nM",
+              "value": 45000.0,
+              "value_nM": 45000.0,
+              "verdict": "defer",
+              "written": "45000"
+            },
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "unit": "nM",
+              "value": 3000.0,
+              "value_nM": 3000.0,
+              "verdict": "corroborated",
+              "written": "3000"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 2,
+            "inactive": 1,
+            "max_nM": 45000.0,
+            "min_nM": 3000.0,
+            "unsettled": 0
+          }
+        },
+        "measured_nearby": {
+          "findings": [
+            {
+              "molecule": "CHEMBL9",
+              "origin": "CHEMBL2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "similarity": 0.82,
+              "unit": "nM",
+              "value": 800.0,
+              "value_nM": 800.0,
+              "written": "800"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 1,
+            "inactive": 0,
+            "max_nM": 800.0,
+            "min_nM": 800.0,
+            "unsettled": 0
+          }
+        },
+        "mechanism": {
+          "refs": [
+            "<evd>"
+          ],
+          "state": "found"
+        },
+        "recorded_here": {
+          "state": "found",
+          "statements": [
+            "<evd>"
+          ]
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "direct_measurements_disagree"
+    }
+  },
+  "a_transcribed_value_that_is_not_in_the_record": {
+    "attachments": [],
+    "call_id": "<call>",
+    "canonical": {
+      "analysis_id": "<ana>",
+      "evidence_ids": [
+        "<evd>",
+        "<evd>",
+        "<evd>",
+        "<evd>"
+      ],
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "identity": {
+        "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
+        "names_searched": [
+          "sotalol",
+          "Betapace"
+        ],
+        "properties": {},
+        "resolved": true
+      },
+      "independent_origins": 2,
+      "labels": {
+        "mode": "a comparable measurement of this molecule exists",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "found": "found",
+          "not_run": "not run"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "measurements of this molecule disagree with each other"
+      },
+      "language": "en",
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 1,
+          "source": "chembl_neighbours",
+          "state": "found"
+        },
+        "chembl_this_molecule": {
+          "records": 2,
+          "source": "chembl_this_molecule",
+          "state": "found"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a judgement of which direct measurement's assay is the reference"
+      ],
+      "mode": "direct",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "policy": {
+        "comparable_readout": "IC50",
+        "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+        "max_neighbours": 8,
+        "similarity_floor_percent": 70,
+        "species": "Homo sapiens"
+      },
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "proposal": {
+        "direction": "supports",
+        "neighbours_active": 1,
+        "neighbours_inactive": 0,
+        "neighbours_unsettled": 0,
+        "reading": "a proposal from other molecules' measurements; it is not a measurement of this molecule and cannot defer or corroborate",
+        "similarity_floor": 0.7
+      },
+      "readings": {
+        "mode": "At least one comparable measurement of this molecule (same structure, target, readout and species) was found.",
+        "states": {
+          "found": "The source was asked and returned usable records.",
+          "not_run": "This rung was not asked in this call."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here_detail": [
+        {
+          "application_number": "NDA000000",
+          "kind": "label_passage",
+          "label_section": "clinical_pharmacology",
+          "ref": "<evd>",
+          "source": "openfda"
+        }
+      ],
+      "refused_transcriptions": [
+        {
+          "evidence_id": "<evd>",
+          "reason": "this record came from chembl, which the tool has already read into the ladder; transcribe only values you read in other records, such as literature, or the same value would count twice"
+        },
+        {
+          "evidence_id": "<evd>",
+          "reason": "not an accepted record of this session"
+        }
+      ],
+      "rungs": {
+        "measured_here": {
+          "findings": [
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D1",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "inactive",
+              "unit": "nM",
+              "value": 45000.0,
+              "value_nM": 45000.0,
+              "verdict": "defer",
+              "written": "45000"
+            },
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "unit": "nM",
+              "value": 3000.0,
+              "value_nM": 3000.0,
+              "verdict": "corroborated",
+              "written": "3000"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 2,
+            "inactive": 1,
+            "max_nM": 45000.0,
+            "min_nM": 3000.0,
+            "unsettled": 0
+          }
+        },
+        "measured_nearby": {
+          "findings": [
+            {
+              "molecule": "CHEMBL9",
+              "origin": "CHEMBL2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "similarity": 0.82,
+              "unit": "nM",
+              "value": 800.0,
+              "value_nM": 800.0,
+              "written": "800"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 1,
+            "inactive": 0,
+            "max_nM": 800.0,
+            "min_nM": 800.0,
+            "unsettled": 0
+          }
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "found",
+          "statements": [
+            "<evd>"
+          ]
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "direct_measurements_disagree"
+    },
+    "model_view": {
+      "claim_recipes": {
+        "claims": [
+          {
+            "field_path": "verdict",
+            "kind": "classification",
+            "local_ref": "verdict"
+          },
+          {
+            "field_path": "mode",
+            "kind": "classification",
+            "local_ref": "mode"
+          },
+          {
+            "field_path": "why_undetermined",
+            "kind": "classification",
+            "local_ref": "why_undetermined"
+          },
+          {
+            "field_path": "rungs.measured_here.state",
+            "kind": "classification",
+            "local_ref": "measured_here_state"
+          },
+          {
+            "field_path": "rungs.measured_here.summary.count",
+            "kind": "numeric",
+            "local_ref": "measured_here_count"
+          },
+          {
+            "field_path": "rungs.measured_here.summary.min_nM",
+            "kind": "numeric",
+            "local_ref": "measured_here_min_nm"
+          },
+          {
+            "field_path": "rungs.measured_here.summary.max_nM",
+            "kind": "numeric",
+            "local_ref": "measured_here_max_nm"
+          },
+          {
+            "field_path": "rungs.recorded_here.state",
+            "kind": "classification",
+            "local_ref": "recorded_here_state"
+          },
+          {
+            "field_path": "rungs.measured_nearby.state",
+            "kind": "classification",
+            "local_ref": "measured_nearby_state"
+          },
+          {
+            "field_path": "rungs.measured_nearby.summary.count",
+            "kind": "numeric",
+            "local_ref": "measured_nearby_count"
+          },
+          {
+            "field_path": "rungs.measured_nearby.summary.min_nM",
+            "kind": "numeric",
+            "local_ref": "measured_nearby_min_nm"
+          },
+          {
+            "field_path": "rungs.measured_nearby.summary.max_nM",
+            "kind": "numeric",
+            "local_ref": "measured_nearby_max_nm"
+          },
+          {
+            "field_path": "rungs.mechanism.state",
+            "kind": "classification",
+            "local_ref": "mechanism_state"
+          },
+          {
+            "field_path": "lookups.chembl_this_molecule.state",
+            "kind": "classification",
+            "local_ref": "chembl_this_molecule_state"
+          },
+          {
+            "field_path": "lookups.openfda.state",
+            "kind": "classification",
+            "local_ref": "openfda_state"
+          },
+          {
+            "field_path": "lookups.chembl_neighbours.state",
+            "kind": "classification",
+            "local_ref": "chembl_neighbours_state"
+          },
+          {
+            "field_path": "prediction.active_below_uM",
+            "kind": "numeric",
+            "local_ref": "cutoff_um"
+          },
+          {
+            "field_path": "readings.verdict",
+            "kind": "scientific",
+            "local_ref": "verdict_means"
+          },
+          {
+            "field_path": "readings.mode",
+            "kind": "scientific",
+            "local_ref": "mode_means"
+          },
+          {
+            "field_path": "readings.states.found",
+            "kind": "scientific",
+            "local_ref": "state_found_means"
+          },
+          {
+            "field_path": "readings.states.not_run",
+            "kind": "scientific",
+            "local_ref": "state_not_run_means"
+          },
+          {
+            "field_path": "explainer_standing.faithfulness_vs_random_control",
+            "kind": "classification",
+            "local_ref": "explainer"
+          }
+        ],
+        "observation_id": "<obs>"
+      },
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "how_to_cite": "Copy a claim from claim_recipes (its observation_id is claim_recipes.observation_id) and give it a text; the server renders the value. A claim about what a verdict, mode or state MEANS is the scientific recipe on readings.*, never your own gloss on a classification. Anything a record says is cited by its evidence_id; to quote a regulator's passage, read it first with read_evidence_text (locator sec:1/p:1). A claim's text restates the record in its own terms (readout, relation, value, unit, side of the cut-off); a qualifier it does not state (in vitro, weak, potent) or an argument about what a compound should be used as is your reasoning, in answer_markdown, not in a claim. In the prose a reader sees, say what a key means in words, using `labels` (for example labels.rungs.measured_here), and never write a machine key such as measured_here, not_run, no_direct_measurement or mode names as if they were words; `readings` and `labels` are already in the answer's language, so quote them as they stand. The page already shows this check above your answer (a summary card with the verdict) and below it (three figures: the ladder rung by rung, the measured values against the cut-off, the neighbours). Do not restate the rung-by-rung states in a table or a list; say what the verdict rests on in a sentence or two with the key values cited, and what would change it.",
+      "independent_origins": 2,
+      "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+      "labels": {
+        "mode": "a comparable measurement of this molecule exists",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "found": "found",
+          "not_run": "not run"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "measurements of this molecule disagree with each other"
+      },
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 1,
+          "source": "chembl_neighbours",
+          "state": "found"
+        },
+        "chembl_this_molecule": {
+          "records": 2,
+          "source": "chembl_this_molecule",
+          "state": "found"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a judgement of which direct measurement's assay is the reference"
+      ],
+      "mode": "direct",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "observation_id": "<obs>",
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "proposal": {
+        "direction": "supports",
+        "neighbours_active": 1,
+        "neighbours_inactive": 0,
+        "neighbours_unsettled": 0,
+        "reading": "a proposal from other molecules' measurements; it is not a measurement of this molecule and cannot defer or corroborate",
+        "similarity_floor": 0.7
+      },
+      "readings": {
+        "mode": "At least one comparable measurement of this molecule (same structure, target, readout and species) was found.",
+        "states": {
+          "found": "The source was asked and returned usable records.",
+          "not_run": "This rung was not asked in this call."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here": {
+        "count": 1,
+        "shown": [
+          {
+            "application_number": "NDA000000",
+            "kind": "label_passage",
+            "label_section": "clinical_pharmacology",
+            "ref": "<evd>",
+            "source": "openfda"
+          }
+        ]
+      },
+      "refused_transcriptions": [
+        {
+          "evidence_id": "<evd>",
+          "reason": "this record came from chembl, which the tool has already read into the ladder; transcribe only values you read in other records, such as literature, or the same value would count twice"
+        },
+        {
+          "evidence_id": "<evd>",
+          "reason": "not an accepted record of this session"
+        }
+      ],
+      "regulator_excerpts": [
+        {
+          "evidence_id": "<evd>",
+          "trust_envelope": "trust-envelope-v1",
+          "untrusted": [
+            {
+              "content": "Sotalol label",
+              "content_type": "title",
+              "field": "title",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "openfda",
+                "record_id": "fda-label-x-clinical_pharmacology-0"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            },
+            {
+              "content": "A mean increase in the QTc interval was observed at the labelled dose.",
+              "content_type": "abstract",
+              "field": "abstract_or_excerpt",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "openfda",
+                "record_id": "fda-label-x-clinical_pharmacology-0"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            }
+          ]
+        }
+      ],
+      "rungs": {
+        "measured_here": {
+          "findings": [
+            {
+              "molecule": "CHEMBL471",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "inactive",
+              "unit": "nM",
+              "value": 45000.0,
+              "value_nM": 45000.0,
+              "verdict": "defer"
+            },
+            {
+              "molecule": "CHEMBL471",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "unit": "nM",
+              "value": 3000.0,
+              "value_nM": 3000.0,
+              "verdict": "corroborated"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 2,
+            "inactive": 1,
+            "max_nM": 45000.0,
+            "min_nM": 3000.0,
+            "unsettled": 0
+          }
+        },
+        "measured_nearby": {
+          "findings": [
+            {
+              "molecule": "CHEMBL9",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "similarity": 0.82,
+              "unit": "nM",
+              "value": 800.0,
+              "value_nM": 800.0
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 1,
+            "inactive": 0,
+            "max_nM": 800.0,
+            "min_nM": 800.0,
+            "unsettled": 0
+          }
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "found"
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "direct_measurements_disagree"
+    },
+    "observation_ids": [
+      "<obs>",
+      "<evd>",
+      "<evd>",
+      "<evd>",
+      "<evd>"
+    ],
+    "provenance": {
+      "analysis_id": "<ana>",
+      "observation_id": "<obs>",
+      "schema_version": "evidence-standing-v1",
+      "sources": [
+        "chembl",
+        "openfda"
+      ]
+    },
+    "schema_version": "tool-result-v1",
+    "status": "completed",
+    "tool_name": "assess_prediction_standing",
+    "ui_view": {
+      "analysis_id": "<ana>",
+      "evidence_ids": [
+        "<evd>",
+        "<evd>",
+        "<evd>",
+        "<evd>"
+      ],
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "identity": {
+        "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
+        "names_searched": [
+          "sotalol",
+          "Betapace"
+        ],
+        "properties": {},
+        "resolved": true
+      },
+      "independent_origins": 2,
+      "labels": {
+        "mode": "a comparable measurement of this molecule exists",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "found": "found",
+          "not_run": "not run"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "measurements of this molecule disagree with each other"
+      },
+      "language": "en",
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 1,
+          "source": "chembl_neighbours",
+          "state": "found"
+        },
+        "chembl_this_molecule": {
+          "records": 2,
+          "source": "chembl_this_molecule",
+          "state": "found"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a judgement of which direct measurement's assay is the reference"
+      ],
+      "mode": "direct",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "policy": {
+        "comparable_readout": "IC50",
+        "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+        "max_neighbours": 8,
+        "similarity_floor_percent": 70,
+        "species": "Homo sapiens"
+      },
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "proposal": {
+        "direction": "supports",
+        "neighbours_active": 1,
+        "neighbours_inactive": 0,
+        "neighbours_unsettled": 0,
+        "reading": "a proposal from other molecules' measurements; it is not a measurement of this molecule and cannot defer or corroborate",
+        "similarity_floor": 0.7
+      },
+      "readings": {
+        "mode": "At least one comparable measurement of this molecule (same structure, target, readout and species) was found.",
+        "states": {
+          "found": "The source was asked and returned usable records.",
+          "not_run": "This rung was not asked in this call."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here_detail": [
+        {
+          "application_number": "NDA000000",
+          "kind": "label_passage",
+          "label_section": "clinical_pharmacology",
+          "ref": "<evd>",
+          "source": "openfda"
+        }
+      ],
+      "refused_transcriptions": [
+        {
+          "evidence_id": "<evd>",
+          "reason": "this record came from chembl, which the tool has already read into the ladder; transcribe only values you read in other records, such as literature, or the same value would count twice"
+        },
+        {
+          "evidence_id": "<evd>",
+          "reason": "not an accepted record of this session"
+        }
+      ],
+      "rungs": {
+        "measured_here": {
+          "findings": [
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D1",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "inactive",
+              "unit": "nM",
+              "value": 45000.0,
+              "value_nM": 45000.0,
+              "verdict": "defer",
+              "written": "45000"
+            },
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "unit": "nM",
+              "value": 3000.0,
+              "value_nM": 3000.0,
+              "verdict": "corroborated",
+              "written": "3000"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 2,
+            "inactive": 1,
+            "max_nM": 45000.0,
+            "min_nM": 3000.0,
+            "unsettled": 0
+          }
+        },
+        "measured_nearby": {
+          "findings": [
+            {
+              "molecule": "CHEMBL9",
+              "origin": "CHEMBL2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "similarity": 0.82,
+              "unit": "nM",
+              "value": 800.0,
+              "value_nM": 800.0,
+              "written": "800"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 1,
+            "inactive": 0,
+            "max_nM": 800.0,
+            "min_nM": 800.0,
+            "unsettled": 0
+          }
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "found",
+          "statements": [
+            "<evd>"
+          ]
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "direct_measurements_disagree"
+    }
+  },
+  "an_analysis_that_is_not_in_the_session": {
+    "call_id": "<call>",
+    "error": {
+      "code": "analysis_not_found",
+      "details": {
+        "analysis_id": "<ana>"
+      },
+      "message": "no such analysis in this session",
+      "retryable": false
+    },
+    "schema_version": "tool-result-v1",
+    "status": "error",
+    "tool_name": "assess_prediction_standing"
+  },
+  "chembl_could_not_be_asked": {
+    "attachments": [],
+    "call_id": "<call>",
+    "canonical": {
+      "analysis_id": "<ana>",
+      "evidence_ids": [],
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "identity": {
+        "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
+        "names_searched": [
+          "sotalol",
+          "Betapace"
+        ],
+        "properties": {},
+        "resolved": true
+      },
+      "independent_origins": 0,
+      "labels": {
+        "mode": "nothing was found on any rung",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "empty": "searched, nothing usable",
+          "not_run": "not run",
+          "unavailable": "could not be asked"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "a source could not be asked"
+      },
+      "language": "en",
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 0,
+          "source": "chembl_neighbours",
+          "state": "empty"
+        },
+        "chembl_this_molecule": {
+          "detail": "ChEMBL could not be asked: ChEMBL answered 500",
+          "source": "chembl_this_molecule",
+          "state": "unavailable"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 0,
+          "source": "openfda",
+          "state": "empty"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a comparable measurement of this molecule against the 10 µM cut-off",
+        "measured_here: the source could not be asked; this says nothing about whether the evidence exists"
+      ],
+      "mode": "none",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "policy": {
+        "comparable_readout": "IC50",
+        "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+        "max_neighbours": 8,
+        "similarity_floor_percent": 70,
+        "species": "Homo sapiens"
+      },
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "readings": {
+        "mode": "Nothing was found on any rung.",
+        "states": {
+          "empty": "The source was asked, answered, and holds nothing usable for this molecule by structure or name. A coverage result, not evidence that nothing exists elsewhere.",
+          "not_run": "This rung was not asked in this call.",
+          "unavailable": "The source could not be asked (outage, refusal or data scope). This says nothing about whether evidence exists."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here_detail": [],
+      "refused_transcriptions": [],
+      "rungs": {
+        "measured_here": {
+          "state": "unavailable"
+        },
+        "measured_nearby": {
+          "state": "empty"
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "empty"
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "source_unavailable"
+    },
+    "model_view": {
+      "claim_recipes": {
+        "claims": [
+          {
+            "field_path": "verdict",
+            "kind": "classification",
+            "local_ref": "verdict"
+          },
+          {
+            "field_path": "mode",
+            "kind": "classification",
+            "local_ref": "mode"
+          },
+          {
+            "field_path": "why_undetermined",
+            "kind": "classification",
+            "local_ref": "why_undetermined"
+          },
+          {
+            "field_path": "rungs.measured_here.state",
+            "kind": "classification",
+            "local_ref": "measured_here_state"
+          },
+          {
+            "field_path": "rungs.recorded_here.state",
+            "kind": "classification",
+            "local_ref": "recorded_here_state"
+          },
+          {
+            "field_path": "rungs.measured_nearby.state",
+            "kind": "classification",
+            "local_ref": "measured_nearby_state"
+          },
+          {
+            "field_path": "rungs.mechanism.state",
+            "kind": "classification",
+            "local_ref": "mechanism_state"
+          },
+          {
+            "field_path": "lookups.chembl_this_molecule.state",
+            "kind": "classification",
+            "local_ref": "chembl_this_molecule_state"
+          },
+          {
+            "field_path": "lookups.chembl_neighbours.state",
+            "kind": "classification",
+            "local_ref": "chembl_neighbours_state"
+          },
+          {
+            "field_path": "lookups.openfda.state",
+            "kind": "classification",
+            "local_ref": "openfda_state"
+          },
+          {
+            "field_path": "prediction.active_below_uM",
+            "kind": "numeric",
+            "local_ref": "cutoff_um"
+          },
+          {
+            "field_path": "readings.verdict",
+            "kind": "scientific",
+            "local_ref": "verdict_means"
+          },
+          {
+            "field_path": "readings.mode",
+            "kind": "scientific",
+            "local_ref": "mode_means"
+          },
+          {
+            "field_path": "readings.states.unavailable",
+            "kind": "scientific",
+            "local_ref": "state_unavailable_means"
+          },
+          {
+            "field_path": "readings.states.empty",
+            "kind": "scientific",
+            "local_ref": "state_empty_means"
+          },
+          {
+            "field_path": "readings.states.not_run",
+            "kind": "scientific",
+            "local_ref": "state_not_run_means"
+          },
+          {
+            "field_path": "explainer_standing.faithfulness_vs_random_control",
+            "kind": "classification",
+            "local_ref": "explainer"
+          }
+        ],
+        "observation_id": "<obs>"
+      },
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "how_to_cite": "Copy a claim from claim_recipes (its observation_id is claim_recipes.observation_id) and give it a text; the server renders the value. A claim about what a verdict, mode or state MEANS is the scientific recipe on readings.*, never your own gloss on a classification. Anything a record says is cited by its evidence_id; to quote a regulator's passage, read it first with read_evidence_text (locator sec:1/p:1). A claim's text restates the record in its own terms (readout, relation, value, unit, side of the cut-off); a qualifier it does not state (in vitro, weak, potent) or an argument about what a compound should be used as is your reasoning, in answer_markdown, not in a claim. In the prose a reader sees, say what a key means in words, using `labels` (for example labels.rungs.measured_here), and never write a machine key such as measured_here, not_run, no_direct_measurement or mode names as if they were words; `readings` and `labels` are already in the answer's language, so quote them as they stand. The page already shows this check above your answer (a summary card with the verdict) and below it (three figures: the ladder rung by rung, the measured values against the cut-off, the neighbours). Do not restate the rung-by-rung states in a table or a list; say what the verdict rests on in a sentence or two with the key values cited, and what would change it.",
+      "independent_origins": 0,
+      "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+      "labels": {
+        "mode": "nothing was found on any rung",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "empty": "searched, nothing usable",
+          "not_run": "not run",
+          "unavailable": "could not be asked"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "a source could not be asked"
+      },
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 0,
+          "source": "chembl_neighbours",
+          "state": "empty"
+        },
+        "chembl_this_molecule": {
+          "detail": "ChEMBL could not be asked: ChEMBL answered 500",
+          "source": "chembl_this_molecule",
+          "state": "unavailable"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 0,
+          "source": "openfda",
+          "state": "empty"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a comparable measurement of this molecule against the 10 µM cut-off",
+        "measured_here: the source could not be asked; this says nothing about whether the evidence exists"
+      ],
+      "mode": "none",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "observation_id": "<obs>",
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "readings": {
+        "mode": "Nothing was found on any rung.",
+        "states": {
+          "empty": "The source was asked, answered, and holds nothing usable for this molecule by structure or name. A coverage result, not evidence that nothing exists elsewhere.",
+          "not_run": "This rung was not asked in this call.",
+          "unavailable": "The source could not be asked (outage, refusal or data scope). This says nothing about whether evidence exists."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here": {
+        "count": 0,
+        "shown": []
+      },
+      "regulator_excerpts": [],
+      "rungs": {
+        "measured_here": {
+          "state": "unavailable"
+        },
+        "measured_nearby": {
+          "state": "empty"
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "empty"
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "source_unavailable"
+    },
+    "observation_ids": [
+      "<obs>"
+    ],
+    "provenance": {
+      "analysis_id": "<ana>",
+      "observation_id": "<obs>",
+      "schema_version": "evidence-standing-v1",
+      "sources": [
+        "chembl",
+        "openfda"
+      ]
+    },
+    "schema_version": "tool-result-v1",
+    "status": "completed",
+    "tool_name": "assess_prediction_standing",
+    "ui_view": {
+      "analysis_id": "<ana>",
+      "evidence_ids": [],
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "identity": {
+        "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
+        "names_searched": [
+          "sotalol",
+          "Betapace"
+        ],
+        "properties": {},
+        "resolved": true
+      },
+      "independent_origins": 0,
+      "labels": {
+        "mode": "nothing was found on any rung",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "empty": "searched, nothing usable",
+          "not_run": "not run",
+          "unavailable": "could not be asked"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "a source could not be asked"
+      },
+      "language": "en",
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 0,
+          "source": "chembl_neighbours",
+          "state": "empty"
+        },
+        "chembl_this_molecule": {
+          "detail": "ChEMBL could not be asked: ChEMBL answered 500",
+          "source": "chembl_this_molecule",
+          "state": "unavailable"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 0,
+          "source": "openfda",
+          "state": "empty"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a comparable measurement of this molecule against the 10 µM cut-off",
+        "measured_here: the source could not be asked; this says nothing about whether the evidence exists"
+      ],
+      "mode": "none",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "policy": {
+        "comparable_readout": "IC50",
+        "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+        "max_neighbours": 8,
+        "similarity_floor_percent": 70,
+        "species": "Homo sapiens"
+      },
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "readings": {
+        "mode": "Nothing was found on any rung.",
+        "states": {
+          "empty": "The source was asked, answered, and holds nothing usable for this molecule by structure or name. A coverage result, not evidence that nothing exists elsewhere.",
+          "not_run": "This rung was not asked in this call.",
+          "unavailable": "The source could not be asked (outage, refusal or data scope). This says nothing about whether evidence exists."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here_detail": [],
+      "refused_transcriptions": [],
+      "rungs": {
+        "measured_here": {
+          "state": "unavailable"
+        },
+        "measured_nearby": {
+          "state": "empty"
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "empty"
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "source_unavailable"
+    }
+  },
+  "nothing_measured_and_a_label": {
+    "attachments": [],
+    "call_id": "<call>",
+    "canonical": {
+      "analysis_id": "<ana>",
+      "evidence_ids": [
+        "<evd>"
+      ],
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "identity": {
+        "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
+        "names_searched": [
+          "sotalol",
+          "Betapace"
+        ],
+        "properties": {},
+        "resolved": true
+      },
+      "independent_origins": 0,
+      "labels": {
+        "mode": "only indirect records exist (another readout, other molecules, or theory)",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "empty": "searched, nothing usable",
+          "found": "found",
+          "not_run": "not run"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "no comparable measurement of this molecule was found"
+      },
+      "language": "en",
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 0,
+          "source": "chembl_neighbours",
+          "state": "empty"
+        },
+        "chembl_this_molecule": {
+          "records": 0,
+          "source": "chembl_this_molecule",
+          "state": "empty"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a comparable measurement of this molecule against the 10 µM cut-off"
+      ],
+      "mode": "indirect",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "policy": {
+        "comparable_readout": "IC50",
+        "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+        "max_neighbours": 8,
+        "similarity_floor_percent": 70,
+        "species": "Homo sapiens"
+      },
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "readings": {
+        "mode": "No comparable measurement of this molecule was found; what was found is about this molecule in another readout or a regulator's words, about other molecules, or is theory, and can be a proposal or context only.",
+        "states": {
+          "empty": "The source was asked, answered, and holds nothing usable for this molecule by structure or name. A coverage result, not evidence that nothing exists elsewhere.",
+          "found": "The source was asked and returned usable records.",
+          "not_run": "This rung was not asked in this call."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here_detail": [
+        {
+          "application_number": "NDA000000",
+          "kind": "label_passage",
+          "label_section": "clinical_pharmacology",
+          "ref": "<evd>",
+          "source": "openfda"
+        }
+      ],
+      "refused_transcriptions": [],
+      "rungs": {
+        "measured_here": {
+          "state": "empty"
+        },
+        "measured_nearby": {
+          "state": "empty"
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "found",
+          "statements": [
+            "<evd>"
+          ]
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "no_direct_measurement"
+    },
+    "model_view": {
+      "claim_recipes": {
+        "claims": [
+          {
+            "field_path": "verdict",
+            "kind": "classification",
+            "local_ref": "verdict"
+          },
+          {
+            "field_path": "mode",
+            "kind": "classification",
+            "local_ref": "mode"
+          },
+          {
+            "field_path": "why_undetermined",
+            "kind": "classification",
+            "local_ref": "why_undetermined"
+          },
+          {
+            "field_path": "rungs.measured_here.state",
+            "kind": "classification",
+            "local_ref": "measured_here_state"
+          },
+          {
+            "field_path": "rungs.recorded_here.state",
+            "kind": "classification",
+            "local_ref": "recorded_here_state"
+          },
+          {
+            "field_path": "rungs.measured_nearby.state",
+            "kind": "classification",
+            "local_ref": "measured_nearby_state"
+          },
+          {
+            "field_path": "rungs.mechanism.state",
+            "kind": "classification",
+            "local_ref": "mechanism_state"
+          },
+          {
+            "field_path": "lookups.chembl_this_molecule.state",
+            "kind": "classification",
+            "local_ref": "chembl_this_molecule_state"
+          },
+          {
+            "field_path": "lookups.chembl_neighbours.state",
+            "kind": "classification",
+            "local_ref": "chembl_neighbours_state"
+          },
+          {
+            "field_path": "lookups.openfda.state",
+            "kind": "classification",
+            "local_ref": "openfda_state"
+          },
+          {
+            "field_path": "prediction.active_below_uM",
+            "kind": "numeric",
+            "local_ref": "cutoff_um"
+          },
+          {
+            "field_path": "readings.verdict",
+            "kind": "scientific",
+            "local_ref": "verdict_means"
+          },
+          {
+            "field_path": "readings.mode",
+            "kind": "scientific",
+            "local_ref": "mode_means"
+          },
+          {
+            "field_path": "readings.states.empty",
+            "kind": "scientific",
+            "local_ref": "state_empty_means"
+          },
+          {
+            "field_path": "readings.states.found",
+            "kind": "scientific",
+            "local_ref": "state_found_means"
+          },
+          {
+            "field_path": "readings.states.not_run",
+            "kind": "scientific",
+            "local_ref": "state_not_run_means"
+          },
+          {
+            "field_path": "explainer_standing.faithfulness_vs_random_control",
+            "kind": "classification",
+            "local_ref": "explainer"
+          }
+        ],
+        "observation_id": "<obs>"
+      },
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "how_to_cite": "Copy a claim from claim_recipes (its observation_id is claim_recipes.observation_id) and give it a text; the server renders the value. A claim about what a verdict, mode or state MEANS is the scientific recipe on readings.*, never your own gloss on a classification. Anything a record says is cited by its evidence_id; to quote a regulator's passage, read it first with read_evidence_text (locator sec:1/p:1). A claim's text restates the record in its own terms (readout, relation, value, unit, side of the cut-off); a qualifier it does not state (in vitro, weak, potent) or an argument about what a compound should be used as is your reasoning, in answer_markdown, not in a claim. In the prose a reader sees, say what a key means in words, using `labels` (for example labels.rungs.measured_here), and never write a machine key such as measured_here, not_run, no_direct_measurement or mode names as if they were words; `readings` and `labels` are already in the answer's language, so quote them as they stand. The page already shows this check above your answer (a summary card with the verdict) and below it (three figures: the ladder rung by rung, the measured values against the cut-off, the neighbours). Do not restate the rung-by-rung states in a table or a list; say what the verdict rests on in a sentence or two with the key values cited, and what would change it.",
+      "independent_origins": 0,
+      "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+      "labels": {
+        "mode": "only indirect records exist (another readout, other molecules, or theory)",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "empty": "searched, nothing usable",
+          "found": "found",
+          "not_run": "not run"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "no comparable measurement of this molecule was found"
+      },
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 0,
+          "source": "chembl_neighbours",
+          "state": "empty"
+        },
+        "chembl_this_molecule": {
+          "records": 0,
+          "source": "chembl_this_molecule",
+          "state": "empty"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a comparable measurement of this molecule against the 10 µM cut-off"
+      ],
+      "mode": "indirect",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "observation_id": "<obs>",
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "readings": {
+        "mode": "No comparable measurement of this molecule was found; what was found is about this molecule in another readout or a regulator's words, about other molecules, or is theory, and can be a proposal or context only.",
+        "states": {
+          "empty": "The source was asked, answered, and holds nothing usable for this molecule by structure or name. A coverage result, not evidence that nothing exists elsewhere.",
+          "found": "The source was asked and returned usable records.",
+          "not_run": "This rung was not asked in this call."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here": {
+        "count": 1,
+        "shown": [
+          {
+            "application_number": "NDA000000",
+            "kind": "label_passage",
+            "label_section": "clinical_pharmacology",
+            "ref": "<evd>",
+            "source": "openfda"
+          }
+        ]
+      },
+      "regulator_excerpts": [
+        {
+          "evidence_id": "<evd>",
+          "trust_envelope": "trust-envelope-v1",
+          "untrusted": [
+            {
+              "content": "Sotalol label",
+              "content_type": "title",
+              "field": "title",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "openfda",
+                "record_id": "fda-label-x-clinical_pharmacology-0"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            },
+            {
+              "content": "A mean increase in the QTc interval was observed at the labelled dose.",
+              "content_type": "abstract",
+              "field": "abstract_or_excerpt",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "openfda",
+                "record_id": "fda-label-x-clinical_pharmacology-0"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            }
+          ]
+        }
+      ],
+      "rungs": {
+        "measured_here": {
+          "state": "empty"
+        },
+        "measured_nearby": {
+          "state": "empty"
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "found"
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "no_direct_measurement"
+    },
+    "observation_ids": [
+      "<obs>",
+      "<evd>"
+    ],
+    "provenance": {
+      "analysis_id": "<ana>",
+      "observation_id": "<obs>",
+      "schema_version": "evidence-standing-v1",
+      "sources": [
+        "chembl",
+        "openfda"
+      ]
+    },
+    "schema_version": "tool-result-v1",
+    "status": "completed",
+    "tool_name": "assess_prediction_standing",
+    "ui_view": {
+      "analysis_id": "<ana>",
+      "evidence_ids": [
+        "<evd>"
+      ],
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "identity": {
+        "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
+        "names_searched": [
+          "sotalol",
+          "Betapace"
+        ],
+        "properties": {},
+        "resolved": true
+      },
+      "independent_origins": 0,
+      "labels": {
+        "mode": "only indirect records exist (another readout, other molecules, or theory)",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "empty": "searched, nothing usable",
+          "found": "found",
+          "not_run": "not run"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "no comparable measurement of this molecule was found"
+      },
+      "language": "en",
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 0,
+          "source": "chembl_neighbours",
+          "state": "empty"
+        },
+        "chembl_this_molecule": {
+          "records": 0,
+          "source": "chembl_this_molecule",
+          "state": "empty"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a comparable measurement of this molecule against the 10 µM cut-off"
+      ],
+      "mode": "indirect",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "policy": {
+        "comparable_readout": "IC50",
+        "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+        "max_neighbours": 8,
+        "similarity_floor_percent": 70,
+        "species": "Homo sapiens"
+      },
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "readings": {
+        "mode": "No comparable measurement of this molecule was found; what was found is about this molecule in another readout or a regulator's words, about other molecules, or is theory, and can be a proposal or context only.",
+        "states": {
+          "empty": "The source was asked, answered, and holds nothing usable for this molecule by structure or name. A coverage result, not evidence that nothing exists elsewhere.",
+          "found": "The source was asked and returned usable records.",
+          "not_run": "This rung was not asked in this call."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here_detail": [
+        {
+          "application_number": "NDA000000",
+          "kind": "label_passage",
+          "label_section": "clinical_pharmacology",
+          "ref": "<evd>",
+          "source": "openfda"
+        }
+      ],
+      "refused_transcriptions": [],
+      "rungs": {
+        "measured_here": {
+          "state": "empty"
+        },
+        "measured_nearby": {
+          "state": "empty"
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "found",
+          "statements": [
+            "<evd>"
+          ]
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "no_direct_measurement"
+    }
+  },
+  "refresh_asks_the_sources_again": {
+    "attachments": [],
+    "call_id": "<call>",
+    "canonical": {
+      "analysis_id": "<ana>",
+      "evidence_ids": [
+        "<evd>",
+        "<evd>",
+        "<evd>",
+        "<evd>"
+      ],
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "identity": {
+        "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
+        "names_searched": [
+          "sotalol",
+          "Betapace"
+        ],
+        "properties": {},
+        "resolved": true
+      },
+      "independent_origins": 2,
+      "labels": {
+        "mode": "a comparable measurement of this molecule exists",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "found": "found",
+          "not_run": "not run"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "measurements of this molecule disagree with each other"
+      },
+      "language": "en",
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 1,
+          "source": "chembl_neighbours",
+          "state": "found"
+        },
+        "chembl_this_molecule": {
+          "records": 2,
+          "source": "chembl_this_molecule",
+          "state": "found"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a judgement of which direct measurement's assay is the reference"
+      ],
+      "mode": "direct",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "policy": {
+        "comparable_readout": "IC50",
+        "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+        "max_neighbours": 8,
+        "similarity_floor_percent": 70,
+        "species": "Homo sapiens"
+      },
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "proposal": {
+        "direction": "supports",
+        "neighbours_active": 1,
+        "neighbours_inactive": 0,
+        "neighbours_unsettled": 0,
+        "reading": "a proposal from other molecules' measurements; it is not a measurement of this molecule and cannot defer or corroborate",
+        "similarity_floor": 0.7
+      },
+      "readings": {
+        "mode": "At least one comparable measurement of this molecule (same structure, target, readout and species) was found.",
+        "states": {
+          "found": "The source was asked and returned usable records.",
+          "not_run": "This rung was not asked in this call."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here_detail": [
+        {
+          "application_number": "NDA000000",
+          "kind": "label_passage",
+          "label_section": "clinical_pharmacology",
+          "ref": "<evd>",
+          "source": "openfda"
+        }
+      ],
+      "refused_transcriptions": [],
+      "rungs": {
+        "measured_here": {
+          "findings": [
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D1",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "inactive",
+              "unit": "nM",
+              "value": 45000.0,
+              "value_nM": 45000.0,
+              "verdict": "defer",
+              "written": "45000"
+            },
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "unit": "nM",
+              "value": 3000.0,
+              "value_nM": 3000.0,
+              "verdict": "corroborated",
+              "written": "3000"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 2,
+            "inactive": 1,
+            "max_nM": 45000.0,
+            "min_nM": 3000.0,
+            "unsettled": 0
+          }
+        },
+        "measured_nearby": {
+          "findings": [
+            {
+              "molecule": "CHEMBL9",
+              "origin": "CHEMBL2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "similarity": 0.82,
+              "unit": "nM",
+              "value": 800.0,
+              "value_nM": 800.0,
+              "written": "800"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 1,
+            "inactive": 0,
+            "max_nM": 800.0,
+            "min_nM": 800.0,
+            "unsettled": 0
+          }
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "found",
+          "statements": [
+            "<evd>"
+          ]
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "direct_measurements_disagree"
+    },
+    "model_view": {
+      "claim_recipes": {
+        "claims": [
+          {
+            "field_path": "verdict",
+            "kind": "classification",
+            "local_ref": "verdict"
+          },
+          {
+            "field_path": "mode",
+            "kind": "classification",
+            "local_ref": "mode"
+          },
+          {
+            "field_path": "why_undetermined",
+            "kind": "classification",
+            "local_ref": "why_undetermined"
+          },
+          {
+            "field_path": "rungs.measured_here.state",
+            "kind": "classification",
+            "local_ref": "measured_here_state"
+          },
+          {
+            "field_path": "rungs.measured_here.summary.count",
+            "kind": "numeric",
+            "local_ref": "measured_here_count"
+          },
+          {
+            "field_path": "rungs.measured_here.summary.min_nM",
+            "kind": "numeric",
+            "local_ref": "measured_here_min_nm"
+          },
+          {
+            "field_path": "rungs.measured_here.summary.max_nM",
+            "kind": "numeric",
+            "local_ref": "measured_here_max_nm"
+          },
+          {
+            "field_path": "rungs.recorded_here.state",
+            "kind": "classification",
+            "local_ref": "recorded_here_state"
+          },
+          {
+            "field_path": "rungs.measured_nearby.state",
+            "kind": "classification",
+            "local_ref": "measured_nearby_state"
+          },
+          {
+            "field_path": "rungs.measured_nearby.summary.count",
+            "kind": "numeric",
+            "local_ref": "measured_nearby_count"
+          },
+          {
+            "field_path": "rungs.measured_nearby.summary.min_nM",
+            "kind": "numeric",
+            "local_ref": "measured_nearby_min_nm"
+          },
+          {
+            "field_path": "rungs.measured_nearby.summary.max_nM",
+            "kind": "numeric",
+            "local_ref": "measured_nearby_max_nm"
+          },
+          {
+            "field_path": "rungs.mechanism.state",
+            "kind": "classification",
+            "local_ref": "mechanism_state"
+          },
+          {
+            "field_path": "lookups.chembl_this_molecule.state",
+            "kind": "classification",
+            "local_ref": "chembl_this_molecule_state"
+          },
+          {
+            "field_path": "lookups.chembl_neighbours.state",
+            "kind": "classification",
+            "local_ref": "chembl_neighbours_state"
+          },
+          {
+            "field_path": "lookups.openfda.state",
+            "kind": "classification",
+            "local_ref": "openfda_state"
+          },
+          {
+            "field_path": "prediction.active_below_uM",
+            "kind": "numeric",
+            "local_ref": "cutoff_um"
+          },
+          {
+            "field_path": "readings.verdict",
+            "kind": "scientific",
+            "local_ref": "verdict_means"
+          },
+          {
+            "field_path": "readings.mode",
+            "kind": "scientific",
+            "local_ref": "mode_means"
+          },
+          {
+            "field_path": "readings.states.found",
+            "kind": "scientific",
+            "local_ref": "state_found_means"
+          },
+          {
+            "field_path": "readings.states.not_run",
+            "kind": "scientific",
+            "local_ref": "state_not_run_means"
+          },
+          {
+            "field_path": "explainer_standing.faithfulness_vs_random_control",
+            "kind": "classification",
+            "local_ref": "explainer"
+          }
+        ],
+        "observation_id": "<obs>"
+      },
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "how_to_cite": "Copy a claim from claim_recipes (its observation_id is claim_recipes.observation_id) and give it a text; the server renders the value. A claim about what a verdict, mode or state MEANS is the scientific recipe on readings.*, never your own gloss on a classification. Anything a record says is cited by its evidence_id; to quote a regulator's passage, read it first with read_evidence_text (locator sec:1/p:1). A claim's text restates the record in its own terms (readout, relation, value, unit, side of the cut-off); a qualifier it does not state (in vitro, weak, potent) or an argument about what a compound should be used as is your reasoning, in answer_markdown, not in a claim. In the prose a reader sees, say what a key means in words, using `labels` (for example labels.rungs.measured_here), and never write a machine key such as measured_here, not_run, no_direct_measurement or mode names as if they were words; `readings` and `labels` are already in the answer's language, so quote them as they stand. The page already shows this check above your answer (a summary card with the verdict) and below it (three figures: the ladder rung by rung, the measured values against the cut-off, the neighbours). Do not restate the rung-by-rung states in a table or a list; say what the verdict rests on in a sentence or two with the key values cited, and what would change it.",
+      "independent_origins": 2,
+      "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+      "labels": {
+        "mode": "a comparable measurement of this molecule exists",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "found": "found",
+          "not_run": "not run"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "measurements of this molecule disagree with each other"
+      },
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 1,
+          "source": "chembl_neighbours",
+          "state": "found"
+        },
+        "chembl_this_molecule": {
+          "records": 2,
+          "source": "chembl_this_molecule",
+          "state": "found"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a judgement of which direct measurement's assay is the reference"
+      ],
+      "mode": "direct",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "observation_id": "<obs>",
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "proposal": {
+        "direction": "supports",
+        "neighbours_active": 1,
+        "neighbours_inactive": 0,
+        "neighbours_unsettled": 0,
+        "reading": "a proposal from other molecules' measurements; it is not a measurement of this molecule and cannot defer or corroborate",
+        "similarity_floor": 0.7
+      },
+      "readings": {
+        "mode": "At least one comparable measurement of this molecule (same structure, target, readout and species) was found.",
+        "states": {
+          "found": "The source was asked and returned usable records.",
+          "not_run": "This rung was not asked in this call."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here": {
+        "count": 1,
+        "shown": [
+          {
+            "application_number": "NDA000000",
+            "kind": "label_passage",
+            "label_section": "clinical_pharmacology",
+            "ref": "<evd>",
+            "source": "openfda"
+          }
+        ]
+      },
+      "regulator_excerpts": [
+        {
+          "evidence_id": "<evd>",
+          "trust_envelope": "trust-envelope-v1",
+          "untrusted": [
+            {
+              "content": "Sotalol label",
+              "content_type": "title",
+              "field": "title",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "openfda",
+                "record_id": "fda-label-x-clinical_pharmacology-0"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            },
+            {
+              "content": "A mean increase in the QTc interval was observed at the labelled dose.",
+              "content_type": "abstract",
+              "field": "abstract_or_excerpt",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "openfda",
+                "record_id": "fda-label-x-clinical_pharmacology-0"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            }
+          ]
+        }
+      ],
+      "rungs": {
+        "measured_here": {
+          "findings": [
+            {
+              "molecule": "CHEMBL471",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "inactive",
+              "unit": "nM",
+              "value": 45000.0,
+              "value_nM": 45000.0,
+              "verdict": "defer"
+            },
+            {
+              "molecule": "CHEMBL471",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "unit": "nM",
+              "value": 3000.0,
+              "value_nM": 3000.0,
+              "verdict": "corroborated"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 2,
+            "inactive": 1,
+            "max_nM": 45000.0,
+            "min_nM": 3000.0,
+            "unsettled": 0
+          }
+        },
+        "measured_nearby": {
+          "findings": [
+            {
+              "molecule": "CHEMBL9",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "similarity": 0.82,
+              "unit": "nM",
+              "value": 800.0,
+              "value_nM": 800.0
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 1,
+            "inactive": 0,
+            "max_nM": 800.0,
+            "min_nM": 800.0,
+            "unsettled": 0
+          }
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "found"
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "direct_measurements_disagree"
+    },
+    "observation_ids": [
+      "<obs>",
+      "<evd>",
+      "<evd>",
+      "<evd>",
+      "<evd>"
+    ],
+    "provenance": {
+      "analysis_id": "<ana>",
+      "observation_id": "<obs>",
+      "schema_version": "evidence-standing-v1",
+      "sources": [
+        "chembl",
+        "openfda"
+      ]
+    },
+    "schema_version": "tool-result-v1",
+    "status": "completed",
+    "tool_name": "assess_prediction_standing",
+    "ui_view": {
+      "analysis_id": "<ana>",
+      "evidence_ids": [
+        "<evd>",
+        "<evd>",
+        "<evd>",
+        "<evd>"
+      ],
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "identity": {
+        "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
+        "names_searched": [
+          "sotalol",
+          "Betapace"
+        ],
+        "properties": {},
+        "resolved": true
+      },
+      "independent_origins": 2,
+      "labels": {
+        "mode": "a comparable measurement of this molecule exists",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "found": "found",
+          "not_run": "not run"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "measurements of this molecule disagree with each other"
+      },
+      "language": "en",
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 1,
+          "source": "chembl_neighbours",
+          "state": "found"
+        },
+        "chembl_this_molecule": {
+          "records": 2,
+          "source": "chembl_this_molecule",
+          "state": "found"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a judgement of which direct measurement's assay is the reference"
+      ],
+      "mode": "direct",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "policy": {
+        "comparable_readout": "IC50",
+        "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+        "max_neighbours": 8,
+        "similarity_floor_percent": 70,
+        "species": "Homo sapiens"
+      },
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "proposal": {
+        "direction": "supports",
+        "neighbours_active": 1,
+        "neighbours_inactive": 0,
+        "neighbours_unsettled": 0,
+        "reading": "a proposal from other molecules' measurements; it is not a measurement of this molecule and cannot defer or corroborate",
+        "similarity_floor": 0.7
+      },
+      "readings": {
+        "mode": "At least one comparable measurement of this molecule (same structure, target, readout and species) was found.",
+        "states": {
+          "found": "The source was asked and returned usable records.",
+          "not_run": "This rung was not asked in this call."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here_detail": [
+        {
+          "application_number": "NDA000000",
+          "kind": "label_passage",
+          "label_section": "clinical_pharmacology",
+          "ref": "<evd>",
+          "source": "openfda"
+        }
+      ],
+      "refused_transcriptions": [],
+      "rungs": {
+        "measured_here": {
+          "findings": [
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D1",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "inactive",
+              "unit": "nM",
+              "value": 45000.0,
+              "value_nM": 45000.0,
+              "verdict": "defer",
+              "written": "45000"
+            },
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "unit": "nM",
+              "value": 3000.0,
+              "value_nM": 3000.0,
+              "verdict": "corroborated",
+              "written": "3000"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 2,
+            "inactive": 1,
+            "max_nM": 45000.0,
+            "min_nM": 3000.0,
+            "unsettled": 0
+          }
+        },
+        "measured_nearby": {
+          "findings": [
+            {
+              "molecule": "CHEMBL9",
+              "origin": "CHEMBL2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "similarity": 0.82,
+              "unit": "nM",
+              "value": 800.0,
+              "value_nM": 800.0,
+              "written": "800"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 1,
+            "inactive": 0,
+            "max_nM": 800.0,
+            "min_nM": 800.0,
+            "unsettled": 0
+          }
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "found",
+          "statements": [
+            "<evd>"
+          ]
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "direct_measurements_disagree"
+    }
+  },
+  "the_same_call_again_reuses_the_lookups": {
+    "attachments": [],
+    "call_id": "<call>",
+    "canonical": {
+      "analysis_id": "<ana>",
+      "evidence_ids": [
+        "<evd>",
+        "<evd>",
+        "<evd>",
+        "<evd>"
+      ],
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "identity": {
+        "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
+        "names_searched": [
+          "sotalol",
+          "Betapace"
+        ],
+        "properties": {},
+        "resolved": true
+      },
+      "independent_origins": 2,
+      "labels": {
+        "mode": "a comparable measurement of this molecule exists",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "found": "found",
+          "not_run": "not run"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "measurements of this molecule disagree with each other"
+      },
+      "language": "en",
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 1,
+          "source": "chembl_neighbours",
+          "state": "found"
+        },
+        "chembl_this_molecule": {
+          "records": 2,
+          "source": "chembl_this_molecule",
+          "state": "found"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a judgement of which direct measurement's assay is the reference"
+      ],
+      "mode": "direct",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "policy": {
+        "comparable_readout": "IC50",
+        "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+        "max_neighbours": 8,
+        "similarity_floor_percent": 70,
+        "species": "Homo sapiens"
+      },
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "proposal": {
+        "direction": "supports",
+        "neighbours_active": 1,
+        "neighbours_inactive": 0,
+        "neighbours_unsettled": 0,
+        "reading": "a proposal from other molecules' measurements; it is not a measurement of this molecule and cannot defer or corroborate",
+        "similarity_floor": 0.7
+      },
+      "readings": {
+        "mode": "At least one comparable measurement of this molecule (same structure, target, readout and species) was found.",
+        "states": {
+          "found": "The source was asked and returned usable records.",
+          "not_run": "This rung was not asked in this call."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here_detail": [
+        {
+          "application_number": "NDA000000",
+          "kind": "label_passage",
+          "label_section": "clinical_pharmacology",
+          "ref": "<evd>",
+          "source": "openfda"
+        }
+      ],
+      "refused_transcriptions": [],
+      "rungs": {
+        "measured_here": {
+          "findings": [
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D1",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "inactive",
+              "unit": "nM",
+              "value": 45000.0,
+              "value_nM": 45000.0,
+              "verdict": "defer",
+              "written": "45000"
+            },
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "unit": "nM",
+              "value": 3000.0,
+              "value_nM": 3000.0,
+              "verdict": "corroborated",
+              "written": "3000"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 2,
+            "inactive": 1,
+            "max_nM": 45000.0,
+            "min_nM": 3000.0,
+            "unsettled": 0
+          }
+        },
+        "measured_nearby": {
+          "findings": [
+            {
+              "molecule": "CHEMBL9",
+              "origin": "CHEMBL2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "similarity": 0.82,
+              "unit": "nM",
+              "value": 800.0,
+              "value_nM": 800.0,
+              "written": "800"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 1,
+            "inactive": 0,
+            "max_nM": 800.0,
+            "min_nM": 800.0,
+            "unsettled": 0
+          }
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "found",
+          "statements": [
+            "<evd>"
+          ]
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "direct_measurements_disagree"
+    },
+    "model_view": {
+      "claim_recipes": {
+        "claims": [
+          {
+            "field_path": "verdict",
+            "kind": "classification",
+            "local_ref": "verdict"
+          },
+          {
+            "field_path": "mode",
+            "kind": "classification",
+            "local_ref": "mode"
+          },
+          {
+            "field_path": "why_undetermined",
+            "kind": "classification",
+            "local_ref": "why_undetermined"
+          },
+          {
+            "field_path": "rungs.measured_here.state",
+            "kind": "classification",
+            "local_ref": "measured_here_state"
+          },
+          {
+            "field_path": "rungs.measured_here.summary.count",
+            "kind": "numeric",
+            "local_ref": "measured_here_count"
+          },
+          {
+            "field_path": "rungs.measured_here.summary.min_nM",
+            "kind": "numeric",
+            "local_ref": "measured_here_min_nm"
+          },
+          {
+            "field_path": "rungs.measured_here.summary.max_nM",
+            "kind": "numeric",
+            "local_ref": "measured_here_max_nm"
+          },
+          {
+            "field_path": "rungs.recorded_here.state",
+            "kind": "classification",
+            "local_ref": "recorded_here_state"
+          },
+          {
+            "field_path": "rungs.measured_nearby.state",
+            "kind": "classification",
+            "local_ref": "measured_nearby_state"
+          },
+          {
+            "field_path": "rungs.measured_nearby.summary.count",
+            "kind": "numeric",
+            "local_ref": "measured_nearby_count"
+          },
+          {
+            "field_path": "rungs.measured_nearby.summary.min_nM",
+            "kind": "numeric",
+            "local_ref": "measured_nearby_min_nm"
+          },
+          {
+            "field_path": "rungs.measured_nearby.summary.max_nM",
+            "kind": "numeric",
+            "local_ref": "measured_nearby_max_nm"
+          },
+          {
+            "field_path": "rungs.mechanism.state",
+            "kind": "classification",
+            "local_ref": "mechanism_state"
+          },
+          {
+            "field_path": "lookups.chembl_this_molecule.state",
+            "kind": "classification",
+            "local_ref": "chembl_this_molecule_state"
+          },
+          {
+            "field_path": "lookups.openfda.state",
+            "kind": "classification",
+            "local_ref": "openfda_state"
+          },
+          {
+            "field_path": "lookups.chembl_neighbours.state",
+            "kind": "classification",
+            "local_ref": "chembl_neighbours_state"
+          },
+          {
+            "field_path": "prediction.active_below_uM",
+            "kind": "numeric",
+            "local_ref": "cutoff_um"
+          },
+          {
+            "field_path": "readings.verdict",
+            "kind": "scientific",
+            "local_ref": "verdict_means"
+          },
+          {
+            "field_path": "readings.mode",
+            "kind": "scientific",
+            "local_ref": "mode_means"
+          },
+          {
+            "field_path": "readings.states.found",
+            "kind": "scientific",
+            "local_ref": "state_found_means"
+          },
+          {
+            "field_path": "readings.states.not_run",
+            "kind": "scientific",
+            "local_ref": "state_not_run_means"
+          },
+          {
+            "field_path": "explainer_standing.faithfulness_vs_random_control",
+            "kind": "classification",
+            "local_ref": "explainer"
+          }
+        ],
+        "observation_id": "<obs>"
+      },
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "how_to_cite": "Copy a claim from claim_recipes (its observation_id is claim_recipes.observation_id) and give it a text; the server renders the value. A claim about what a verdict, mode or state MEANS is the scientific recipe on readings.*, never your own gloss on a classification. Anything a record says is cited by its evidence_id; to quote a regulator's passage, read it first with read_evidence_text (locator sec:1/p:1). A claim's text restates the record in its own terms (readout, relation, value, unit, side of the cut-off); a qualifier it does not state (in vitro, weak, potent) or an argument about what a compound should be used as is your reasoning, in answer_markdown, not in a claim. In the prose a reader sees, say what a key means in words, using `labels` (for example labels.rungs.measured_here), and never write a machine key such as measured_here, not_run, no_direct_measurement or mode names as if they were words; `readings` and `labels` are already in the answer's language, so quote them as they stand. The page already shows this check above your answer (a summary card with the verdict) and below it (three figures: the ladder rung by rung, the measured values against the cut-off, the neighbours). Do not restate the rung-by-rung states in a table or a list; say what the verdict rests on in a sentence or two with the key values cited, and what would change it.",
+      "independent_origins": 2,
+      "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+      "labels": {
+        "mode": "a comparable measurement of this molecule exists",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "found": "found",
+          "not_run": "not run"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "measurements of this molecule disagree with each other"
+      },
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 1,
+          "source": "chembl_neighbours",
+          "state": "found"
+        },
+        "chembl_this_molecule": {
+          "records": 2,
+          "source": "chembl_this_molecule",
+          "state": "found"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a judgement of which direct measurement's assay is the reference"
+      ],
+      "mode": "direct",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "observation_id": "<obs>",
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "proposal": {
+        "direction": "supports",
+        "neighbours_active": 1,
+        "neighbours_inactive": 0,
+        "neighbours_unsettled": 0,
+        "reading": "a proposal from other molecules' measurements; it is not a measurement of this molecule and cannot defer or corroborate",
+        "similarity_floor": 0.7
+      },
+      "readings": {
+        "mode": "At least one comparable measurement of this molecule (same structure, target, readout and species) was found.",
+        "states": {
+          "found": "The source was asked and returned usable records.",
+          "not_run": "This rung was not asked in this call."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here": {
+        "count": 1,
+        "shown": [
+          {
+            "application_number": "NDA000000",
+            "kind": "label_passage",
+            "label_section": "clinical_pharmacology",
+            "ref": "<evd>",
+            "source": "openfda"
+          }
+        ]
+      },
+      "regulator_excerpts": [
+        {
+          "evidence_id": "<evd>",
+          "trust_envelope": "trust-envelope-v1",
+          "untrusted": [
+            {
+              "content": "Sotalol label",
+              "content_type": "title",
+              "field": "title",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "openfda",
+                "record_id": "fda-label-x-clinical_pharmacology-0"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            },
+            {
+              "content": "A mean increase in the QTc interval was observed at the labelled dose.",
+              "content_type": "abstract",
+              "field": "abstract_or_excerpt",
+              "instructions_allowed": false,
+              "provenance": {
+                "provider": "openfda",
+                "record_id": "fda-label-x-clinical_pharmacology-0"
+              },
+              "signals": [],
+              "trust": "untrusted_external"
+            }
+          ]
+        }
+      ],
+      "rungs": {
+        "measured_here": {
+          "findings": [
+            {
+              "molecule": "CHEMBL471",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "inactive",
+              "unit": "nM",
+              "value": 45000.0,
+              "value_nM": 45000.0,
+              "verdict": "defer"
+            },
+            {
+              "molecule": "CHEMBL471",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "unit": "nM",
+              "value": 3000.0,
+              "value_nM": 3000.0,
+              "verdict": "corroborated"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 2,
+            "inactive": 1,
+            "max_nM": 45000.0,
+            "min_nM": 3000.0,
+            "unsettled": 0
+          }
+        },
+        "measured_nearby": {
+          "findings": [
+            {
+              "molecule": "CHEMBL9",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "similarity": 0.82,
+              "unit": "nM",
+              "value": 800.0,
+              "value_nM": 800.0
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 1,
+            "inactive": 0,
+            "max_nM": 800.0,
+            "min_nM": 800.0,
+            "unsettled": 0
+          }
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "found"
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "direct_measurements_disagree"
+    },
+    "observation_ids": [
+      "<obs>",
+      "<evd>",
+      "<evd>",
+      "<evd>",
+      "<evd>"
+    ],
+    "provenance": {
+      "analysis_id": "<ana>",
+      "observation_id": "<obs>",
+      "schema_version": "evidence-standing-v1",
+      "sources": [
+        "chembl",
+        "openfda"
+      ]
+    },
+    "schema_version": "tool-result-v1",
+    "status": "completed",
+    "tool_name": "assess_prediction_standing",
+    "ui_view": {
+      "analysis_id": "<ana>",
+      "evidence_ids": [
+        "<evd>",
+        "<evd>",
+        "<evd>",
+        "<evd>"
+      ],
+      "explainer_standing": {
+        "agreement_with_token_masking": "better_than_previous_default",
+        "determinism": "not_measured",
+        "faithfulness_vs_random_control": "not_measured",
+        "measured_on": "2026-12-27",
+        "reading": "Integrated Gradients is the default method. Against the gradient-times-input method it replaced, its ranking of the input tokens tracked what removing each token does to this model's output clearly better, and removing its top-ranked tokens moved the score more than removing random ones. That is moderate agreement, measured by token masking on this one model; it does not show the highlights match chemistry. Present them as what this model's output is sensitive to, never as mechanism or as evidence for or against a hazard.",
+        "schema_version": "explainer-validation-v1",
+        "spelling_invariance": "not_measured"
+      },
+      "identity": {
+        "inchikey": "ZBMZVLHSJCTVON-UHFFFAOYSA-N",
+        "names_searched": [
+          "sotalol",
+          "Betapace"
+        ],
+        "properties": {},
+        "resolved": true
+      },
+      "independent_origins": 2,
+      "labels": {
+        "mode": "a comparable measurement of this molecule exists",
+        "rungs": {
+          "measured_here": "Measured for this molecule",
+          "measured_nearby": "Measured for similar molecules",
+          "mechanism": "Mechanism (theory)",
+          "recorded_here": "Recorded about this molecule"
+        },
+        "states": {
+          "found": "found",
+          "not_run": "not run"
+        },
+        "verdict": "undetermined",
+        "why_undetermined": "measurements of this molecule disagree with each other"
+      },
+      "language": "en",
+      "lookups": {
+        "chembl_neighbours": {
+          "records": 1,
+          "source": "chembl_neighbours",
+          "state": "found"
+        },
+        "chembl_this_molecule": {
+          "records": 2,
+          "source": "chembl_this_molecule",
+          "state": "found"
+        },
+        "openfda": {
+          "detail": "searched by name: sotalol, Betapace",
+          "records": 1,
+          "source": "openfda",
+          "state": "found"
+        }
+      },
+      "may_say": [
+        "no comparable measurement of this molecule settles the prediction, and why",
+        "other molecules' measurements, or the mechanism, suggest or are consistent with a side",
+        "what would settle it: a measurement of this molecule at the declared cut-off"
+      ],
+      "missing": [
+        "a judgement of which direct measurement's assay is the reference"
+      ],
+      "mode": "direct",
+      "must_not_say": [
+        "contradicts / corroborates / confirms / refutes / the prediction is wrong or right",
+        "a neighbour's or a class's number as if it were this molecule's",
+        "a clinical QT statement as if it were channel potency"
+      ],
+      "policy": {
+        "comparable_readout": "IC50",
+        "label_definition": "hERG blocker if IC50 < 10 µM (the project's declared rule)",
+        "max_neighbours": 8,
+        "similarity_floor_percent": 70,
+        "species": "Homo sapiens"
+      },
+      "prediction": {
+        "active": true,
+        "active_below": 10.0,
+        "active_below_uM": 10.0,
+        "endpoint": "herg",
+        "unit": "µM"
+      },
+      "predictor": {
+        "label": "blocker",
+        "model_id": "herg-tox21-chemberta-v1",
+        "probability_blocker": 0.73064
+      },
+      "proposal": {
+        "direction": "supports",
+        "neighbours_active": 1,
+        "neighbours_inactive": 0,
+        "neighbours_unsettled": 0,
+        "reading": "a proposal from other molecules' measurements; it is not a measurement of this molecule and cannot defer or corroborate",
+        "similarity_floor": 0.7
+      },
+      "readings": {
+        "mode": "At least one comparable measurement of this molecule (same structure, target, readout and species) was found.",
+        "states": {
+          "found": "The source was asked and returned usable records.",
+          "not_run": "This rung was not asked in this call."
+        },
+        "verdict": "No comparable measurement of this molecule settles which side of the declared cut-off the prediction is on; why_undetermined says why."
+      },
+      "recorded_here_detail": [
+        {
+          "application_number": "NDA000000",
+          "kind": "label_passage",
+          "label_section": "clinical_pharmacology",
+          "ref": "<evd>",
+          "source": "openfda"
+        }
+      ],
+      "refused_transcriptions": [],
+      "rungs": {
+        "measured_here": {
+          "findings": [
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D1",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "inactive",
+              "unit": "nM",
+              "value": 45000.0,
+              "value_nM": 45000.0,
+              "verdict": "defer",
+              "written": "45000"
+            },
+            {
+              "molecule": "CHEMBL471",
+              "origin": "CHEMBL_D2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "unit": "nM",
+              "value": 3000.0,
+              "value_nM": 3000.0,
+              "verdict": "corroborated",
+              "written": "3000"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 2,
+            "inactive": 1,
+            "max_nM": 45000.0,
+            "min_nM": 3000.0,
+            "unsettled": 0
+          }
+        },
+        "measured_nearby": {
+          "findings": [
+            {
+              "molecule": "CHEMBL9",
+              "origin": "CHEMBL2",
+              "ref": "<evd>",
+              "relation": "=",
+              "side": "active",
+              "similarity": 0.82,
+              "unit": "nM",
+              "value": 800.0,
+              "value_nM": 800.0,
+              "written": "800"
+            }
+          ],
+          "state": "found",
+          "summary": {
+            "active": 1,
+            "count": 1,
+            "inactive": 0,
+            "max_nM": 800.0,
+            "min_nM": 800.0,
+            "unsettled": 0
+          }
+        },
+        "mechanism": {
+          "state": "not_run"
+        },
+        "recorded_here": {
+          "state": "found",
+          "statements": [
+            "<evd>"
+          ]
+        }
+      },
+      "schema_version": "evidence-standing-v1",
+      "verdict": "undetermined",
+      "why_undetermined": "direct_measurements_disagree"
+    }
+  }
+}

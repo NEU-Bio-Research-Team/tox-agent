@@ -93,11 +93,10 @@ class ReportsMixin:
         """
         now = _now()
         async with self._db.unit_of_work() as uow:
-            existing = await uow.reports.list_builds_for_session(context.session_id, limit=50)
             current = (
-                next((item for item in existing if item.id == context.report_build_id), None)
+                await uow.reports.get_build(context.report_build_id, session_id=context.session_id)
                 if context.report_build_id
-                else next((item for item in existing if item.run_id == context.run_id), None)
+                else await uow.reports.get_build_for_run(context.session_id, context.run_id)
             )
             if current is not None:
                 return current.id

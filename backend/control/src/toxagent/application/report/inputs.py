@@ -98,6 +98,27 @@ async def load_report_inputs(database, build_id: str, *, session_id: str) -> Rep
     return assemble_inputs(build, snapshot, observations, records)
 
 
+def _binding_in(snapshot: Any, prediction: Observation | None, item: Observation):
+    """The explanation's binding to the snapshot's prediction, or ``None`` when
+    the stored row does not say which target it is for (nothing to compare)."""
+    from ...domain.explanation_binding import assess_binding
+
+    target = item.provenance.get("target") or {}
+    endpoint = target.get("endpoint") or item.model_projection.get("endpoint")
+    if not endpoint:
+        return None
+    section = (((prediction.canonical_payload or {}).get("predictions") or {}).get(endpoint) or {}
+               ) if prediction is not None else {}
+    return assess_binding(
+        analysis_id=snapshot.id, canonical_smiles=snapshot.canonical_smiles, endpoint=endpoint,
+        task=target.get("task") or item.model_projection.get("task"),
+        prediction_model_id=section.get("model_id"),
+        prediction_artifact_hashes=(prediction.provenance or {}).get("artifact_hashes")
+        if prediction is not None else None,
+        explanation_payload=item.canonical_payload, explanation_provenance=item.provenance,
+    )
+
+
 def assemble_inputs(
     build: ReportBuild,
     snapshot: Any,
@@ -120,11 +141,25 @@ def assemble_inputs(
     explained = completed.get(BuildStage.GENERATING_EXPLANATIONS.value) or {}
     wanted = set((explained.get("explanations") or {}).values())
     packages: dict[str, ExplanationPackage] = {}
+    unbound_gaps: list[dict[str, Any]] = []
     for item in observations:
         if not is_explanation_schema(item.schema_version):
             continue
         package = package_from_observation(item)
         if package.explanation_id in wanted and package.explanation_id not in packages:
+            # An explanation of another molecule, model or target is not shown
+            # beside this prediction: it is recorded as a gap, with why.
+            binding = _binding_in(snapshot, prediction, item)
+            if binding is not None and not binding.matches_prediction:
+                target = item.provenance.get("target") or {}
+                unbound_gaps.append({
+                    "reason": "explanation_failed",
+                    "section_id": "explanation_and_visuals",
+                    "detail": f"{target.get('endpoint')}: does not match this prediction "
+                              f"({binding.status.value}: {'; '.join(binding.reasons)})",
+                    "endpoint": target.get("endpoint"), "task": target.get("task"),
+                })
+                continue
             packages[package.explanation_id] = package
     explanation_gaps = [
         {
@@ -135,7 +170,7 @@ def assemble_inputs(
             "task": target.split(".", 1)[1] if "." in target else None,
         }
         for target, reason in sorted((explained.get("failed_targets") or {}).items())
-    ]
+    ] + unbound_gaps
 
     limitations: list[str] = []
     for code in (

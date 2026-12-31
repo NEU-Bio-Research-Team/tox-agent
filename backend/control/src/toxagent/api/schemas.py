@@ -66,6 +66,27 @@ class CaseScopeRequest(_Request):
     reason: str | None = Field(default=None, max_length=500)
 
 
+class FigureRequest(_Request):
+    """A figure to show beside an answer: a kind and the names of what it is drawn from.
+
+    ``spec`` carries short identifiers only (an endpoint, an asset reference, what to hide) --
+    never a value, a URL or an image."""
+
+    kind: str = Field(max_length=32)
+    spec: dict[str, str] = Field(default_factory=dict)
+    replace_figure_id: str | None = Field(default=None, max_length=64)
+
+
+class WhatIfRequest(_Request):
+    """Sources of a stored independent-evidence check to set aside on a copy.
+
+    Refs only, never a value: the scenario is computed from what the check
+    stored, so a client cannot try a number it made up.
+    """
+
+    exclude: list[str] = Field(default_factory=list, max_length=20)
+
+
 class AttachScreeningRequest(_Request):
     """Attach a frozen screening the deployment's replay file holds (#44).
     Only an id: a client can name a screening, never supply one."""
@@ -315,6 +336,17 @@ class ExplainRequest(_Request):
         if self.task is not None and self.task not in TOX21_TASKS:
             raise ValueError(f"unknown Tox21 task: {self.task!r}")
         return self
+
+
+class ResolveNameRequest(_Request):
+    """Body for the stateless ``POST /v1/compounds/resolve-name``.
+
+    Only a name. ``clean_name`` (not this model) decides whether it is one: a structure
+    pasted here is refused, because the name is sent to a third party and a structure
+    belongs in the SMILES field.
+    """
+
+    name: str = Field(min_length=1, max_length=400)
 
 
 class RecognizeRequest(_Request):

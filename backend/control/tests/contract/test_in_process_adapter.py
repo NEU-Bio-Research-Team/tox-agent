@@ -179,6 +179,44 @@ async def test_each_response_is_one_usage_delta_counted_once():
         )
 
 
+@pytest.mark.parametrize("name", [
+    "submit_grounded_answer", "submit_answer_repair", "submit_claim_review",
+    "submit_report_synthesis",
+])
+async def test_accepted_submission_stops_in_place_but_a_refusal_can_be_corrected(name):
+    from dataclasses import replace
+
+    class Registry(_Registry):
+        def visible_for(self, profile):
+            return [replace(super().visible_for(profile)[0], name=name)]
+
+    class Runner(_Runner):
+        async def call(self, context, tool, arguments):
+            self.calls.append((tool, arguments))
+            if len(self.calls) == 1:
+                return envelope.failed(call_id="c1", tool_name=tool,
+                                       code="answer_validation_failed", message="fix it")
+            return envelope.completed(call_id="c2", tool_name=tool, canonical={},
+                                      model_view={"accepted": True}, ui_view={})
+
+    requested = []
+
+    async def stream(messages, info):
+        requested.append(len(messages))
+        yield {0: DeltaToolCall(name=name, json_args='{"text":"draft"}',
+                                tool_call_id=f"tc_{len(messages)}")}
+
+    runner = Runner()
+    provider = InProcessProvider(SETTINGS, Registry(), runner,
+                                 model_factory=lambda _: FunctionModel(stream_function=stream))
+    events = await _events(provider)
+    assert len(requested) == 2
+    assert [e.payload["status"] for e in events if e.type is RuntimeEventType.TOOL_COMPLETED] == [
+        "error", "completed"]
+    assert sum(e.type is RuntimeEventType.USAGE_REPORTED for e in events) == 2
+    assert events[-1].type is RuntimeEventType.TURN_IDLE
+
+
 async def test_the_step_cap_ends_the_turn_as_an_exhausted_budget():
     async def stream(messages, info):
         yield {0: DeltaToolCall(
@@ -187,6 +225,33 @@ async def test_the_step_cap_ends_the_turn_as_an_exhausted_budget():
     events = await _events(_provider(stream), _spec(max_steps=2))
     assert events[-1].type is RuntimeEventType.TURN_FAILED
     assert events[-1].payload["error"]["kind"] == "budget_exhausted"
+
+
+async def test_tools_queued_after_submission_in_the_same_response_have_no_side_effects():
+    from dataclasses import replace
+
+    class Registry(_Registry):
+        def visible_for(self, profile):
+            tool = super().visible_for(profile)[0]
+            return [tool, replace(tool, name="submit_grounded_answer")]
+
+    class Runner(_Runner):
+        async def call(self, context, name, arguments):
+            self.calls.append((name, arguments))
+            return envelope.completed(call_id="c", tool_name=name, canonical={},
+                                      model_view={"accepted": True}, ui_view={})
+
+    async def stream(messages, info):
+        for i, name in enumerate(("echo", "submit_grounded_answer", "echo")):
+            yield {i: DeltaToolCall(name=name, json_args='{"text":"x"}', tool_call_id=f"tc_{i}")}
+
+    runner = Runner()
+    provider = InProcessProvider(SETTINGS, Registry(), runner,
+                                 model_factory=lambda _: FunctionModel(stream_function=stream))
+    events = await _events(provider)
+    assert [name for name, _ in runner.calls] == ["echo", "submit_grounded_answer"]
+    assert events[-1].type is RuntimeEventType.TURN_IDLE
+    assert sum(e.type is RuntimeEventType.USAGE_REPORTED for e in events) == 1
 
 
 async def test_a_provider_error_is_a_typed_failure_without_the_key():

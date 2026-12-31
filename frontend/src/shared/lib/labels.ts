@@ -40,6 +40,10 @@ export const LIMITATION_LABEL_VI: Record<LimitationCode, string> = {
     'Evidence được trích dẫn có phạm vi giới hạn — không phải tổng quan toàn diện của y văn.',
   screening_not_safety_assessment:
     'Đây là kết quả sàng lọc tính toán, không phải đánh giá an toàn hay khuyến nghị lâm sàng.',
+  background_not_measurement:
+    'Phần này dựa trên tài liệu nền từ gói tri thức đã rà soát: nó giải thích phép thử hay phương pháp có thể và không thể cho thấy điều gì, không phải phép đo của hợp chất này và không làm đổi điểm của mô hình hay kết luận đối chiếu.',
+  knowledge_pack_not_approved:
+    'Phần này dẫn một gói tri thức mà người phụ trách chưa phê duyệt: đây là bản xem trước để đọc và kiểm tra, chưa phải bằng chứng đã rà soát, và không làm đổi điểm của mô hình hay kết luận đối chiếu.',
   evidence_full_text_not_read:
     'Ít nhất một bài báo được trích dẫn chỉ được đọc phần tóm tắt; các kết quả chỉ có trong thân bài hoặc bảng chưa được kiểm tra.',
   activity_interval_is_marginal_coverage:
@@ -68,6 +72,8 @@ export const ERROR_CODE_LABEL_VI: Record<string, string> = {
   forbidden: 'Bạn không có quyền thực hiện thao tác này.',
   conflict: 'Trạng thái đã thay đổi, vui lòng tải lại.',
   endpoint_unavailable: 'Endpoint này hiện không khả dụng.',
+  explanation_not_supported:
+    'Mô hình này không có giải thích theo token (rừng ngẫu nhiên, bộ nhớ đồ thị và mạng SMILESGNN không tạo được). Hãy chọn một mô hình ChemBERTa để xem giải thích.',
   capability_unavailable: 'Bản triển khai này chưa bật tính năng đó.',
   structure_recognition_unavailable: 'Dịch vụ nhận diện cấu trúc hiện không phản hồi.',
   smiles_not_detected: 'Không nhận ra cấu trúc trong ảnh. Thử ảnh rõ hơn hoặc nhập SMILES.',

@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..domain.endpoints import TOX21_TASK_INDEX, Endpoint
-from ..scientific.artifacts import ArtifactError
+from ..scientific.artifacts import AttributionNotSupported
 from ..scientific.featurization.rdkit_resolver import resolve
 from ..scientific.registry import ModelRegistry
 
@@ -32,7 +32,7 @@ class AttributionService:
 
     def attribute(
         self, smiles: str, endpoint: str, task: str | None = None,
-        method: str = "grad_x_input", model_id: str | None = None,
+        method: str = "integrated_gradients", model_id: str | None = None,
     ) -> dict[str, Any]:
         """``model_id`` pins which admitted model explains this endpoint.
 
@@ -55,7 +55,7 @@ class AttributionService:
         provider = self.registry.resolve(capability=endpoint_enum.value, model_id=model_id)
         attribute = getattr(provider, "token_attribution", None)
         if attribute is None:
-            raise ArtifactError(
+            raise AttributionNotSupported(
                 f"[{provider.model_id}] does not implement attribution for {endpoint}"
             )
 

@@ -1,5 +1,5 @@
 {
-  "captured_at_commit": "aaac8564387c12f2b98b88fcdce7ee373eb59988",
+  "captured_at_commit": "d492c0c9565544c2e7b18580b7c54530d0d6330f",
   "openapi": {
     "components": {
       "schemas": {
@@ -17,7 +17,7 @@
               "type": "string"
             },
             "method": {
-              "default": "grad_x_input",
+              "default": "integrated_gradients",
               "enum": [
                 "grad_x_input",
                 "integrated_gradients"
@@ -223,7 +223,7 @@
               "type": "string"
             },
             "method": {
-              "default": "grad_x_input",
+              "default": "integrated_gradients",
               "enum": [
                 "grad_x_input",
                 "integrated_gradients"
@@ -333,6 +333,11 @@
             },
             "required": {
               "title": "Required",
+              "type": "boolean"
+            },
+            "supports_attribution": {
+              "default": false,
+              "title": "Supports Attribution",
               "type": "boolean"
             }
           },

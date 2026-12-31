@@ -12,11 +12,10 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from typing import Any, Mapping
 
-from sqlalchemy.exc import DBAPIError
-
 from ...domain.attachment import Attachment, RetentionClass
+from ...domain import figure_spec
+from ...domain.ids import ANSWER_FIGURE, new_id
 from ...domain.errors import (
-    AdmissionBusy,
     AnalysisNotFound,
     AttachmentUnavailable,
     Conflict,
@@ -34,8 +33,20 @@ from ..capabilities import CONVERSATIONAL, CapabilityResolver
 from ..policy import Actor
 from ..runs.scheduler import RunContext, RunScheduler
 from ..runs.spend import reserve_agent_run
-from .router import Clarification, RouteRequest, clarify_subject, route
-from .subject_resolution import SubjectRequest, bind_subject, choose_subject
+from ..runs.transitions import advance
+from . import research_scope
+from .clarification_text import say
+from .figure_commands import (
+    figure_edit_part,
+    latest_answer_id,
+    parse_figure_command,
+    reply_text,
+)
+from .figures import add_figure, remove_figure
+from .lookup import answer_for as lookup_answer_for
+from .lookup import endpoints_of, names_are_known, parse_lookup, prediction_of
+from .intent_router import Clarification, Route, RouteRequest, clarify_subject, route
+from .subject_resolution import SubjectChoice, SubjectRequest, bind_subject, choose_subject
 
 
 def _now() -> datetime:
@@ -64,24 +75,19 @@ def _deterministic_title(submission: "MessageSubmission") -> str | None:
 #: One `capability_unavailable` answer per gated intent. Keyed by `Intent`
 #: rather than inlined at each call site, so a new gated capability adds one
 #: entry here instead of another branch in `_answer_without_a_runtime`.
-_CAPABILITY_UNAVAILABLE_MESSAGE: dict[Intent, str] = {
-    # I02: this was ungated for the intents it replaces (report_qa,
-    # attribution). A predictor-only stack accepted them, created a run, and
-    # failed it inside the scheduler.
-    Intent.DECISION_SUPPORT: (
-        "This deployment runs predictions only and has no agent to answer questions, "
-        "compute attribution, or search literature about an analysis. The prediction "
-        "results and their provenance are on screen."
-    ),
-    Intent.STRUCTURE_RECOGNITION: (
-        "This deployment does not yet support recognising a chemical structure from an "
-        "image. Submit a SMILES string directly, or draw the structure instead."
-    ),
-    Intent.BUILD_REPORT: (
-        "This deployment cannot build report documents because its restricted report "
-        "runtime or literature provider is unavailable."
-    ),
-}
+#: The intents a deployment can lack the means to answer. I02: this was
+#: ungated for the intents it replaces (report_qa, attribution): a
+#: predictor-only stack accepted them, created a run, and failed it inside the
+#: scheduler. The notice itself is written in ``clarification_text`` in the
+#: session's language (``capability_unavailable.<intent>``).
+_CAPABILITY_UNAVAILABLE_INTENTS: frozenset[Intent] = frozenset(
+    {Intent.DECISION_SUPPORT, Intent.STRUCTURE_RECOGNITION, Intent.BUILD_REPORT}
+)
+
+
+def _capability_notice(intent: Intent) -> str:
+    """Which notice an unavailable ``intent`` gets; anything else gets the agent's."""
+    return intent.value if intent in _CAPABILITY_UNAVAILABLE_INTENTS else Intent.DECISION_SUPPORT.value
 
 
 @dataclass(frozen=True)
@@ -145,6 +151,30 @@ class Accepted:
         return body
 
 
+@dataclass(frozen=True)
+class _Routed:
+    """What admission decided about a message, before anything is written for it."""
+
+    choice: SubjectChoice
+    route_request: RouteRequest
+    decision: Route
+    #: The sequence number the user's message will take.
+    sequence: int
+    #: A stored-field lookup the server can answer itself, or ``None``.
+    lookup: Any | None
+    #: A figure command the server can apply itself, or ``None``.
+    command: Any | None
+    capability_unavailable: bool
+
+    @property
+    def spends_a_model_run(self) -> bool:
+        """Whether this request will call a model, and so counts against the day."""
+        return (
+            self.decision.intent in CONVERSATIONAL and not self.capability_unavailable
+            and self.lookup is None and self.command is None
+        )
+
+
 class SubmitMessage:
     def __init__(
         self,
@@ -203,33 +233,19 @@ class SubmitMessage:
     async def execute(
         self, *, actor: Actor, session_id: str, submission: MessageSubmission
     ) -> Accepted:
+        """Admit one message: decide what it is, write what it needs, hand the run over.
+
+        One transaction writes everything -- the message, the run, its subject
+        binding, its configuration record and its job -- and the run reaches the
+        scheduler only after that transaction has committed. A message that can be
+        answered here (a clarification, a refusal, a stored-field lookup, a figure
+        command) is answered in the same transaction and never reaches a worker.
+        The order of the writes below is the order of the events they emit.
+        """
         self._validate_envelope(submission)
 
         async with self._db.unit_of_work() as uow:
-            # This database lock is the multi-instance admission authority.
-            # In-memory scheduler tasks cannot prevent two API processes from
-            # both observing an empty run list for the same session.
-            try:
-                session = await uow.sessions.get_for_admission(
-                    session_id,
-                    owner_id=actor.subject_id,
-                    lock_timeout_ms=self._settings.admission_lock_timeout_ms,
-                )
-            except DBAPIError as exc:
-                # PostgreSQL's lock_timeout has SQLSTATE 55P03. It is a
-                # transient hot-session condition, not a 500; clients can
-                # retry the exact idempotency key safely after the other
-                # process commits its admission decision.
-                if getattr(exc.orig, "sqlstate", None) == "55P03":
-                    raise AdmissionBusy(
-                        "another request is being admitted for this session; retry shortly",
-                        retry_after_ms=self._settings.admission_lock_timeout_ms,
-                    ) from exc
-                raise
-            if session is None:
-                raise SessionNotFound("no such session", session_id=session_id)
-            if not session.is_writable:
-                raise Conflict(f"session is {session.status.value}", session_id=session_id)
+            session = await self._admit_session(uow, actor, session_id)
 
             # The user may override predictor bindings for one submitted run,
             # but an omitted binding always comes from durable session settings.
@@ -258,205 +274,34 @@ class SubmitMessage:
 
             await self._enforce_concurrency(uow, session_id)
 
-            has_screening = bool(await uow.screenings.list_for_session(session_id))
-            # #44: the subject is chosen now, from what the session holds, and
-            # frozen into the run -- never re-read from the session at dispatch.
-            choice = await choose_subject(
-                uow, session=session,
-                requested=SubjectRequest.from_wire(submission.subject_ref),
-                analysis_id=submission.analysis_id,
-                new_molecule_smiles=(
-                    submission.smiles if submission.smiles and not submission.batch_smiles
-                    else None
-                ),
-                replay_store=self._activity_replay_getter(),
-            )
-            route_request = RouteRequest(
-                text=submission.text,
-                molecule_smiles=submission.smiles,
-                batch_smiles=submission.batch_smiles,
-                has_image=submission.image_mime_type is not None,
-                intent_hint=submission.intent_hint,
-                has_active_analysis=session.active_analysis_id is not None,
-                analysis_id=submission.analysis_id,
-                requested_endpoints=submission.endpoints or (),
-                include_attribution=submission.include_attribution,
-                has_attached_screening=has_screening,
-            )
-            if choice.is_screening:
-                # A selected screening is the subject even when the session
-                # also has an active analysis: it is routed as a screening
-                # question, and the analysis is not consulted.
-                route_request = replace(
-                    route_request, has_attached_screening=True, has_active_analysis=False,
-                    analysis_id=None,
-                )
-            elif choice.kind is SubjectKind.ANALYSIS and choice.subject_id:
-                route_request = replace(route_request, analysis_id=choice.subject_id)
-            elif choice.is_frozen_analysis:
-                # #50: the analysis exists once the run is bound; it is routed
-                # as a question about an analysis, never as a new molecule.
-                route_request = replace(route_request, has_active_analysis=True,
-                                        has_attached_screening=False, analysis_id=None)
-            decision = route(route_request)
-            if choice.is_ambiguous and decision.intent is Intent.DECISION_SUPPORT:
-                decision = clarify_subject(choice.ambiguous_options,
-                                           intent_hint=submission.intent_hint)
-
-            # Do not accept a queued OCR run unless its source image has
-            # already made it to durable byte storage.  The object write is
-            # intentionally before message/run creation: if storage is down,
-            # the request fails without leaving a queued run that no worker
-            # can ever fulfil.  The attachment row, message and run then
-            # commit in this one database transaction.  A database rollback
-            # after a successful object write can leave a transient orphan;
-            # W4-10's idempotent TTL cleanup owns that recoverable case.
-            capability_unavailable = self._unavailable(decision.intent)
+            routed = await self._route(uow, session, submission)
 
             # A run that will call a model is counted against the day before
             # anything is written; a replayed request returned above and is
             # not counted twice.
-            if decision.intent in CONVERSATIONAL and not capability_unavailable:
+            if routed.spends_a_model_run:
                 await reserve_agent_run(
                     uow, owner_id=actor.subject_id, caps=self._spend, now=_now()
                 )
 
-            attachment_id: str | None = None
-            if submission.image_bytes is not None and not capability_unavailable:
-                # `has_image` always routes to STRUCTURE_RECOGNITION.  Keep
-                # the intent assertion explicit so a future router change
-                # cannot silently persist an upload for an unrelated lane.
-                assert decision.intent is Intent.STRUCTURE_RECOGNITION
-                assert self._object_store is not None
-                attachment_id = await self._persist_attachment(
-                    uow, actor, session_id, submission
-                )
-
-            sequence = await uow.messages.next_sequence(session_id)
-            message = Message.create(
-                session_id, Role.USER, sequence, now=_now(),
-                client_message_id=submission.client_message_id,
-                parts=self._user_parts(submission, attachment_id=attachment_id),
+            attachment_id = await self._store_upload(uow, actor, session_id, submission, routed)
+            message, session = await self._record_user_message(
+                uow, session, submission, routed.sequence, attachment_id
             )
-            await uow.messages.add(message)
-            uow.emit(
-                session_id=session_id, type=EventType.MESSAGE_CREATED,
-                entity_type="message", entity_id=message.id,
-                payload={"role": "user", "sequence": sequence},
+            run, binding = await self._create_run(
+                uow, session, message, routed,
+                ai_model_id=ai_model_id, predictor_bindings=resolved_model_selection,
             )
 
-            # A title is a session convenience, not model output. Set it in
-            # the same transaction as the first durable user message so a
-            # reload never exposes a raw id between accepted-message and
-            # title-update states. `title is None` also protects a title sent
-            # at session creation and any manual rename from this auto path.
-            if session.title is None:
-                title = _deterministic_title(submission)
-                if title:
-                    titled_session = session.with_title(title, source=TitleSource.DETERMINISTIC, now=_now())
-                    await uow.sessions.update(titled_session, expected_version=session.version)
-                    session = titled_session
-                    uow.emit(
-                        session_id=session_id, type=EventType.SESSION_TITLE_UPDATED,
-                        entity_type="session", entity_id=session_id,
-                        entity_version=session.version,
-                        payload={"title": session.title, "title_source": session.title_source.value},
-                    )
-
-            # Measured ~1-2s per image on CPU (toxocr/), so this would already
-            # fit run_deadline_s — the separate, larger deadline exists only
-            # as a margin against a cold model load or a contended host.
-            deadline_s = (
-                self._settings.structure_recognition_deadline_s
-                if decision.intent is Intent.STRUCTURE_RECOGNITION
-                else self._settings.report_build_deadline_s
-                if decision.intent is Intent.BUILD_REPORT
-                else self._settings.run_deadline_s
-            )
-            run = Run.create(
-                session_id, message.id, decision.lane, decision.intent, now=_now(),
-                deadline=timedelta(seconds=deadline_s),
-            )
-            await uow.runs.add(run)
-            # #44: bound in the transaction that creates the run, so the run
-            # and the subject it is about commit together. A replayed
-            # screening's toxicity snapshot gets its session-local copy here.
-            binding = (
-                await bind_subject(uow, choice, session_id=session_id, run_id=run.id, now=_now())
-                if decision.intent is Intent.DECISION_SUPPORT
-                and not capability_unavailable else None
-            )
-            await uow.run_configuration_snapshots.add(
-                run.id, ai_model_id=ai_model_id,
-                predictor_bindings=resolved_model_selection, now=_now(),
-                intent_decision=(
-                    decision.decision.to_dict() if decision.decision else None
-                ),
-                effective_budget=self._effective_budget(decision.intent),
-                subject_binding=binding.to_dict() if binding is not None else None,
-            )
-            uow.emit(
-                session_id=session_id, type=EventType.RUN_QUEUED, entity_type="run",
-                entity_id=run.id, run_id=run.id,
-                payload={"intent": decision.intent.value, "lane": decision.lane.value},
-            )
-
-            if (
-                decision.intent in (Intent.CLARIFICATION_REQUIRED, Intent.OUT_OF_SCOPE)
-                or capability_unavailable
-            ):
-                await self._answer_without_a_runtime(
-                    uow, session, run, decision, capability_unavailable=capability_unavailable
-                )
+            answered = await self._answer_in_place(uow, session, message, run, routed)
+            if answered is not None:
                 await uow.commit()
-                return Accepted(
-                    message.id, run.id, RunStatus.COMPLETED, decision.intent, decision.lane,
-                    self._events_url(session_id), decision.clarification,
-                )
+                return answered
 
-            # An explicit analysis_id always wins. Otherwise, when this request
-            # is about to snapshot a *new* molecule, leave the target
-            # unresolved here — session.active_analysis_id still names the
-            # *old* one until that snapshot commits, and pinning it now would
-            # answer against the molecule this run is about to replace. The
-            # gateway resolves the eventual target itself once the snapshot (if
-            # any) has landed.
-            if binding is not None and binding.kind is SubjectKind.ACTIVITY_SCREENING:
-                # The screening is the subject; the session's active analysis
-                # must not become it by default at dispatch.
-                target_analysis_id: str | None = None
-            elif binding is not None and binding.analysis_id:
-                target_analysis_id = binding.analysis_id
-            elif submission.analysis_id:
-                target_analysis_id = submission.analysis_id
-            elif decision.needs_snapshot_first:
-                target_analysis_id = None
-            else:
-                target_analysis_id = session.active_analysis_id
-
-            context = RunContext(
-                actor=actor,
-                session_id=session_id,
-                run_id=run.id,
-                intent=decision.intent,
-                text=submission.text,
-                smiles=submission.smiles,
-                batch_smiles=submission.batch_smiles,
-                endpoints=submission.endpoints,
-                model_selection=resolved_model_selection,
+            context = self._run_context(
+                actor, session, submission, run, routed, binding,
+                attachment_id=attachment_id, model_selection=resolved_model_selection,
                 ai_model_id=ai_model_id,
-                threshold_overrides=submission.threshold_overrides,
-                explanation_mode=submission.explanation_mode,
-                explanation_targets=submission.explanation_targets,
-                analysis_id=target_analysis_id,
-                needs_snapshot_first=decision.needs_snapshot_first,
-                language=session.preferred_language.value,
-                attachment_id=attachment_id,
-                report_language=submission.report_language,
-                report_audience=submission.report_audience,
-                include_external_evidence=submission.include_external_evidence,
-                report_output_formats=submission.report_output_formats,
-                subject=binding.to_dict() if binding is not None else None,
             )
             if binding is not None:
                 uow.emit(
@@ -470,7 +315,7 @@ class SubmitMessage:
                 )
             # I18: the run row and the record of what the run is *for* commit
             # together. Accepting a request and then holding its only copy in
-            # this process's memory is what made a `kill -9` unrecoverable —
+            # this process's memory is what made a `kill -9` unrecoverable --
             # there was a run id and nothing to execute it with.
             epoch = await self._enqueue(uow, context)
             await uow.commit()
@@ -480,11 +325,310 @@ class SubmitMessage:
         else:
             self._scheduler.submit(context, epoch=epoch)
         return Accepted(
-            message.id, run.id, RunStatus.QUEUED, decision.intent, decision.lane,
+            message.id, run.id, RunStatus.QUEUED, routed.decision.intent, routed.decision.lane,
             self._events_url(session_id),
         )
 
     # --- admission ---------------------------------------------------------
+
+    async def _admit_session(self, uow, actor: Actor, session_id: str) -> Session:
+        """The caller's writable session, held until this transaction ends."""
+        # This database lock is the multi-instance admission authority.
+        # In-memory scheduler tasks cannot prevent two API processes from
+        # both observing an empty run list for the same session. A session
+        # held by another admission past the timeout raises AdmissionBusy,
+        # which the client retries with the same idempotency key.
+        session = await uow.sessions.get_for_admission(
+            session_id,
+            owner_id=actor.subject_id,
+            lock_timeout_ms=self._settings.admission_lock_timeout_ms,
+        )
+        if session is None:
+            raise SessionNotFound("no such session", session_id=session_id)
+        if not session.is_writable:
+            raise Conflict(f"session is {session.status.value}", session_id=session_id)
+        return session
+
+    async def _route(self, uow, session: Session, submission: MessageSubmission) -> "_Routed":
+        """Decide what the message is, before anything is written for it."""
+        session_id = session.id
+        has_screening = bool(await uow.screenings.list_for_session(session_id))
+        # #44: the subject is chosen now, from what the session holds, and
+        # frozen into the run -- never re-read from the session at dispatch.
+        choice = await choose_subject(
+            uow, session=session,
+            requested=SubjectRequest.from_wire(submission.subject_ref),
+            analysis_id=submission.analysis_id,
+            new_molecule_smiles=(
+                submission.smiles if submission.smiles and not submission.batch_smiles
+                else None
+            ),
+            replay_store=self._activity_replay_getter(),
+        )
+        route_request = RouteRequest(
+            text=submission.text,
+            molecule_smiles=submission.smiles,
+            batch_smiles=submission.batch_smiles,
+            has_image=submission.image_mime_type is not None,
+            intent_hint=submission.intent_hint,
+            has_active_analysis=session.active_analysis_id is not None,
+            analysis_id=submission.analysis_id,
+            requested_endpoints=submission.endpoints or (),
+            include_attribution=submission.include_attribution,
+            has_attached_screening=has_screening,
+            language=session.preferred_language.value,
+        )
+        if choice.is_screening:
+            # A selected screening is the subject even when the session
+            # also has an active analysis: it is routed as a screening
+            # question, and the analysis is not consulted.
+            route_request = replace(
+                route_request, has_attached_screening=True, has_active_analysis=False,
+                analysis_id=None,
+            )
+        elif choice.kind is SubjectKind.ANALYSIS and choice.subject_id:
+            route_request = replace(route_request, analysis_id=choice.subject_id)
+        elif choice.is_frozen_analysis:
+            # #50: the analysis exists once the run is bound; it is routed
+            # as a question about an analysis, never as a new molecule.
+            route_request = replace(route_request, has_active_analysis=True,
+                                    has_attached_screening=False, analysis_id=None)
+        # Resume only an explicit reply to the immediately preceding scope
+        # question. Keep the message exactly as typed in the transcript;
+        # the job envelope carries the resolved question for replay.
+        selection = research_scope.scope_choice(submission.text)
+        sequence = await uow.messages.next_sequence(session_id)
+        resumed = None
+        if (selection is not None and sequence >= 3 and not choice.is_ambiguous
+                and route_request.intent_hint in ("auto", "", "research_evidence")
+                and not (route_request.has_active_analysis or route_request.analysis_id
+                         or route_request.has_attached_screening or route_request.has_image
+                         or route_request.molecule_smiles or route_request.batch_smiles)):
+            previous = await uow.messages.list_for_session(
+                session_id, after_sequence=sequence - 3, limit=2,
+            )
+            resumed = research_scope.resume_scope(previous, selection, route_request.language)
+            if resumed:
+                route_request = replace(route_request, text=resumed)
+        decision = route(route_request)
+        if resumed and decision.decision:
+            reason_codes = (*decision.decision.reason_codes, "research_scope_selected")
+            decision = replace(decision, decision=replace(decision.decision, reason_codes=reason_codes))
+        if choice.is_ambiguous and decision.intent is Intent.DECISION_SUPPORT:
+            decision = clarify_subject(choice.ambiguous_options,
+                                       intent_hint=submission.intent_hint,
+                                       language=route_request.language)
+
+        # A question that only asks for a stored field is answered by the
+        # server, from the snapshot, with no model: it works when no model
+        # is configured and it is not counted against the day's runs.
+        lookup = None
+        if (decision.intent is Intent.DECISION_SUPPORT and choice.kind is SubjectKind.ANALYSIS
+                and choice.subject_id and not choice.is_frozen_analysis):
+            lookup = await self._plan_lookup(uow, submission.text, choice.subject_id, session_id)
+        command = None
+        if lookup is None and decision.intent is Intent.DECISION_SUPPORT:
+            command = parse_figure_command(submission.text)
+            if command is not None and await latest_answer_id(uow, session_id) is None:
+                command = None   # nothing to change yet: the investigator reads it as a question
+        capability_unavailable = self._unavailable(decision.intent) and lookup is None \
+            and command is None
+        return _Routed(
+            choice=choice, route_request=route_request, decision=decision, sequence=sequence,
+            lookup=lookup, command=command, capability_unavailable=capability_unavailable,
+        )
+
+    async def _store_upload(
+        self, uow, actor: Actor, session_id: str, submission: MessageSubmission, routed: "_Routed"
+    ) -> str | None:
+        """Persist an uploaded image, if one is about to be queued for OCR.
+
+        Do not accept a queued OCR run unless its source image has already made
+        it to durable byte storage. The object write is intentionally before
+        message/run creation: if storage is down, the request fails without
+        leaving a queued run that no worker can ever fulfil. The attachment row,
+        message and run then commit in this one database transaction. A database
+        rollback after a successful object write can leave a transient orphan;
+        W4-10's idempotent TTL cleanup owns that recoverable case.
+        """
+        if submission.image_bytes is None or routed.capability_unavailable:
+            return None
+        # `has_image` always routes to STRUCTURE_RECOGNITION.  Keep the intent
+        # assertion explicit so a future router change cannot silently persist
+        # an upload for an unrelated lane.
+        assert routed.decision.intent is Intent.STRUCTURE_RECOGNITION
+        assert self._object_store is not None
+        return await self._persist_attachment(uow, actor, session_id, submission)
+
+    async def _record_user_message(
+        self, uow, session: Session, submission: MessageSubmission, sequence: int,
+        attachment_id: str | None,
+    ) -> tuple[Message, Session]:
+        """Write the user's message, and the session's title when this is the first.
+
+        Returns the session as it now stands: a title is set in the same
+        transaction as the first durable user message, so a reload never exposes
+        a raw id between accepted-message and title-update states.
+        """
+        session_id = session.id
+        message = Message.create(
+            session_id, Role.USER, sequence, now=_now(),
+            client_message_id=submission.client_message_id,
+            parts=self._user_parts(submission, attachment_id=attachment_id),
+        )
+        await uow.messages.add(message)
+        uow.emit(
+            session_id=session_id, type=EventType.MESSAGE_CREATED,
+            entity_type="message", entity_id=message.id,
+            payload={"role": "user", "sequence": sequence},
+        )
+
+        # A title is a session convenience, not model output. `title is None`
+        # also protects a title sent at session creation and any manual rename
+        # from this auto path.
+        if session.title is None:
+            title = _deterministic_title(submission)
+            if title:
+                titled_session = session.with_title(title, source=TitleSource.DETERMINISTIC, now=_now())
+                await uow.sessions.update(titled_session, expected_version=session.version)
+                session = titled_session
+                uow.emit(
+                    session_id=session_id, type=EventType.SESSION_TITLE_UPDATED,
+                    entity_type="session", entity_id=session_id,
+                    entity_version=session.version,
+                    payload={"title": session.title, "title_source": session.title_source.value},
+                )
+        return message, session
+
+    async def _create_run(
+        self, uow, session: Session, message: Message, routed: "_Routed", *,
+        ai_model_id: str | None, predictor_bindings: Mapping[str, str],
+    ) -> tuple[Run, Any]:
+        """Create the run, bind its subject, and record the configuration it runs under."""
+        session_id = session.id
+        decision, choice = routed.decision, routed.choice
+        # Measured ~1-2s per image on CPU (toxocr/), so this would already
+        # fit run_deadline_s — the separate, larger deadline exists only
+        # as a margin against a cold model load or a contended host.
+        deadline_s = (
+            self._settings.structure_recognition_deadline_s
+            if decision.intent is Intent.STRUCTURE_RECOGNITION
+            else self._settings.report_build_deadline_s
+            if decision.intent is Intent.BUILD_REPORT
+            else self._settings.run_deadline_s
+        )
+        run = Run.create(
+            session_id, message.id, decision.lane, decision.intent, now=_now(),
+            deadline=timedelta(seconds=deadline_s),
+        )
+        await uow.runs.add(run)
+        # #44: bound in the transaction that creates the run, so the run
+        # and the subject it is about commit together. A replayed
+        # screening's toxicity snapshot gets its session-local copy here.
+        binding = (
+            await bind_subject(uow, choice, session_id=session_id, run_id=run.id, now=_now())
+            if decision.intent is Intent.DECISION_SUPPORT
+            and not routed.capability_unavailable else None
+        )
+        await uow.run_configuration_snapshots.add(
+            run.id, ai_model_id=ai_model_id,
+            predictor_bindings=predictor_bindings, now=_now(),
+            intent_decision=(
+                decision.decision.to_dict() if decision.decision else None
+            ),
+            effective_budget=self._effective_budget(
+                decision.intent, question=routed.route_request.text,
+                subjectless=choice.kind is None,
+                local=routed.lookup is not None or routed.command is not None,
+            ),
+            subject_binding=binding.to_dict() if binding is not None else None,
+        )
+        uow.emit(
+            session_id=session_id, type=EventType.RUN_QUEUED, entity_type="run",
+            entity_id=run.id, run_id=run.id,
+            payload={"intent": decision.intent.value, "lane": decision.lane.value},
+        )
+        return run, binding
+
+    async def _answer_in_place(
+        self, uow, session: Session, message: Message, run: Run, routed: "_Routed"
+    ) -> Accepted | None:
+        """Answer, in the admitting transaction, a request that needs no worker.
+
+        ``None`` means the request needs one. The caller commits.
+        """
+        decision = routed.decision
+        clarification = None
+        if routed.command is not None:
+            await self._apply_figure_command(uow, session, run, routed.command)
+        elif routed.lookup is not None:
+            await self._answer_from_lookup(uow, session, run, routed.lookup)
+        elif (
+            decision.intent in (Intent.CLARIFICATION_REQUIRED, Intent.OUT_OF_SCOPE)
+            or routed.capability_unavailable
+        ):
+            await self._answer_without_a_runtime(
+                uow, session, run, decision, capability_unavailable=routed.capability_unavailable
+            )
+            clarification = decision.clarification
+        else:
+            return None
+        return Accepted(
+            message.id, run.id, RunStatus.COMPLETED, decision.intent, decision.lane,
+            self._events_url(session.id), clarification,
+        )
+
+    def _run_context(
+        self, actor: Actor, session: Session, submission: MessageSubmission, run: Run,
+        routed: "_Routed", binding, *, attachment_id: str | None,
+        model_selection: Mapping[str, str], ai_model_id: str | None,
+    ) -> RunContext:
+        """What the run executes with: the request as admitted, frozen."""
+        decision = routed.decision
+        # An explicit analysis_id always wins. Otherwise, when this request
+        # is about to snapshot a *new* molecule, leave the target
+        # unresolved here — session.active_analysis_id still names the
+        # *old* one until that snapshot commits, and pinning it now would
+        # answer against the molecule this run is about to replace. The
+        # gateway resolves the eventual target itself once the snapshot (if
+        # any) has landed.
+        if binding is not None and binding.kind is SubjectKind.ACTIVITY_SCREENING:
+            # The screening is the subject; the session's active analysis
+            # must not become it by default at dispatch.
+            target_analysis_id: str | None = None
+        elif binding is not None and binding.analysis_id:
+            target_analysis_id = binding.analysis_id
+        elif submission.analysis_id:
+            target_analysis_id = submission.analysis_id
+        elif decision.needs_snapshot_first:
+            target_analysis_id = None
+        else:
+            target_analysis_id = session.active_analysis_id
+
+        return RunContext(
+            actor=actor,
+            session_id=session.id,
+            run_id=run.id,
+            intent=decision.intent,
+            text=routed.route_request.text,
+            smiles=submission.smiles,
+            batch_smiles=submission.batch_smiles,
+            endpoints=submission.endpoints,
+            model_selection=model_selection,
+            ai_model_id=ai_model_id,
+            threshold_overrides=submission.threshold_overrides,
+            explanation_mode=submission.explanation_mode,
+            explanation_targets=submission.explanation_targets,
+            analysis_id=target_analysis_id,
+            needs_snapshot_first=decision.needs_snapshot_first,
+            language=session.preferred_language.value,
+            attachment_id=attachment_id,
+            report_language=submission.report_language,
+            report_audience=submission.report_audience,
+            include_external_evidence=submission.include_external_evidence,
+            report_output_formats=submission.report_output_formats,
+            subject=binding.to_dict() if binding is not None else None,
+        )
 
     def _validate_envelope(self, submission: MessageSubmission) -> None:
         size = len(submission.text.encode("utf-8"))
@@ -576,8 +720,7 @@ class SubmitMessage:
         Re-submitting must never buy a second prediction; a client retrying
         after a dropped response is the common case, not an error.
         """
-        runs = await uow.runs.list_for_session(session.id, limit=50)
-        run = next((r for r in runs if r.trigger_message_id == existing.id), None)
+        run = await uow.runs.find_admitted_for_message(session.id, existing.id)
         if run is None:
             raise Conflict("the original run for this message id is missing", message_id=existing.id)
         return Accepted(
@@ -594,7 +737,7 @@ class SubmitMessage:
         registered" — a request the deployment could have refused before
         touching the database.
         """
-        if intent not in _CAPABILITY_UNAVAILABLE_MESSAGE:
+        if intent not in _CAPABILITY_UNAVAILABLE_INTENTS:
             return False
         if self._capabilities is not None:
             return not self._capabilities.available(intent)
@@ -609,13 +752,104 @@ class SubmitMessage:
         # conversational intents, and it is always present.
         return not self._scheduler.handles(intent)
 
-    def _effective_budget(self, intent: Intent) -> dict:
+    def _effective_budget(
+        self, intent: Intent, *, question: str, subjectless: bool, local: bool,
+    ) -> dict:
         from ...platform.config import RuntimeSettings
+        from ..investigation import effort
         from ..runs.budget import effective_run_budget
 
-        return effective_run_budget(
+        budget = effective_run_budget(
             intent.value, self._settings, self._runtime_settings or RuntimeSettings()
         ).to_dict()
+        if intent is not Intent.DECISION_SUPPORT:
+            return budget
+        if local:
+            return {**budget, "research_effort": "local", "requested_step_cap": 0,
+                    "max_tool_calls": 0, "max_searches": 0, "max_evidence_reads": 0,
+                    "max_full_text_reads": 0}
+        return effort.for_question(budget, question, subjectless=subjectless)
+
+    @staticmethod
+    async def _plan_lookup(uow, text: str, analysis_id: str, session_id: str):
+        """``(request, prediction)`` when the question is a plain read of a
+        stored field and the snapshot holds it; otherwise ``None``."""
+        prediction = prediction_of(list(await uow.observations.list_for_analysis(analysis_id)))
+        if prediction is None:
+            return None
+        request = parse_lookup(text, endpoints_held=endpoints_of(prediction))
+        if request is None:
+            return None
+        if request.names:
+            # A compound named in the question must be one the user has already named here;
+            # otherwise the session's analysis may not be what they mean.
+            earlier = await uow.messages.list_for_session(session_id, limit=200)
+            said = [m.text() for m in earlier if m.role is Role.USER]
+            if not names_are_known(request, said):
+                return None
+        return request, prediction
+
+    async def _apply_figure_command(self, uow, session: Session, run: Run, command) -> None:
+        """Change the figures of the session's latest answer, in the transaction that admits the run."""
+        from ...domain.errors import InvalidRequest, NotFound
+
+        language = session.preferred_language.value
+        answer_id = await latest_answer_id(uow, session.id)
+        answer = await uow.answers.get(answer_id, session_id=session.id)
+        figure_ids: list[str] = []
+        try:
+            if command.action == "show":
+                hidden = [row for row in await uow.answer_figures.list_for_answer(answer_id)
+                          if row["kind"] == "hide_figure"]
+                for row in hidden:
+                    await remove_figure(uow, answer_id=answer_id, figure_id=row["id"])
+                    figure_ids.append(row["id"])
+                text = reply_text(language, "show" if hidden else "nothing")
+            else:
+                made = await add_figure(
+                    uow, session_id=session.id, answer=answer, kind=command.kind,
+                    spec=command.spec_dict, created_by="user", now=_now(), packs=())
+                figure_ids.append(made["figure_id"])
+                text = reply_text(language, command.action if made["created"] else "same")
+        except (InvalidRequest, NotFound) as exc:
+            text = reply_text(language, "refused", reason=getattr(exc, "message", str(exc)))
+        sequence = await uow.messages.next_sequence(session.id)
+        reply = Message.create(session.id, Role.ASSISTANT, sequence, now=_now(),
+                               parts=(figure_edit_part(text, answer_id, figure_ids),))
+        await self._complete_with_reply(uow, session, run, reply)
+
+    async def _answer_from_lookup(self, uow, session: Session, run: Run, lookup) -> None:
+        """Answer from the stored prediction, in the transaction that admits the run."""
+        request, prediction = lookup
+        answer = lookup_answer_for(
+            request, prediction, session_id=session.id, run_id=run.id,
+            language=session.preferred_language.value, now=_now(),
+        )
+        await uow.answers.add(answer)
+        if request.draw and answer.claims:
+            # "Vẽ cho tôi xem": a score bar, from the two stored numbers. The spec
+            # names the observation; the server draws it whenever the answer is read.
+            await uow.answer_figures.add(
+                figure_id=new_id(ANSWER_FIGURE), session_id=session.id, answer_id=answer.id,
+                kind=figure_spec.KIND_SCORE_BAR,
+                spec=figure_spec.validate(figure_spec.KIND_SCORE_BAR, {
+                    "endpoint": request.endpoint, "task": request.task,
+                    "observation_id": prediction.id}),
+                created_by="server", now=_now(),
+            )
+        uow.emit(
+            session_id=session.id, type=EventType.ANSWER_ACCEPTED, entity_type="answer",
+            entity_id=answer.id, run_id=run.id,
+            payload={"is_fallback": False, "candidate_generation": answer.candidate_generation,
+                     "source": "stored_field_lookup"},
+        )
+        sequence = await uow.messages.next_sequence(session.id)
+        reply = Message.create(
+            session.id, Role.ASSISTANT, sequence, now=_now(),
+            parts=((PartType.TEXT, {"text": answer.answer_markdown}),
+                   (PartType.ANSWER_REF, {"answer_id": answer.id})),
+        )
+        await self._complete_with_reply(uow, session, run, reply)
 
     async def _answer_without_a_runtime(
         self, uow, session: Session, run: Run, decision, *, capability_unavailable: bool = False
@@ -633,8 +867,9 @@ class SubmitMessage:
                     # deployment fact rather than a permanent product limit.
                     "capability": decision.intent.value,
                     "question": "",
-                    "message": _CAPABILITY_UNAVAILABLE_MESSAGE.get(
-                        decision.intent, _CAPABILITY_UNAVAILABLE_MESSAGE[Intent.DECISION_SUPPORT]
+                    "message": say(
+                        f"capability_unavailable.{_capability_notice(decision.intent)}",
+                        session.preferred_language.value,
                     ),
                 }
             )
@@ -645,11 +880,7 @@ class SubmitMessage:
                 {
                     "code": "out_of_scope",
                     "question": "",
-                    "message": (
-                        "This request is outside what ToxAgent does. It reports hERG, Tox21 and "
-                        "ClinTox model outputs with their provenance and proposes verification "
-                        "steps; it does not give clinical, dosing or regulatory advice."
-                    ),
+                    "message": say("out_of_scope", session.preferred_language.value),
                 }
             )
         sequence = await uow.messages.next_sequence(session.id)
@@ -657,18 +888,24 @@ class SubmitMessage:
             session.id, Role.ASSISTANT, sequence, now=_now(),
             parts=((PartType.TEXT, content),),
         )
+        await self._complete_with_reply(uow, session, run, reply)
+
+    async def _complete_with_reply(
+        self, uow, session: Session, run: Run, reply: Message
+    ) -> None:
+        """Finish a run that is answered in the transaction that admits it.
+
+        The one place these runs end, so that they end like every other run:
+        through ``advance``, which stamps the version it wrote on the event. The
+        reply is announced first and the run completes after it; the run never
+        reaches a worker, so no ``run.started`` is emitted for it.
+        """
         await uow.messages.add(reply)
-        started = run.transition(RunStatus.RUNNING, now=_now())
-        completed = started.transition(RunStatus.COMPLETED, now=_now())
-        await uow.runs.update(completed, expected_version=run.version)
         uow.emit(
             session_id=session.id, type=EventType.MESSAGE_CREATED, entity_type="message",
             entity_id=reply.id, run_id=run.id, payload={"role": "assistant"},
         )
-        uow.emit(
-            session_id=session.id, type=EventType.RUN_COMPLETED, entity_type="run",
-            entity_id=run.id, run_id=run.id, payload={"intent": run.intent.value},
-        )
+        await advance(uow, run, RunStatus.COMPLETED, payload={"intent": run.intent.value})
 
     async def _enqueue(self, uow, context: RunContext) -> int | None:
         """Ask the scheduler to record this run durably, if it can.

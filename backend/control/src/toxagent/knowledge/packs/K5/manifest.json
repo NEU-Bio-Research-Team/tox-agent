@@ -1,0 +1,16 @@
+{
+  "pack_id": "K5",
+  "version": "2026-12-30-seed1",
+  "title": "Agency pages and guidance (collected once)",
+  "owner": "knowledge governance (to be assigned)",
+  "description": "Pages and guidance documents of the agencies on the web lane's allowlist (FDA, EMA, EFSA, EPA, Tox21, NTP), collected once, rights checked against each agency's own terms, served locally.",
+  "approval": {
+    "status": "proposed",
+    "approver": "",
+    "on": ""
+  },
+  "content_sha256": "5433d1321166956dc4eeaa3a0501a39f195f18dbf62706e07c650a8e67563ecb",
+  "created_on": "2026-12-30",
+  "origin": "collected",
+  "notes": "Collected by scripts/build_k5_pages.py on the day in the manifest: robots.txt honoured, host delays observed, only the pages in k5_seeds.jsonl. Rights follow each agency's own terms, verified verbatim at build time; a document with its own notice, or an agency with no terms found, keeps a short quotation and a link. Not collected: see crawl_log.jsonl. Proposed, not approved."
+}

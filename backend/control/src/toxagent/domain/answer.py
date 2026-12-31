@@ -58,6 +58,14 @@ class LimitationCode(str, Enum):
     #: #61: the answer quoted a number the researcher supplied. It is an
     #: input, not a measurement this product made or verified.
     USER_SUPPLIED_VALUE_NOT_VERIFIED = "user_supplied_value_not_verified"
+    #: M2: the answer leaned on a passage from a reviewed knowledge pack. It
+    #: explains what an assay or method can show; it is not a measurement of the
+    #: subject and does not change the prediction or the verdict.
+    BACKGROUND_NOT_MEASUREMENT = "background_not_measurement"
+    #: PR C of the K1-K5 plan: the answer leaned on a unit of a knowledge pack that its owner has
+    #: not approved. It is a preview: it may be read and shown with this label, and it never
+    #: moves a verdict.
+    KNOWLEDGE_PACK_NOT_APPROVED = "knowledge_pack_not_approved"
 
 
 # identity | round:0..6 | percent:0..6 | difference | ratio
@@ -84,9 +92,16 @@ class Claim:
     #: issues a new claim_id on every submission, so this is what ties a
     #: claim in a repaired answer to the same claim before the repair (#47).
     local_ref: str | None = None
+    #: Where the answer's markdown places this claim, as (start, end) in UTF-16
+    #: code units, one per placement. Empty for an answer written before spans
+    #: were recorded: a reader must then say it does not know, not search.
+    marks: tuple[tuple[int, int], ...] = ()
 
     def __post_init__(self) -> None:
         require_id(self.claim_id, CLAIM, field="claim.claim_id")
+        for start, end in self.marks:
+            if not 0 <= start < end:
+                raise ValueError(f"claim.marks has an empty or negative span ({start}, {end})")
         for evidence_id, locator in self.evidence_spans:
             if evidence_id not in self.citation_ids:
                 raise ValueError(
@@ -136,6 +151,8 @@ class Claim:
             out["input_claim_ids"] = list(self.input_claim_ids)
         if self.local_ref:
             out["local_ref"] = self.local_ref
+        if self.marks:
+            out["marks"] = [list(span) for span in self.marks]
         # Only when present, so an answer with no spans hashes as it always did.
         if self.evidence_spans:
             out["evidence_spans"] = [

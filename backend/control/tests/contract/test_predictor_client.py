@@ -173,3 +173,25 @@ async def test_readiness_is_reported_not_inferred():
     with pytest.raises(PredictorNotReady):
         await client.ready()
     await client.aclose()
+
+
+async def test_a_409_from_a_model_with_no_explainer_is_its_own_error_not_an_outage():
+    """Retrying a model that has no explainer can never help, so it must not read as "not ready"."""
+    from toxagent.domain.errors import ExplanationNotSupported
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            409,
+            json={"error": "attribution_not_supported",
+                  "message": "[smilesgnn-v2-herg-c8-gp2] does not implement attribution for herg"},
+        )
+
+    client = PredictorClient(
+        PredictorSettings(base_url="http://predictor.test"), transport=httpx.MockTransport(handler)
+    )
+    with pytest.raises(ExplanationNotSupported) as raised:
+        await client.explain(ASPIRIN, "herg", model_id="smilesgnn-v2-herg-c8-gp2")
+    assert raised.value.code == "explanation_not_supported"
+    assert raised.value.http_status == 409
+    assert "does not implement attribution" in raised.value.message
+    await client.aclose()

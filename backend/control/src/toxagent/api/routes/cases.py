@@ -59,12 +59,24 @@ async def list_scientific_cases(
     return {"cases": [_case_summary(case) for case in cases]}
 
 
+def _with_trust(body: dict[str, Any]) -> dict[str, Any]:
+    """Add the conclusion a reader may be told is the case's.
+
+    Computed on every read, not stored: a dossier written before the rule
+    existed gets the same answer as one written today.
+    """
+    from ...domain.scientific_case.trust import trusted_conclusion
+
+    return {**body, "trusted_conclusion": trusted_conclusion(
+        body.get("conclusion"), body.get("released_conclusion"))}
+
+
 @router.get("/sessions/{session_id}/cases/{case_id}", responses={200: {"model": ScientificCase}})
 async def get_scientific_case(
     request: Request, session_id: str, case_id: str, principal: Actor = Depends(actor)
 ):
     _, case = await _owned_case(request, principal, session_id, case_id)
-    return case.to_dict()
+    return _with_trust(case.to_dict())
 
 
 @router.get("/sessions/{session_id}/cases/{case_id}/events", responses={200: {"model": ScientificCaseEventsResponse}})
@@ -109,7 +121,7 @@ async def get_latest_decision_dossier(
         dossier = await uow.scientific_cases.latest_dossier(case.id, session_id=session_id)
     if dossier is None:
         raise NotFound("no run of this case has finished yet", case_id=case_id)
-    return dossier
+    return _with_trust(dossier)
 
 
 @router.get("/sessions/{session_id}/runs/{run_id}/dossier", responses={200: {"model": DecisionDossier}})
@@ -123,7 +135,7 @@ async def get_run_decision_dossier(
         dossier = await uow.scientific_cases.get_dossier(run_id, session_id=session_id)
     if dossier is None:
         raise NotFound("this run compiled no decision dossier", run_id=run_id)
-    return dossier
+    return _with_trust(dossier)
 
 
 async def _user_case_update(request: Request, principal: Actor, session_id: str, case_id: str,
@@ -141,7 +153,7 @@ async def _user_case_update(request: Request, principal: Actor, session_id: str,
         except sc.InvalidCaseUpdate as exc:
             raise InvalidRequest(str(exc), case_id=case_id) from None
         await uow.commit()
-    return updated.to_dict()
+    return _with_trust(updated.to_dict())
 
 
 @router.post("/sessions/{session_id}/cases/{case_id}/context", responses={200: {"model": ScientificCase}})
