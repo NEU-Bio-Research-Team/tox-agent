@@ -1,0 +1,115 @@
+train only: p2 ['herg', 'tox21'] arms ['M', 'M+A', 'M+F', 'M+C'] seeds [0, 1, 2] full fits: 96
+Saving predictions, not model weights: /home/mluser/BRT-FDA/MinhQuang/smilesgnn/smilesgnn-v9-study/pilot/f5cc202abce64832
+herg 0 M 0 OK
+herg 0 M+A 0 OK
+herg 0 M+F 0 OK
+herg 0 M+C 0 OK
+herg 0 M 1 OK
+herg 0 M+A 1 OK
+herg 0 M+F 1 OK
+herg 0 M+C 1 OK
+herg 0 M 2 OK
+herg 0 M+A 2 OK
+herg 0 M+F 2 OK
+herg 0 M+C 2 OK
+herg 1 M 0 OK
+herg 1 M+A 0 OK
+herg 1 M+F 0 OK
+herg 1 M+C 0 OK
+herg 1 M 1 OK
+herg 1 M+A 1 OK
+herg 1 M+F 1 OK
+herg 1 M+C 1 OK
+herg 1 M 2 OK
+herg 1 M+A 2 OK
+herg 1 M+F 2 OK
+herg 1 M+C 2 OK
+herg 2 M 0 OK
+herg 2 M+A 0 OK
+herg 2 M+F 0 OK
+herg 2 M+C 0 OK
+herg 2 M 1 OK
+herg 2 M+A 1 OK
+herg 2 M+F 1 OK
+herg 2 M+C 1 OK
+herg 2 M 2 OK
+herg 2 M+A 2 OK
+herg 2 M+F 2 OK
+herg 2 M+C 2 OK
+herg 3 M 0 OK
+herg 3 M+A 0 OK
+herg 3 M+F 0 OK
+herg 3 M+C 0 OK
+herg 3 M 1 OK
+herg 3 M+A 1 OK
+herg 3 M+F 1 OK
+herg 3 M+C 1 OK
+herg 3 M 2 OK
+herg 3 M+A 2 OK
+herg 3 M+F 2 OK
+herg 3 M+C 2 OK
+herg 4 M 0 OK
+herg 4 M+A 0 OK
+herg 4 M+F 0 OK
+herg 4 M+C 0 OK
+herg 4 M 1 OK
+herg 4 M+A 1 OK
+herg 4 M+F 1 OK
+herg 4 M+C 1 OK
+herg 4 M 2 OK
+herg 4 M+A 2 OK
+herg 4 M+F 2 OK
+herg 4 M+C 2 OK
+  spec  seeds    auroc       ap    brier
+  v9_M      3 0.836523 0.845450 0.174113
+v9_M_A      3 0.833867 0.843458 0.176149
+v9_M_F      3 0.835181 0.842849 0.175788
+v9_M_C      3 0.835356 0.839411 0.176766
+{'contrast': 'v9_M_C - v9_M', 'delta_auroc': -0.0011670706179151668, 'fold_wins': '3/5', 'task_wins': '0/1', 'seed_deltas': '-0.0074/+0.0020/-0.0027', 'seeds_pos': '1/3', 'ci_low': np.float64(-0.0064826608130497815), 'ci_high': np.float64(0.004428117189876705), 'valid_draws': 4000}
+{'contrast': 'v9_M_C - v9_M_A', 'delta_auroc': 0.001489135935627961, 'fold_wins': '3/5', 'task_wins': '1/1', 'seed_deltas': '+0.0046/+0.0060/-0.0029', 'seeds_pos': '2/3', 'ci_low': np.float64(-0.004385301299734415), 'ci_high': np.float64(0.008016024275157472), 'valid_draws': 4000}
+{'contrast': 'v9_M_C - v9_M_F', 'delta_auroc': 0.00017457898672466055, 'fold_wins': '3/5', 'task_wins': '1/1', 'seed_deltas': '-0.0043/+0.0022/+0.0030', 'seeds_pos': '2/3', 'ci_low': np.float64(-0.005015508608094352), 'ci_high': np.float64(0.005558200345595077), 'valid_draws': 4000}
+tox21 0 M 0 OK
+tox21 0 M+A 0 OK
+tox21 0 M+F 0 OK
+tox21 0 M+C 0 OK
+tox21 0 M 1 OK
+tox21 0 M+A 1 OK
+tox21 0 M+F 1 OK
+tox21 0 M+C 1 OK
+tox21 0 M 2 OK
+tox21 0 M+A 2 OK
+tox21 0 M+F 2 OK
+tox21 0 M+C 2 OK
+tox21 1 M 0 OK
+tox21 1 M+A 0 OK
+tox21 1 M+F 0 OK
+tox21 1 M+C 0 OK
+tox21 1 M 1 OK
+tox21 1 M+A 1 OK
+tox21 1 M+F 1 OK
+tox21 1 M+C 1 OK
+tox21 1 M 2 OK
+tox21 1 M+A 2 OK
+tox21 1 M+F 2 OK
+tox21 1 M+C 2 OK
+tox21 2 M 0 OK
+tox21 2 M+A 0 OK
+tox21 2 M+F 0 OK
+tox21 2 M+C 0 OK
+tox21 2 M 1 OK
+tox21 2 M+A 1 OK
+tox21 2 M+F 1 OK
+tox21 2 M+C 1 OK
+tox21 2 M 2 OK
+tox21 2 M+A 2 OK
+tox21 2 M+F 2 OK
+tox21 2 M+C 2 OK
+  spec  seeds    auroc       ap    brier
+  v9_M      3 0.766319 0.268716 0.078297
+v9_M_A      3 0.763056 0.271034 0.073342
+v9_M_F      3 0.769911 0.272388 0.070664
+v9_M_C      3 0.768134 0.275840 0.076266
+{'contrast': 'v9_M_C - v9_M', 'delta_auroc': 0.0018148509883179095, 'fold_wins': '2/3', 'task_wins': '9/12', 'seed_deltas': '-0.0021/+0.0070/-0.0009', 'seeds_pos': '1/3', 'ci_low': np.float64(-0.00945162766151614), 'ci_high': np.float64(0.005821570704514604), 'valid_draws': 3168}
+{'contrast': 'v9_M_C - v9_M_A', 'delta_auroc': 0.005077197799521473, 'fold_wins': '3/3', 'task_wins': '10/12', 'seed_deltas': '+0.0028/+0.0123/-0.0007', 'seeds_pos': '2/3', 'ci_low': np.float64(-0.005974081265270559), 'ci_high': np.float64(0.011186712485397423), 'valid_draws': 3168}
+{'contrast': 'v9_M_C - v9_M_F', 'delta_auroc': -0.0017770179336744937, 'fold_wins': '1/3', 'task_wins': '7/12', 'seed_deltas': '+0.0025/-0.0030/-0.0020', 'seeds_pos': '1/3', 'ci_low': np.float64(-0.01705594298137304), 'ci_high': np.float64(0.0018558484746217282), 'valid_draws': 3168}
+FINISHED g2 2026. 12. 30. (수) 09:50:53 KST

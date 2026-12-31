@@ -1,0 +1,27 @@
+rank,model,kind,auroc,ci,vs_best,tied_with_best
+1,RF + TRcnn (prob mean),hybrid,0.7878,"[0.759, 0.818]",-,yes
+2,RF + ChemBERTa-v1 + MolFormer-full (rank mean),hybrid,0.7868,"[0.758, 0.816]","-0.001 [-0.018, +0.016]",yes
+3,RF + ChemBERTa-v1 (rank mean),hybrid,0.7868,"[0.758, 0.815]","-0.001 [-0.018, +0.016]",yes
+4,TRcnn joint_comp + GP2 independent (rank mean),SMILESGNN + graph memory,0.7845,"[0.755, 0.814]","-0.003 [-0.018, +0.012]",yes
+5,TRcnn joint_comp + GP2 multi-task ICM (rank mean),SMILESGNN + graph memory,0.7841,"[0.755, 0.814]","-0.004 [-0.018, +0.010]",yes
+6,RF + TRcnn joint_comp (prob mean),hybrid,0.7836,"[0.753, 0.814]","-0.004 [-0.014, +0.005]",yes
+7,TRcnn + GP2 (rank mean),SMILESGNN + graph memory,0.7804,"[0.749, 0.810]","-0.007 [-0.020, +0.004]",yes
+8,RF (ECFP4 counts + MACCS + descriptors),non-neural,0.7801,"[0.751, 0.810]","-0.008 [-0.023, +0.009]",yes
+9,RF + MolFormer-full (rank mean),hybrid,0.7781,"[0.749, 0.808]","-0.010 [-0.027, +0.008]",yes
+10,SMILESGNN TRcnn (v7 joint),SMILESGNN network,0.7743,"[0.743, 0.805]","-0.014 [-0.021, -0.007]",no
+11,ChemBERTa-v1 + MolFormer-full + PubChem-v1 (prob mean),transformer ensemble,0.7708,"[0.739, 0.801]","-0.017 [-0.039, +0.003]",yes
+12,GP2 multi-task ICM (class-weighted),non-neural (graph kernel),0.7706,"[0.739, 0.801]","-0.017 [-0.037, +0.005]",yes
+13,SMILESGNN TRcnn joint_half,SMILESGNN network,0.769,"[0.736, 0.801]","-0.019 [-0.033, -0.005]",no
+14,SMILESGNN TRcnn joint_comp,SMILESGNN network,0.7686,"[0.738, 0.800]","-0.019 [-0.033, -0.006]",no
+15,GP2 independent tasks (class-weighted),non-neural (graph kernel),0.7675,"[0.737, 0.798]","-0.020 [-0.043, +0.004]",yes
+16,ChemBERTa-v1 + MolFormer-full (prob mean),transformer ensemble,0.7625,"[0.733, 0.793]","-0.025 [-0.047, -0.006]",no
+17,GP2 independent tasks (unweighted),non-neural (graph kernel),0.7608,"[0.728, 0.793]","-0.027 [-0.051, -0.004]",no
+18,ChemBERTa-v1,pretrained transformer,0.7594,"[0.729, 0.789]","-0.028 [-0.052, -0.007]",no
+19,PubChem-v1,pretrained transformer,0.7375,"[0.704, 0.769]","-0.050 [-0.079, -0.024]",no
+20,MolFormer-full,pretrained transformer,0.7362,"[0.706, 0.769]","-0.052 [-0.079, -0.027]",no
+21,MolFormer-quick,pretrained transformer,0.7278,"[0.695, 0.761]","-0.060 [-0.083, -0.039]",no
+22,ChemBERTa-quick,pretrained transformer,0.7043,"[0.673, 0.736]","-0.084 [-0.115, -0.055]",no
+ref,SMILESGNN v3 best (Z1_sg_d01),"SMILESGNN network, earlier study",0.744,,,n/a (no predictions here)
+ref,SMILESGNN original paper model,"SMILESGNN network, earlier study",0.711,,,n/a (no predictions here)
+ref,Fingerprint MLP F_b (not SMILESGNN),fingerprint network,0.748,,,n/a (no predictions here)
+ref,Stack S_b1 (not SMILESGNN),"hybrid, v3 study",0.781,,,n/a (no predictions here)

@@ -1,0 +1,39 @@
+rank,model,raw,raw_ci,std,std_ci,how
+1,"GP2 + P1d_joint (v8/v10 family, retrained)",0.8501429625530346,"[0.61, 1.00]",0.5000525017766397,"[0.23, 0.80]",retrained here
+2,"P1d_joint_half (v8/v10 family, retrained)",0.8491086074419408,"[0.62, 1.00]",0.47286723998189617,"[0.21, 0.74]",retrained here
+3,Tox_pred multimodal_gin_molformer_clintox_seed7,0.835218253968254,,,,recorded metric only (not re-scored)
+4,"P1b_joint (v8/v10 family, retrained)",0.8233047045547045,"[0.58, 0.98]",0.44141976695829643,"[0.18, 0.71]",retrained here
+5,"GP2 (v8/v10 family, retrained)",0.7902447089947091,"[0.53, 0.97]",0.5026741536473041,"[0.25, 0.81]",retrained here
+6,"RF + P1d_joint (v8/v10 family, retrained)",0.7782949955527203,"[0.51, 0.97]",0.4881385703009337,"[0.23, 0.79]",retrained here
+7,Tox_pred multimodal_gin_molformer_clintox_seed1,0.7734321821821822,,,,recorded metric only (not re-scored)
+8,Tox_pred multimodal_gin_molformer_mmce_clintox_seed2,0.7596367521367522,,,,recorded metric only (not re-scored)
+9,Tox_pred multimodal_gin_molformer_mmce_clintox_seed0,0.7568620992534036,,,,recorded metric only (not re-scored)
+10,Tox_pred gnn_gin_clintox_seed7,0.7561360118855024,"[0.51, 0.95]",0.2341732457436444,"[0.09, 0.52]",checkpoint re-scored here
+11,"RF (v8/v10 family, retrained)",0.7517029539088363,"[0.50, 0.93]",0.47280526130355344,"[0.24, 0.75]",retrained here
+12,"RF + GP2 (v8/v10 family, retrained)",0.7470038317599292,"[0.47, 0.94]",0.5124271335389756,"[0.26, 0.80]",retrained here
+13,Tox_pred multimodal_gin_molformer_mmce_clintox_seed42,0.7442791005291006,,,,recorded metric only (not re-scored)
+14,"P1d_joint (v8/v10 family, retrained)",0.7378208252111762,"[0.46, 0.96]",0.43807923924611897,"[0.20, 0.78]",retrained here
+15,Tox_pred multimodal_gin_molformer_clintox_seed0,0.7367846444133209,,,,recorded metric only (not re-scored)
+16,Tox_pred gnn_dmpnn_clintox,0.7323371718032844,,,,recorded metric only (not re-scored)
+17,Tox_pred multimodal_gin_molformer_clintox_seed2,0.7203996983408749,,,,recorded metric only (not re-scored)
+18,Tox_pred multimodal_gin_molformer_mmce_clintox_seed1,0.7199982278929647,,,,recorded metric only (not re-scored)
+19,"Tox_pred GIN, mean of 6 checkpoints",0.7110234170148448,,0.23815982918418904,,checkpoint re-scored here
+20,Tox_pred gnn_gatv2_clintox,0.7075961166230254,,,,recorded metric only (not re-scored)
+21,"P1d_joint_comp (v8/v10 family, retrained)",0.7046460534009091,"[0.43, 0.91]",0.36871936055781634,"[0.15, 0.65]",retrained here
+22,Tox_pred gnn_gin_clintox_seed0,0.6838282684727047,"[0.42, 0.89]",0.2062138395885051,"[0.07, 0.42]",checkpoint re-scored here
+23,Tox_pred fp_clintox,0.6811511365082794,,,,recorded metric only (not re-scored)
+24,Tox_pred multimodal_gin_molformer_mmce_clintox_seed7,0.6791162309912311,,,,recorded metric only (not re-scored)
+25,Tox_pred gnn_gin_clintox,0.6724166567599631,"[0.40, 0.89]",0.21306994061260584,"[0.08, 0.50]",checkpoint re-scored here
+26,Tox_pred gnn_gin_clintox_seed2,0.6709866689725976,"[0.41, 0.88]",0.18275726598917788,"[0.07, 0.43]",checkpoint re-scored here
+27,Tox_pred fp_xgboost_single_clintox,0.6582081489604835,,,,recorded metric only (not re-scored)
+28,Tox_pred gnn_gin_clintox_seed1,0.6536367349970292,"[0.39, 0.87]",0.16030560766429555,"[0.07, 0.38]",checkpoint re-scored here
+29,Tox_pred fp_lr_single_clintox,0.6376592699202202,,,,recorded metric only (not re-scored)
+30,Tox_pred pretrained_molformer_xl_clintox,0.6344323502767526,,,,recorded metric only (not re-scored)
+31,Tox_pred multimodal_gin_molformer_clintox_seed42,0.6237379472049284,,,,recorded metric only (not re-scored)
+32,Tox_pred gnn_gin_clintox_seed42,0.6112565140463209,"[0.34, 0.85]",0.20419301834376513,"[0.06, 0.47]",checkpoint re-scored here
+33,Tox_pred fp_rf_multi_clintox,0.580555854243553,,,,recorded metric only (not re-scored)
+34,Tox_pred fp_lr_multi_clintox,0.5418278214199428,,,,recorded metric only (not re-scored)
+35,Tox_pred pretrained_chemberta_clintox,0.4764359350207051,,,,recorded metric only (not re-scored)
+36,Tox_pred pretrained_unimol_lr_clintox,0.38476292749366936,,,,recorded metric only (not re-scored)
+37,Tox_pred pretrained_unimol_xgboost_clintox,0.3665427095782345,,,,recorded metric only (not re-scored)
+38,Tox_pred pretrained_chemberta2_77m_mtr_clintox,0.322057768142718,,,,recorded metric only (not re-scored)

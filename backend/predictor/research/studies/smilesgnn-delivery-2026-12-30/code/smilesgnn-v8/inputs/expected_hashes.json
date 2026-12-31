@@ -1,0 +1,20 @@
+{
+  "files": {
+    "smilesgnn-v6/model.py": "9732471ab2865f99f5c79aec304026bf057887a762b9bee2cc2bf79d6891b444",
+    "smilesgnn-v6/prepare.py": "41814d973c34e5152cfc04b68b765cb3f76240caf1b51daa88df79818c5f0173",
+    "smilesgnn-v6/screen.py": "3227d647ffd6f1e8013adf84aa6b29607e64e303be920452785bd71f363f45f0",
+    "smilesgnn-v6/crossval.py": "54b6dab5fa84e69219be18b2c7828de7abf22a235eb517bf66684eedd2f1c914",
+    "smilesgnn-v7/batches.py": "d5e42d4985350b131ace4682fba363b2d1a2e94bb9f5ecb9232ee2e12ab65db6",
+    "smilesgnn-v7/corpus.py": "6a97e36fd564a4bcd223d648623e08e1469455d58d94a53f018160776f2e800a",
+    "smilesgnn-v7/features.py": "f48857c142c616e0a18dcea526080816741f6b8ab70931a9a8a41f7c8e665a2d",
+    "smilesgnn-v7/finetune.py": "eef56adc8634de96b02600f3fe1fc184ccf3e9fbd0332741e35af15cad808957",
+    "smilesgnn-v7/network.py": "40b2f462ae57a8a20e3834c19ff30da5bf4ca16e434f7853b526ec3f716ab6c1",
+    "smilesgnn-v7/pretrain.py": "ea324fd53fdb3b250268e13986d6e06ec67339bd9ac0310a3641923f4548df78",
+    "smilesgnn-v7/data/vocab.json": "9461a6ecd83d62ade5158c9ae8cad41ae9565b2e93baead84d0fe46d145ff12a",
+    "smilesgnn-v7/data/audit.json": "fbd96c02bcfe02a2c13b936c9ef56c9dcd2e132664c49fb31c07cc4d12e6e49f",
+    "smilesgnn-v7/data/zinc.json": "7346cdbb7ff3cc8f3acc524f0a3b0232a1678390595c0a16fb4be6dfdebd3e9a",
+    "smilesgnn-v7/runs/full/joint_s0/last.pt": "f660fb0f4e4cd7ebab6a16b4038ed9f5c334ef3108d66af624b0ecdb49596f4c",
+    "v3-cases-run/smilesgnn-v3-cases/vendor/pretrained_gnn.py": "dbe5777f25ab5e3e10830f0586222ea188024d7a35cb32db9b97e23ab19a3fb7"
+  },
+  "note": "v7 snapshot of 2026-12-29 (Codex handoff); joint checkpoint sha equals the rescue protocol pretrained_sha"
+}

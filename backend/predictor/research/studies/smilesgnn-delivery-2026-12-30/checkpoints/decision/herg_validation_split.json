@@ -1,0 +1,89 @@
+{
+ "fit": "validation split (1,344 molecules), not used by any exported model",
+ "models": {
+  "C8": {
+   "platt_coef": 4.557897232747439,
+   "platt_intercept": -1.8031902114523919,
+   "threshold_probability": 0.63,
+   "threshold_score": 0.5123869420355378,
+   "youden_j": 0.5542053086024943,
+   "sensitivity": 0.6878531073446328,
+   "specificity": 0.8663522012578616,
+   "auroc": 0.851443964751448,
+   "n": 1344,
+   "n_pos": 708
+  },
+  "KD8": {
+   "platt_coef": 6.244358073707595,
+   "platt_intercept": -2.709348412351832,
+   "threshold_probability": 0.51,
+   "threshold_score": 0.44029405657275184,
+   "youden_j": 0.560334719113101,
+   "sensitivity": 0.7725988700564972,
+   "specificity": 0.7877358490566038,
+   "auroc": 0.8555124720179086,
+   "n": 1344,
+   "n_pos": 708
+  },
+  "RF": {
+   "platt_coef": 6.698847706972622,
+   "platt_intercept": -3.0789567752653566,
+   "threshold_probability": 0.48000000000000004,
+   "threshold_score": 0.44767610770884425,
+   "youden_j": 0.5176953416480119,
+   "sensitivity": 0.788135593220339,
+   "specificity": 0.7295597484276729,
+   "auroc": 0.8400379312795367,
+   "n": 1344,
+   "n_pos": 708
+  },
+  "GP2": {
+   "platt_coef": 5.928573536329773,
+   "platt_intercept": -2.8191399067836045,
+   "threshold_probability": 0.5800000000000001,
+   "threshold_score": 0.5299610909425834,
+   "youden_j": 0.5541253597697473,
+   "sensitivity": 0.730225988700565,
+   "specificity": 0.8238993710691824,
+   "auroc": 0.8455766087481789,
+   "n": 1344,
+   "n_pos": 708
+  },
+  "RF + C8": {
+   "platt_coef": 6.16348467990271,
+   "platt_intercept": -2.6466184420019103,
+   "threshold_probability": 0.51,
+   "threshold_score": 0.43589364071527437,
+   "youden_j": 0.5532725722204455,
+   "sensitivity": 0.7655367231638418,
+   "specificity": 0.7877358490566038,
+   "auroc": 0.862814465408805,
+   "n": 1344,
+   "n_pos": 708
+  },
+  "C8 + GP2": {
+   "platt_coef": 5.6004240159089065,
+   "platt_intercept": -2.4392993848599316,
+   "threshold_probability": 0.64,
+   "threshold_score": 0.5382920152473913,
+   "youden_j": 0.559082187400064,
+   "sensitivity": 0.6864406779661016,
+   "specificity": 0.8726415094339622,
+   "auroc": 0.8570781366592048,
+   "n": 1344,
+   "n_pos": 708
+  },
+  "KD8 + GP2": {
+   "platt_coef": 6.570009894934185,
+   "platt_intercept": -2.9888554408563808,
+   "threshold_probability": 0.5800000000000001,
+   "threshold_score": 0.5040523357008743,
+   "youden_j": 0.5813079629037414,
+   "sensitivity": 0.7401129943502824,
+   "specificity": 0.8411949685534591,
+   "auroc": 0.8589036350069288,
+   "n": 1344,
+   "n_pos": 708
+  }
+ }
+}

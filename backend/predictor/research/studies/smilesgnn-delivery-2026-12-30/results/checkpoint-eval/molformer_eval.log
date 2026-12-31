@@ -1,0 +1,21 @@
+[molformer-full] load_state_dict strict=True -> <All keys matched successfully>
+[molformer-full] tokenizer check: 'CCO' -> [0, 4, 4, 9, 1] (expect <bos>=0 first, <eos>=1 last, pad id 2)
+[molformer-full] feature-map modules: 12; max_length 202
+[molformer-full] deterministic: {'herg_test_auc': 0.8566601113174593, 'tox21_test_macro': 0.7362188569831093}  | recorded: hERG 0.856485953178552, Tox21 0.7387375235557556  (88s)
+[molformer-full] stochastic draw 0: hERG 0.8557  Tox21 0.7413
+[molformer-full] stochastic draw 1: hERG 0.8609  Tox21 0.7371
+[molformer-full] stochastic draw 2: hERG 0.8541  Tox21 0.7371
+[molformer-full] stochastic draw 3: hERG 0.8540  Tox21 0.7319
+[molformer-full] stochastic draw 4: hERG 0.8590  Tox21 0.7342
+[molformer-full] summary: {"det": {"herg_test_auc": 0.8566601113174593, "tox21_test_macro": 0.7362188569831093}, "sto": {"herg_mean": 0.8567447024135001, "herg_sd": 0.0030603107807060177, "tox21_mean": 0.7363346479793871, "tox21_sd": 0.0035307100072257797, "herg_prob_sd_between_draws_mean": 0.045162934684881466, "herg_prob_absdiff_vs_det_mean": 0.05282088180058757}, "recorded": {"herg_test_auc": 0.856485953178552, "tox21_test_macro": 0.7387375235557556}}
+[molformer-quick] load_state_dict strict=True -> <All keys matched successfully>
+[molformer-quick] tokenizer check: 'CCO' -> [0, 4, 4, 9, 1] (expect <bos>=0 first, <eos>=1 last, pad id 2)
+[molformer-quick] feature-map modules: 12; max_length 202
+[molformer-quick] deterministic: {'herg_test_auc': 0.7832239822944755, 'tox21_test_macro': 0.7278087627006388}  | recorded: hERG 0.7903777351812156, Tox21 0.7272116541862488  (85s)
+[molformer-quick] stochastic draw 0: hERG 0.7868  Tox21 0.7263
+[molformer-quick] stochastic draw 1: hERG 0.7850  Tox21 0.7281
+[molformer-quick] stochastic draw 2: hERG 0.7870  Tox21 0.7246
+[molformer-quick] stochastic draw 3: hERG 0.7824  Tox21 0.7270
+[molformer-quick] stochastic draw 4: hERG 0.7865  Tox21 0.7303
+[molformer-quick] summary: {"det": {"herg_test_auc": 0.7832239822944755, "tox21_test_macro": 0.7278087627006388}, "sto": {"herg_mean": 0.7855321028738305, "herg_sd": 0.0019376184930659551, "tox21_mean": 0.7272594904873544, "tox21_sd": 0.0021225671281485765, "herg_prob_sd_between_draws_mean": 0.019818357074608026, "herg_prob_absdiff_vs_det_mean": 0.023141907849608744}, "recorded": {"herg_test_auc": 0.7903777351812156, "tox21_test_macro": 0.7272116541862488}}
+saved

@@ -1,0 +1,141 @@
+{
+ "fit": "C8, RF, GP2, RF + C8, C8 + GP2: 3-fold scaffold CV over train+val; KD8 and KD8 + GP2: validation split",
+ "models": {
+  "C8": {
+   "platt_coef": 4.220280749019671,
+   "platt_intercept": -1.6785766572966312,
+   "threshold_probability": 0.48000000000000004,
+   "threshold_score": 0.37877431495390873,
+   "youden_j": 0.5218637450685271,
+   "sensitivity": 0.730476720460026,
+   "specificity": 0.7913870246085011,
+   "auroc": 0.8334352791427034,
+   "n": 10755,
+   "n_pos": 5391,
+   "cv_thresholds": [
+    0.51,
+    0.47000000000000003,
+    0.46
+   ],
+   "cv_holdout_youden_j_mean": 0.5128990198818223,
+   "cv_holdout_youden_j_std": 0.007959081786223387,
+   "cv_n_splits": 3,
+   "reason": "optimized_youden_j_cv",
+   "fit_split": "train_val (3-fold scaffold CV, 10,755 molecules)"
+  },
+  "RF": {
+   "platt_coef": 7.060724482053319,
+   "platt_intercept": -3.363899160450231,
+   "threshold_probability": 0.5,
+   "threshold_score": 0.4764240792854136,
+   "youden_j": 0.5045595505310243,
+   "sensitivity": 0.723798924132814,
+   "specificity": 0.7807606263982103,
+   "auroc": 0.8288992957992931,
+   "n": 10755,
+   "n_pos": 5391,
+   "cv_thresholds": [
+    0.46,
+    0.49,
+    0.5
+   ],
+   "cv_holdout_youden_j_mean": 0.5016031382887483,
+   "cv_holdout_youden_j_std": 0.009796484378895933,
+   "cv_n_splits": 3,
+   "reason": "optimized_youden_j_cv",
+   "fit_split": "train_val (3-fold scaffold CV, 10,755 molecules)"
+  },
+  "GP2": {
+   "platt_coef": 5.9172121243372455,
+   "platt_intercept": -2.8926016646432964,
+   "threshold_probability": 0.48000000000000004,
+   "threshold_score": 0.47531825763045116,
+   "youden_j": 0.5089980317680847,
+   "sensitivity": 0.7679465776293823,
+   "specificity": 0.7410514541387024,
+   "auroc": 0.8364137705134819,
+   "n": 10755,
+   "n_pos": 5391,
+   "cv_thresholds": [
+    0.52,
+    0.47000000000000003,
+    0.53
+   ],
+   "cv_holdout_youden_j_mean": 0.5034718386353527,
+   "cv_holdout_youden_j_std": 0.016294398481188386,
+   "cv_n_splits": 3,
+   "reason": "optimized_youden_j_cv",
+   "fit_split": "train_val (3-fold scaffold CV, 10,755 molecules)"
+  },
+  "RF + C8": {
+   "platt_coef": 5.959144701742132,
+   "platt_intercept": -2.5993868986651973,
+   "threshold_probability": 0.5800000000000001,
+   "threshold_score": 0.4903657214556254,
+   "youden_j": 0.5338496051709347,
+   "sensitivity": 0.6826191801150064,
+   "specificity": 0.8512304250559284,
+   "auroc": 0.8463034823000911,
+   "n": 10755,
+   "n_pos": 5391,
+   "cv_thresholds": [
+    0.59,
+    0.5700000000000001,
+    0.55
+   ],
+   "cv_holdout_youden_j_mean": 0.530476431622721,
+   "cv_holdout_youden_j_std": 0.005872375271878645,
+   "cv_n_splits": 3,
+   "reason": "optimized_youden_j_cv",
+   "fit_split": "train_val (3-fold scaffold CV, 10,755 molecules)"
+  },
+  "C8 + GP2": {
+   "platt_coef": 5.3958962703876265,
+   "platt_intercept": -2.382273610346652,
+   "threshold_probability": 0.54,
+   "threshold_score": 0.47121296129719276,
+   "youden_j": 0.5270168152488799,
+   "sensitivity": 0.7067334446299388,
+   "specificity": 0.8202833706189411,
+   "auroc": 0.8455647209956219,
+   "n": 10755,
+   "n_pos": 5391,
+   "cv_thresholds": [
+    0.53,
+    0.54,
+    0.55
+   ],
+   "cv_holdout_youden_j_mean": 0.5254678471631029,
+   "cv_holdout_youden_j_std": 0.008924207599923656,
+   "cv_n_splits": 3,
+   "reason": "optimized_youden_j_cv",
+   "fit_split": "train_val (3-fold scaffold CV, 10,755 molecules)"
+  },
+  "KD8": {
+   "platt_coef": 6.244358073707595,
+   "platt_intercept": -2.709348412351832,
+   "threshold_probability": 0.51,
+   "threshold_score": 0.44029405657275184,
+   "youden_j": 0.560334719113101,
+   "sensitivity": 0.7725988700564972,
+   "specificity": 0.7877358490566038,
+   "auroc": 0.8555124720179086,
+   "n": 1344,
+   "n_pos": 708,
+   "fit_split": "validation split only (nested teachers per fold not run)"
+  },
+  "KD8 + GP2": {
+   "platt_coef": 6.570009894934185,
+   "platt_intercept": -2.9888554408563808,
+   "threshold_probability": 0.5800000000000001,
+   "threshold_score": 0.5040523357008743,
+   "youden_j": 0.5813079629037414,
+   "sensitivity": 0.7401129943502824,
+   "specificity": 0.8411949685534591,
+   "auroc": 0.8589036350069288,
+   "n": 1344,
+   "n_pos": 708,
+   "fit_split": "validation split only (nested teachers per fold not run)"
+  }
+ }
+}

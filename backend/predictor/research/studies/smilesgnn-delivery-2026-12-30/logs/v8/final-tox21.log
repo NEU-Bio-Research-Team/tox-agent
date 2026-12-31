@@ -1,0 +1,9 @@
+tox21 ft_joint_TRcnn seed 0 final loss 0.2866 8s
+tox21 ft_joint_TRcnn seed 1 final loss 0.2872 9s
+tox21 ft_joint_TRcnn seed 2 final loss 0.2841 9s
+tox21 ft_joint_half_TRcnn seed 0 final loss 0.2897 9s
+tox21 ft_joint_half_TRcnn seed 1 final loss 0.2844 9s
+tox21 ft_joint_half_TRcnn seed 2 final loss 0.2840 9s
+tox21 ft_joint_comp_TRcnn seed 0 final loss 0.2921 9s
+tox21 ft_joint_comp_TRcnn seed 1 final loss 0.2921 9s
+tox21 ft_joint_comp_TRcnn seed 2 final loss 0.2963 9s

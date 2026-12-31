@@ -1,0 +1,25 @@
+rank,model,kind,auroc,ci,vs_best,tied_with_best
+1,RF + C8 (prob mean),hybrid,0.8903,"[0.878, 0.902]",-,yes
+2,C8 + GP2,SMILESGNN + graph memory,0.8887,"[0.876, 0.900]","-0.002 [-0.005, +0.002]",yes
+3,RF + KD8 (prob mean),hybrid,0.8881,"[0.876, 0.900]","-0.002 [-0.005, +0.001]",yes
+4,RF + joint_half (prob mean),hybrid,0.8877,"[0.875, 0.899]","-0.003 [-0.006, +0.001]",yes
+5,GP2 graph memory alone,non-neural (graph kernel),0.8875,"[0.875, 0.899]","-0.003 [-0.009, +0.003]",yes
+6,KD8 + GP2,SMILESGNN + graph memory,0.8864,"[0.874, 0.898]","-0.004 [-0.008, +0.000]",yes
+7,RF + MolFormer-full (rank mean),hybrid,0.8861,"[0.873, 0.898]","-0.004 [-0.010, +0.002]",yes
+8,RF (ECFP4 counts + MACCS + descriptors),non-neural,0.884,"[0.871, 0.896]","-0.006 [-0.012, -0.001]",no
+9,RF + ChemBERTa-v1 + MolFormer-full (rank mean),hybrid,0.8818,"[0.869, 0.894]","-0.009 [-0.015, -0.002]",no
+10,RF + ChemBERTa-v1 (rank mean),hybrid,0.8749,"[0.862, 0.887]","-0.015 [-0.022, -0.009]",no
+11,"SMILESGNN C8 (v7 joint, hard labels)",SMILESGNN network,0.8732,"[0.860, 0.886]","-0.017 [-0.022, -0.013]",no
+12,ChemBERTa-v1 + MolFormer-full + PubChem-v1 (prob mean),transformer ensemble,0.8711,"[0.858, 0.885]","-0.019 [-0.027, -0.011]",no
+13,SMILESGNN KD8 (distilled),SMILESGNN network,0.8704,"[0.857, 0.883]","-0.020 [-0.026, -0.015]",no
+14,SMILESGNN joint_half,SMILESGNN network,0.8684,"[0.855, 0.881]","-0.022 [-0.029, -0.015]",no
+15,ChemBERTa-v1 + MolFormer-full (prob mean),transformer ensemble,0.8671,"[0.853, 0.881]","-0.023 [-0.031, -0.015]",no
+16,MolFormer-full,pretrained transformer,0.8567,"[0.842, 0.870]","-0.034 [-0.043, -0.024]",no
+17,PubChem-v1,pretrained transformer,0.8403,"[0.825, 0.856]","-0.050 [-0.061, -0.040]",no
+18,ChemBERTa-v1,pretrained transformer,0.8372,"[0.822, 0.853]","-0.053 [-0.063, -0.043]",no
+19,ChemBERTa-quick,pretrained transformer,0.7954,"[0.779, 0.812]","-0.095 [-0.110, -0.080]",no
+20,MolFormer-quick,pretrained transformer,0.7832,"[0.765, 0.800]","-0.107 [-0.121, -0.092]",no
+ref,SMILESGNN v3 best (Z1_sg_d01),"SMILESGNN network, earlier study",0.813,,,n/a (no predictions here)
+ref,SMILESGNN original paper model,"SMILESGNN network, earlier study",0.762,,,n/a (no predictions here)
+ref,Fingerprint MLP F_b (not SMILESGNN),fingerprint network,0.879,,,n/a (no predictions here)
+ref,Stack S_b1 = RF logit + MLP residual (not SMILESGNN),"hybrid, v3 study",0.89,,,n/a (no predictions here)

@@ -1,0 +1,291 @@
+dataset,rank_min,rank_max,model,auroc,precision,ap_if_recorded,cohort_size
+herg,1,1,v5_herg / S_b1,0.89512390384,master,0.897218553028,145
+herg,2,2,v5 improved base,0.893602922761,master,0.895405979729,145
+herg,3,3,v5 rank / F1:RF+ET+HGB+SVM,0.89340056759,master,0.897666414384,145
+herg,4,4,v5 rank / F0+F1:HGB,0.893368776818,master,0.892738871509,145
+herg,5,5,v5 F1 / HGB,0.893049210455,master,0.892234588489,145
+herg,6,6,v5 rank / F0+F1:RF+HGB,0.893025712929,master,0.894825159103,145
+herg,7,7,v4f_herg / S_b1,0.892713886928,master,0.897227686657,145
+herg,8,8,v5 rank / F1:RF3+HGB,0.892337097176,master,0.893383378701,145
+herg,9,9,v4s_herg / S_b,0.891322833348,master,0.894569954982,145
+herg,10,10,v4s_herg / S_b1,0.891003819869,master,0.896044664004,145
+herg,11,11,v5 rank / F1:RF+ET+HGB,0.890787642623,master,0.894144905275,145
+herg,12,13,v4s_herg / S_bn,0.890437944138,master,0.893486790755,145
+herg,12,15,v8 / RF + dist_C_hard,0.89,v8-table,,145
+herg,13,14,v4f_herg / S_bn1,0.890287559967,master,0.893217686322,145
+herg,14,15,final_herg / F_b,0.889691828555,master,0.889082835855,145
+herg,16,16,v4s_herg / V_b2,0.889395483278,master,0.890687402414,145
+herg,17,19,v4f_herg / F_b,0.888197385859,master,0.887208526365,145
+herg,17,21,v8 / RF + dist_C_ens,0.888,v8-table,,145
+herg,17,21,v8 / RF + ft_joint_half_P1d,0.888,v8-table,,145
+herg,18,20,v5 rank / F0:RF+ET+HGB,0.8876486495,master,0.890081227304,145
+herg,19,21,v4s_herg / S_bn1,0.887588938138,master,0.890350990927,145
+herg,22,22,v4f_herg / V_b3,0.88723315794,master,0.888148215797,145
+herg,23,23,afd_herg / F_b,0.887061764216,master,0.889026369125,145
+herg,24,24,v5 F0 / HGB,0.886849733593,master,0.886372266152,145
+herg,25,25,v4s_herg / V_b3,0.886801356333,master,0.88729173442,145
+herg,26,26,RF + MolFormer-full (rank mean),0.886101406479,master,,145
+herg,27,27,RF (ECFP4 counts+MACCS+descriptors),0.884047999089,master,,145
+herg,28,28,v4s_herg / V_b1,0.883995751647,master,0.884137102623,145
+herg,29,29,v3 feature bank / RF ecfp+desc,0.883913372083,master,,145
+herg,30,30,v5 F1 / RF,0.882876163611,master,0.886120538005,145
+herg,31,31,v5 F1 / RF3,0.882634277307,master,0.883746448373,145
+herg,32,32,v4s_herg / S_n,0.88256986644,master,0.885387621789,145
+herg,33,33,v4 RF bank offset,0.88253641702,master,0.885090708586,145
+herg,33,33,v5 F0 / RF,0.88253641702,master,0.885090708586,145
+herg,35,35,final_herg / D_sge_anchor,0.88217289646,master,0.881999394833,145
+herg,36,36,v3 bits / SVM-Tanimoto-tuned (trainval),0.882069230901,master,,145
+herg,37,37,RF + ChemBERTa-v1 + MolFormer-full (rank mean),0.881808270134,master,,145
+herg,38,38,v3 feature bank / RF ecfp+maccs+ap+desc,0.879813191898,master,,145
+herg,39,39,v5 F0 / RF3,0.879415392594,master,0.880433139654,145
+herg,40,40,v4g_herg / G2_qe,0.878994925087,master,0.879882098721,145
+herg,41,41,g_herg / G_qe,0.878577498437,master,0.876712733539,145
+herg,42,42,b_herg / B_pe_frozen,0.878513364011,master,0.881072356914,145
+herg,43,43,b_herg / H_cne,0.877860962094,master,0.877912276774,145
+herg,44,44,v4f_herg / e,0.877698690939,master,0.88001193484,145
+herg,45,45,afd_herg / e,0.877417826385,master,0.876464549234,145
+herg,45,45,b_herg / e,0.877417826385,master,0.876464549234,145
+herg,45,45,g_herg / e,0.877417826385,master,0.876464549234,145
+herg,45,45,z_herg / e,0.877417826385,master,0.876464549234,145
+herg,49,49,afd_herg / F_be,0.877397369715,master,0.877568394439,145
+herg,50,50,afd_herg / D_sge_aux,0.877137791155,master,0.874296590701,145
+herg,51,51,b_herg / D_pe_anchor,0.877042142399,master,0.877995301946,145
+herg,52,52,afd_herg / D_sge_anchor,0.876895904851,master,0.876432840656,145
+herg,53,53,v5 F1 / ET,0.876553670286,master,0.878860793163,145
+herg,54,54,b_herg / B_re,0.875863395885,master,0.877980258619,145
+herg,55,55,b_herg / B_pe_lr01,0.875596353405,master,0.877297336311,145
+herg,56,56,v3 feature bank / RF desc,0.875459791309,master,,145
+herg,57,57,afd_herg / D_ne_anchor,0.875445416351,master,0.868816982465,145
+herg,58,58,final_herg / e,0.875124467781,master,0.877381042482,145
+herg,59,59,RF + ChemBERTa-v1 (rank mean),0.874898338642,master,,145
+herg,60,60,g_herg / G_qe_anchor,0.874831716243,master,0.872650538889,145
+herg,61,61,b_herg / B_pe,0.874251741996,master,0.877185233469,145
+herg,62,62,jc_herg / e,0.874103845799,master,0.874205839203,145
+herg,63,63,v3 bits / SVM-Tanimoto-tuned (train),0.874021466235,master,,145
+herg,64,64,v5 F0 / ET,0.87360873909,master,0.875590277235,145
+herg,65,66,j_f0 / J_e_pcgrad,0.873486828392,master,0.87127851997,145
+herg,65,69,v8 / dist_C_hard,0.873,v8-table,,145
+herg,66,67,afd_herg / F_bne,0.873476600057,master,0.868563245711,145
+herg,67,68,b_herg / H_ce,0.873255723306,master,0.87309743288,145
+herg,68,69,v5 bits / SVM,0.873192141764,master,0.876476230035,145
+herg,70,70,afd_herg / A_ne,0.871853888509,master,0.870706813196,145
+herg,71,71,j_f2 / J_pe_pcgrad,0.871621124774,master,0.873767669999,145
+herg,72,72,ENS ChemBERTa-v1 + MolFormer-full + PubChem-v1 (prob mean),0.871126294506,master,0.873185412395,145
+herg,73,73,v3 bits / SVM-Tanimoto (trainval),0.871111643107,master,,145
+herg,74,75,afd_herg / A_me,0.870491584845,master,0.872871750839,145
+herg,74,76,v8 / dist_C_ens,0.87,v8-table,,145
+herg,75,76,j_f0 / J_pe_pcgrad,0.869531227107,master,0.869572866516,145
+herg,77,77,g_herg / B_re,0.86943336682,master,0.871534116943,145
+herg,78,78,dualhead_ensemble3_simple,0.869096661084,master,0.870218853565,145
+herg,79,79,final_herg / G_q,0.868913933259,master,0.86742542446,145
+herg,80,80,v4f_herg / G2_q,0.868903704924,master,0.864097424128,145
+herg,81,81,j_f1 / J_pe_pcgrad,0.868541013689,master,0.866743172187,145
+herg,82,83,v3 bits / ExtraTrees (trainval),0.868026556075,master,,145
+herg,82,88,v8 / ft_joint_half_P1d,0.868,v8-table,,145
+herg,83,84,dualhead_ensemble3_weighted,0.867696208494,master,0.867501850101,145
+herg,84,85,j_f4 / J_pe_pcgrad,0.867595030909,master,0.871719634013,145
+herg,85,86,v3 feature bank / RF ecfp+maccs+ap,0.867566280994,master,,145
+herg,86,87,v3 bits / RF (trainval),0.867518180175,master,,145
+herg,86,87,v3 bits / RF-tuned (trainval),0.867518180175,master,,145
+herg,89,89,j_f2 / J_e_pcgrad,0.86733932253,master,0.869548979193,145
+herg,90,90,ENS ChemBERTa-v1 + MolFormer-full (prob mean),0.867126186141,master,0.867168982787,145
+herg,91,91,v3 feature bank / RF ecfp,0.866855273481,master,,145
+herg,92,92,g_herg / G_q,0.866386152272,master,0.86085148058,145
+herg,93,93,j_f4 / J_e_pcgrad,0.86573098594,master,0.866340222905,145
+herg,94,94,v4f_herg / G_q,0.865481082832,master,0.86080765056,145
+herg,95,95,v3 bits / RF (train),0.864502479957,master,,145
+herg,95,95,v3 bits / RF-tuned (train),0.864502479957,master,,145
+herg,97,97,j_f1 / e,0.864119884934,master,0.866885478556,145
+herg,98,98,j_f0 / e,0.863862241465,master,0.864781964932,145
+herg,99,99,v3 bits / SVM-Tanimoto (train),0.863584141326,master,,145
+herg,100,100,j_f4 / e,0.862513759875,master,0.86649870512,145
+herg,101,101,v4g_herg / G2_q,0.86223648906,master,0.854538680718,145
+herg,102,102,MolFormer-full (mean of 5 random-feature draws),0.86219004689,master,0.86543113236,145
+herg,103,103,j_f3 / J_pe_pcgrad,0.861812980697,master,0.863198985217,145
+herg,104,104,v3 bits / ExtraTrees (train),0.861510830148,master,,145
+herg,105,105,j_f2 / e,0.860356410485,master,0.865082687458,145
+herg,106,106,j_f1 / J_e_pcgrad,0.859769801642,master,0.864964004487,145
+herg,107,107,v3 feature bank / RF ap,0.859569934445,master,,145
+herg,108,108,b_herg / B_p,0.857559928368,master,0.861720145256,145
+herg,109,109,j_f3 / J_e_pcgrad,0.857051276026,master,0.857787830398,145
+herg,110,110,MolFormer-full,0.856660111317,master,0.859391855035,145
+herg,111,111,v3 bits / LR-ECFP (trainval),0.855796784543,master,,145
+herg,112,112,v3 bits / LR-ECFP (train),0.853859482579,master,,145
+herg,113,113,j_f3 / e,0.850410045663,master,0.851997798285,145
+herg,114,114,v3 feature bank / LR ecfp+maccs+ap+desc,0.845622631933,master,,145
+herg,115,115,v3 feature bank / RF maccs,0.844014295342,master,,145
+herg,116,116,b_herg / H_c,0.842969070067,master,0.836553839108,145
+herg,117,117,v3 feature bank / LR ecfp+desc,0.841386442535,master,,145
+herg,118,118,v3 feature bank / LR ecfp+maccs+ap,0.840966804353,master,,145
+herg,119,119,PubChem-v1,0.84033181825,master,0.843629195568,145
+herg,120,120,ChemBERTa-v1,0.837237332207,master,0.831019573945,145
+herg,121,121,v3 bits / 5NN-Tanimoto (trainval),0.834584323224,master,,145
+herg,122,122,v3 feature bank / RF mini,0.833238053166,master,,145
+herg,123,123,afd_herg / A_n,0.832552754712,master,0.828350270406,145
+herg,124,124,v3 feature bank / LR ecfp,0.83160649549,master,,145
+herg,125,125,final_herg / B_r,0.8264442271,master,0.812725362474,145
+herg,126,126,v3 bits / 5NN-Tanimoto (train),0.826392532541,master,,145
+herg,127,127,afd_herg / A_m,0.824446384449,master,0.81743768927,145
+herg,128,128,z_herg / Z1_sg_d01,0.824358476055,master,0.827684446253,145
+herg,129,129,z_herg / Z1_g_d01,0.822352616602,master,0.826669397318,145
+herg,130,130,v3 feature bank / LR ap,0.815866469914,master,,145
+herg,131,131,v4f_herg / B_r,0.8150255349,master,0.797676391263,145
+herg,132,132,b_herg / B_r,0.813421068491,master,0.795703284928,145
+herg,133,133,v3 feature bank / LR desc,0.799184884622,master,,145
+herg,134,134,z_herg / Z1_s_d01,0.797162438678,master,0.795156815737,145
+herg,135,135,ChemBERTa-quick,0.795411181837,master,0.781280030402,145
+herg,136,136,z_herg / s,0.792084484943,master,0.77360816211,145
+herg,137,137,MolFormer-quick (mean of 5 random-feature draws),0.788851225272,master,0.773082147612,145
+herg,138,138,MolFormer-quick,0.783223982294,master,0.771877770728,145
+herg,139,139,z_herg / Z2_s_sched,0.779590711787,master,0.767184509223,145
+herg,140,140,z_herg / Z2_sg_sched,0.777166043475,master,0.772891780078,145
+herg,141,141,v3 feature bank / LR maccs,0.773753373277,master,,145
+herg,142,142,z_herg / Z2_g_sched,0.76860658561,master,0.770226393511,145
+herg,143,143,z_herg / g,0.767879268049,master,0.77114777023,145
+herg,144,144,z_herg / base,0.765257496955,master,0.757063715245,145
+herg,145,145,v3 feature bank / LR mini,0.754740280455,master,,145
+tox21,1,1,v5 improved base + level 2,0.795414108366,master,0.382632803164,145
+tox21,2,2,v5x_tox21 / S_b1,0.794537690904,master,0.385943730495,145
+tox21,3,3,v5_tox21 / S_b1,0.78936813781,master,0.398268112895,145
+tox21,4,4,v8 / RF + ft_joint_TRcnn,0.788,v8-table,,145
+tox21,5,5,RF + ChemBERTa-v1 + MolFormer-full (rank mean),0.78682426337,master,,145
+tox21,6,6,RF + ChemBERTa-v1 (rank mean),0.786787369917,master,,145
+tox21,7,7,v5 rank / F1:RF+RF3+ET,0.786191399188,master,0.396318839308,145
+tox21,8,8,v5 rank / F0+F1:RF3,0.785726348103,master,0.403738130904,145
+tox21,9,9,v5 rank / F1:RF3+ET+SVM,0.784773943052,master,0.387407792249,145
+tox21,10,12,v5 improved base,0.784427488191,master,0.39342315275,145
+tox21,10,17,v8 / RF + ft_joint_comp_TRcnn,0.784,v8-table,,145
+tox21,10,17,v8 / RF + ft_joint_half_TRcnn,0.784,v8-table,,145
+tox21,11,13,v5 rank / F1:RF3+ET,0.784425208334,master,0.396942775556,145
+tox21,12,14,v4f_tox21 / S_bn1,0.784250989559,master,0.407352650971,145
+tox21,13,15,v4s_tox21 / S_bn,0.784054001492,master,0.406833047504,145
+tox21,14,16,v4f_tox21 / S_b1,0.783820404383,master,0.405131934512,145
+tox21,15,17,v5 F1 / RF3,0.783757730624,master,0.394742953733,145
+tox21,18,18,dualhead_ensemble3_weighted,0.783350267222,master,0.404177041634,145
+tox21,19,19,v4s_tox21 / S_b1,0.783163073282,master,0.40559900072,145
+tox21,20,20,v5 F1 / RF,0.782311442557,master,0.389687052909,145
+tox21,21,21,v4s_tox21 / S_bn1,0.781104660988,master,0.406865972657,145
+tox21,22,22,v4s_tox21 / S_b,0.781012427313,master,0.402542849938,145
+tox21,23,23,v5 F0 / RF3,0.780571223032,master,0.402614916848,145
+tox21,24,24,RF (ECFP4 counts+MACCS+descriptors),0.780138330015,master,,145
+tox21,25,25,dualhead_ensemble6_simple,0.779528041456,master,0.391573344467,145
+tox21,26,26,RF + MolFormer-full (rank mean),0.778059381439,master,,145
+tox21,27,27,v4s_tox21 / S_n,0.776222539542,master,0.400527306893,145
+tox21,28,28,v5 F0 / RF,0.775684633291,master,0.3957785675,145
+tox21,29,29,v5 F1 / ET,0.775485371876,master,0.38514241731,145
+tox21,30,30,b_tox21 / B_p,0.775106006365,master,0.359617904745,145
+tox21,31,31,v3 feature bank / RF ecfp+desc,0.774551668428,master,,145
+tox21,32,32,dualhead_ensemble3_simple,0.774521397848,master,0.383291794775,145
+tox21,33,34,v5 F0 / ET,0.774185947465,master,0.389887090882,145
+tox21,33,35,v8 / ft_joint_TRcnn,0.774,v8-table,,145
+tox21,34,35,v4 RF bank offset,0.773500010912,master,0.39536875734,145
+tox21,36,36,dualhead_ensemble5_simple,0.77330677422,master,0.37981880297,145
+tox21,37,37,ENS ChemBERTa-v1 + MolFormer-full + PubChem-v1 (prob mean),0.770819766529,master,0.368340007633,145
+tox21,38,38,v3 feature bank / RF ecfp+maccs+ap,0.769952362766,master,,145
+tox21,39,40,v8 / ft_joint_comp_TRcnn,0.769,v8-table,,145
+tox21,39,40,v8 / ft_joint_half_TRcnn,0.769,v8-table,,145
+tox21,41,41,v3 feature bank / RF desc,0.767783235055,master,,145
+tox21,42,42,v3 feature bank / RF ecfp+maccs+ap+desc,0.764704335399,master,,145
+tox21,43,43,v3 feature bank / RF ap,0.76264882248,master,,145
+tox21,44,44,ENS ChemBERTa-v1 + MolFormer-full (prob mean),0.762516188546,master,0.361850449605,145
+tox21,45,45,v3 bits / RF-tuned (trainval),0.759916280563,master,,145
+tox21,46,46,ChemBERTa-v1,0.759447197922,master,0.33534232019,145
+tox21,47,47,v4f_tox21 / F_b,0.758544336964,master,0.333390874036,145
+tox21,48,48,v3 bits / SVM-Tanimoto-tuned (trainval),0.757144539502,master,,145
+tox21,49,49,afd_tox21 / F_b,0.756399006715,master,0.325693717211,145
+tox21,50,50,v3 bits / LR-ECFP (trainval),0.756339090077,master,,145
+tox21,51,51,b_tox21 / B_pe_frozen,0.756009598242,master,0.327686743644,145
+tox21,52,52,final_tox21 / F_b,0.755464383858,master,0.330688594788,145
+tox21,53,53,afd_tox21 / A_n,0.754702949225,master,0.326977135809,145
+tox21,54,54,b_tox21 / B_pe_lr01,0.753352352278,master,0.304935036555,145
+tox21,55,55,v4f_tox21 / V_b3,0.75321117808,master,0.313800152388,145
+tox21,56,56,final_tox21 / G_q,0.753168518024,master,0.347076860929,145
+tox21,57,57,z_tox21 / Z1_sg_d01,0.752568051739,master,0.317525271336,145
+tox21,58,58,v4s_tox21 / V_b3,0.752222776362,master,0.301092793851,145
+tox21,59,59,v4g_tox21 / G2_q,0.751254085922,master,0.326066990281,145
+tox21,60,60,v4f_tox21 / G2_q,0.750928394638,master,0.327793088102,145
+tox21,61,61,v4s_tox21 / V_b1,0.75014030443,master,0.303255602493,145
+tox21,62,62,b_tox21 / B_pe,0.750122399251,master,0.323441200776,145
+tox21,63,63,v3 feature bank / RF ecfp,0.749770902674,master,,145
+tox21,64,64,v3 feature bank / RF maccs,0.749374541514,master,,145
+tox21,65,65,g_tox21 / G_q,0.748874193992,master,0.343659465015,145
+tox21,66,66,b_tox21 / D_pe_anchor,0.747871877614,master,0.320364268473,145
+tox21,67,67,v4f_tox21 / G_q,0.74775967399,master,0.333922970224,145
+tox21,68,68,v4s_tox21 / V_b2,0.747187009679,master,0.284732175704,145
+tox21,69,69,z_tox21 / Z1_g_d01,0.747042898486,master,0.317749581736,145
+tox21,70,70,v3 bits / SVM-Tanimoto (trainval),0.746492558523,master,,145
+tox21,71,71,final_tox21 / D_sge_anchor,0.745388916398,master,0.314660736709,145
+tox21,72,72,afd_tox21 / D_sge_anchor,0.745263166235,master,0.329276308377,145
+tox21,73,73,afd_tox21 / F_bne,0.74453738487,master,0.334580747164,145
+tox21,74,74,v3 bits / LR-ECFP (train),0.741574002663,master,,145
+tox21,75,75,b_tox21 / H_c,0.741397166029,master,0.300843276953,145
+tox21,76,76,v3 feature bank / RF mini,0.740604009173,master,,145
+tox21,77,77,MolFormer-full (mean of 5 random-feature draws),0.740475840764,master,0.336632845295,145
+tox21,78,78,afd_tox21 / F_be,0.740415257108,master,0.316184145268,145
+tox21,79,79,v3 bits / SVM-Tanimoto-tuned (train),0.740231016497,master,,145
+tox21,80,80,v3 bits / RF (trainval),0.738649203984,master,,145
+tox21,81,81,v3 bits / RF-tuned (train),0.73856929339,master,,145
+tox21,82,82,v4g_tox21 / G2_qe,0.738487436799,master,0.288425857756,145
+tox21,83,83,v5 bits / SVM,0.738279854285,master,0.310839561826,145
+tox21,84,84,g_tox21 / G_qe,0.738138409557,master,0.30429553425,145
+tox21,85,85,v4f_tox21 / e,0.738038858334,master,0.312983891803,145
+tox21,86,86,z_tox21 / s,0.737797224248,master,0.290066158301,145
+tox21,87,87,afd_tox21 / D_ne_anchor,0.737551795246,master,0.304351485131,145
+tox21,88,88,PubChem-v1,0.737456561555,master,0.330382006443,145
+tox21,89,89,jc_tox21 / e,0.737019220929,master,0.290896147267,145
+tox21,90,90,b_tox21 / B_re,0.736962969049,master,0.289197332944,145
+tox21,91,91,MolFormer-full,0.736218856983,master,0.325645837511,145
+tox21,92,92,final_tox21 / e,0.735179585687,master,0.320089128159,145
+tox21,93,93,afd_tox21 / A_m,0.734782820592,master,0.293667274869,145
+tox21,94,94,j_f4 / J_pe_pcgrad,0.734589470902,master,0.257696243275,145
+tox21,95,95,b_tox21 / H_cne,0.73414114847,master,0.289366445307,145
+tox21,96,96,v3 bits / ExtraTrees (trainval),0.733971803599,master,,145
+tox21,97,97,afd_tox21 / e,0.733716681569,master,0.311132686361,145
+tox21,97,97,b_tox21 / e,0.733716681569,master,0.311132686361,145
+tox21,97,97,g_tox21 / e,0.733716681569,master,0.311132686361,145
+tox21,97,97,z_tox21 / e,0.733716681569,master,0.311132686361,145
+tox21,101,101,j_f0 / J_pe_pcgrad,0.731693177832,master,0.304510063827,145
+tox21,102,102,z_tox21 / Z2_s_sched,0.731286349786,master,0.285676182112,145
+tox21,103,103,g_tox21 / G_qe_anchor,0.729493385724,master,0.31639545938,145
+tox21,104,104,MolFormer-quick (mean of 5 random-feature draws),0.728781589567,master,0.304732400178,145
+tox21,105,105,j_f1 / J_pe_pcgrad,0.72792593974,master,0.220170820671,145
+tox21,106,106,MolFormer-quick,0.727808762701,master,0.308643387139,145
+tox21,107,107,v3 bits / SVM-Tanimoto (train),0.727720870772,master,,145
+tox21,108,108,j_f2 / J_pe_pcgrad,0.726949120265,master,0.303980486007,145
+tox21,109,109,afd_tox21 / D_sge_aux,0.726903992204,master,0.290524568569,145
+tox21,110,110,b_tox21 / B_r,0.726139118001,master,0.292974758095,145
+tox21,111,111,b_tox21 / H_ce,0.725403251663,master,0.274136688786,145
+tox21,112,112,j_f1 / e,0.724540084904,master,0.294884022449,145
+tox21,113,113,j_f4 / e,0.723191425635,master,0.309182616736,145
+tox21,114,114,afd_tox21 / A_ne,0.723022279989,master,0.283296418001,145
+tox21,115,115,v3 feature bank / LR desc,0.721539847736,master,,145
+tox21,116,116,z_tox21 / base,0.720942498757,master,0.290418983032,145
+tox21,117,117,j_f3 / J_pe_pcgrad,0.720923935194,master,0.206291882341,145
+tox21,118,118,afd_tox21 / A_me,0.720494279835,master,0.287818861967,145
+tox21,119,119,v3 bits / RF (train),0.72000281613,master,,145
+tox21,120,120,v3 bits / ExtraTrees (train),0.719422520783,master,,145
+tox21,121,121,j_f3 / e,0.719003015888,master,0.288358540054,145
+tox21,122,122,final_tox21 / B_r,0.718697151456,master,0.286381618205,145
+tox21,123,123,z_tox21 / Z2_sg_sched,0.718502309285,master,0.289056842114,145
+tox21,124,124,j_f4 / J_e_pcgrad,0.717199822122,master,0.28685653951,145
+tox21,125,125,j_f0 / e,0.71698183372,master,0.304972054633,145
+tox21,126,126,j_f0 / J_e_pcgrad,0.71556052101,master,0.285313845389,145
+tox21,127,127,v4f_tox21 / B_r,0.715374112713,master,0.271450528696,145
+tox21,128,128,g_tox21 / B_re,0.714188225332,master,0.300070619003,145
+tox21,129,129,z_tox21 / Z1_s_d01,0.710960523859,master,0.257356269651,145
+tox21,130,130,j_f2 / J_e_pcgrad,0.70953032114,master,0.271422050788,145
+tox21,131,131,j_f1 / J_e_pcgrad,0.706439601003,master,0.22722623482,145
+tox21,132,132,ChemBERTa-quick,0.704259816498,master,0.277304492611,145
+tox21,133,133,j_f2 / e,0.703036514886,master,0.273818350409,145
+tox21,134,134,v3 feature bank / LR ecfp+maccs+ap+desc,0.701689124412,master,,145
+tox21,135,135,j_f3 / J_e_pcgrad,0.700175613405,master,0.188992103839,145
+tox21,136,136,v3 feature bank / LR mini,0.698837199725,master,,145
+tox21,137,137,v3 feature bank / LR ecfp+maccs+ap,0.696347035517,master,,145
+tox21,138,138,v3 bits / 5NN-Tanimoto (trainval),0.693091931436,master,,145
+tox21,139,139,v3 feature bank / LR ecfp+desc,0.690667032883,master,,145
+tox21,140,140,v3 feature bank / LR maccs,0.686258056751,master,,145
+tox21,141,141,v3 feature bank / LR ecfp,0.672344579283,master,,145
+tox21,142,142,v3 bits / 5NN-Tanimoto (train),0.670073871869,master,,145
+tox21,143,143,v3 feature bank / LR ap,0.655612868763,master,,145
+tox21,144,144,z_tox21 / g,0.653377188747,master,0.179785276056,145
+tox21,145,145,z_tox21 / Z2_g_sched,0.611280597722,master,0.170881691329,145

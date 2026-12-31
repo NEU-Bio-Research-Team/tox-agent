@@ -1,0 +1,3 @@
+hERG done
+Tox21 done {'observed': 63577, 'min_eig': np.float64(0.6715663396070681), 'max_eig': np.float64(2.1586703054666883), 'iters': 15, 'relative_error': np.float64(4.232640098302496e-09)}
+ClinTox done

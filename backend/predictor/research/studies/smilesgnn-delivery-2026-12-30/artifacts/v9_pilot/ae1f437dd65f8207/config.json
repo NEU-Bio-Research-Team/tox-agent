@@ -1,0 +1,43 @@
+{
+  "arms": [
+    "B",
+    "L",
+    "M"
+  ],
+  "batch": 128,
+  "bootstrap": 4000,
+  "datasets": [
+    "herg",
+    "tox21"
+  ],
+  "device": "cuda",
+  "epochs": {
+    "herg": 16,
+    "tox21": 8
+  },
+  "hashes": {
+    "analysis_meta.npz": "9f830794fae714f0fe6d85db1f3b31438eb2a718c9df914323b2c9267442e4af",
+    "expected_hashes.json": "c3efbad5aaa40f9dbf2912876ddfa91f1d77ee2dea32ee67595d49855fb3efbd",
+    "partition2_folds.csv": "21a7b76ed3ab4c3b3c98ade82df444d8a407e2bae1c9e42065e7b929c49ab017",
+    "partition2_protocol.json": "fd537f0085fe64fbef8c7f494fa028628af2a93fe0550e2a96292835eb42f853",
+    "pilot.py": "b9df8189fa39d189f88fc123f34c381de6c8c4f7e76b1dc8c6e452e67f2ff27b",
+    "report.py": "5ffa18a2254d510425ec2d5563f73aa3dfda2dac3386920673e693a04c7caf3a",
+    "s8paths.py": "d4482867cbffaca8fb292f4b8a46f4dd76c11dbefd53e692f788d8a61459d32b",
+    "s8recipe.py": "a5a9742826c47a11bfe87a72ef7bfaf4bf9e3cb87cedb342af55ec2986767c53",
+    "v9_model.py": "f21ee88874cb1409ddc7d39a5019758e5debb07c20fe537ebb29d917024a75e3"
+  },
+  "objective": {
+    "herg": "plain",
+    "tox21": "balanced"
+  },
+  "partition": "p2",
+  "pretrain": "joint_s0",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "tmax": 32,
+  "torch": "2.11.0+cu130",
+  "version": 1
+}

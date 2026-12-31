@@ -1,0 +1,115 @@
+train only: p2 ['herg', 'tox21'] arms ['M', 'M+E', 'M+E+C', 'M+E+A'] seeds [0, 1, 2] full fits: 96
+Saving predictions, not model weights: /home/mluser/BRT-FDA/MinhQuang/smilesgnn/smilesgnn-v9-study/pilot/69f8930e9e472121
+herg 0 M 0 OK
+herg 0 M+E 0 OK
+herg 0 M+E+C 0 OK
+herg 0 M+E+A 0 OK
+herg 0 M 1 OK
+herg 0 M+E 1 OK
+herg 0 M+E+C 1 OK
+herg 0 M+E+A 1 OK
+herg 0 M 2 OK
+herg 0 M+E 2 OK
+herg 0 M+E+C 2 OK
+herg 0 M+E+A 2 OK
+herg 1 M 0 OK
+herg 1 M+E 0 OK
+herg 1 M+E+C 0 OK
+herg 1 M+E+A 0 OK
+herg 1 M 1 OK
+herg 1 M+E 1 OK
+herg 1 M+E+C 1 OK
+herg 1 M+E+A 1 OK
+herg 1 M 2 OK
+herg 1 M+E 2 OK
+herg 1 M+E+C 2 OK
+herg 1 M+E+A 2 OK
+herg 2 M 0 OK
+herg 2 M+E 0 OK
+herg 2 M+E+C 0 OK
+herg 2 M+E+A 0 OK
+herg 2 M 1 OK
+herg 2 M+E 1 OK
+herg 2 M+E+C 1 OK
+herg 2 M+E+A 1 OK
+herg 2 M 2 OK
+herg 2 M+E 2 OK
+herg 2 M+E+C 2 OK
+herg 2 M+E+A 2 OK
+herg 3 M 0 OK
+herg 3 M+E 0 OK
+herg 3 M+E+C 0 OK
+herg 3 M+E+A 0 OK
+herg 3 M 1 OK
+herg 3 M+E 1 OK
+herg 3 M+E+C 1 OK
+herg 3 M+E+A 1 OK
+herg 3 M 2 OK
+herg 3 M+E 2 OK
+herg 3 M+E+C 2 OK
+herg 3 M+E+A 2 OK
+herg 4 M 0 OK
+herg 4 M+E 0 OK
+herg 4 M+E+C 0 OK
+herg 4 M+E+A 0 OK
+herg 4 M 1 OK
+herg 4 M+E 1 OK
+herg 4 M+E+C 1 OK
+herg 4 M+E+A 1 OK
+herg 4 M 2 OK
+herg 4 M+E 2 OK
+herg 4 M+E+C 2 OK
+herg 4 M+E+A 2 OK
+    spec  seeds    auroc       ap    brier
+    v9_M      3 0.835430 0.844731 0.174611
+  v9_M_E      3 0.836100 0.845404 0.173639
+v9_M_E_C      3 0.838252 0.844669 0.174077
+v9_M_E_A      3 0.836935 0.845273 0.174591
+{'contrast': 'v9_M_E - v9_M', 'delta_auroc': 0.0006691529553485065, 'fold_wins': '3/5', 'task_wins': '1/1', 'seed_deltas': '+0.0008/+0.0001/-0.0013', 'seeds_pos': '2/3', 'ci_low': np.float64(-0.003193977318278571), 'ci_high': np.float64(0.004455002907816494), 'valid_draws': 4000}
+{'contrast': 'v9_M_E_C - v9_M_E', 'delta_auroc': 0.0021525134603846753, 'fold_wins': '4/5', 'task_wins': '1/1', 'seed_deltas': '+0.0007/-0.0034/+0.0072', 'seeds_pos': '2/3', 'ci_low': np.float64(-0.002372670791234116), 'ci_high': np.float64(0.006947413886315516), 'valid_draws': 4000}
+{'contrast': 'v9_M_E_C - v9_M_E_A', 'delta_auroc': 0.0013175875251558943, 'fold_wins': '2/5', 'task_wins': '1/1', 'seed_deltas': '+0.0009/-0.0043/+0.0068', 'seeds_pos': '2/3', 'ci_low': np.float64(-0.0035811730737795337), 'ci_high': np.float64(0.006221618112367761), 'valid_draws': 4000}
+tox21 0 M 0 OK
+tox21 0 M+E 0 OK
+tox21 0 M+E+C 0 OK
+tox21 0 M+E+A 0 OK
+tox21 0 M 1 OK
+tox21 0 M+E 1 OK
+tox21 0 M+E+C 1 OK
+tox21 0 M+E+A 1 OK
+tox21 0 M 2 OK
+tox21 0 M+E 2 OK
+tox21 0 M+E+C 2 OK
+tox21 0 M+E+A 2 OK
+tox21 1 M 0 OK
+tox21 1 M+E 0 OK
+tox21 1 M+E+C 0 OK
+tox21 1 M+E+A 0 OK
+tox21 1 M 1 OK
+tox21 1 M+E 1 OK
+tox21 1 M+E+C 1 OK
+tox21 1 M+E+A 1 OK
+tox21 1 M 2 OK
+tox21 1 M+E 2 OK
+tox21 1 M+E+C 2 OK
+tox21 1 M+E+A 2 OK
+tox21 2 M 0 OK
+tox21 2 M+E 0 OK
+tox21 2 M+E+C 0 OK
+tox21 2 M+E+A 0 OK
+tox21 2 M 1 OK
+tox21 2 M+E 1 OK
+tox21 2 M+E+C 1 OK
+tox21 2 M+E+A 1 OK
+tox21 2 M 2 OK
+tox21 2 M+E 2 OK
+tox21 2 M+E+C 2 OK
+tox21 2 M+E+A 2 OK
+    spec  seeds    auroc       ap    brier
+    v9_M      3 0.769953 0.275194 0.074950
+  v9_M_E      3 0.771691 0.273956 0.075799
+v9_M_E_C      3 0.767366 0.270855 0.073081
+v9_M_E_A      3 0.770224 0.269722 0.076107
+{'contrast': 'v9_M_E - v9_M', 'delta_auroc': 0.0017385795476132443, 'fold_wins': '2/3', 'task_wins': '7/12', 'seed_deltas': '-0.0046/-0.0032/+0.0108', 'seeds_pos': '1/3', 'ci_low': np.float64(-0.004554254175057962), 'ci_high': np.float64(0.004799108511352098), 'valid_draws': 3168}
+{'contrast': 'v9_M_E_C - v9_M_E', 'delta_auroc': -0.004324871466512537, 'fold_wins': '0/3', 'task_wins': '5/12', 'seed_deltas': '-0.0021/-0.0008/-0.0065', 'seeds_pos': '0/3', 'ci_low': np.float64(-0.011970385398777294), 'ci_high': np.float64(0.002642937829943245), 'valid_draws': 3168}
+{'contrast': 'v9_M_E_C - v9_M_E_A', 'delta_auroc': -0.002857694783845353, 'fold_wins': '1/3', 'task_wins': '6/12', 'seed_deltas': '+0.0002/-0.0013/-0.0043', 'seeds_pos': '1/3', 'ci_low': np.float64(-0.010976188963748829), 'ci_high': np.float64(0.001560945214034693), 'valid_draws': 3168}
+FINISHED g3 2026. 12. 30. (수) 11:50:10 KST

@@ -1,0 +1,79 @@
+{
+ "schema": "left-out-of-git-v1",
+ "written": "2026-12-31",
+ "why": "The delivery's data: model predictions, teacher outputs, embeddings, pretrained and fine-tuned weights, large tables. Git holds only .py .sh .md .json .csv .log .svg up to 1 MB (the 2026-12-29 rule). Every file of the delivery, including these, has its sha256 in MANIFEST.sha256 next to this file.",
+ "where_the_data_is": "/home/minhquang/tox-agent/.data/handoffs/smilesgnn-delivery-2026-12-30/ (gitignored, in the local main checkout); ~/.local/share/tox-agent/handoffs/2026-12-31/smilesgnn-delivery-2026-12-30 is a symlink to it",
+ "the_original_zip": "smilesgnn-delivery-2026-12-30.zip (617073152 bytes) was deleted on 2026-12-31 after its files were checked against MANIFEST.sha256 and the 20 served files against .data/models/smilesgnn_v2",
+ "groups": [
+  {
+   "group": "artifacts/v8_final",
+   "files": 42,
+   "bytes": 46985279
+  },
+  {
+   "group": "artifacts/v8_p2",
+   "files": 1170,
+   "bytes": 67952311
+  },
+  {
+   "group": "artifacts/v8_p3",
+   "files": 660,
+   "bytes": 39967792
+  },
+  {
+   "group": "artifacts/v9_pilot",
+   "files": 264,
+   "bytes": 11271450
+  },
+  {
+   "group": "checkpoints/hybrid",
+   "files": 7,
+   "bytes": 91205200
+  },
+  {
+   "group": "checkpoints/pretrained",
+   "files": 9,
+   "bytes": 195646025
+  },
+  {
+   "group": "checkpoints/smilesgnn_heads",
+   "files": 25,
+   "bytes": 206316961
+  },
+  {
+   "group": "code/smilesgnn-v10-study",
+   "files": 1,
+   "bytes": 8301
+  },
+  {
+   "group": "code/smilesgnn-v6",
+   "files": 1,
+   "bytes": 4165
+  },
+  {
+   "group": "code/smilesgnn-v7",
+   "files": 4,
+   "bytes": 28029
+  },
+  {
+   "group": "code/smilesgnn-v8",
+   "files": 68,
+   "bytes": 3328502
+  },
+  {
+   "group": "code/v3-cases-run",
+   "files": 1,
+   "bytes": 8905
+  },
+  {
+   "group": "logs/v8",
+   "files": 11,
+   "bytes": 107573
+  },
+  {
+   "group": "serve/__pycache__",
+   "files": 1,
+   "bytes": 4975
+  }
+ ]
+}

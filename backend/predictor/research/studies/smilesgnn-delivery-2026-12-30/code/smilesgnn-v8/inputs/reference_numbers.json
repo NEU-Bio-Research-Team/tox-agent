@@ -1,0 +1,53 @@
+{
+  "herg": {
+    "auroc": {
+      "RF": 0.837542,
+      "orig_A": 0.837033,
+      "orig_C": 0.838203,
+      "RF+orig_A": 0.850553,
+      "RF+orig_C": 0.851665,
+      "0.5*RF+0.25*orig_A+0.25*orig_C": 0.853914
+    },
+    "brier": {
+      "RF": 0.171149,
+      "orig_A": 0.174715,
+      "orig_C": 0.17079,
+      "RF+orig_A": 0.160438,
+      "RF+orig_C": 0.159015,
+      "0.5*RF+0.25*orig_A+0.25*orig_C": 0.158521
+    },
+    "ci": {
+      "delta": 0.014123,
+      "low": 0.0083,
+      "high": 0.0202
+    }
+  },
+  "tox21": {
+    "auroc": {
+      "RF": 0.745468,
+      "orig_A": 0.770677,
+      "orig_C": 0.768835,
+      "RF+orig_A": 0.784326,
+      "RF+orig_C": 0.781497,
+      "0.5*RF+0.25*orig_A+0.25*orig_C": 0.784557,
+      "fix:orig_C": 0.768835,
+      "RF+fix:orig_C": 0.781214
+    },
+    "brier": {
+      "RF": 0.05818,
+      "orig_A": 0.081167,
+      "orig_C": 0.0779,
+      "RF+orig_A": 0.060486,
+      "RF+orig_C": 0.059698,
+      "0.5*RF+0.25*orig_A+0.25*orig_C": 0.059924,
+      "fix:orig_C": 0.05729,
+      "RF+fix:orig_C": 0.05617
+    },
+    "ci": {
+      "delta": 0.036029,
+      "low": 0.0158,
+      "high": 0.0471
+    }
+  },
+  "source": "Perplexity task df825eaf (2026-12-29) table and CIs; every AUROC/Brier value recomputed by the Claude Code session on the saved predictions before use."
+}

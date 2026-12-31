@@ -1,0 +1,6 @@
+strings changed by random atom order: hERG 0.996, Tox21 0.981
+ChemBERTa-v1                 hERG canonical 0.837 -> random order 0.815 (delta -0.023 [-0.032, -0.014]) | Tox21 macro 0.759 -> 0.736 (delta -0.024 [-0.041, -0.005])
+PubChem-v1                   hERG canonical 0.840 -> random order 0.758 (delta -0.083 [-0.101, -0.065]) | Tox21 macro 0.737 -> 0.690 (delta -0.047 [-0.072, -0.022])
+[molformer-full] load_state_dict strict=True -> <All keys matched successfully>
+[molformer-full] tokenizer check: 'CCO' -> [0, 4, 4, 9, 1] (expect <bos>=0 first, <eos>=1 last, pad id 2)
+MolFormer-full (det)         hERG canonical 0.857 -> random order 0.785 (delta -0.072 [-0.087, -0.057]) | Tox21 macro 0.736 -> 0.689 (delta -0.047 [-0.073, -0.022])

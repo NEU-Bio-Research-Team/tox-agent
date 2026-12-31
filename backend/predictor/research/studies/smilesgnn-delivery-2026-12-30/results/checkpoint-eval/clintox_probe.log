@@ -1,0 +1,15 @@
+strict load -> <All keys matched successfully>
+
+molecules: 148 test | 10 positives | raw has '.': positives 1/10, negatives 0/138 | raw has charge: positives 0/10, negatives 91/138
+test molecules whose standardised parent is also a train/val parent: 0
+
+condition                                          changes                      AUROC [95% CI]         mean P(tox) pos    neg  changed strings
+raw (as measured: 0.9993)                          -                            0.999 [0.996, 1.000]             0.871  0.082          0/148
+canonical SMILES, same molecule                    writing only                 0.693 [0.569, 0.814]             0.150  0.080        148/148
+RDKit writer, input atom order kept                writing only                 0.728 [0.599, 0.851]             0.146  0.078        144/148
+random atom order #1                               writing only                 0.668 [0.551, 0.784]             0.148  0.079        148/148
+random atom order #2                               writing only                 0.681 [0.539, 0.818]             0.149  0.083        148/148
+neutralise charges only, order kept                charge                       0.539 [0.377, 0.711]             0.146  0.091        145/148
+neutralise charges only, canonical                 charge + writing             0.496 [0.344, 0.661]             0.150  0.095        148/148
+full standardise, order kept                       charge + fragment            0.445 [0.289, 0.595]             0.069  0.091        145/148
+full standardise, canonical (v3 `standardise`)     charge + fragment + writing  0.404 [0.262, 0.548]             0.071  0.095        148/148

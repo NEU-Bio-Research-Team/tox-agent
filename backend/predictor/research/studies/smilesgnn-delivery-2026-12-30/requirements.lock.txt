@@ -1,0 +1,12 @@
+# Environment the package was built and tested in (Python 3.13.18, Linux x86_64). CPU-only torch works (selftest passes with CUDA_VISIBLE_DEVICES=).
+torch==2.11.0
+torch-geometric==2.7.0
+numpy==2.5.5
+scipy==1.18.1
+pandas==2.3.3
+scikit-learn==1.7.2
+joblib==1.6.0
+rdkit==2025.9.6
+# Pickles in checkpoints/hybrid (RF, GP2) were written with the numpy/scipy/scikit-learn/joblib versions above: keep them.
+# Not needed for serving the SMILESGNN heads: transformers. The production transformer checkpoints (production-checkpoints-evaluated zip)
+# were loaded with transformers 4.56.2 in the explainer handoff's own venv (MolFormer needs the pinned code in that zip; transformers 5.x does not load it).

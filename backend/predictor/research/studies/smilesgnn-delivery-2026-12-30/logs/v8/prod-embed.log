@@ -1,0 +1,13 @@
+3691 unique strings
+pretrained_2head_herg_chemberta_model <All keys matched successfully>
+chemberta-v1 saved (3691, 384)
+pretrained_2head_herg_chemberta_quick <All keys matched successfully>
+chemberta-quick saved (3691, 384)
+pretrained_2head_herg_pubchem_model <All keys matched successfully>
+pubchem-v1 saved (3691, 768)
+[molformer-full] load_state_dict strict=True -> <All keys matched successfully>
+[molformer-full] tokenizer check: 'CCO' -> [0, 4, 4, 9, 1] (expect <bos>=0 first, <eos>=1 last, pad id 2)
+molformer-full saved (3691, 768)
+[molformer-quick] load_state_dict strict=True -> <All keys matched successfully>
+[molformer-quick] tokenizer check: 'CCO' -> [0, 4, 4, 9, 1] (expect <bos>=0 first, <eos>=1 last, pad id 2)
+molformer-quick saved (3691, 768)

@@ -1,0 +1,204 @@
+ZINC 249261 device cuda smoke False
+joint {'distance': 0.9981272220611572, 'consistency': 0.24015358090400696, 'environment': 0.12005215883255005, 'loss': 0.6431313753128052, 'epoch': 1, 'rows': 249261, 'lr': 0.001, 'seconds': 28.21}
+joint {'distance': 0.6663973331451416, 'consistency': 0.1463140994310379, 'environment': 0.08341485261917114, 'loss': 0.43124473094940186, 'epoch': 2, 'rows': 249261, 'lr': 0.000994459753267812, 'seconds': 28.1}
+joint {'distance': 0.5967803001403809, 'consistency': 0.09973429143428802, 'environment': 0.07847320288419724, 'loss': 0.38683706521987915, 'epoch': 3, 'rows': 249261, 'lr': 0.000977975432332819, 'seconds': 29.01}
+joint {'distance': 0.5561708211898804, 'consistency': 0.07836934179067612, 'environment': 0.07536915689706802, 'loss': 0.3612914979457855, 'epoch': 4, 'rows': 249261, 'lr': 0.0009509529358847653, 'seconds': 28.92}
+joint {'distance': 0.5295553803443909, 'consistency': 0.06620554625988007, 'environment': 0.07250163704156876, 'loss': 0.34389978647232056, 'epoch': 5, 'rows': 249261, 'lr': 0.0009140576474687262, 'seconds': 27.44}
+joint {'distance': 0.5098015666007996, 'consistency': 0.058264266699552536, 'environment': 0.0706079825758934, 'loss': 0.33133524656295776, 'epoch': 6, 'rows': 249261, 'lr': 0.0008681980515339462, 'seconds': 28.4}
+joint {'distance': 0.4945369064807892, 'consistency': 0.05278303846716881, 'environment': 0.06881791353225708, 'loss': 0.3213643431663513, 'epoch': 7, 'rows': 249261, 'lr': 0.0008145033635316127, 'seconds': 29.94}
+joint {'distance': 0.48259592056274414, 'consistency': 0.04867253825068474, 'environment': 0.06730113923549652, 'loss': 0.31346645951271057, 'epoch': 8, 'rows': 249261, 'lr': 0.0007542957248827959, 'seconds': 20.86}
+joint {'distance': 0.4732605218887329, 'consistency': 0.04538435861468315, 'environment': 0.06599614024162292, 'loss': 0.3071645498275757, 'epoch': 9, 'rows': 249261, 'lr': 0.0006890576474687263, 'seconds': 20.72}
+joint {'distance': 0.46480080485343933, 'consistency': 0.042909372597932816, 'environment': 0.06467039883136749, 'loss': 0.30136191844940186, 'epoch': 10, 'rows': 249261, 'lr': 0.0006203955092681039, 'seconds': 20.71}
+joint {'distance': 0.4577040672302246, 'consistency': 0.04099050164222717, 'environment': 0.06297878921031952, 'loss': 0.2959301769733429, 'epoch': 11, 'rows': 249261, 'lr': 0.0005499999999999999, 'seconds': 20.73}
+joint {'distance': 0.4523540437221527, 'consistency': 0.03943385183811188, 'environment': 0.062382154166698456, 'loss': 0.29250288009643555, 'epoch': 12, 'rows': 249261, 'lr': 0.00047960449073189616, 'seconds': 20.73}
+joint {'distance': 0.44702157378196716, 'consistency': 0.03814586251974106, 'environment': 0.06106303632259369, 'loss': 0.28838837146759033, 'epoch': 13, 'rows': 249261, 'lr': 0.0004109423525312736, 'seconds': 20.8}
+joint {'distance': 0.44296854734420776, 'consistency': 0.037066955119371414, 'environment': 0.06039528548717499, 'loss': 0.2855862081050873, 'epoch': 14, 'rows': 249261, 'lr': 0.0003457042751172039, 'seconds': 20.79}
+joint {'distance': 0.43919792771339417, 'consistency': 0.03629602491855621, 'environment': 0.05941438302397728, 'loss': 0.2826431095600128, 'epoch': 15, 'rows': 249261, 'lr': 0.0002854966364683871, 'seconds': 20.83}
+joint {'distance': 0.43626701831817627, 'consistency': 0.035591062158346176, 'environment': 0.058360084891319275, 'loss': 0.2800525426864624, 'epoch': 16, 'rows': 249261, 'lr': 0.00023180194846605365, 'seconds': 20.8}
+joint {'distance': 0.43373948335647583, 'consistency': 0.035031262785196304, 'environment': 0.05787855014204979, 'loss': 0.27825140953063965, 'epoch': 17, 'rows': 249261, 'lr': 0.0001859423525312737, 'seconds': 20.72}
+joint {'distance': 0.43171802163124084, 'consistency': 0.03463106229901314, 'environment': 0.05749945342540741, 'loss': 0.27682197093963623, 'epoch': 18, 'rows': 249261, 'lr': 0.0001490470641152345, 'seconds': 20.77}
+joint {'distance': 0.42999622225761414, 'consistency': 0.034211158752441406, 'environment': 0.056706782430410385, 'loss': 0.2751260995864868, 'epoch': 19, 'rows': 249261, 'lr': 0.00012202456766718092, 'seconds': 20.84}
+joint {'distance': 0.42853590846061707, 'consistency': 0.033974774181842804, 'environment': 0.056488532572984695, 'loss': 0.27415403723716736, 'epoch': 20, 'rows': 249261, 'lr': 0.00010554024673218806, 'seconds': 20.82}
+joint_p0_P1a_herg_val_s0.pt loaded ['graph'] strict reload OK, n = 1344 AUROC 0.8242924528301887
+joint_p0_P1a_herg_val_s1.pt loaded ['graph'] strict reload OK, n = 1344 AUROC 0.8285119745585048
+joint_p0_P1a_herg_val_s2.pt loaded ['graph'] strict reload OK, n = 1344 AUROC 0.8241458799701524
+joint_p0_P1b_herg_val_s0.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1344 AUROC 0.8181474967132146
+joint_p0_P1b_herg_val_s1.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1344 AUROC 0.8429338556657073
+joint_p0_P1b_herg_val_s2.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1344 AUROC 0.8290027715595353
+joint_p0_P1c_herg_val_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 1344 AUROC 0.8193356251998721
+joint_p0_P1c_herg_val_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 1344 AUROC 0.8359805280176242
+joint_p0_P1c_herg_val_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 1344 AUROC 0.8388675692001564
+joint_p0_P1d_herg_val_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 1344 AUROC 0.8354231069893047
+joint_p0_P1d_herg_val_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 1344 AUROC 0.8332778133105924
+joint_p0_P1d_herg_val_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 1344 AUROC 0.8297334150588068
+joint_p0_P1s_herg_val_s0.pt loaded ['seq'] strict reload OK, n = 1344 AUROC 0.8018823508510109
+joint_p0_P1s_herg_val_s1.pt loaded ['seq'] strict reload OK, n = 1344 AUROC 0.7699872081867605
+joint_p0_P1s_herg_val_s2.pt loaded ['seq'] strict reload OK, n = 1344 AUROC 0.7868497494936574
+joint_p0_P1a_tox21_val_s0.pt loaded ['graph'] strict reload OK, n = 782 AUROC 0.7820287256497226
+joint_p0_P1a_tox21_val_s1.pt loaded ['graph'] strict reload OK, n = 782 AUROC 0.7793498184033428
+joint_p0_P1a_tox21_val_s2.pt loaded ['graph'] strict reload OK, n = 782 AUROC 0.7885092585422423
+joint_p0_P1b_tox21_val_s0.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 782 AUROC 0.7901093653130885
+joint_p0_P1b_tox21_val_s1.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 782 AUROC 0.7939802757890897
+joint_p0_P1b_tox21_val_s2.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 782 AUROC 0.7983877788973764
+joint_p0_P1c_tox21_val_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 782 AUROC 0.7520068840067445
+joint_p0_P1c_tox21_val_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 782 AUROC 0.7615725290347998
+joint_p0_P1c_tox21_val_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 782 AUROC 0.7701952122531089
+joint_p0_P1d_tox21_val_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 782 AUROC 0.7693895530691287
+joint_p0_P1d_tox21_val_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 782 AUROC 0.7909713204023118
+joint_p0_P1d_tox21_val_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 782 AUROC 0.7820168248422498
+joint_p0_P1s_tox21_val_s0.pt loaded ['seq'] strict reload OK, n = 782 AUROC 0.7316530223170205
+joint_p0_P1s_tox21_val_s1.pt loaded ['seq'] strict reload OK, n = 782 AUROC 0.747359195023431
+joint_p0_P1s_tox21_val_s2.pt loaded ['seq'] strict reload OK, n = 782 AUROC 0.7569371595265282
+joint_p0_P1a_herg_f0_s0.pt loaded ['graph'] strict reload OK, n = 1883 AUROC 0.8381032338729516
+joint_p0_P1a_herg_f0_s1.pt loaded ['graph'] strict reload OK, n = 1883 AUROC 0.8336955614083789
+joint_p0_P1a_herg_f0_s2.pt loaded ['graph'] strict reload OK, n = 1883 AUROC 0.8405801517069857
+joint_p0_P1b_herg_f0_s0.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1883 AUROC 0.8399448420301925
+joint_p0_P1b_herg_f0_s1.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1883 AUROC 0.8334834153706575
+joint_p0_P1b_herg_f0_s2.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1883 AUROC 0.8256768925570593
+joint_p0_P1c_herg_f0_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 1883 AUROC 0.834418889122099
+joint_p0_P1c_herg_f0_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 1883 AUROC 0.8361815067333799
+joint_p0_P1c_herg_f0_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 1883 AUROC 0.8357053065848776
+joint_p0_P1d_herg_f0_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 1883 AUROC 0.8477333098618568
+joint_p0_P1d_herg_f0_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 1883 AUROC 0.821485315657506
+joint_p0_P1d_herg_f0_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 1883 AUROC 0.8108379542802719
+joint_p0_P1s_herg_f0_s0.pt loaded ['seq'] strict reload OK, n = 1883 AUROC 0.8060387143950114
+joint_p0_P1s_herg_f0_s1.pt loaded ['seq'] strict reload OK, n = 1883 AUROC 0.8084152013920392
+joint_p0_P1s_herg_f0_s2.pt loaded ['seq'] strict reload OK, n = 1883 AUROC 0.8076941305510607
+joint_p0_P1a_herg_f1_s0.pt loaded ['graph'] strict reload OK, n = 1882 AUROC 0.8013303228585985
+joint_p0_P1a_herg_f1_s1.pt loaded ['graph'] strict reload OK, n = 1882 AUROC 0.7923695635077578
+joint_p0_P1a_herg_f1_s2.pt loaded ['graph'] strict reload OK, n = 1882 AUROC 0.8025145290358464
+joint_p0_P1b_herg_f1_s0.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1882 AUROC 0.812315288341097
+joint_p0_P1b_herg_f1_s1.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1882 AUROC 0.8091524662603817
+joint_p0_P1b_herg_f1_s2.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1882 AUROC 0.7994337693658741
+joint_p0_P1c_herg_f1_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.7966248414314876
+joint_p0_P1c_herg_f1_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.8007467679377602
+joint_p0_P1c_herg_f1_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.8121431852296779
+joint_p0_P1d_herg_f1_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.8102090197986963
+joint_p0_P1d_herg_f1_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.8020358316398463
+joint_p0_P1d_herg_f1_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.8113248406336586
+joint_p0_P1s_herg_f1_s0.pt loaded ['seq'] strict reload OK, n = 1882 AUROC 0.7399276938980899
+joint_p0_P1s_herg_f1_s1.pt loaded ['seq'] strict reload OK, n = 1882 AUROC 0.7639554537880351
+joint_p0_P1s_herg_f1_s2.pt loaded ['seq'] strict reload OK, n = 1882 AUROC 0.7597007457421576
+joint_p0_P1a_herg_f2_s0.pt loaded ['graph'] strict reload OK, n = 1882 AUROC 0.8062156208156914
+joint_p0_P1a_herg_f2_s1.pt loaded ['graph'] strict reload OK, n = 1882 AUROC 0.7910695545181486
+joint_p0_P1a_herg_f2_s2.pt loaded ['graph'] strict reload OK, n = 1882 AUROC 0.791377157746173
+joint_p0_P1b_herg_f2_s0.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1882 AUROC 0.7964458256432526
+joint_p0_P1b_herg_f2_s1.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1882 AUROC 0.7968687800817863
+joint_p0_P1b_herg_f2_s2.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1882 AUROC 0.8111248326276553
+joint_p0_P1c_herg_f2_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.8027613044186299
+joint_p0_P1c_herg_f2_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.7991611026671009
+joint_p0_P1c_herg_f2_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.7914450113994137
+joint_p0_P1d_herg_f2_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.811150843194731
+joint_p0_P1d_herg_f2_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.8016513317410343
+joint_p0_P1d_herg_f2_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.8054522672167336
+joint_p0_P1s_herg_f2_s0.pt loaded ['seq'] strict reload OK, n = 1882 AUROC 0.7690872326566063
+joint_p0_P1s_herg_f2_s1.pt loaded ['seq'] strict reload OK, n = 1882 AUROC 0.7491009390945609
+joint_p0_P1s_herg_f2_s2.pt loaded ['seq'] strict reload OK, n = 1882 AUROC 0.7830469909166576
+joint_p0_P1a_herg_f3_s0.pt loaded ['graph'] strict reload OK, n = 1882 AUROC 0.8078357194635738
+joint_p0_P1a_herg_f3_s1.pt loaded ['graph'] strict reload OK, n = 1882 AUROC 0.8195032167451975
+joint_p0_P1a_herg_f3_s2.pt loaded ['graph'] strict reload OK, n = 1882 AUROC 0.808772426603842
+joint_p0_P1b_herg_f3_s0.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1882 AUROC 0.8161732058716926
+joint_p0_P1b_herg_f3_s1.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1882 AUROC 0.8059985501993476
+joint_p0_P1b_herg_f3_s2.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1882 AUROC 0.8234029539688292
+joint_p0_P1c_herg_f3_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.795606424429141
+joint_p0_P1c_herg_f3_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.7952247191011236
+joint_p0_P1c_herg_f3_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.791997779992751
+joint_p0_P1d_herg_f3_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.8051456596592969
+joint_p0_P1d_herg_f3_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.8148344055817325
+joint_p0_P1d_herg_f3_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.7991437114896701
+joint_p0_P1s_herg_f3_s0.pt loaded ['seq'] strict reload OK, n = 1882 AUROC 0.7730178506705327
+joint_p0_P1s_herg_f3_s1.pt loaded ['seq'] strict reload OK, n = 1882 AUROC 0.7755946447988401
+joint_p0_P1s_herg_f3_s2.pt loaded ['seq'] strict reload OK, n = 1882 AUROC 0.7672537604204422
+joint_p0_P1a_herg_f4_s0.pt loaded ['graph'] strict reload OK, n = 1882 AUROC 0.8395149705467818
+joint_p0_P1a_herg_f4_s1.pt loaded ['graph'] strict reload OK, n = 1882 AUROC 0.8415534313902642
+joint_p0_P1a_herg_f4_s2.pt loaded ['graph'] strict reload OK, n = 1882 AUROC 0.8296840555093781
+joint_p0_P1b_herg_f4_s0.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1882 AUROC 0.8404127967908641
+joint_p0_P1b_herg_f4_s1.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1882 AUROC 0.8433976455494923
+joint_p0_P1b_herg_f4_s2.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 1882 AUROC 0.8391202658017419
+joint_p0_P1c_herg_f4_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.8429346156626071
+joint_p0_P1c_herg_f4_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.8383494904412562
+joint_p0_P1c_herg_f4_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.8251904069242166
+joint_p0_P1d_herg_f4_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.8364013768927758
+joint_p0_P1d_herg_f4_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.8273711647573272
+joint_p0_P1d_herg_f4_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 1882 AUROC 0.8114655234722272
+joint_p0_P1s_herg_f4_s0.pt loaded ['seq'] strict reload OK, n = 1882 AUROC 0.8144616656427307
+joint_p0_P1s_herg_f4_s1.pt loaded ['seq'] strict reload OK, n = 1882 AUROC 0.8175470257670485
+joint_p0_P1s_herg_f4_s2.pt loaded ['seq'] strict reload OK, n = 1882 AUROC 0.8221818420006505
+joint_p0_P1a_tox21_f0_s0.pt loaded ['graph'] strict reload OK, n = 2086 AUROC 0.6969567472371384
+joint_p0_P1a_tox21_f0_s1.pt loaded ['graph'] strict reload OK, n = 2086 AUROC 0.7309429042353676
+joint_p0_P1a_tox21_f0_s2.pt loaded ['graph'] strict reload OK, n = 2086 AUROC 0.7305016046025358
+joint_p0_P1b_tox21_f0_s0.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 2086 AUROC 0.744405554811406
+joint_p0_P1b_tox21_f0_s1.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 2086 AUROC 0.7517806469584768
+joint_p0_P1b_tox21_f0_s2.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 2086 AUROC 0.7627628897916119
+joint_p0_P1c_tox21_f0_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.7125200607729054
+joint_p0_P1c_tox21_f0_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.7313066742011739
+joint_p0_P1c_tox21_f0_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.7137437291460914
+joint_p0_P1d_tox21_f0_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.7299145419828016
+joint_p0_P1d_tox21_f0_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.7354919125957795
+joint_p0_P1d_tox21_f0_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.7173984014200611
+joint_p0_P1s_tox21_f0_s0.pt loaded ['seq'] strict reload OK, n = 2086 AUROC 0.6987375262606766
+joint_p0_P1s_tox21_f0_s1.pt loaded ['seq'] strict reload OK, n = 2086 AUROC 0.6597066470950617
+joint_p0_P1s_tox21_f0_s2.pt loaded ['seq'] strict reload OK, n = 2086 AUROC 0.6881543413211012
+joint_p0_P1a_tox21_f1_s0.pt loaded ['graph'] strict reload OK, n = 2086 AUROC 0.7345789435758535
+joint_p0_P1a_tox21_f1_s1.pt loaded ['graph'] strict reload OK, n = 2086 AUROC 0.7454313411275248
+joint_p0_P1a_tox21_f1_s2.pt loaded ['graph'] strict reload OK, n = 2086 AUROC 0.7468432675714237
+joint_p0_P1b_tox21_f1_s0.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 2086 AUROC 0.7780011391020752
+joint_p0_P1b_tox21_f1_s1.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 2086 AUROC 0.7802552463767104
+joint_p0_P1b_tox21_f1_s2.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 2086 AUROC 0.7808262215598955
+joint_p0_P1c_tox21_f1_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.7523833716627218
+joint_p0_P1c_tox21_f1_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.7571271296305428
+joint_p0_P1c_tox21_f1_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.756335633623617
+joint_p0_P1d_tox21_f1_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.7547821245816918
+joint_p0_P1d_tox21_f1_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.7500831889363098
+joint_p0_P1d_tox21_f1_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.7736088773334678
+joint_p0_P1s_tox21_f1_s0.pt loaded ['seq'] strict reload OK, n = 2086 AUROC 0.7447645655427256
+joint_p0_P1s_tox21_f1_s1.pt loaded ['seq'] strict reload OK, n = 2086 AUROC 0.7132292281585649
+joint_p0_P1s_tox21_f1_s2.pt loaded ['seq'] strict reload OK, n = 2086 AUROC 0.7241307611771117
+joint_p0_P1a_tox21_f2_s0.pt loaded ['graph'] strict reload OK, n = 2086 AUROC 0.74767756254765
+joint_p0_P1a_tox21_f2_s1.pt loaded ['graph'] strict reload OK, n = 2086 AUROC 0.7316446672424068
+joint_p0_P1a_tox21_f2_s2.pt loaded ['graph'] strict reload OK, n = 2086 AUROC 0.7441706041738905
+joint_p0_P1b_tox21_f2_s0.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 2086 AUROC 0.7715745466086298
+joint_p0_P1b_tox21_f2_s1.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 2086 AUROC 0.7482822781818398
+joint_p0_P1b_tox21_f2_s2.pt loaded ['graph', 'atom-embedding'] strict reload OK, n = 2086 AUROC 0.760392735037894
+joint_p0_P1c_tox21_f2_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.744111251140776
+joint_p0_P1c_tox21_f2_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.7471049330040165
+joint_p0_P1c_tox21_f2_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.7637123082949836
+joint_p0_P1d_tox21_f2_s0.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.7489630875769869
+joint_p0_P1d_tox21_f2_s1.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.7437054789304551
+joint_p0_P1d_tox21_f2_s2.pt loaded ['graph', 'seq'] strict reload OK, n = 2086 AUROC 0.7605067535404116
+joint_p0_P1s_tox21_f2_s0.pt loaded ['seq'] strict reload OK, n = 2086 AUROC 0.688321119219514
+joint_p0_P1s_tox21_f2_s1.pt loaded ['seq'] strict reload OK, n = 2086 AUROC 0.6528566436501618
+joint_p0_P1s_tox21_f2_s2.pt loaded ['seq'] strict reload OK, n = 2086 AUROC 0.6860340883929666
+                               single  ensemble
+dataset init  pre_seed case                    
+herg    joint 0        P1a   0.816275  0.831722
+                       P1b   0.819530  0.833840
+                       P1c   0.813233  0.830736
+                       P1d   0.814416  0.829588
+                       P1s   0.783802  0.798724
+tox21   joint 0        P1a   0.734305  0.749523
+                       P1b   0.764253  0.776660
+                       P1c   0.742038  0.759424
+                       P1d   0.746050  0.761060
+                       P1s   0.695104  0.709757
+dataset  init  pre_seed case split    n   single  ensemble
+   herg    hu         0  P1a   val 1344 0.815699  0.834424
+   herg    hu         0  P1b   val 1344 0.831859  0.848519
+   herg    hu         0  P1c   val 1344 0.841677  0.859610
+   herg    hu         0  P1d   val 1344 0.823959  0.841144
+   herg    hu         0  P1s   val 1344 0.793074  0.808569
+   herg joint         0  P1a   val 1344 0.825650  0.842143
+   herg joint         0  P1b   val 1344 0.830028  0.845705
+   herg joint         0  P1c   val 1344 0.831395  0.849909
+   herg joint         0  P1d   val 1344 0.832811  0.847755
+   herg joint         0  P1s   val 1344 0.786240  0.798009
+  tox21    hu         0  P1a   val  782 0.794566  0.805918
+  tox21    hu         0  P1b   val  782 0.791534  0.805676
+  tox21    hu         0  P1c   val  782 0.785517  0.798835
+  tox21    hu         0  P1d   val  782 0.784094  0.795619
+  tox21    hu         0  P1s   val  782 0.770034  0.777770
+  tox21 joint         0  P1a   val  782 0.783296  0.800344
+  tox21 joint         0  P1b   val  782 0.794159  0.807387
+  tox21 joint         0  P1c   val  782 0.761258  0.777945
+  tox21 joint         0  P1d   val  782 0.780793  0.794520
+  tox21 joint         0  P1s   val  782 0.745316  0.757919

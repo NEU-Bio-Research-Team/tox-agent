@@ -1,0 +1,359 @@
+pretraining on hERG molecules (smoke) 9411 device cuda
+joint {'distance': 2.751288414001465, 'consistency': 0.16362056136131287, 'environment': 1.8249953985214233, 'loss': 3.2170016765594482, 'epoch': 1, 'rows': 768, 'lr': 0.001, 'seconds': 0.48}
+joint {'distance': 2.625168800354004, 'consistency': 0.1398790180683136, 'environment': 1.4209612607955933, 'loss': 2.7475335597991943, 'epoch': 2, 'rows': 768, 'lr': 0.00055, 'seconds': 0.09}
+joint_same {'distance': 2.751288414001465, 'consistency': 0.16362051665782928, 'environment': 1.8250091075897217, 'env_both': 1.8250091075897217, 'loss': 3.217015266418457, 'epoch': 1, 'rows': 768, 'lr': 0.001, 'seconds': 0.09}
+joint_same {'distance': 2.6251659393310547, 'consistency': 0.13987985253334045, 'environment': 1.4209669828414917, 'env_both': 1.4209669828414917, 'loss': 2.747537612915039, 'epoch': 2, 'rows': 768, 'lr': 0.00055, 'seconds': 0.09}
+joint_half {'distance': 2.753145933151245, 'consistency': 0.16406279802322388, 'environment': 1.8383798599243164, 'env_both': 1.8283717632293701, 'env_graph_only': 1.8495416641235352, 'env_seq_only': 1.8372023105621338, 'loss': 3.2313592433929443, 'epoch': 1, 'rows': 768, 'lr': 0.001, 'seconds': 0.1}
+joint_half {'distance': 2.6268069744110107, 'consistency': 0.13619546592235565, 'environment': 1.467384696006775, 'env_both': 1.448880910873413, 'env_graph_only': 1.5065672397613525, 'env_seq_only': 1.444845199584961, 'loss': 2.794407606124878, 'epoch': 2, 'rows': 768, 'lr': 0.00055, 'seconds': 0.09}
+joint_comp {'distance': 2.753073215484619, 'consistency': 0.16381558775901794, 'environment': 1.8367818593978882, 'env_graph_only': 1.825284481048584, 'env_seq_only': 1.8475955724716187, 'loss': 3.2297000885009766, 'epoch': 1, 'rows': 768, 'lr': 0.001, 'seconds': 0.09}
+joint_comp {'distance': 2.628086805343628, 'consistency': 0.13517549633979797, 'environment': 1.4607242345809937, 'env_graph_only': 1.4501755237579346, 'env_seq_only': 1.4713754653930664, 'loss': 2.78828501701355, 'epoch': 2, 'rows': 768, 'lr': 0.00055, 'seconds': 0.09}
+graph {'environment': 1.5567220449447632, 'loss': 1.5567220449447632, 'epoch': 1, 'rows': 768, 'lr': 0.001, 'seconds': 0.05}
+graph {'environment': 1.0196866989135742, 'loss': 1.0196866989135742, 'epoch': 2, 'rows': 768, 'lr': 0.00055, 'seconds': 0.05}
+sequence {'distance': 2.7522780895233154, 'consistency': 0.1415119171142578, 'environment': 2.0580129623413086, 'loss': 3.448302745819092, 'epoch': 1, 'rows': 768, 'lr': 0.001, 'seconds': 0.04}
+sequence {'distance': 2.662461042404175, 'consistency': 0.14026319980621338, 'environment': 1.6575545072555542, 'loss': 3.0028111934661865, 'epoch': 2, 'rows': 768, 'lr': 0.00055, 'seconds': 0.04}
+independent {'distance': 2.764988660812378, 'consistency': 0.16911087930202484, 'environment': 1.7490638494491577, 'loss': 3.1484694480895996, 'epoch': 1, 'rows': 768, 'lr': 0.001, 'seconds': 0.1}
+independent {'distance': 2.644233465194702, 'consistency': 0.1607614904642105, 'environment': 1.2968404293060303, 'loss': 2.635033369064331, 'epoch': 2, 'rows': 768, 'lr': 0.00055, 'seconds': 0.09}
+no_distance {'consistency': 0.16000211238861084, 'environment': 1.7519056797027588, 'loss': 1.7679059505462646, 'epoch': 1, 'rows': 768, 'lr': 0.001, 'seconds': 0.07}
+no_distance {'consistency': 0.13174694776535034, 'environment': 1.3051475286483765, 'loss': 1.3183223009109497, 'epoch': 2, 'rows': 768, 'lr': 0.00055, 'seconds': 0.07}
+no_consistency {'distance': 2.751591444015503, 'environment': 1.8250417709350586, 'loss': 3.2008376121520996, 'epoch': 1, 'rows': 768, 'lr': 0.001, 'seconds': 0.09}
+no_consistency {'distance': 2.6248488426208496, 'environment': 1.4218754768371582, 'loss': 2.734299659729004, 'epoch': 2, 'rows': 768, 'lr': 0.00055, 'seconds': 0.08}
+device cuda partition p2 root runs_smoke
+herg ft_random_P1b fold 0 seed 0 final loss 0.7029 0.5s
+herg ft_random_P1d fold 0 seed 0 final loss 0.6821 0.3s
+tox21 ft_random_TRatoms fold 0 seed 0 final loss 0.6759 0.2s
+tox21 ft_random_TRcnn fold 0 seed 0 final loss 0.6763 0.3s
+herg ft_joint_P1b fold 0 seed 0 final loss 0.6878 0.2s
+herg ft_joint_P1d fold 0 seed 0 final loss 0.6663 0.2s
+tox21 ft_joint_TRatoms fold 0 seed 0 final loss 0.6788 0.2s
+tox21 ft_joint_TRcnn fold 0 seed 0 final loss 0.6791 0.2s
+herg ft_joint_half_P1b fold 0 seed 0 final loss 0.6938 0.2s
+herg ft_joint_half_P1d fold 0 seed 0 final loss 0.6748 0.2s
+tox21 ft_joint_half_TRatoms fold 0 seed 0 final loss 0.6743 0.2s
+tox21 ft_joint_half_TRcnn fold 0 seed 0 final loss 0.6749 0.2s
+herg ft_joint_comp_P1b fold 0 seed 0 final loss 0.6947 0.2s
+herg ft_joint_comp_P1d fold 0 seed 0 final loss 0.6682 0.2s
+tox21 ft_joint_comp_TRatoms fold 0 seed 0 final loss 0.6727 0.2s
+tox21 ft_joint_comp_TRcnn fold 0 seed 0 final loss 0.6732 0.2s
+herg ft_graph_P1b fold 0 seed 0 final loss 0.6960 0.2s
+herg ft_graph_P1d fold 0 seed 0 final loss 0.6920 0.2s
+tox21 ft_graph_TRatoms fold 0 seed 0 final loss 0.6817 0.2s
+tox21 ft_graph_TRcnn fold 0 seed 0 final loss 0.6820 0.2s
+herg ft_sequence_P1b fold 0 seed 0 final loss 0.7178 0.2s
+herg ft_sequence_P1d fold 0 seed 0 final loss 0.6868 0.2s
+tox21 ft_sequence_TRatoms fold 0 seed 0 final loss 0.6709 0.2s
+tox21 ft_sequence_TRcnn fold 0 seed 0 final loss 0.6705 0.2s
+herg ft_independent_P1b fold 0 seed 0 final loss 0.6865 0.2s
+herg ft_independent_P1d fold 0 seed 0 final loss 0.6737 0.2s
+tox21 ft_independent_TRatoms fold 0 seed 0 final loss 0.6797 0.2s
+tox21 ft_independent_TRcnn fold 0 seed 0 final loss 0.6820 0.2s
+device cuda partition p2 root runs_smoke
+herg sched_P1b_e1_T1 fold 0 seed 0 final loss 0.6994 0.5s
+herg sched_P1b_e1_T32 fold 0 seed 0 final loss 0.6993 0.2s
+herg sched_P1b_e2_T2 fold 0 seed 0 final loss 0.5666 0.2s
+herg sched_P1b_e2_T32 fold 0 seed 0 final loss 0.5634 0.2s
+herg sched_P1d_e1_T1 fold 0 seed 0 final loss 0.7267 0.3s
+herg sched_P1d_e1_T32 fold 0 seed 0 final loss 0.7268 0.2s
+herg sched_P1d_e2_T2 fold 0 seed 0 final loss 0.6209 0.3s
+herg sched_P1d_e2_T32 fold 0 seed 0 final loss 0.6158 0.3s
+tox21 sched_P1b_e1_T1 fold 0 seed 0 final loss 0.6908 0.2s
+tox21 sched_P1b_e1_T32 fold 0 seed 0 final loss 0.6908 0.2s
+tox21 sched_P1b_e2_T2 fold 0 seed 0 final loss 0.6087 0.3s
+tox21 sched_P1b_e2_T32 fold 0 seed 0 final loss 0.6002 0.3s
+tox21 sched_TRatoms_e1_T1 fold 0 seed 0 final loss 0.6791 0.2s
+tox21 sched_TRatoms_e1_T32 fold 0 seed 0 final loss 0.6791 0.2s
+tox21 sched_TRatoms_e2_T2 fold 0 seed 0 final loss 0.5879 0.3s
+tox21 sched_TRatoms_e2_T32 fold 0 seed 0 final loss 0.5790 0.3s
+tox21 sched_TRcnn_e1_T1 fold 0 seed 0 final loss 0.6948 0.2s
+tox21 sched_TRcnn_e1_T32 fold 0 seed 0 final loss 0.6948 0.2s
+tox21 sched_TRcnn_e2_T2 fold 0 seed 0 final loss 0.5903 0.3s
+tox21 sched_TRcnn_e2_T32 fold 0 seed 0 final loss 0.5784 0.3s
+device cuda partition p2 root runs_smoke
+herg teacher A fold 0 inner 0 seed 0 0.5s
+herg teacher A fold 0 inner 1 seed 0 0.2s
+herg teacher A fold 0 inner 2 seed 0 0.2s
+herg teacher A fold 0 inner 3 seed 0 0.2s
+herg dist_A_hard fold 0 seed 0 final loss 0.6995 0.2s
+herg dist_A_rf fold 0 seed 0 final loss 0.6948 0.2s
+herg dist_A_ens fold 0 seed 0 final loss 0.7052 0.2s
+herg dist_C_hard fold 0 seed 0 final loss 0.7267 0.3s
+herg dist_C_rf fold 0 seed 0 final loss 0.7149 0.2s
+herg dist_C_ens fold 0 seed 0 final loss 0.7189 0.2s
+tox21 teacher A fold 0 inner 0 seed 0 0.2s
+tox21 teacher A fold 0 inner 1 seed 0 0.1s
+tox21 teacher A fold 0 inner 2 seed 0 0.1s
+tox21 teacher A fold 0 inner 3 seed 0 0.2s
+tox21 dist_A_hard fold 0 seed 0 final loss 0.6791 0.2s
+tox21 dist_A_rf fold 0 seed 0 final loss 0.5172 0.2s
+tox21 dist_A_ens fold 0 seed 0 final loss 0.5191 0.2s
+tox21 dist_C_hard fold 0 seed 0 final loss 0.6948 0.2s
+tox21 dist_C_rf fold 0 seed 0 final loss 0.5284 0.2s
+tox21 dist_C_ens fold 0 seed 0 final loss 0.5301 0.2s
+
+## herg: arms
+| spec | seeds | auroc | ap | brier |
+|---|---|---|---|---|
+| sched_P1b_e1_T1 | 1 | 0.6855 | 0.7056 | 0.2511 |
+| sched_P1b_e1_T32 | 1 | 0.6859 | 0.7060 | 0.2511 |
+| sched_P1b_e2_T2 | 1 | 0.6979 | 0.7148 | 0.2493 |
+| sched_P1b_e2_T32 | 1 | 0.6969 | 0.7139 | 0.2590 |
+
+
+## herg: paired contrasts (mean AUROC difference, scaffold bootstrap)
+| contrast | delta_auroc | fold_wins | task_wins | ci_low | ci_high | valid_draws |
+|---|---|---|---|---|---|---|
+| sched_P1b_e1_T1 - sched_P1b_e1_T32 | -0.0004 | 0/1 | 0/1 | -0.0010 | +0.0002 | 100 |
+| sched_P1b_e2_T2 - sched_P1b_e2_T32 | +0.0010 | 1/1 | 1/1 | -0.0047 | +0.0077 | 100 |
+| sched_P1b_e2_T2 - sched_P1b_e1_T1 | +0.0124 | 1/1 | 1/1 | +0.0002 | +0.0224 | 100 |
+| sched_P1b_e2_T32 - sched_P1b_e1_T32 | +0.0110 | 1/1 | 1/1 | -0.0065 | +0.0268 | 100 |
+
+
+## herg: arms
+| spec | seeds | auroc | ap | brier |
+|---|---|---|---|---|
+| sched_P1d_e1_T1 | 1 | 0.5316 | 0.5549 | 0.3249 |
+| sched_P1d_e1_T32 | 1 | 0.5304 | 0.5540 | 0.3246 |
+| sched_P1d_e2_T2 | 1 | 0.5680 | 0.5911 | 0.2920 |
+| sched_P1d_e2_T32 | 1 | 0.5861 | 0.6076 | 0.3017 |
+
+
+## herg: paired contrasts (mean AUROC difference, scaffold bootstrap)
+| contrast | delta_auroc | fold_wins | task_wins | ci_low | ci_high | valid_draws |
+|---|---|---|---|---|---|---|
+| sched_P1d_e1_T1 - sched_P1d_e1_T32 | +0.0012 | 1/1 | 1/1 | +0.0005 | +0.0018 | 100 |
+| sched_P1d_e2_T2 - sched_P1d_e2_T32 | -0.0181 | 0/1 | 0/1 | -0.0278 | -0.0112 | 100 |
+| sched_P1d_e2_T2 - sched_P1d_e1_T1 | +0.0364 | 1/1 | 1/1 | +0.0230 | +0.0536 | 100 |
+| sched_P1d_e2_T32 - sched_P1d_e1_T32 | +0.0557 | 1/1 | 1/1 | +0.0362 | +0.0803 | 100 |
+
+
+## tox21: arms
+| spec | seeds | auroc | ap | brier |
+|---|---|---|---|---|
+| sched_P1b_e1_T1 | 1 | 0.5282 | 0.0579 | 0.2453 |
+| sched_P1b_e1_T32 | 1 | 0.5275 | 0.0579 | 0.2453 |
+| sched_P1b_e2_T2 | 1 | 0.5500 | 0.0625 | 0.2182 |
+| sched_P1b_e2_T32 | 1 | 0.5554 | 0.0627 | 0.2013 |
+
+
+## tox21: paired contrasts (mean AUROC difference, scaffold bootstrap)
+| contrast | delta_auroc | fold_wins | task_wins | ci_low | ci_high | valid_draws |
+|---|---|---|---|---|---|---|
+| sched_P1b_e1_T1 - sched_P1b_e1_T32 | +0.0007 | 1/1 | 6/12 | +0.0005 | +0.0010 | 73 |
+| sched_P1b_e2_T2 - sched_P1b_e2_T32 | -0.0054 | 0/1 | 4/12 | -0.0071 | +0.0060 | 73 |
+| sched_P1b_e2_T2 - sched_P1b_e1_T1 | +0.0218 | 1/1 | 10/12 | +0.0117 | +0.0250 | 73 |
+| sched_P1b_e2_T32 - sched_P1b_e1_T32 | +0.0279 | 1/1 | 10/12 | +0.0083 | +0.0322 | 73 |
+
+
+## tox21: arms
+| spec | seeds | auroc | ap | brier |
+|---|---|---|---|---|
+| sched_TRatoms_e1_T1 | 1 | 0.5458 | 0.0585 | 0.2261 |
+| sched_TRatoms_e1_T32 | 1 | 0.5459 | 0.0587 | 0.2259 |
+| sched_TRatoms_e2_T2 | 1 | 0.5667 | 0.0636 | 0.1994 |
+| sched_TRatoms_e2_T32 | 1 | 0.5749 | 0.0662 | 0.1854 |
+
+
+## tox21: paired contrasts (mean AUROC difference, scaffold bootstrap)
+| contrast | delta_auroc | fold_wins | task_wins | ci_low | ci_high | valid_draws |
+|---|---|---|---|---|---|---|
+| sched_TRatoms_e1_T1 - sched_TRatoms_e1_T32 | -0.0001 | 0/1 | 5/12 | -0.0003 | +0.0006 | 73 |
+| sched_TRatoms_e2_T2 - sched_TRatoms_e2_T32 | -0.0082 | 0/1 | 2/12 | -0.0115 | -0.0049 | 73 |
+| sched_TRatoms_e2_T2 - sched_TRatoms_e1_T1 | +0.0209 | 1/1 | 9/12 | +0.0170 | +0.0282 | 73 |
+| sched_TRatoms_e2_T32 - sched_TRatoms_e1_T32 | +0.0290 | 1/1 | 9/12 | +0.0224 | +0.0387 | 73 |
+
+
+## tox21: arms
+| spec | seeds | auroc | ap | brier |
+|---|---|---|---|---|
+| sched_TRcnn_e1_T1 | 1 | 0.5288 | 0.0589 | 0.2326 |
+| sched_TRcnn_e1_T32 | 1 | 0.5289 | 0.0592 | 0.2325 |
+| sched_TRcnn_e2_T2 | 1 | 0.5521 | 0.0622 | 0.1955 |
+| sched_TRcnn_e2_T32 | 1 | 0.5593 | 0.0625 | 0.1736 |
+
+
+## tox21: paired contrasts (mean AUROC difference, scaffold bootstrap)
+| contrast | delta_auroc | fold_wins | task_wins | ci_low | ci_high | valid_draws |
+|---|---|---|---|---|---|---|
+| sched_TRcnn_e1_T1 - sched_TRcnn_e1_T32 | -0.0001 | 0/1 | 4/12 | -0.0004 | +0.0010 | 73 |
+| sched_TRcnn_e2_T2 - sched_TRcnn_e2_T32 | -0.0072 | 0/1 | 3/12 | -0.0081 | +0.0043 | 73 |
+| sched_TRcnn_e2_T2 - sched_TRcnn_e1_T1 | +0.0233 | 1/1 | 10/12 | +0.0174 | +0.0271 | 73 |
+| sched_TRcnn_e2_T32 - sched_TRcnn_e1_T32 | +0.0304 | 1/1 | 10/12 | +0.0149 | +0.0345 | 73 |
+
+written runs_smoke/p2/report/schedule.md
+
+## herg: arms
+| spec | seeds | auroc | ap | brier |
+|---|---|---|---|---|
+| RF | 1 | 0.7478 | 0.7694 | 0.2084 |
+| dist_A_hard | 1 | 0.6853 | 0.7055 | 0.2510 |
+| dist_A_rf | 1 | 0.6771 | 0.7019 | 0.2549 |
+| dist_A_ens | 1 | 0.6681 | 0.6929 | 0.2541 |
+| dist_C_hard | 1 | 0.5315 | 0.5548 | 0.3247 |
+| dist_C_rf | 1 | 0.5313 | 0.5477 | 0.3207 |
+| dist_C_ens | 1 | 0.5241 | 0.5403 | 0.3181 |
+| RF+dist_A_hard | 1 | 0.7462 | 0.7683 | 0.2194 |
+| RF+dist_C_hard | 1 | 0.7312 | 0.7561 | 0.2353 |
+| RF+dist_C_ens | 1 | 0.7305 | 0.7553 | 0.2340 |
+| 0.5*RF+0.25*dist_A_hard+0.25*dist_C_hard | 1 | 0.7408 | 0.7640 | 0.2255 |
+
+
+## herg: paired contrasts (mean AUROC difference, scaffold bootstrap)
+| contrast | delta_auroc | fold_wins | task_wins | ci_low | ci_high | valid_draws |
+|---|---|---|---|---|---|---|
+| dist_C_ens - dist_C_hard | -0.0075 | 0/1 | 0/1 | -0.0210 | +0.0024 | 100 |
+| dist_C_rf - dist_C_hard | -0.0002 | 0/1 | 0/1 | -0.0137 | +0.0128 | 100 |
+| dist_A_ens - dist_A_hard | -0.0171 | 0/1 | 0/1 | -0.0314 | -0.0075 | 100 |
+| dist_C_ens - dist_C_hard - dist_A_ens + dist_A_hard | +0.0097 | 1/1 | 1/1 | +0.0000 | +0.0217 | 100 |
+| dist_C_ens - RF | -0.2238 | 0/1 | 0/1 | -0.2713 | -0.1853 | 100 |
+| dist_C_ens - dist_A_ens | -0.1441 | 0/1 | 0/1 | -0.1939 | -0.1032 | 100 |
+| RF+dist_A_hard - dist_C_hard | +0.2147 | 1/1 | 1/1 | +0.1759 | +0.2623 | 100 |
+| RF+dist_A_hard - dist_C_ens | +0.2221 | 1/1 | 1/1 | +0.1848 | +0.2698 | 100 |
+
+herg: share of the teacher-ensemble gain (RF+A over C) kept by the distilled C student: -0.03 (point estimate; unstable when the denominator is small)
+
+## tox21: arms
+| spec | seeds | auroc | ap | brier |
+|---|---|---|---|---|
+| RF | 1 | 0.6735 | 0.0991 | 0.0338 |
+| dist_A_hard | 1 | 0.5458 | 0.0585 | 0.2259 |
+| dist_A_rf | 1 | 0.5575 | 0.0627 | 0.2194 |
+| dist_A_ens | 1 | 0.5565 | 0.0619 | 0.2189 |
+| dist_C_hard | 1 | 0.5288 | 0.0592 | 0.2325 |
+| dist_C_rf | 1 | 0.5397 | 0.0609 | 0.2270 |
+| dist_C_ens | 1 | 0.5346 | 0.0584 | 0.2272 |
+| RF+dist_A_hard | 1 | 0.6376 | 0.0964 | 0.0825 |
+| RF+dist_C_hard | 1 | 0.6219 | 0.0964 | 0.0844 |
+| RF+dist_C_ens | 1 | 0.6311 | 0.0965 | 0.0831 |
+| 0.5*RF+0.25*dist_A_hard+0.25*dist_C_hard | 1 | 0.6311 | 0.0968 | 0.0833 |
+
+
+## tox21: paired contrasts (mean AUROC difference, scaffold bootstrap)
+| contrast | delta_auroc | fold_wins | task_wins | ci_low | ci_high | valid_draws |
+|---|---|---|---|---|---|---|
+| dist_C_ens - dist_C_hard | +0.0057 | 1/1 | 7/12 | -0.0024 | +0.0075 | 73 |
+| dist_C_rf - dist_C_hard | +0.0109 | 1/1 | 8/12 | +0.0020 | +0.0130 | 73 |
+| dist_A_ens - dist_A_hard | +0.0106 | 1/1 | 9/12 | +0.0053 | +0.0125 | 73 |
+| dist_C_ens - dist_C_hard - dist_A_ens + dist_A_hard | -0.0049 | 0/1 | 4/12 | -0.0078 | -0.0008 | 73 |
+| dist_C_ens - RF | -0.1389 | 0/1 | 0/12 | -0.1680 | -0.1292 | 73 |
+| dist_C_ens - dist_A_ens | -0.0219 | 0/1 | 5/12 | -0.0266 | +0.0112 | 73 |
+| RF+dist_A_hard - dist_C_hard | +0.1088 | 1/1 | 12/12 | +0.0931 | +0.1292 | 73 |
+| RF+dist_A_hard - dist_C_ens | +0.1030 | 1/1 | 12/12 | +0.0898 | +0.1251 | 73 |
+
+tox21: share of the teacher-ensemble gain (RF+A over C) kept by the distilled C student: 0.05 (point estimate; unstable when the denominator is small)
+written runs_smoke/p2/report/distill.md
+
+## herg: arms
+| spec | seeds | auroc | ap | brier |
+|---|---|---|---|---|
+| ft_random_P1b | 1 | 0.7028 | 0.7052 | 0.2452 |
+| ft_graph_P1b | 1 | 0.6292 | 0.6493 | 0.2650 |
+| ft_sequence_P1b | 1 | 0.6952 | 0.7107 | 0.2455 |
+| ft_independent_P1b | 1 | 0.6334 | 0.6326 | 0.2742 |
+| ft_joint_P1b | 1 | 0.6521 | 0.6543 | 0.2601 |
+| ft_joint_half_P1b | 1 | 0.6487 | 0.6557 | 0.2528 |
+| ft_joint_comp_P1b | 1 | 0.6662 | 0.6713 | 0.2462 |
+
+
+## herg: paired contrasts (mean AUROC difference, scaffold bootstrap)
+| contrast | delta_auroc | fold_wins | task_wins | ci_low | ci_high | valid_draws |
+|---|---|---|---|---|---|---|
+| ft_graph_P1b - ft_random_P1b | -0.0736 | 0/1 | 0/1 | -0.0977 | -0.0386 | 100 |
+| ft_graph_P1b - ft_joint_P1b | -0.0228 | 0/1 | 0/1 | -0.0521 | +0.0157 | 100 |
+| ft_sequence_P1b - ft_random_P1b | -0.0076 | 0/1 | 0/1 | -0.0285 | +0.0219 | 100 |
+| ft_sequence_P1b - ft_joint_P1b | +0.0432 | 1/1 | 1/1 | +0.0137 | +0.0702 | 100 |
+| ft_independent_P1b - ft_random_P1b | -0.0694 | 0/1 | 0/1 | -0.1174 | -0.0295 | 100 |
+| ft_independent_P1b - ft_joint_P1b | -0.0187 | 0/1 | 0/1 | -0.0698 | +0.0350 | 100 |
+| ft_joint_P1b - ft_random_P1b | -0.0507 | 0/1 | 0/1 | -0.0764 | -0.0275 | 100 |
+| ft_joint_half_P1b - ft_random_P1b | -0.0541 | 0/1 | 0/1 | -0.0878 | -0.0253 | 100 |
+| ft_joint_half_P1b - ft_joint_P1b | -0.0033 | 0/1 | 0/1 | -0.0314 | +0.0217 | 100 |
+| ft_joint_comp_P1b - ft_random_P1b | -0.0366 | 0/1 | 0/1 | -0.0676 | -0.0060 | 100 |
+| ft_joint_comp_P1b - ft_joint_P1b | +0.0141 | 1/1 | 1/1 | -0.0216 | +0.0534 | 100 |
+
+
+## herg: arms
+| spec | seeds | auroc | ap | brier |
+|---|---|---|---|---|
+| ft_random_P1d | 1 | 0.5968 | 0.6099 | 0.2702 |
+| ft_graph_P1d | 1 | 0.6709 | 0.6877 | 0.2470 |
+| ft_sequence_P1d | 1 | 0.6626 | 0.6777 | 0.2588 |
+| ft_independent_P1d | 1 | 0.6721 | 0.6799 | 0.2485 |
+| ft_joint_P1d | 1 | 0.6027 | 0.6187 | 0.2791 |
+| ft_joint_half_P1d | 1 | 0.6390 | 0.6640 | 0.2594 |
+| ft_joint_comp_P1d | 1 | 0.6493 | 0.6649 | 0.2642 |
+
+
+## herg: paired contrasts (mean AUROC difference, scaffold bootstrap)
+| contrast | delta_auroc | fold_wins | task_wins | ci_low | ci_high | valid_draws |
+|---|---|---|---|---|---|---|
+| ft_graph_P1d - ft_random_P1d | +0.0741 | 1/1 | 1/1 | +0.0401 | +0.1060 | 100 |
+| ft_graph_P1d - ft_joint_P1d | +0.0681 | 1/1 | 1/1 | +0.0323 | +0.0987 | 100 |
+| ft_sequence_P1d - ft_random_P1d | +0.0658 | 1/1 | 1/1 | +0.0197 | +0.1123 | 100 |
+| ft_sequence_P1d - ft_joint_P1d | +0.0599 | 1/1 | 1/1 | +0.0186 | +0.1126 | 100 |
+| ft_independent_P1d - ft_random_P1d | +0.0753 | 1/1 | 1/1 | +0.0129 | +0.1250 | 100 |
+| ft_independent_P1d - ft_joint_P1d | +0.0694 | 1/1 | 1/1 | +0.0182 | +0.1172 | 100 |
+| ft_joint_P1d - ft_random_P1d | +0.0059 | 1/1 | 1/1 | -0.0180 | +0.0334 | 100 |
+| ft_joint_half_P1d - ft_random_P1d | +0.0422 | 1/1 | 1/1 | +0.0115 | +0.0739 | 100 |
+| ft_joint_half_P1d - ft_joint_P1d | +0.0363 | 1/1 | 1/1 | +0.0167 | +0.0586 | 100 |
+| ft_joint_comp_P1d - ft_random_P1d | +0.0525 | 1/1 | 1/1 | +0.0146 | +0.0927 | 100 |
+| ft_joint_comp_P1d - ft_joint_P1d | +0.0466 | 1/1 | 1/1 | +0.0153 | +0.0765 | 100 |
+
+
+## tox21: arms
+| spec | seeds | auroc | ap | brier |
+|---|---|---|---|---|
+| ft_random_TRatoms | 1 | 0.5678 | 0.0782 | 0.2142 |
+| ft_graph_TRatoms | 1 | 0.5583 | 0.0652 | 0.2357 |
+| ft_sequence_TRatoms | 1 | 0.5862 | 0.0743 | 0.2450 |
+| ft_independent_TRatoms | 1 | 0.5861 | 0.0801 | 0.2325 |
+| ft_joint_TRatoms | 1 | 0.5937 | 0.0815 | 0.2368 |
+| ft_joint_half_TRatoms | 1 | 0.5661 | 0.0745 | 0.2268 |
+| ft_joint_comp_TRatoms | 1 | 0.5697 | 0.0682 | 0.2249 |
+
+
+## tox21: paired contrasts (mean AUROC difference, scaffold bootstrap)
+| contrast | delta_auroc | fold_wins | task_wins | ci_low | ci_high | valid_draws |
+|---|---|---|---|---|---|---|
+| ft_graph_TRatoms - ft_random_TRatoms | -0.0095 | 0/1 | 6/12 | -0.0389 | -0.0048 | 73 |
+| ft_graph_TRatoms - ft_joint_TRatoms | -0.0354 | 0/1 | 2/12 | -0.0462 | -0.0283 | 73 |
+| ft_sequence_TRatoms - ft_random_TRatoms | +0.0184 | 1/1 | 6/12 | +0.0111 | +0.0523 | 73 |
+| ft_sequence_TRatoms - ft_joint_TRatoms | -0.0075 | 0/1 | 6/12 | -0.0131 | +0.0341 | 73 |
+| ft_independent_TRatoms - ft_random_TRatoms | +0.0183 | 1/1 | 8/12 | +0.0012 | +0.0337 | 73 |
+| ft_independent_TRatoms - ft_joint_TRatoms | -0.0076 | 0/1 | 5/12 | -0.0222 | +0.0115 | 73 |
+| ft_joint_TRatoms - ft_random_TRatoms | +0.0259 | 1/1 | 9/12 | +0.0042 | +0.0391 | 73 |
+| ft_joint_half_TRatoms - ft_random_TRatoms | -0.0017 | 0/1 | 6/12 | -0.0814 | +0.0131 | 73 |
+| ft_joint_half_TRatoms - ft_joint_TRatoms | -0.0276 | 0/1 | 2/12 | -0.0984 | -0.0203 | 73 |
+| ft_joint_comp_TRatoms - ft_random_TRatoms | +0.0019 | 1/1 | 8/12 | -0.0518 | +0.0153 | 73 |
+| ft_joint_comp_TRatoms - ft_joint_TRatoms | -0.0240 | 0/1 | 3/12 | -0.0633 | -0.0171 | 73 |
+
+
+## tox21: arms
+| spec | seeds | auroc | ap | brier |
+|---|---|---|---|---|
+| ft_random_TRcnn | 1 | 0.5616 | 0.0782 | 0.2137 |
+| ft_graph_TRcnn | 1 | 0.5669 | 0.0643 | 0.2344 |
+| ft_sequence_TRcnn | 1 | 0.5831 | 0.0731 | 0.2469 |
+| ft_independent_TRcnn | 1 | 0.5696 | 0.0730 | 0.2379 |
+| ft_joint_TRcnn | 1 | 0.5823 | 0.0684 | 0.2455 |
+| ft_joint_half_TRcnn | 1 | 0.5686 | 0.0719 | 0.2309 |
+| ft_joint_comp_TRcnn | 1 | 0.5676 | 0.0669 | 0.2296 |
+
+
+## tox21: paired contrasts (mean AUROC difference, scaffold bootstrap)
+| contrast | delta_auroc | fold_wins | task_wins | ci_low | ci_high | valid_draws |
+|---|---|---|---|---|---|---|
+| ft_graph_TRcnn - ft_random_TRcnn | +0.0053 | 1/1 | 7/12 | -0.0623 | +0.0184 | 73 |
+| ft_graph_TRcnn - ft_joint_TRcnn | -0.0154 | 0/1 | 6/12 | -0.0535 | -0.0101 | 73 |
+| ft_sequence_TRcnn - ft_random_TRcnn | +0.0216 | 1/1 | 7/12 | +0.0135 | +0.0422 | 73 |
+| ft_sequence_TRcnn - ft_joint_TRcnn | +0.0009 | 1/1 | 4/12 | -0.0125 | +0.0453 | 73 |
+| ft_independent_TRcnn - ft_random_TRcnn | +0.0080 | 1/1 | 6/12 | -0.0041 | +0.0301 | 73 |
+| ft_independent_TRcnn - ft_joint_TRcnn | -0.0127 | 0/1 | 5/12 | -0.0217 | +0.0360 | 73 |
+| ft_joint_TRcnn - ft_random_TRcnn | +0.0207 | 1/1 | 9/12 | -0.0215 | +0.0375 | 73 |
+| ft_joint_half_TRcnn - ft_random_TRcnn | +0.0070 | 1/1 | 8/12 | -0.0730 | +0.0246 | 73 |
+| ft_joint_half_TRcnn - ft_joint_TRcnn | -0.0137 | 0/1 | 5/12 | -0.0663 | -0.0082 | 73 |
+| ft_joint_comp_TRcnn - ft_random_TRcnn | +0.0061 | 1/1 | 8/12 | -0.0629 | +0.0216 | 73 |
+| ft_joint_comp_TRcnn - ft_joint_TRcnn | -0.0146 | 0/1 | 4/12 | -0.0568 | -0.0109 | 73 |
+
+written runs_smoke/p2/report/masking.md
+
+real	1m13.802s
+user	1m23.782s
+sys	0m5.233s

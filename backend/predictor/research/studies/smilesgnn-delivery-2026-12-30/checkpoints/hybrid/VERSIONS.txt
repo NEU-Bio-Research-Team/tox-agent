@@ -1,0 +1,6 @@
+python 3.13.18
+numpy 2.5.5
+scipy 1.18.1
+scikit-learn 1.7.2
+joblib 1.6.0
+RDKit descriptor list length 217

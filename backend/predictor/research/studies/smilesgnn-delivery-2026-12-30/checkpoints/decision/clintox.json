@@ -1,0 +1,101 @@
+{
+ "fit": "pooled out-of-fold scores of the cts5 5-fold CV; indicative only (59 positives)",
+ "models": {
+  "P1d_joint_comp_aug": {
+   "platt_coef": 5.852060481226863,
+   "platt_intercept": -3.6261992805780454,
+   "threshold_probability": 0.03,
+   "threshold_score": 0.025649186508630226,
+   "youden_j": 0.4425383954117965,
+   "sensitivity": 0.6779661016949152,
+   "specificity": 0.7645722937168812,
+   "auroc": 0.7888605191239303,
+   "n": 1380,
+   "n_pos": 59,
+   "cv_thresholds": [
+    0.03,
+    0.03,
+    0.03,
+    0.04,
+    0.03
+   ],
+   "cv_holdout_youden_j_mean": 0.3417613886684522,
+   "cv_holdout_youden_j_std": 0.13112003260526464,
+   "cv_n_splits": 5,
+   "reason": "optimized_youden_j_cv",
+   "fit_split": "cts5 5-fold out-of-fold scores (1,380 molecules, 59 positives)"
+  },
+  "P1d_joint_std": {
+   "platt_coef": 7.0394578122501805,
+   "platt_intercept": -3.7788106104882613,
+   "threshold_probability": 0.03,
+   "threshold_score": 0.04300216419028803,
+   "youden_j": 0.33563427808927493,
+   "sensitivity": 0.711864406779661,
+   "specificity": 0.6237698713096139,
+   "auroc": 0.7150463824272829,
+   "n": 1380,
+   "n_pos": 59,
+   "cv_thresholds": [
+    0.04,
+    0.03,
+    0.03,
+    0.03,
+    0.03
+   ],
+   "cv_holdout_youden_j_mean": 0.2922527569049484,
+   "cv_holdout_youden_j_std": 0.14391101928078853,
+   "cv_n_splits": 5,
+   "reason": "optimized_youden_j_cv",
+   "fit_split": "cts5 5-fold out-of-fold scores (1,380 molecules, 59 positives)"
+  },
+  "RF": {
+   "platt_coef": 14.711949093974473,
+   "platt_intercept": -4.13950991195304,
+   "threshold_probability": 0.08,
+   "threshold_score": 0.11535948539129577,
+   "youden_j": 0.40493206225381395,
+   "sensitivity": 0.4745762711864407,
+   "specificity": 0.9303557910673732,
+   "auroc": 0.7578041801922016,
+   "n": 1380,
+   "n_pos": 59,
+   "cv_thresholds": [
+    0.08,
+    0.03,
+    0.03,
+    0.06999999999999999,
+    0.08
+   ],
+   "cv_holdout_youden_j_mean": 0.3670739103729673,
+   "cv_holdout_youden_j_std": 0.07183398741884531,
+   "cv_n_splits": 5,
+   "reason": "optimized_youden_j_cv",
+   "fit_split": "cts5 5-fold out-of-fold scores (1,380 molecules, 59 positives)"
+  },
+  "GP2": {
+   "platt_coef": 16.065404392694145,
+   "platt_intercept": -4.1964277074487075,
+   "threshold_probability": 0.12,
+   "threshold_score": 0.1371890485222261,
+   "youden_j": 0.33654524692387633,
+   "sensitivity": 0.3728813559322034,
+   "specificity": 0.9636638909916729,
+   "auroc": 0.7522036464414478,
+   "n": 1380,
+   "n_pos": 59,
+   "cv_thresholds": [
+    0.04,
+    0.08,
+    0.06999999999999999,
+    0.13,
+    0.04
+   ],
+   "cv_holdout_youden_j_mean": 0.27192158412099593,
+   "cv_holdout_youden_j_std": 0.06770008971729728,
+   "cv_n_splits": 5,
+   "reason": "optimized_youden_j_cv",
+   "fit_split": "cts5 5-fold out-of-fold scores (1,380 molecules, 59 positives)"
+  }
+ }
+}

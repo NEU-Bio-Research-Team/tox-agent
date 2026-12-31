@@ -1,0 +1,9 @@
+herg train 9411 unparseable 0
+herg val 1344 unparseable 0
+herg test 2690 unparseable 0
+tox21 train 6258 unparseable 0
+tox21 val 782 unparseable 0
+/home/mluser/BRT-FDA/MinhQuang/smilesgnn/checkpoint-eval-2026-12-28/scripts/featB.py:33: RuntimeWarning: overflow encountered in cast
+  out[f"{ep}_{sp}_desc"] = d.astype(np.float32)
+tox21 test 783 unparseable 0
+saved

@@ -1,0 +1,50 @@
+{
+  "datasets": {
+    "herg": {
+      "seed": 20261229,
+      "fold_sizes": [
+        1885,
+        1880,
+        1882,
+        1884,
+        1880
+      ],
+      "adjusted_rand_vs_first": 0.007653973403581342,
+      "train_sha": "71acfc2d0879ca6971e6ba673b1265ddb744b13ca1f181d00f4e426141301163",
+      "models": {
+        "P1b": "longer",
+        "P1d": "longer"
+      }
+    },
+    "tox21": {
+      "seed": 20261229,
+      "fold_sizes": [
+        2057,
+        2098,
+        2103
+      ],
+      "adjusted_rand_vs_first": 0.5995947318091955,
+      "train_sha": "977d6efc5b2b4bdade34936fb97d48585e81f9da6fe1d8fa615bc7d89df7818d",
+      "models": {
+        "P1b": "balanced",
+        "Task readout atoms": "balanced",
+        "Task readout CNN": "balanced"
+      }
+    }
+  },
+  "model_seeds": [
+    0,
+    1,
+    2
+  ],
+  "folds_sha": "21a7b76ed3ab4c3b3c98ade82df444d8a407e2bae1c9e42065e7b929c49ab017",
+  "pretrained_sha": "f660fb0f4e4cd7ebab6a16b4038ed9f5c334ef3108d66af624b0ecdb49596f4c",
+  "code_sha": {
+    "task_readout_pilot.py": "70ce917a1d8ac597b4d25b793786397ffb6b4bdf8a249616349e83e120b699e3",
+    "pilot.py": "d470d0c756eb718ff6548f1020a0b28352ea94c48418332075ee46afdb09506d",
+    "repartition_cv.py": "c76559e033fb4e5bb67c11b8bcd43a4ee19254b58da190deac8708e023198d83"
+  },
+  "hERG_ensemble": "0.5 * mean(P1b seeds) + 0.5 * mean(P1d seeds)",
+  "rf": "v6 train-fold-normalized RF with unchanged parameters",
+  "scope": "existing train CSVs, alternate whole-group scaffold assignments"
+}
