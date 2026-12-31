@@ -33,20 +33,24 @@ LOCATOR_PATTERN = r"kp:v1:[0-9a-f]{32}"
 DIGEST_CHARS = 32
 
 
-def unit_digest(pack_id: str, pack_version: str, passage: Passage) -> str:
+def unit_digest(pack_id: str, pack_version: str, passage: Passage, *, approved: bool = False) -> str:
+    """``approved`` is part of what the unit *is* to a session: a record that was registered while its pack
+    was a preview must not keep saying so after the pack is approved, and one registered as approved must
+    not keep saying so after approval is withdrawn. A change of approval is therefore a new unit."""
     body = json.dumps(
         {"pack": pack_id, "version": pack_version, "passage": passage.passage_id,
-         "source": passage.source_ref, "position": passage.locator, "text": passage.text},
+         "source": passage.source_ref, "position": passage.locator, "text": passage.text,
+         "approved": bool(approved)},
         sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(body.encode("utf-8")).hexdigest()[:DIGEST_CHARS]
 
 
-def unit_locator(pack_id: str, pack_version: str, passage: Passage) -> str:
-    return f"{LOCATOR_PREFIX}{unit_digest(pack_id, pack_version, passage)}"
+def unit_locator(pack_id: str, pack_version: str, passage: Passage, *, approved: bool = False) -> str:
+    return f"{LOCATOR_PREFIX}{unit_digest(pack_id, pack_version, passage, approved=approved)}"
 
 
-def unit_dedupe_key(pack_id: str, pack_version: str, passage: Passage) -> str:
-    return f"{UNIT_KEY_PREFIX}{unit_digest(pack_id, pack_version, passage)}"
+def unit_dedupe_key(pack_id: str, pack_version: str, passage: Passage, *, approved: bool = False) -> str:
+    return f"{UNIT_KEY_PREFIX}{unit_digest(pack_id, pack_version, passage, approved=approved)}"
 
 
 # --- what a unit is, and how much of its work was read ------------------------------------------

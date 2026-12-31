@@ -179,7 +179,12 @@ def text_not_read(record: EvidenceRecord, full_text: EvidenceFullText | None) ->
         return False
     if full_text is None or full_text.state == ACCESS_FAILED:
         return True
-    return (full_text.provenance or {}).get("source_access") in ARTICLE_NOT_READ
+    depth = (full_text.provenance or {}).get("source_access")
+    if depth is None and record.provider == "knowledge_pack":
+        # A unit registered before the depth was recorded (a session older than this rule). The packs
+        # hold abstracts and captions of their articles, so an unrecorded depth is treated as not read.
+        return True
+    return depth in ARTICLE_NOT_READ
 
 
 #: How much of each passage an outline shows; the focus shows it whole.

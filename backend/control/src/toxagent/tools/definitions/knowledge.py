@@ -105,9 +105,11 @@ class _FigureLookup:
 
     @property
     def handled(self) -> bool:
-        # A label with no work that is held nowhere may still be an ordinary question that happens to
-        # mention "Figure 2"; only a lookup that found something, or one that named its work, is final.
-        return self.outcome.status != "not_found" or self.ref.names_a_work
+        # A label alone ("Figure 2") is often part of an ordinary question, so it takes over only when it
+        # finds exactly one figure; if the label is in several papers, or none, the question is searched
+        # as usual and the ambiguity is reported beside the results. Naming the paper (PMID, PMCID, DOI)
+        # makes the lookup final, found or not.
+        return self.ref.names_a_work or self.outcome.status == "found"
 
     def retrieval(self, purpose, query):
         from ...knowledge.retrieval import Retrieval
@@ -172,7 +174,7 @@ def build(database, knowledge: KnowledgeBase) -> list[ToolDefinition]:
             "evidence_id": record.id, "passage_id": hit.passage.passage_id, "pack_id": hit.pack_id,
             "pack_version": hit.pack_version, "pack_approved": hit.approved,
             "title": hit.source.title if hit.source else "",
-            "locator": unit_locator(hit.pack_id, hit.pack_version, hit.passage),
+            "locator": unit_locator(hit.pack_id, hit.pack_version, hit.passage, approved=hit.approved),
             "position": hit.passage.locator,
             "kind": hit.passage.kind.value,
             "unit_kind": unit_kind(hit.source, hit.passage),
@@ -184,7 +186,9 @@ def build(database, knowledge: KnowledgeBase) -> list[ToolDefinition]:
             **_task_card_of(cards, hit),
             **_asset_of(packs, hit),
         } for hit, record in registered]
-        extra = figure.view() if figure is not None and figure.handled else {}
+        extra = figure.view() if figure is not None and (figure.handled or figure.outcome.status == "ambiguous") else {}
+        if figure is not None and not figure.handled and figure.outcome.status == "ambiguous":
+            extra["lookup"]["note"] = figure.outcome.reason
         view = {
             **extra,
             "purpose": purpose.value, "query": payload.query,

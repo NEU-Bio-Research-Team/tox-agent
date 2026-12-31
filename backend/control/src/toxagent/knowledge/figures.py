@@ -20,8 +20,9 @@ from .model import Asset, Pack, Source
 
 _KIND_WORDS = {"hinh": "figure", "figure": "figure", "fig": "figure", "bang": "table",
                "table": "table", "tab": "table"}
+# "mo hinh 2" is "model 2", not "figure 2": the Vietnamese word for a model contains the word for a figure.
 _REFERENCE = re.compile(
-    r"(?<![a-z])(hinh|figure|fig|bang|table|tab)\.?\s*(?:no\.?\s*)?(\d{1,3})\s*([a-z])?(?![a-z0-9])")
+    r"(?<![a-z])(?<!mo )(hinh|figure|fig|bang|table|tab)\.?\s*(?:no\.?\s*)?(\d{1,3})\s*([a-z])?(?![a-z0-9])")
 _PMID = re.compile(r"(?<![a-z0-9])pmid[\s:#]*(\d{5,9})(?!\d)")
 _PMCID = re.compile(r"(?<![a-z0-9])(pmc\d{5,9})(?!\d)")
 _DOI = re.compile(r"(?<![a-z0-9])(10\.\d{4,9}/[^\s,;)]+)")

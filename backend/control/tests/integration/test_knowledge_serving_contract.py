@@ -271,3 +271,43 @@ async def test_a_value_of_the_analysis_cannot_rest_on_a_knowledge_passage(db):
                                    "background_not_measurement", "evidence_full_text_not_read",
                                    "knowledge_pack_not_approved"))
     assert "knowledge_use_not_allowed" in {v.code for v in refused.value.violations}
+
+
+# --- review follow-ups ---------------------------------------------------------------------------
+
+async def test_a_unit_registered_as_a_preview_is_not_the_unit_registered_after_its_pack_is_approved(db):
+    from dataclasses import replace as _replace
+
+    session, run, _ = await rig(db)
+    preview = _hit("K2", ABSTRACT_ID)
+    approved = _replace(preview, approved=True)
+    async with db.unit_of_work() as uow:
+        out = await register_hits(uow, session_id=session.id, run_id=run.id, hits=[preview, approved],
+                                  purpose="principle", now=NOW)
+        await uow.commit()
+    (_, first), (_, second) = out
+    assert first.id != second.id
+    assert first.normalized_facts["knowledge"]["pack_approved"] is False
+    assert second.normalized_facts["knowledge"]["pack_approved"] is True
+    assert first.normalized_facts["knowledge"]["scientific_use"] == "preview_only"
+    assert second.normalized_facts["knowledge"]["scientific_use"] == "approved_background"
+    assert first.normalized_facts["knowledge"]["locator"] != second.normalized_facts["knowledge"]["locator"]
+
+
+async def test_a_unit_stored_before_its_depth_was_recorded_still_counts_as_an_unread_paper(db):
+    from dataclasses import replace as _replace
+
+    session, run, record, stored = await _stored_abstract(db)
+    legacy_provenance = {k: v for k, v in stored.provenance.items() if k != "source_access"}
+    legacy = _replace(stored, provenance=legacy_provenance)
+    assert text_not_read(record, legacy) is True
+    other = _replace(record, provider="europepmc")
+    assert text_not_read(other, legacy) is False        # only a knowledge unit gets the benefit of that rule
+
+
+async def test_serving_outside_pilot_mode_is_logged(caplog):
+    import logging
+
+    with caplog.at_level(logging.WARNING):
+        KnowledgeBase.packaged(mode="test")
+    assert any("fixtures written for tests are being served" in r.message for r in caplog.records)

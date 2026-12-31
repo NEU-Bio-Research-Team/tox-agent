@@ -14,6 +14,7 @@ record that is not assessed ``direct``.
 """
 from __future__ import annotations
 
+import logging
 import os
 import time
 from collections.abc import Awaitable, Callable, Sequence
@@ -34,6 +35,7 @@ from ...knowledge import Hit, Pack, load_served
 from ...knowledge.identity import source_access, unit_dedupe_key, unit_kind, unit_locator
 from ...knowledge.packs import effective_forbidden
 
+_LOG = logging.getLogger(__name__)
 PROVIDER = "knowledge_pack"
 POLICY_VERSION = "knowledge-pack-v1"
 _K0_TTL_SECONDS = 60.0
@@ -54,8 +56,11 @@ class KnowledgeBase:
                  *, mode: str | None = None) -> "KnowledgeBase":
         """The shipped packs as ``mode`` serves them (``knowledge.packs.served``): ``pilot`` unless
         ``TOXAGENT_KNOWLEDGE_MODE`` or ``mode`` says otherwise. Fixtures are in ``test`` mode only."""
-        return cls(packs=load_served(mode or os.environ.get("TOXAGENT_KNOWLEDGE_MODE") or "pilot"),
-                   model_foundation=model_foundation)
+        chosen = mode or os.environ.get("TOXAGENT_KNOWLEDGE_MODE") or "pilot"
+        if chosen != "pilot":
+            _LOG.warning("knowledge packs are served in %r mode%s", chosen,
+                         ": fixtures written for tests are being served" if chosen == "test" else "")
+        return cls(packs=load_served(chosen), model_foundation=model_foundation)
 
     async def all_packs(self) -> tuple[Pack, ...]:
         if self.model_foundation is None:
@@ -77,7 +82,7 @@ _SOURCE_TYPE = {"article": SourceType.ARTICLE, "database": SourceType.DATABASE,
 
 def _record_for(hit: Hit, *, session_id: str, now: datetime, purpose: str) -> EvidenceRecord:
     source, passage = hit.source, hit.passage
-    unit = unit_locator(hit.pack_id, hit.pack_version, passage)
+    unit = unit_locator(hit.pack_id, hit.pack_version, passage, approved=hit.approved)
     facts: dict[str, Any] = {
         "record_kind": "knowledge_passage",
         "knowledge": {
@@ -108,7 +113,7 @@ def _record_for(hit: Hit, *, session_id: str, now: datetime, purpose: str) -> Ev
         identifier=SourceIdentifier(doi=source.doi if source else None,
                                     pmid=source.pmid if source else None,
                                     pmcid=source.pmcid if source else None,
-                                    other=unit_dedupe_key(hit.pack_id, hit.pack_version, passage)),
+                                    other=unit_dedupe_key(hit.pack_id, hit.pack_version, passage, approved=hit.approved)),
         canonical_url=(source.url or None) if source else None,
         abstract_or_excerpt=passage.text, normalized_facts=facts,
         source_quality_tier=SourceQualityTier.UNKNOWN,
@@ -141,7 +146,7 @@ async def register_hits(
             await uow.evidence_text.add_if_absent(EvidenceFullText.retrieved(
                 evidence_id=candidate.id, session_id=session_id, run_id=run_id,
                 passages=(EvidencePassage(
-                    locator=unit_locator(hit.pack_id, hit.pack_version, hit.passage),
+                    locator=unit_locator(hit.pack_id, hit.pack_version, hit.passage, approved=hit.approved),
                     section=hit.passage.locator,
                     kind="abstract" if hit.passage.locator == "abstract" else "paragraph",
                     text=hit.passage.text),),

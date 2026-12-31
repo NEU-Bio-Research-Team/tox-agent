@@ -95,3 +95,31 @@ def test_vietnamese_phrases_are_widened_and_english_passes_through_unchanged():
 
 def test_a_word_that_merely_contains_a_glossary_key_is_not_widened():
     assert "agonist" not in expand("chu vanh")
+
+
+def test_a_document_that_fills_the_top_twenty_does_not_hide_the_one_that_matches_after_it():
+    from dataclasses import replace
+
+    from toxagent.knowledge.model import ClaimType, Pack, Passage, PassageKind
+
+    template = next(p for p in PACKS if p.manifest.pack_id == "K2")
+    big, small = template.sources[0], replace(template.sources[1], source_ref="other-doc", doi=None, pmid=None)
+    big = replace(big, source_ref="big-doc", doi=None, pmid=None)
+
+    def passage(pid, ref, text):
+        return Passage(passage_id=pid, source_ref=ref, locator=pid, text=text, kind=PassageKind.GENERAL_PRINCIPLE,
+                       allowed_claims=(ClaimType.DEFINE_TERM,))
+
+    many = [passage(f"big-{n:02d}", "big-doc", "assay interference artefact " * 3) for n in range(20)]
+    one = [passage("other-1", "other-doc", "assay interference")]
+    pack = Pack(template.manifest, (big, small), tuple(many + one))
+    found = retrieve([pack], Purpose.PRINCIPLE, "assay interference artefact", limit=5).hits
+    assert [h.source.source_ref for h in found].count("big-doc") == 2
+    assert "other-doc" in {h.source.source_ref for h in found}
+
+
+def test_a_question_naming_a_task_and_another_topic_is_not_a_request_for_the_tasks_definition():
+    mixed = retrieve(PACKS, Purpose.PRINCIPLE, "hERG cardiac risk", topics=["nr_ar", "herg"], limit=3).hits
+    assert mixed and all(h.score > 0 for h in mixed)
+    alone = retrieve(PACKS, Purpose.PRINCIPLE, "hERG cardiac risk", topics=["nr_ar"], limit=3).hits
+    assert alone and alone[0].passage.locator.startswith(("description:", "protocol"))

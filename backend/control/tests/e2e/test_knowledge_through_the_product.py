@@ -291,8 +291,10 @@ async def test_figure_2_of_a_named_paper_is_looked_up_and_points_at_its_own_asse
     assert named["passage_id"] == "K4:PMID26811972:f2:caption" and named["asset_ref"] == "K4:PMID26811972:f2"
     assert named["display"]["mode"] == "link_only"          # the pack holds no pixels of it
     assert state["named"]["lookup"]["status"] == "found" and state["named"]["ranking"] == "figure-reference-v1"
-    # Two papers have a Figure 1: the lookup asks which and returns neither.
-    assert state["bare"]["results"] == [] and "name the paper" in state["bare"]["empty_reason"]
+    # Two papers have a Figure 1: the lookup does not pick one (no figure-reference result, a note saying
+    # to name the paper), and the question is still searched as an ordinary one.
+    assert state["bare"]["ranking"] != "figure-reference-v1"
+    assert state["bare"]["lookup"]["status"] == "ambiguous" and "name the paper" in state["bare"]["lookup"]["note"]
     assert len(state["bare"]["lookup"]["candidates"]) > 1
     # A figure the paper does not have is not replaced by a similar one.
     assert state["absent"]["results"] == [] and "no pack holds figure 9" in state["absent"]["empty_reason"]

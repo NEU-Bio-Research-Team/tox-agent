@@ -82,3 +82,22 @@ def test_a_panel_is_not_invented_when_the_pack_holds_the_whole_figure():
 def test_a_served_deployment_never_finds_a_figure_that_exists_only_to_be_refused():
     assert all("fixture" not in a.asset_ref for _, a in lookup(PACKS, parse("Figure 1")).matches)
     assert FigureRef("figure", "1").names_a_work is False
+
+
+@pytest.mark.parametrize("query", [
+    "Mô hình 2 dự đoán độc tính thế nào?", "Mô hình 2 dự đoán gì theo PMID 26811972?",
+    "mo hinh 1 va mo hinh 2 khac nhau the nao"])
+def test_the_vietnamese_word_for_a_model_is_not_a_figure(query):
+    assert parse(query) is None
+
+
+def test_a_label_alone_that_two_papers_share_does_not_take_the_question_over():
+    from toxagent.tools.definitions.knowledge import _figure_lookup
+    from toxagent.knowledge import Purpose
+
+    bare = _figure_lookup(PACKS, Purpose.PRINCIPLE, "what does Figure 1 show about the screen")
+    assert bare.outcome.status == "ambiguous" and bare.handled is False
+    named = _figure_lookup(PACKS, Purpose.PRINCIPLE, "Figure 1 of PMID 25012808")
+    assert named.handled is True
+    absent = _figure_lookup(PACKS, Purpose.PRINCIPLE, "Figure 9 of PMID 26811972")
+    assert absent.outcome.status == "not_found" and absent.handled is True

@@ -10,7 +10,7 @@ calls with separate receipts; an empty first call never closes the second.
 Ranking is BM25 over the passages in scope and nothing else: no network, no
 learned model, no embedding service. A passage is scored on its source's title as well as its own text
 (the words that name a document are the ones a question uses), and the five that come back hold at most
-``per_work`` passages of any one document, taken from the best twenty: a question about a topic should
+``per_work`` passages of any one document, filled from the whole ranking: a question about a topic should
 meet more than the one guidance document that has two hundred pages of it. Reading one document in depth
 is not a search and is not capped. A dense layer is a documented extension
 that the data policy has to open first (the query would leave the machine), and
@@ -118,8 +118,7 @@ def _bm25(docs: Sequence[list[str]], query: Sequence[str]) -> list[float]:
     return scores
 
 
-#: How many candidates are ranked before a document may take no more than ``per_work`` of the places.
-CANDIDATES = 20
+#: The most places any one document may take of a page of results.
 PER_WORK = 2
 
 
@@ -156,7 +155,9 @@ def retrieve(
     terms = tuple(dict.fromkeys(tokens(expanded)))
     kinds = _KINDS[purpose]
     wanted = frozenset(topic_key(t) for t in topics)
-    names_a_task = any(task_of(t) for t in topics)
+    # Only when *every* topic names a task: a question that also names another topic is not a request
+    # for the task's definition, and zero-score definitions must not outrank what matches.
+    names_a_task = bool(topics) and all(task_of(t) for t in topics)
     pool: list[tuple[Pack, Passage]] = []
     searched: list[dict[str, Any]] = []
     for pack in packs:
@@ -197,13 +198,14 @@ def retrieve(
     if per_work and purpose is Purpose.PRINCIPLE:
         taken: Counter[str] = Counter()
         keep = []
-        for i in ranked[:max(CANDIDATES, limit)]:
+        for i in ranked:
             work = _work_of(pool[i][0].source(pool[i][1].source_ref), pool[i][1])
             if taken[work] >= per_work:
                 continue
             taken[work] += 1
             keep.append(i)
-        keep = keep[:limit]
+            if len(keep) == limit:
+                break
     else:
         keep = ranked[:limit]
     hits = tuple(

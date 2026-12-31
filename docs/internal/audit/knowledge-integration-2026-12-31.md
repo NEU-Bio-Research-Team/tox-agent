@@ -139,12 +139,12 @@ value) belongs to PR G with the structured K1R rows. And whether the expert acce
 contradicts itself is undetermined, not an average" is the owner's science call; it is the conservative
 reading and the one the plan's table asks for (`undetermined`, both rows kept).
 
-### Verification (2026-12-31, branch `feat/knowledge-integration-k1-k5`, last run after phase I)
+### Verification (2026-12-31, branch `feat/knowledge-integration-k1-k5`, last run after the review fixes)
 
 | Lane | Result |
 |---|---|
-| unit + contract + p0 (SQLite) | 3792 passed, 1 skipped |
-| integration + e2e (PostgreSQL 16, throwaway container) | 615 passed, 1 skipped (it reads a SQLite file), 0 expected failures left |
+| unit + contract + p0 (SQLite) | 3798 passed, 1 skipped |
+| integration + e2e (PostgreSQL 16, throwaway container) | 618 passed, 1 skipped (it reads a SQLite file), 0 expected failures left |
 | `ruff check backend devops`, `check_docs.py`, `export_openapi.py --check`, `flag_report.py --check`, `devops/tests` | clean; 189 passed |
 | `evals.runner --runtime scripted --packs suite:pr --trials 3` | 6 of 6 executed passed, critical 3 of 3 |
 | frontend `tsc -b --noEmit`, eslint `src/shared`, policy and style lint, vitest `src/shared` | clean, 16 passed (run after phase D, the last phase that touched the frontend types) |
@@ -152,6 +152,28 @@ reading and the one the plan's table asks for (`undetermined`, both rows kept).
 Earlier checkpoints: after phase C the first PostgreSQL run had 2 failures (an e2e test that pinned the old
 text-tool rule, and one whose answer lacked the new limitation), both corrected; after phase I the first run had
 2 (the figure tests that use a fixture figure on purpose), corrected by serving fixtures in those tests.
+
+## Independent review
+
+Reviewer: Codex (`codex-advise`, resolved model `gpt-6.1-terra`, reasoning effort `xhigh`, read-only sandbox),
+asked to read the branch diff itself and to look first for defects that would hurt a live deployment. It
+returned seven findings; each was reproduced or traced before anything was changed.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | A `scientific` claim such as "this compound blocks hERG" citing a general-principle passage passes the deterministic gate (only `numeric` and `classification` claims are checked) | **Accepted as a limit, not changed.** Code cannot read the meaning of prose; the gate refuses what it can decide (a product value resting on a passage) and the reviewer judges the rest against `use_limits`. Mapping a prose claim to a `ClaimType` needs a field the model declares per claim, a change to the draft wire the plan keeps for later |
+| 2 | An approval change did not reach a unit already registered in the session (the key did not include approval) | **Fixed.** Approval is part of the unit's digest; a unit registered as a preview and the same unit after approval are two records, with different locators (test) |
+| 3 | A unit registered before this change had no `source_access`, so an old session could cite an old K2 abstract without declaring that the paper was unread | **Fixed.** A knowledge-pack unit whose depth was never recorded counts as not read (test). In a session older than this change a fresh search makes a second, new-style record beside the old one; old citations keep naming the old id |
+| 4 | "Mô hình 2" (model 2) was read as "hình 2" (figure 2) and a bare label shared by two papers took the question over | **Fixed.** `mo hinh` is excluded; a label alone takes over only when it finds exactly one figure, otherwise the question is searched as usual with the ambiguity reported beside the results; naming the paper makes the lookup final (tests) |
+| 5 | The two-per-document cap looked only at the first twenty ranked, so twenty from one document hid a match from another | **Fixed.** The cap fills the page from the whole ranking (test). The development-set numbers are unchanged |
+| 6 | A task among several topics put zero-score definitions above matching passages | **Fixed.** Definitions come first only when every topic names a task (test) |
+| 7 | `as_of` is not reachable from `search_knowledge` | **Accepted, as stated in phase H.** The date must come from the server (the question's own timeframe), not from a field the model fills in; until a source for it exists the filter is tested and unwired |
+
+It also checked and found fine: the fallback answer path carries the new limitation text, no other
+provider's `identifier.other` collides with `kp2:`, the reader-registration rule holds, and standing is
+order-independent (rung summary counts still count retained rows, not origins, by design). One thing is a
+deployment rule, not code: `TOXAGENT_KNOWLEDGE_MODE=test` serves fixtures and has no production guard beyond
+a warning in the log, so no deployment file may set it; none does.
 
 ## Conventions the later phases implement
 
