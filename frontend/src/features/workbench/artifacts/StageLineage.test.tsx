@@ -37,31 +37,31 @@ describe('StageLineage', () => {
 
   it('lists the stages in order and marks the one actually released', () => {
     render(<LineageBody lineage={BASE} />);
-    const stages = within(screen.getByRole('list', { name: 'Bản nháp theo thứ tự' })).getAllByRole('listitem');
+    const stages = within(screen.getByRole('list', { name: 'Drafts in order' })).getAllByRole('listitem');
     expect(stages).toHaveLength(3);
-    expect(stages[0]).toHaveTextContent('Bản nháp đầu tiên · định dạng chưa hợp lệ');
+    expect(stages[0]).toHaveTextContent('First draft · invalid format');
     // Internal violation codes are for the developer view, not the reader.
     expect(stages[0]).not.toHaveTextContent('claim_citation_missing');
-    expect(stages[1]).toHaveTextContent('chỉ để tham khảo');
-    expect(stages[2]).toHaveTextContent('đang là câu trả lời bạn thấy');
+    expect(stages[1]).toHaveTextContent('for reference only');
+    expect(stages[2]).toHaveTextContent('is the answer you are seeing');
   });
 
   it('labels a candidate draft as audit material when its text is opened', () => {
     render(<LineageBody lineage={BASE} />);
-    const stages = within(screen.getByRole('list', { name: 'Bản nháp theo thứ tự' })).getAllByRole('listitem');
-    fireEvent.click(within(stages[1]).getByRole('button', { name: 'Xem nội dung bản này' }));
-    expect(within(stages[1]).getByText(/Bản nháp, chỉ để tham khảo/)).toBeInTheDocument();
+    const stages = within(screen.getByRole('list', { name: 'Drafts in order' })).getAllByRole('listitem');
+    fireEvent.click(within(stages[1]).getByRole('button', { name: 'View the content of this version' }));
+    expect(within(stages[1]).getByText(/Draft, for reference only/)).toBeInTheDocument();
     expect(within(stages[1]).getByText('This exact compound blocks hERG.')).toBeInTheDocument();
   });
 
   it('reads verdicts against their claims and shows what the repair removed', () => {
     render(<LineageBody lineage={BASE} />);
-    expect(screen.getByText(/Đối chiếu nguồn lần 1 \(lần đầu\)/)).toHaveTextContent('1 khớp nguồn, 1 chưa có nguồn hỗ trợ');
-    const claims = within(screen.getByRole('list', { name: 'Hành trình từng ý' })).getAllByRole('listitem');
-    expect(claims[1]).toHaveTextContent('Đã bỏ');
-    expect(claims[1]).toHaveTextContent('lần 1: chưa có nguồn hỗ trợ');
-    expect(screen.getByText(/Bản sửa chỉ bỏ bớt ý/)).toBeInTheDocument();
-    expect(screen.getByText(/Bản sửa làm mất lưu ý: .*phạm vi giới hạn/)).toBeInTheDocument();
+    expect(screen.getByText(/Source cross-check, pass 1 \(first pass\)/)).toHaveTextContent('1 matches the source, 1 without supporting source');
+    const claims = within(screen.getByRole('list', { name: 'Journey of each claim' })).getAllByRole('listitem');
+    expect(claims[1]).toHaveTextContent('Dropped');
+    expect(claims[1]).toHaveTextContent('pass 1: without supporting source');
+    expect(screen.getByText(/The revision only dropped claims/)).toBeInTheDocument();
+    expect(screen.getByText(/The revision lost a caveat: .*limited scope/)).toBeInTheDocument();
   });
 
   it('says what a withheld run did not give the reader', () => {
@@ -71,13 +71,13 @@ describe('StageLineage', () => {
       missing: { needed_inputs: ['an exposure (free Cmax)'], unresolved_claim_ids: [], lost_limitation_codes: [],
         confirmed_fact_count: 1, reason: 'the run ended before an answer could be published', failure_code: 'cancelled' },
     }} />);
-    expect(screen.queryByText('đang là câu trả lời bạn thấy')).toBeNull();
-    expect(screen.getByText(/Cần thêm: an exposure \(free Cmax\)/)).toBeInTheDocument();
-    expect(screen.getByText(/Dừng vì/)).toBeInTheDocument();
+    expect(screen.queryByText('is the answer you are seeing')).toBeNull();
+    expect(screen.getByText(/Still needed: an exposure \(free Cmax\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Stopped because/)).toBeInTheDocument();
   });
 
   it('never reports a run before any release policy as reviewed', () => {
     render(<LineageBody lineage={{ ...BASE, recorded: false, release_policy: 'legacy', stages: [], reviews: [], claims: [] }} />);
-    expect(screen.getByText(/chưa rõ nó đã được đối chiếu với nguồn hay chưa/)).toBeInTheDocument();
+    expect(screen.getByText(/it is unclear whether it was cross-checked against sources/)).toBeInTheDocument();
   });
 });

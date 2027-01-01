@@ -3,7 +3,7 @@ import { ChevronDown, Sparkles } from 'lucide-react';
 import { explainPrediction } from '../../shared/api/endpoints';
 import type { AtomAttribution } from '../../shared/api/types';
 import { ApiError } from '../../shared/api/types';
-import { LIMITATION_LABEL_VI, errorMessageVi } from '../../shared/lib/labels';
+import { LIMITATION_LABEL, errorMessage } from '../../shared/lib/labels';
 import { Button } from '../../shared/ui/button';
 import { AtomHighlightDepiction } from './AtomHighlightDepiction';
 import { NativeSelect } from '../../shared/ui/native-select';
@@ -53,12 +53,12 @@ export function ExplainPanel({
       setState({ phase: 'done', data });
     } catch (err) {
       const message =
-        err instanceof ApiError ? errorMessageVi(err.code, err.message) : 'Không giải thích được.';
+        err instanceof ApiError ? errorMessage(err.code, err.message) : 'Could not explain.';
       setState({ phase: 'error', message });
     }
   };
 
-  const label = needsTask ? `Giải thích (XAI) · tox21` : `Giải thích (XAI) · ${endpoint}`;
+  const label = needsTask ? `Explain (XAI) · tox21` : `Explain (XAI) · ${endpoint}`;
 
   return (
     <section className="-mt-1 rounded-xl border border-line bg-canvas-subtle">
@@ -85,7 +85,7 @@ export function ExplainPanel({
               <NativeSelect
                 value={task}
                 onChange={(e) => setTask(e.target.value)}
-                aria-label="Chọn assay Tox21"
+                aria-label="Choose Tox21 assay"
                 className="h-8 w-auto text-xs"
               >
                 {(tox21Tasks ?? []).map((t) => (
@@ -96,7 +96,7 @@ export function ExplainPanel({
               </NativeSelect>
             )}
             <Button size="sm" onClick={run} disabled={state.phase === 'loading' || (needsTask && !task)}>
-              {state.phase === 'loading' ? 'Đang giải thích…' : 'Giải thích'}
+              {state.phase === 'loading' ? 'Explaining…' : 'Explain'}
             </Button>
           </div>
 
@@ -111,7 +111,7 @@ export function ExplainPanel({
           )}
 
           <p className="text-xs text-ink-tertiary">
-            Độ lớn attribution gradient×embedding — không phải cơ chế, không phải quan hệ nhân quả.
+            Magnitude of gradient×embedding attribution — not a mechanism, not a causal relationship.
           </p>
         </div>
       )}
@@ -123,7 +123,7 @@ function ExplainResult({ data }: { data: AtomAttribution }) {
   if (data.status === 'failed') {
     return (
       <p className="text-xs text-danger">
-        Predictor báo attribution failed; không có highlight nào được hiển thị.
+        The predictor reported attribution failed; no highlight is shown.
       </p>
     );
   }
@@ -135,7 +135,7 @@ function ExplainResult({ data }: { data: AtomAttribution }) {
     <div className="space-y-3">
       {data.status === 'partial' && (
         <p className="text-xs text-warning">
-          Kết quả best-effort — attribution vượt ngân sách thời gian; không coi đây là danh sách đóng góp hoàn chỉnh.
+          Best-effort result — attribution exceeded the time budget; do not treat this as a complete list of contributions.
         </p>
       )}
 
@@ -149,19 +149,19 @@ function ExplainResult({ data }: { data: AtomAttribution }) {
 
       {unmappedPct != null && (
         <p className="text-xs text-ink-secondary">
-          {unmappedPct}% trọng số nằm ở liên kết/tô-pô, không gán được cho nguyên tử.
+          {unmappedPct}% of the weight sits on bonds/topology and cannot be assigned to atoms.
         </p>
       )}
 
       {data.bonds?.some((bond) => bond.source === 'adjacent_atom_derived') && (
         <p className="text-xs text-ink-secondary">
-          Màu của liên kết không có token trực tiếp được suy ra từ hai nguyên tử kề; đây là hỗ trợ đọc hình, không phải attribution trực tiếp.
+          The colour of a bond with no direct token is inferred from its two adjacent atoms; this aids reading the figure and is not direct attribution.
         </p>
       )}
 
       <details className="text-xs">
         <summary className="cursor-pointer text-ink-tertiary">
-          Xem attribution theo token ({data.tokens.length})
+          View attribution by token ({data.tokens.length})
         </summary>
         <ul className="mt-1 space-y-0.5 font-mono text-ink-secondary">
           {data.tokens.map((token, index) => (
@@ -177,7 +177,7 @@ function ExplainResult({ data }: { data: AtomAttribution }) {
         className="rounded-md px-2 py-1.5 text-xs"
         style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--ink-secondary)' }}
       >
-        {LIMITATION_LABEL_VI.attribution_not_causality}
+        {LIMITATION_LABEL.attribution_not_causality}
       </p>
     </div>
   );

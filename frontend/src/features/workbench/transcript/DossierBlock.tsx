@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getRunDossier } from '../../../shared/api/endpoints';
 import type { HypothesisStatus } from '../../../shared/api/types';
 import { basisNote } from '../lib/trustedConclusion';
+import { plural } from '../../../shared/lib/plural';
 
 /**
  * The decision dossier under a decision-support answer (W9-05, RETHINK
@@ -12,11 +13,11 @@ import { basisNote } from '../lib/trustedConclusion';
  */
 
 const STATUS_LABEL: Record<HypothesisStatus, string> = {
-  open: 'đang mở',
-  supported: 'được ủng hộ',
-  weakened: 'bị yếu đi',
-  refuted: 'bị bác bỏ',
-  unresolvable: 'chưa thể giải quyết',
+  open: 'open',
+  supported: 'supported',
+  weakened: 'weakened',
+  refuted: 'refuted',
+  unresolvable: 'cannot be resolved yet',
 };
 
 export function DossierBlock({ sessionId, runId }: { sessionId: string; runId: string }) {
@@ -37,15 +38,15 @@ export function DossierBlock({ sessionId, runId }: { sessionId: string; runId: s
   const blocking = d.open_uncertainties.filter((u) => u.severity === 'blocking').length;
 
   return (
-    <section aria-label="Hồ sơ quyết định" className="mt-3 space-y-2 rounded-xl bg-surface-muted p-3 text-xs text-ink">
-      <p className="font-semibold uppercase tracking-wide text-ink-tertiary">Hồ sơ quyết định</p>
+    <section aria-label="Decision case file" className="mt-3 space-y-2 rounded-xl bg-surface-muted p-3 text-xs text-ink">
+      <p className="font-semibold uppercase tracking-wide text-ink-tertiary">Decision case file</p>
       {d.hypotheses.length > 0 && (
         <ul className="space-y-1">
           {d.hypotheses.map((h) => (
             <li key={h.id}>
               <span className="font-medium">{h.id}</span> {h.statement}{' '}
               <span style={{ color: 'var(--ink-secondary)' }}>
-                ({STATUS_LABEL[h.status] ?? h.status}; ủng hộ {h.evidence_for.length}, phản bác {h.evidence_against.length})
+                ({STATUS_LABEL[h.status] ?? h.status}; supporting {h.evidence_for.length}, counter-evidence {h.evidence_against.length})
               </span>
             </li>
           ))}
@@ -54,31 +55,31 @@ export function DossierBlock({ sessionId, runId }: { sessionId: string; runId: s
       {note && <p data-testid="conclusion-basis" style={{ color: 'var(--ink-secondary)' }}>{note}</p>}
       {trusted.can_say.length > 0 && (
         <div>
-          <p className="font-medium">Có thể nói</p>
+          <p className="font-medium">Can be said</p>
           <ul className="list-disc pl-4">
             {trusted.can_say.map((line, index) => (
-              <li key={index}>{line.text} <span style={{ color: 'var(--ink-tertiary)' }}>({(line.sources ?? line.evidence_ids ?? []).length} nguồn)</span></li>
+              <li key={index}>{line.text} <span style={{ color: 'var(--ink-tertiary)' }}>({plural((line.sources ?? line.evidence_ids ?? []).length, 'source')})</span></li>
             ))}
           </ul>
         </div>
       )}
       {trusted.cannot_say.length > 0 && (
         <div>
-          <p className="font-medium">Chưa thể nói</p>
+          <p className="font-medium">Cannot be said yet</p>
           <ul className="list-disc pl-4">{trusted.cannot_say.map((line, index) => <li key={index}>{line}</li>)}</ul>
         </div>
       )}
       {trusted.what_would_change.length > 0 && (
         <div>
-          <p className="font-medium">Điều gì sẽ thay đổi nhận định</p>
+          <p className="font-medium">What would change the assessment</p>
           <ul className="list-disc pl-4">{trusted.what_would_change.map((line, index) => <li key={index}>{line}</li>)}</ul>
         </div>
       )}
       <p style={{ color: 'var(--ink-tertiary)' }}>
-        {d.open_uncertainties.length} điều chưa biết{blocking ? ` (${blocking} chặn kết luận)` : ''}
-        {' · '}có bằng chứng độc lập trực tiếp: {d.coverage.with_independent_direct_evidence}/{d.coverage.hypotheses}
-        {!d.data_scope.external_search ? ' · chỉ dữ liệu nội bộ' : ''}
-        {' · '}xem đầy đủ ở tab Điều tra
+        {plural(d.open_uncertainties.length, 'unknown')}{blocking ? ` (${blocking} ${blocking === 1 ? 'blocks' : 'block'} the conclusion)` : ''}
+        {' · '}has direct independent evidence: {d.coverage.with_independent_direct_evidence}/{d.coverage.hypotheses}
+        {!d.data_scope.external_search ? ' · internal data only' : ''}
+        {' · '}see the full view in the Investigation tab
       </p>
     </section>
   );

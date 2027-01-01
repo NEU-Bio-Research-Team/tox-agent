@@ -9,9 +9,7 @@ export function RecoveryBanner({ banner }: { banner: RecoveryBannerData }) {
     >
       <RefreshCw className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
       <span style={{ color: 'var(--ink-secondary)' }}>
-        Runtime mất kết nối giữa lượt (run <code className="font-mono">{banner.originalRunId.slice(0, 12)}…</code>).
-        Đã tạo run khôi phục <code className="font-mono">{banner.recoveryRunId.slice(0, 12)}…</code> — run gốc vẫn giữ
-        nguyên trong lịch sử, không bị nối văn bản âm thầm.
+        The runtime lost connection mid-turn (run <code className="font-mono">{banner.originalRunId.slice(0, 12)}…</code>). A recovery run was created <code className="font-mono">{banner.recoveryRunId.slice(0, 12)}…</code> — the original run stays unchanged in the history, and no text is silently appended to it.
       </span>
     </div>
   );

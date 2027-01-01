@@ -11,7 +11,7 @@ describe('ArtifactUnavailable', () => {
       error: { code: 'artifact_expired', message: 'expired', retryable: false, details: {} },
     });
     render(<ArtifactUnavailable artifact="evidence" error={expired} />);
-    expect(screen.getByText('Nội dung này đã hết hạn lưu')).toBeInTheDocument();
+    expect(screen.getByText('This content has passed its retention period')).toBeInTheDocument();
   });
 
   it('does not infer expiry from a generic not-found response', () => {
@@ -19,7 +19,7 @@ describe('ArtifactUnavailable', () => {
       error: { code: 'not_found', message: 'not found', retryable: false, details: {} },
     });
     render(<ArtifactUnavailable artifact="evidence" error={missing} />);
-    expect(screen.queryByText('Nội dung này đã hết hạn lưu')).toBeNull();
-    expect(screen.getByText(/có thể nó không còn hoặc bạn không có quyền xem/i)).toBeInTheDocument();
+    expect(screen.queryByText('This content has passed its retention period')).toBeNull();
+    expect(screen.getByText(/it may no longer exist or you may not have permission to view it/i)).toBeInTheDocument();
   });
 });

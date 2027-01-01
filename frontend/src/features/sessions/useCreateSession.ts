@@ -8,7 +8,7 @@ export function useCreateSession() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => createSession({ preferred_language: 'vi' }),
+    mutationFn: () => createSession({ preferred_language: 'en' }),
     onSuccess: (session) => {
       void queryClient.invalidateQueries({ queryKey: ['sessions'] });
       navigate(`/s/${session.session_id}`);

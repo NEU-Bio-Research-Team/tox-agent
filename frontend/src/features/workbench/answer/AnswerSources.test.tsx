@@ -69,7 +69,7 @@ describe('AnswerSources', () => {
     renderSources([claim({ citation_ids: ['evd_1'], rendered_value: undefined })]);
 
     expect(await screen.findByText('hERG and QT prolongation')).toBeTruthy();
-    expect(screen.getByText(/Nguồn được trích dẫn \(1\)/)).toBeTruthy();
+    expect(screen.getByText(/Cited sources \(1\)/)).toBeTruthy();
   });
 
   it('renders nothing at all when no claim cites anything', () => {
@@ -100,7 +100,7 @@ describe('AnswerSources', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/evidence evd_missing/)).toBeTruthy();
-      expect(screen.getByText(/không đọc được bản ghi/)).toBeTruthy();
+      expect(screen.getByText(/record could not be read/)).toBeTruthy();
     });
   });
 
@@ -121,7 +121,7 @@ describe('AnswerSources', () => {
     listAllEvidence.mockResolvedValue([record('evd_1', 'First')]);
     renderSources([claim({ citation_ids: ['evd_1'] })]);
     await screen.findByText('First');
-    expect(screen.getByRole('region', { name: /Nguồn được trích dẫn/ })).toBeTruthy();
+    expect(screen.getByRole('region', { name: /Cited sources/ })).toBeTruthy();
   });
 });
 
@@ -135,8 +135,8 @@ describe('a passage from a reviewed knowledge pack', () => {
     }]);
     renderSources([claim({ citation_ids: [id] })]);
     const note = await screen.findByTestId('background-note');
-    expect(note).toHaveTextContent('gói K2 (chưa được nhóm khoa học duyệt)');
-    expect(note).toHaveTextContent('nguyên lý chung — không phải phép đo của hợp chất này');
+    expect(note).toHaveTextContent('pack K2 (not yet reviewed by the science team)');
+    expect(note).toHaveTextContent('general principle — not a measurement of this compound');
   });
 
   it('shows no such note on an ordinary literature record', async () => {
@@ -157,11 +157,11 @@ describe('the figures of a cited paper', () => {
     ] });
     createAnswerFigure.mockResolvedValue({ figure_id: 'afg_1', kind: 'source_figure', revision: 1, created: true });
     renderSources([claim({ citation_ids: [id] })], 'ans_1');
-    fireEvent.click(await screen.findByText('Hình của bài báo'));
+    fireEvent.click(await screen.findByText('Figure from the paper'));
     await screen.findByText(/Figure 4/);
-    expect(screen.getByTestId('source-figure-list')).toHaveTextContent('Figure 4 (chỉ có đường dẫn)');
+    expect(screen.getByTestId('source-figure-list')).toHaveTextContent('Figure 4 (link only)');
     expect(listKnowledgeAssets).toHaveBeenCalledWith({ pmid: '26811972' });
-    fireEvent.click(screen.getByRole('button', { name: 'Mở dưới câu trả lời' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open below the answer' }));
     await waitFor(() => expect(createAnswerFigure).toHaveBeenCalledWith(
       'ses_1', 'ans_1', { kind: 'source_figure', spec: { asset_ref: 'K4:PMID26811972:f4' } }));
   });
@@ -171,7 +171,7 @@ describe('the figures of a cited paper', () => {
     listAllEvidence.mockResolvedValue([{ ...record(id, 'A Tox21 paper'), identifier: { pmid: '26811972' } }]);
     renderSources([claim({ citation_ids: [id] })]);
     await screen.findByText('A Tox21 paper');
-    expect(screen.queryByText('Hình của bài báo')).toBeNull();
+    expect(screen.queryByText('Figure from the paper')).toBeNull();
   });
 });
 
@@ -182,14 +182,14 @@ describe('has a cited paper been corrected or retracted', () => {
     const id = 'evd_' + 'e'.repeat(32);
     listAllEvidence.mockResolvedValue([withDoi(id)]);
     checkSourceStatus.mockResolvedValue({ evidence_id: id, doi: '10.1000/example.doi', state: 'retracted',
-      label: 'Có thông báo rút bài nêu tên bài báo này.', notices: [], checked_at: 't', record_rejected: true,
+      label: 'A retraction notice names this paper.', notices: [], checked_at: 't', record_rejected: true,
       affected_claims: [{ claim_id: 'clm_1', answer_id: 'ans_1', text: 'x' }] });
     renderSources([claim({ citation_ids: [id] })]);
-    fireEvent.click(await screen.findByRole('button', { name: 'Kiểm tra đính chính / rút bài' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Check for corrections / retractions' }));
     const result = await screen.findByTestId('status-result');
-    expect(result).toHaveTextContent('Có thông báo rút bài nêu tên bài báo này.');
-    expect(result).toHaveTextContent('Bản ghi đã bị loại khỏi các câu trả lời mới.');
-    expect(result).toHaveTextContent('1 nhận định đang dựa vào nguồn này cần được rà lại.');
+    expect(result).toHaveTextContent('A retraction notice names this paper.');
+    expect(result).toHaveTextContent('The record has been removed from new answers.');
+    expect(result).toHaveTextContent('1 claim relying on this source needs to be reviewed again.');
     expect(checkSourceStatus).toHaveBeenCalledWith('ses_1', id);
   });
 

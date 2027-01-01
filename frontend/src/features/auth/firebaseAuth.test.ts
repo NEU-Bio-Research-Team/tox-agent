@@ -51,13 +51,13 @@ describe('firebaseAuth', () => {
 
   it('turns a provider refusal into a message a person can act on', async () => {
     fetchMock.mockReturnValue(respond(400, { error: { message: 'INVALID_LOGIN_CREDENTIALS' } }));
-    await expect(signInWithPassword(CONFIG, 'a@example.org', 'wrong')).rejects.toThrow('Email hoặc mật khẩu không đúng.');
+    await expect(signInWithPassword(CONFIG, 'a@example.org', 'wrong')).rejects.toThrow('Incorrect email or password.');
     expect(getToken()).toBeNull();
   });
 
   it('reads the code out of a message that carries a detail after it', async () => {
     fetchMock.mockReturnValue(respond(400, { error: { message: 'TOO_MANY_ATTEMPTS_TRY_LATER : Access disabled.' } }));
-    await expect(signInWithPassword(CONFIG, 'a@example.org', 'x')).rejects.toThrow('Quá nhiều lần thử');
+    await expect(signInWithPassword(CONFIG, 'a@example.org', 'x')).rejects.toThrow('Too many attempts');
   });
 
   it('refreshes with the stored refresh token and adopts the rotated pair', async () => {

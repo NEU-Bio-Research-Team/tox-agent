@@ -56,20 +56,20 @@ describe('docs articles', () => {
 
   it('keeps the no-aggregate constraint stated in the principles', () => {
     const principles = findArticle('principles');
-    expect(principles?.body).toMatch(/không có điểm tổng/i);
+    expect(principles?.body).toMatch(/no single toxicity number/i);
   });
 });
 
 describe('slugify', () => {
   it('strips diacritics and hyphenates', () => {
-    expect(slugify('Một thẻ cho mỗi phép đo')).toBe('mot-the-cho-moi-phep-do');
-    expect(slugify('Đọc kết quả')).toBe('doc-ket-qua');
+    expect(slugify('Crème brûlée, à la carte')).toBe('creme-brulee-a-la-carte');
+    expect(slugify('Đà Nẵng')).toBe('da-nang');
   });
 });
 
 describe('headingsOf', () => {
   it('reads second-level headings and ignores fenced code', () => {
-    const markdown = ['## Một', '', '```', '## không phải heading', '```', '', '### con', '', '## Hai'].join('\n');
-    expect(headingsOf(markdown).map((heading) => heading.text)).toEqual(['Một', 'Hai']);
+    const markdown = ['## One', '', '```', '## not a heading', '```', '', '### child', '', '## Two'].join('\n');
+    expect(headingsOf(markdown).map((heading) => heading.text)).toEqual(['One', 'Two']);
   });
 });

@@ -4,7 +4,7 @@ import { installStoryApi, messages, type Routes } from './fixtures/api';
 import { ANSWER_1, RUN_1, SESSION_ID, answerTable, publishedReply, result, session, userMessage } from './fixtures/stories';
 
 /**
- * "Xuất PDF": a whole session as one printable page. What is asserted is what goes wrong when a long
+ * "Export PDF": a whole session as one printable page. What is asserted is what goes wrong when a long
  * page is printed: it is cut off at the right edge, it prints before it has loaded, a dark theme turns
  * into a page of ink, a toolbar is printed, or a figure is split across two pages.
  */
@@ -28,33 +28,33 @@ const PROJECTION = {
 };
 
 const figure = (id: string, kind: string, height: number, data: unknown = null) => ({
-  visual_id: id, kind, title: id, caption: `Chú thích của ${id}: mỗi giá trị được ghi đúng như nguồn viết.`,
-  alt_text: `Hình ${id}`, observation_id: 'obs_1', content_sha256: id, renderer_version: 'v2', media_type: 'image/svg+xml',
+  visual_id: id, kind, title: id, caption: `Caption of ${id}: each value is written exactly as the source wrote it.`,
+  alt_text: `Figure ${id}`, observation_id: 'obs_1', content_sha256: id, renderer_version: 'v2', media_type: 'image/svg+xml',
   svg: `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="${height}" viewBox="0 0 640 ${height}">`
     + `<rect width="640" height="${height}" fill="#ffffff" stroke="#9ca3af"/><text x="20" y="40" font-size="16">${id}</text></svg>`,
   data,
 });
 
-const PARAGRAPH = 'Mô hình đặt nhãn non-blocker với xác suất blocker 0,314, dưới ngưỡng 0,413. Đây là điểm số của mô hình, chưa được hiệu chuẩn thành rủi ro lâm sàng, và kiểm tra applicability chỉ là kiểm tra nguyên tố theo luật.';
+const PARAGRAPH = 'The model labels it non-blocker with a blocker probability of 0.314, below the threshold of 0.413. This is a model score, not calibrated into clinical risk, and the applicability check is only a rule-based element check.';
 const MARKDOWN = [
-  '# Sotalol — nguy cơ ức chế hERG và độ tin cậy của dự đoán',
-  '## 1. Mô hình nói gì', PARAGRAPH, PARAGRAPH,
-  '## 2. Bằng chứng độc lập nói gì',
-  '- Không có phép đo IC50 so sánh được của chính phân tử này trong ChEMBL.\n- Các bản ghi khác (AC50, Potency) không so sánh được và không được tính.',
-  '| Nguồn | Trạng thái | Ghi chú |\n|---|---|---|\n| ChEMBL | đã tìm, không có gì dùng được | 4 bản ghi, không bản nào là IC50 số |\n| openFDA | tìm thấy | 10 đoạn nhãn thuốc |',
-  ...Array.from({ length: 14 }, (_, i) => `## ${i + 3}. Phần ${i + 3}\n\n${PARAGRAPH} ${PARAGRAPH}`),
-  '## Bước tiếp theo', 'Tìm và đọc báo cáo patch-clamp gốc cho sotalol.',
+  '# Sotalol — hERG inhibition risk and reliability of the prediction',
+  '## 1. What the model says', PARAGRAPH, PARAGRAPH,
+  '## 2. What the independent evidence says',
+  '- No comparable IC50 measurement of this molecule itself was found in ChEMBL.\n- Other records (AC50, Potency) are not comparable and are not counted.',
+  '| Source | Status | Note |\n|---|---|---|\n| ChEMBL | searched, nothing usable | 4 records, none is a numeric IC50 |\n| openFDA | found | 10 drug-label passages |',
+  ...Array.from({ length: 14 }, (_, i) => `## ${i + 3}. Section ${i + 3}\n\n${PARAGRAPH} ${PARAGRAPH}`),
+  '## Next steps', 'Find and read the original patch-clamp report for sotalol.',
 ].join('\n\n');
 
 const answer = { ...answerTable, answer_markdown: MARKDOWN, claims: [], limitations: [
-  { code: 'uncalibrated_probability', text: 'Xác suất từ mô hình chưa được hiệu chỉnh, không phải nguy cơ lâm sàng đã được định cỡ.' }] };
+  { code: 'uncalibrated_probability', text: 'The model probability is not calibrated, and is not a calibrated clinical risk.' }] };
 
 // written at distinct times, so the analysis event between them places the analysis between them
-const question = { ...userMessage(1, 'Sotalol có nguy cơ ức chế hERG không?'), created_at: '2026-12-28T10:00:00Z' };
+const question = { ...userMessage(1, 'Does sotalol carry a risk of hERG inhibition?'), created_at: '2026-12-28T10:00:00Z' };
 const reply = { ...publishedReply(2, MARKDOWN, ANSWER_1, RUN_1, 'passed'), created_at: '2026-12-28T10:03:00Z' };
 
 const routes: Routes = {
-  [`GET ${S}`]: session({ title: 'Phân tích HERG: sotalol', latest_event_sequence: 1 }),
+  [`GET ${S}`]: session({ title: 'HERG analysis: sotalol', latest_event_sequence: 1 }),
   [`GET ${S}/messages`]: messages([question, reply]),
   [`GET ${S}/events:list`]: { count: 1, latest_sequence: 1, events: [{
     event_id: 'evt_1', session_id: SESSION_ID, sequence: 1, type: 'analysis.created', entity_type: 'analysis',
@@ -63,11 +63,11 @@ const routes: Routes = {
   [`GET ${S}/answers/${ANSWER_1}`]: answer,
   [`GET ${S}/answers/${ANSWER_1}/visuals`]: {
     answer_id: ANSWER_1,
-    summary: { verdict: 'undetermined', verdict_label: 'chưa xác định', sentence: 'Chưa xác định: chưa tìm thấy phép đo so sánh được của chính phân tử này.', values: '', observation_id: 'obs_1' },
+    summary: { verdict: 'undetermined', verdict_label: 'undetermined', sentence: 'Undetermined: no comparable measurement of this molecule itself was found.', values: '', observation_id: 'obs_1' },
     visuals: [
-      figure('Sơ đồ các bậc bằng chứng', 'ladder_status', 360),
+      figure('Diagram of the evidence rungs', 'ladder_status', 360),
       // a strip that carries chart data: on paper it must still be the picture
-      figure('Giá trị so với ngưỡng', 'standing_strip', 300, { type: 'log_strip', version: 1 }),
+      figure('Values against the threshold', 'standing_strip', 300, { type: 'log_strip', version: 1 }),
     ],
   },
   [`GET ${S}/runs/${RUN_1}/result`]: result(RUN_1, { public_answer_id: ANSWER_1, candidate_answer_id: ANSWER_1 }),
@@ -82,13 +82,13 @@ async function openPrint(page: Page, query = '') {
 
 test('the whole session is one document: the question, the analysis, the answer and its figures', async ({ page }) => {
   const api = await openPrint(page);
-  await expect(page.getByRole('heading', { level: 1, name: 'Phân tích HERG: sotalol' })).toBeVisible();
-  await expect(page.getByText('Sotalol có nguy cơ ức chế hERG không?')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'HERG analysis: sotalol' })).toBeVisible();
+  await expect(page.getByText('Does sotalol carry a risk of hERG inhibition?')).toBeVisible();
   // the analysis sits after the question that asked for it and before the answer
   const order = await page.evaluate(() => {
     // innerText applies the labels' CSS capitals, so compare without case
     const text = document.body.innerText.toLowerCase();
-    return ['sotalol có nguy cơ', 'kết quả phân tích', 'sotalol — nguy cơ ức chế'].map((s) => text.indexOf(s));
+    return ['sotalol carry a risk', 'analysis result', 'sotalol — herg inhibition risk'].map((s) => text.indexOf(s));
   });
   expect(order[0]).toBeGreaterThanOrEqual(0);
   expect(order[0]).toBeLessThan(order[1]);
@@ -96,11 +96,11 @@ test('the whole session is one document: the question, the analysis, the answer 
   await expect(page.getByText('31.40%')).toBeVisible();
   await expect(page.getByText('0.413', { exact: true }).first()).toBeVisible();
   // the answer's own parts, in print mode: the figures are pictures, the summary is there, nothing interactive
-  await expect(page.getByTestId('answer-summary')).toContainText('Bằng chứng độc lập: chưa xác định');
-  await expect(page.getByRole('img', { name: 'Hình Sơ đồ các bậc bằng chứng' })).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Hình Giá trị so với ngưỡng' })).toBeVisible();
+  await expect(page.getByTestId('answer-summary')).toContainText('Independent evidence: undetermined');
+  await expect(page.getByRole('img', { name: 'Figure Diagram of the evidence rungs' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Figure Values against the threshold' })).toBeVisible();
   await expect(page.getByTestId('log-strip')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Xem \d+ hình/ })).toHaveCount(0).catch(() => undefined);
+  await expect(page.getByRole('button', { name: /View \d+ figures/ })).toHaveCount(0).catch(() => undefined);
   // what a researcher can run up a bill with is never requested for a printout
   expect(api.unmocked.filter((k) => /explain|attribution/.test(k))).toEqual([]);
 });
@@ -110,7 +110,7 @@ test('on paper: no toolbar, a light page, nothing cut off at the right edge', as
   await openPrint(page);
   expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(false);
   await page.emulateMedia({ media: 'print' });
-  await expect(page.getByRole('button', { name: /Lưu thành PDF/ })).toBeHidden();
+  await expect(page.getByRole('button', { name: /Save as PDF/ })).toBeHidden();
   const overflow = await page.evaluate(() => ({
     page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     wide: Array.from(document.querySelectorAll('img, svg, table, pre, figure'))
@@ -153,20 +153,20 @@ test('without autoprint nothing prints until the reader asks', async ({ page }) 
   await openPrint(page);
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => (window as unknown as { __n: number }).__n)).toBe(0);
-  await page.getByRole('button', { name: /Lưu thành PDF/ }).click();
+  await page.getByRole('button', { name: /Save as PDF/ }).click();
   expect(await page.evaluate(() => (window as unknown as { __n: number }).__n)).toBe(1);
 });
 
-test('the Xuất PDF button opens the printable session in its own tab', async ({ page, context }) => {
+test('the Export PDF button opens the printable session in its own tab', async ({ page, context }) => {
   // the dialog is the browser's; a stub keeps a headless run from waiting on it
   await context.addInitScript(() => { window.print = () => undefined; });
   // the fixture only uses `route` and `addInitScript`, which a context has too: both tabs get the API and the token
   await installStoryApi(context as unknown as Page, SESSION_ID, routes);
   await page.goto(`/s/${SESSION_ID}`);
   const popup = page.waitForEvent('popup');
-  await page.getByRole('button', { name: 'Xuất toàn bộ session ra PDF' }).click();
+  await page.getByRole('button', { name: 'Export the whole session to PDF' }).click();
   const tab = await popup;
   await expect(tab).toHaveURL(new RegExp(`/s/${SESSION_ID}/print\\?autoprint=1$`));
   await expect(tab.getByTestId('print-doc')).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
-  await expect(tab.getByRole('heading', { level: 1, name: 'Phân tích HERG: sotalol' })).toBeVisible();
+  await expect(tab.getByRole('heading', { level: 1, name: 'HERG analysis: sotalol' })).toBeVisible();
 });

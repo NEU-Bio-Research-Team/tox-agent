@@ -1,10 +1,10 @@
 import type { ConnectionStatus } from '../../shared/events/eventBus';
 
 const LABEL: Record<ConnectionStatus, string> = {
-  connecting: 'đang kết nối',
+  connecting: 'connecting',
   live: 'live',
-  reconnecting: 'đang kết nối lại',
-  offline: 'mất kết nối',
+  reconnecting: 'reconnecting',
+  offline: 'disconnected',
 };
 
 const COLOR: Record<ConnectionStatus, string> = {

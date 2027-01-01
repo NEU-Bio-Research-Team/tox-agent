@@ -22,10 +22,10 @@ export function ReleaseNotesModal({ open, onOpenChange }: { open: boolean; onOpe
           <DialogTitle className="text-2xl text-ink">
             <span className="inline-flex items-center gap-2">
               <Sparkles className="size-5 text-link" />
-              Ghi chú phát hành
+              Release notes
             </span>
           </DialogTitle>
-          <DialogDescription className="text-ink-secondary">Điểm nổi bật của bản này.</DialogDescription>
+          <DialogDescription className="text-ink-secondary">Highlights of this release.</DialogDescription>
         </DialogHeader>
 
         <ul className="list-disc space-y-3 pl-5 text-sm text-ink">
@@ -36,7 +36,7 @@ export function ReleaseNotesModal({ open, onOpenChange }: { open: boolean; onOpe
 
         <div className="flex justify-end pt-2">
           <Button type="button" onClick={() => onOpenChange(false)}>
-            Đóng
+            Close
           </Button>
         </div>
       </DialogContent>

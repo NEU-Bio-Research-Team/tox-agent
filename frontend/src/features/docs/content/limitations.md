@@ -1,25 +1,25 @@
-Những điều cần nhớ khi đọc bất kỳ kết quả nào của ToxAgent.
+What to keep in mind when reading any ToxAgent result.
 
-## Đây là sàng lọc, không phải đánh giá an toàn
+## This is screening, not a safety assessment
 
-ToxAgent hỗ trợ sàng lọc bằng tính toán. Nó không thay thế phán đoán của chuyên gia, dữ liệu thực nghiệm hay đánh giá an toàn lâm sàng.
+ToxAgent supports computational screening. It does not replace expert judgement, experimental data or a clinical safety assessment.
 
-## Xác suất chưa được hiệu chuẩn
+## Probabilities are not calibrated
 
-Xác suất là đầu ra của mô hình, chưa được hiệu chuẩn. Hãy đọc nó cùng ngưỡng được hiển thị bên cạnh, và đừng diễn giải nó như nguy cơ lâm sàng đã được định cỡ.
+A probability is a model output and is not calibrated. Read it together with the threshold shown next to it, and do not interpret it as a calibrated clinical risk.
 
-## Chất lượng phụ thuộc vào đầu vào và dữ liệu huấn luyện
+## Quality depends on the input and the training data
 
-Kết quả chỉ tốt bằng chuỗi SMILES bạn đưa vào và dữ liệu mà mô hình được huấn luyện. Một phân tử nằm ngoài phạm vi đó sẽ có ghi chú Applicability, và kết quả của nó yếu hơn.
+A result is only as good as the SMILES string you supply and the data the model was trained on. A molecule outside that range carries an Applicability note, and its result is weaker.
 
-## Giải thích là gợi ý
+## Explanations are hints
 
-Giải thích nguyên tử chỉ cho biết trọng số đóng góp của mô hình cho đúng một phép đo. Nó không chứng minh quan hệ nhân quả hay cơ chế.
+An atom-level explanation only shows the model's contribution weights for exactly one measurement. It does not prove causation or a mechanism.
 
-## Tài liệu mà agent truy xuất chỉ cho bối cảnh
+## Literature the agent retrieves gives context only
 
-Y văn mà agent tìm được cho thêm bối cảnh và có thể bỏ sót công trình liên quan. Khi chỉ đọc được phần tóm tắt, kết quả chỉ nằm trong thân bài hoặc bảng chưa được kiểm tra.
+The literature the agent finds adds context and can miss relevant work. When only an abstract could be read, results that appear only in the body text or in tables have not been checked.
 
-## Chưa chạy không phải âm tính
+## Not run is not negative
 
-Một phép đo chưa chạy, không có sẵn hoặc thất bại không phải là kết quả âm tính. Hệ thống không bao giờ vẽ nó như một kết quả.
+A measurement that was not run, is unavailable or failed is not a negative result. The system never draws it as a result.

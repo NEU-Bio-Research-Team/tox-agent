@@ -18,17 +18,17 @@ const SOURCES = [
 ];
 
 function scenario(exclude: string[]): StandingScenario {
-  const base = OUTCOME('undetermined', 'chưa phân định', 2);
+  const base = OUTCOME('undetermined', 'not settled', 2);
   const none = exclude.length === 0;
   return {
     schema_version: 'standing-scenario-v1', label: 'hypothetical', record_changed: false,
     observation_id: 'obs_1', base,
-    scenario: none ? base : OUTCOME('corroborated', 'được ủng hộ', 1),
+    scenario: none ? base : OUTCOME('corroborated', 'supported', 1),
     changed: none ? [] : ['verdict', 'independent_origins'], unchanged: ['model_prediction'],
     asked: exclude, set_aside: exclude.map((ref) => ({ ref, reason: 'named' as const })),
     unknown_refs: [], missing: [],
     sources: SOURCES.map((source) => ({ ...source, set_aside: exclude.includes(source.ref) })),
-    sentence: none ? 'Chưa bỏ nguồn nào.' : 'Bỏ 1 nguồn làm kết luận đổi từ “chưa phân định” sang “được ủng hộ”.',
+    sentence: none ? 'No source dropped yet.' : 'Dropping 1 source changes the conclusion from “not settled” to “supported”.',
   };
 }
 
@@ -45,11 +45,11 @@ describe('WhatIfPanel', () => {
   it('shows the stored check first, labelled as such, with every source listed', async () => {
     exploreWithoutSources.mockImplementation(async (_s: string, _o: string, exclude: string[]) => scenario(exclude));
     renderPanel();
-    expect(await screen.findByTestId('what-if-base')).toHaveTextContent('chưa phân định · 2 nguồn độc lập');
-    expect(screen.getByText('Kết quả đã lưu')).toBeInTheDocument();
+    expect(await screen.findByTestId('what-if-base')).toHaveTextContent('not settled · 2 independent sources');
+    expect(screen.getByText('Saved result')).toBeInTheDocument();
     expect(screen.queryByTestId('what-if-scenario')).toBeNull();
     expect(screen.getAllByRole('checkbox')).toHaveLength(2);
-    expect(screen.getByRole('button', { name: 'Hoàn nguyên' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Revert' })).toBeDisabled();
     expect(exploreWithoutSources).toHaveBeenCalledWith('ses_1', 'obs_1', []);
   });
 
@@ -58,23 +58,23 @@ describe('WhatIfPanel', () => {
     renderPanel();
     fireEvent.click((await screen.findAllByRole('checkbox'))[0]);
 
-    expect(await screen.findByTestId('what-if-scenario')).toHaveTextContent('được ủng hộ · 1 nguồn độc lập');
-    expect(screen.getByText('Giả định — không phải kết quả đã lưu')).toBeInTheDocument();
+    expect(await screen.findByTestId('what-if-scenario')).toHaveTextContent('supported · 1 independent source');
+    expect(screen.getByText('Hypothetical — not a saved result')).toBeInTheDocument();
     // What stays true is stated, not implied.
-    expect(screen.getByText('không đổi')).toBeInTheDocument();
-    expect(screen.getByTestId('what-if-base')).toHaveTextContent('chưa phân định');
-    expect(screen.getByText(/Thay đổi: kết luận đối chiếu, số nguồn độc lập\./)).toBeInTheDocument();
+    expect(screen.getByText('unchanged')).toBeInTheDocument();
+    expect(screen.getByTestId('what-if-base')).toHaveTextContent('not settled');
+    expect(screen.getByText(/Changes: cross-check conclusion, number of independent sources\./)).toBeInTheDocument();
     expect(exploreWithoutSources).toHaveBeenLastCalledWith('ses_1', 'obs_1', ['evd_d1']);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hoàn nguyên' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Revert' }));
     await waitFor(() => expect(screen.queryByTestId('what-if-scenario')).toBeNull());
-    expect(screen.getByText('Kết quả đã lưu')).toBeInTheDocument();
+    expect(screen.getByText('Saved result')).toBeInTheDocument();
     expect((screen.getAllByRole('checkbox')[0] as HTMLInputElement).checked).toBe(false);
   });
 
   it('explains a failure without implying the stored check changed', async () => {
     exploreWithoutSources.mockRejectedValue(new Error('boom'));
     renderPanel();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Kết quả kiểm tra đã lưu không bị ảnh hưởng');
+    expect(await screen.findByRole('alert')).toHaveTextContent('The saved check result is not affected');
   });
 });

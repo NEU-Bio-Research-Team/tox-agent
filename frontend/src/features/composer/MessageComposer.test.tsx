@@ -42,8 +42,8 @@ function renderComposer(onSend: SendSpy) {
   );
 }
 
-const sendButton = () => screen.getByRole('button', { name: 'Gửi' });
-const textbox = () => screen.getByPlaceholderText('Nhập SMILES hoặc mô tả yêu cầu…');
+const sendButton = () => screen.getByRole('button', { name: 'Send' });
+const textbox = () => screen.getByPlaceholderText('Enter a SMILES or describe your request…');
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -92,13 +92,13 @@ describe('I04 — the question survives the molecule', () => {
     const onSend = makeSendSpy();
     renderComposer(onSend);
 
-    await userEvent.type(textbox(), 'Phân tích CCO giúp tôi');
+    await userEvent.type(textbox(), 'Please analyse CCO for me');
     await userEvent.click(sendButton());
 
     await waitFor(() => expect(onSend).toHaveBeenCalled());
     const input = onSend.mock.calls[0][0];
     expect(input.molecule).toEqual({ smiles: 'CCO' });
-    expect(input.content).toEqual([{ type: 'text', text: 'Phân tích CCO giúp tôi' }]);
+    expect(input.content).toEqual([{ type: 'text', text: 'Please analyse CCO for me' }]);
   });
 
   it('does not turn an ordinary word into a molecule', async () => {
@@ -133,7 +133,7 @@ describe('I04 — the question survives the molecule', () => {
 
     await userEvent.type(textbox(), 'Compare CCO and c1ccccc1');
     await waitFor(() => expect(sendButton()).toBeDisabled());
-    expect(screen.getByRole('status').textContent).toMatch(/Chọn chuỗi/);
+    expect(screen.getByRole('status').textContent).toMatch(/Choose the one/);
   });
 
   it('unblocks the ambiguous case once the user picks one candidate', async () => {
@@ -157,15 +157,15 @@ describe('the molecule chip', () => {
     const onSend = makeSendSpy();
     renderComposer(onSend);
 
-    await userEvent.type(textbox(), 'Phân tích CCO giúp tôi');
-    await userEvent.click(screen.getByRole('button', { name: 'Không phân tích chuỗi này như phân tử' }));
+    await userEvent.type(textbox(), 'Please analyse CCO for me');
+    await userEvent.click(screen.getByRole('button', { name: 'Do not analyse this string as a molecule' }));
     await userEvent.click(sendButton());
 
     await waitFor(() => expect(onSend).toHaveBeenCalled());
     const input = onSend.mock.calls[0][0];
     expect(input.molecule).toBeUndefined();
     expect(input.analysis_options).toBeUndefined();
-    expect(input.content).toEqual([{ type: 'text', text: 'Phân tích CCO giúp tôi' }]);
+    expect(input.content).toEqual([{ type: 'text', text: 'Please analyse CCO for me' }]);
   });
 
   it('keeps a dismissed bare molecule as text rather than dropping it', async () => {
@@ -173,7 +173,7 @@ describe('the molecule chip', () => {
     renderComposer(onSend);
 
     await userEvent.type(textbox(), 'CCO');
-    await userEvent.click(screen.getByRole('button', { name: 'Không phân tích chuỗi này như phân tử' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Do not analyse this string as a molecule' }));
     await userEvent.click(sendButton());
 
     await waitFor(() => expect(onSend).toHaveBeenCalled());
@@ -185,7 +185,7 @@ describe('the molecule chip', () => {
     renderComposer(onSend);
 
     expect(screen.queryByRole('textbox', { name: 'SMILES' })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Thêm SMILES, ảnh hoặc bản vẽ' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add SMILES, image or drawing' }));
     await userEvent.click(screen.getByRole('button', { name: 'SMILES' }));
     const field = screen.getByRole('textbox', { name: 'SMILES' });
     await waitFor(() => expect(field).toHaveFocus());
@@ -200,7 +200,7 @@ describe('the molecule chip', () => {
 describe('threshold override', () => {
   it('is hidden unless expert mode is on', () => {
     renderComposer(makeSendSpy());
-    expect(screen.queryByRole('button', { name: 'Ngưỡng hERG (chuyên gia)' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'hERG threshold (expert)' })).toBeNull();
   });
 
   it('is offered, and sent, in expert mode', async () => {
@@ -208,7 +208,7 @@ describe('threshold override', () => {
     const onSend = makeSendSpy();
     renderComposer(onSend);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Ngưỡng hERG (chuyên gia)' }));
+    await userEvent.click(screen.getByRole('button', { name: 'hERG threshold (expert)' }));
     await userEvent.type(screen.getByLabelText(/hERG threshold override/), '0.3');
     await userEvent.type(textbox(), 'CCO');
     await userEvent.click(sendButton());
@@ -224,7 +224,7 @@ describe('I21 — Enter belongs to the input method while composing', () => {
     renderComposer(onSend);
 
     const box = textbox();
-    fireEvent.change(box, { target: { value: 'xin chao' } });
+    fireEvent.change(box, { target: { value: 'good morning' } });
     fireEvent.compositionStart(box);
     fireEvent.keyDown(box, { key: 'Enter' });
 
@@ -236,7 +236,7 @@ describe('I21 — Enter belongs to the input method while composing', () => {
     renderComposer(onSend);
 
     const box = textbox();
-    fireEvent.change(box, { target: { value: 'xin chào' } });
+    fireEvent.change(box, { target: { value: 'hello' } });
     fireEvent.compositionStart(box);
     fireEvent.compositionEnd(box);
     fireEvent.keyDown(box, { key: 'Enter' });
@@ -249,7 +249,7 @@ describe('I21 — Enter belongs to the input method while composing', () => {
     renderComposer(onSend);
 
     const box = textbox();
-    fireEvent.change(box, { target: { value: 'xin chao' } });
+    fireEvent.change(box, { target: { value: 'good morning' } });
     fireEvent.keyDown(box, { key: 'Enter', isComposing: true });
 
     expect(onSend).not.toHaveBeenCalled();

@@ -6,11 +6,11 @@ import {
 } from './reportProgress';
 
 const STATUS_TEXT: Record<ReportStageStatus, string> = {
-  pending: 'chưa bắt đầu',
-  running: 'đang chạy',
-  completed: 'xong',
-  skipped: 'bỏ qua theo yêu cầu',
-  failed: 'lỗi',
+  pending: 'not started',
+  running: 'running',
+  completed: 'done',
+  skipped: 'skipped by request',
+  failed: 'error',
 };
 
 function StageIcon({ status }: { status: ReportStageStatus }) {
@@ -45,19 +45,19 @@ export function ReportProgressTimeline({ progress }: { progress: ReportProgress 
         {current
           ? `${reportStageLabel(current)} (${progress.completed}/${progress.total})`
           : progress.outcome === 'failed'
-            ? 'Không tạo được báo cáo.'
+            ? 'Could not create the report.'
             : progress.outcome === 'cancelled'
-              ? 'Đã dừng tạo báo cáo.'
+              ? 'Report generation stopped.'
               : progress.outcome
-                ? 'Đã tạo xong báo cáo.'
-                : `Đã xong ${progress.completed}/${progress.total} bước`}
+                ? 'Report generated.'
+                : `Done ${progress.completed}/${progress.total} step`}
         {progress.retried && (
           <span className="ml-2 inline-flex items-center gap-1 text-xs">
-            <RotateCcw aria-hidden className="h-3 w-3" /> có bước phải chạy lại
+            <RotateCcw aria-hidden className="h-3 w-3" /> some steps had to be re-run
           </span>
         )}
       </p>
-      <ol className="space-y-1 text-xs" aria-label="Các bước tạo báo cáo">
+      <ol className="space-y-1 text-xs" aria-label="Steps of report generation">
         {progress.stages.map((stage) => (
           <li
             key={stage.stage}
@@ -69,7 +69,7 @@ export function ReportProgressTimeline({ progress }: { progress: ReportProgress 
             <span className="truncate">{reportStageLabel(stage.stage)}</span>{' '}
             <span className="shrink-0">
               — {STATUS_TEXT[stage.status]}
-              {stage.attempt > 1 ? ` (lần thử ${stage.attempt})` : ''}
+              {stage.attempt > 1 ? ` (attempt ${stage.attempt})` : ''}
             </span>
           </li>
         ))}

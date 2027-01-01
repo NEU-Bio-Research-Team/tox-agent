@@ -17,9 +17,9 @@ function visual(over: Partial<AnswerVisual> = {}): AnswerVisual {
   return {
     visual_id: 'vis_1',
     kind: 'standing_strip',
-    title: 'Dự đoán đối chiếu với giá trị đã đo',
-    caption: 'Nhãn mô hình dự đoán đặt cạnh các giá trị IC50 đã đo.',
-    alt_text: 'Biểu đồ thang log các giá trị IC50 hERG đã đo.',
+    title: 'Prediction compared with measured values',
+    caption: 'The model\'s predicted label is placed next to the measured IC50 values.',
+    alt_text: 'Log-scale chart of the measured hERG IC50 values.',
     svg: '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>',
     observation_id: 'obs_1',
     content_sha256: 'abc',
@@ -46,11 +46,11 @@ afterEach(() => {
 
 describe('AnswerVisuals', () => {
   it('shows each figure with its alt text and its caption', async () => {
-    getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [visual(), visual({ visual_id: 'vis_2', kind: 'ladder_status', alt_text: 'Sơ đồ kiểm tra bằng chứng độc lập.' })] });
+    getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [visual(), visual({ visual_id: 'vis_2', kind: 'ladder_status', alt_text: 'Diagram of the independent evidence check.' })] });
     renderIt();
-    expect(await screen.findByAltText('Biểu đồ thang log các giá trị IC50 hERG đã đo.')).toBeTruthy();
-    expect(screen.getByAltText('Sơ đồ kiểm tra bằng chứng độc lập.')).toBeTruthy();
-    expect(screen.getAllByText(/Nhãn mô hình dự đoán/)).toHaveLength(2);
+    expect(await screen.findByAltText('Log-scale chart of the measured hERG IC50 values.')).toBeTruthy();
+    expect(screen.getByAltText('Diagram of the independent evidence check.')).toBeTruthy();
+    expect(screen.getAllByText(/The model's predicted label/)).toHaveLength(2);
     expect(getAnswerVisuals).toHaveBeenCalledWith('ses_1', 'ans_1');
   });
 
@@ -87,9 +87,9 @@ describe('AnswerVisuals', () => {
 
 const SUMMARY = {
   verdict: 'corroborated',
-  verdict_label: 'ủng hộ dự đoán',
-  sentence: 'Một phép đo so sánh được của chính phân tử này nằm cùng phía với dự đoán so với ngưỡng đã khai báo.',
-  values: '15 giá trị: 15 dưới ngưỡng, 0 từ ngưỡng trở lên, 0 chưa phân định',
+  verdict_label: 'supports the prediction',
+  sentence: 'A comparable measurement of this molecule itself lies on the same side of the declared threshold as the prediction.',
+  values: '15 values: 15 below the threshold, 0 at or above the threshold, 0 unsettled',
   observation_id: 'obs_1',
 };
 
@@ -108,19 +108,19 @@ describe('AnswerSummaryCard', () => {
     getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [visual()], summary: SUMMARY });
     renderBoth();
     const card = await screen.findByTestId('answer-summary');
-    expect(card.textContent).toContain('Bằng chứng độc lập: ủng hộ dự đoán');
-    expect(card.textContent).toContain('15 giá trị: 15 dưới ngưỡng');
+    expect(card.textContent).toContain('Independent evidence: supports the prediction');
+    expect(card.textContent).toContain('15 values: 15 below the threshold');
     expect(getAnswerVisuals).toHaveBeenCalledTimes(1);
   });
 
-  it('opens the figures and scrolls to them from "Xem hình"', async () => {
+  it('opens the figures and scrolls to them from "View figures"', async () => {
     getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [visual(), visual({ visual_id: 'vis_2' })], summary: SUMMARY });
     const scrollIntoView = vi.fn();
     window.HTMLElement.prototype.scrollIntoView = scrollIntoView;
     renderBoth();
     const details = (await screen.findByTestId('answer-visuals')) as HTMLDetailsElement;
     details.open = false;
-    fireEvent.click(await screen.findByRole('button', { name: /Xem 2 hình/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /View 2 figures/ }));
     expect(details.open).toBe(true);
     expect(scrollIntoView).toHaveBeenCalled();
   });
@@ -142,24 +142,24 @@ describe('AnswerSummaryCard', () => {
 
 describe('a figure asked for by spec', () => {
   const bar = (): AnswerVisual => visual({
-    visual_id: 'vis_bar', kind: 'score_bar', title: 'hERG: điểm so với ngưỡng',
-    caption: 'hERG: điểm 0,731 so với ngưỡng 0,500 (blocker).',
-    alt_text: 'Thanh điểm: điểm hERG là 0,731, nằm bên phải ngưỡng 0,500. Nhãn là blocker.',
+    visual_id: 'vis_bar', kind: 'score_bar', title: 'hERG: score against threshold',
+    caption: 'hERG: score 0,731 against threshold 0,500 (blocker).',
+    alt_text: 'Score bar: the hERG score is 0,731, to the right of the threshold 0,500. The label is blocker.',
     figure_id: 'afg_1', figure_revision: 1, figure_created_by: 'server',
     data: { type: 'score_bar', rows: [
-      { name: 'hERG điểm', value: '0,731', ref: { observation_id: 'obs_1', field_path: 'predictions.herg.probability_blocker' } },
-      { name: 'hERG ngưỡng', value: '0,500', ref: { observation_id: 'obs_1', field_path: 'predictions.herg.threshold' } },
+      { name: 'hERG score', value: '0,731', ref: { observation_id: 'obs_1', field_path: 'predictions.herg.probability_blocker' } },
+      { name: 'hERG threshold', value: '0,500', ref: { observation_id: 'obs_1', field_path: 'predictions.herg.threshold' } },
     ] },
   });
 
   it('shows the picture, its alternative text and the same numbers as a table', async () => {
     getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [bar()] });
     renderIt();
-    expect(await screen.findByAltText(/Thanh điểm: điểm hERG là 0,731/)).toBeTruthy();
-    fireEvent.click(screen.getByText('Xem bảng dữ liệu của hình'));
-    const table = screen.getByRole('table', { name: 'Dữ liệu của hình' });
-    expect(table).toHaveTextContent('hERG điểm0,731');
-    expect(table).toHaveTextContent('hERG ngưỡng0,500');
+    expect(await screen.findByAltText(/Score bar: the hERG score is 0,731/)).toBeTruthy();
+    fireEvent.click(screen.getByText('View the figure\'s data table'));
+    const table = screen.getByRole('table', { name: 'Data of the figure' });
+    expect(table).toHaveTextContent('hERG score0,731');
+    expect(table).toHaveTextContent('hERG threshold0,500');
   });
 
   it('is not presented as the independent-evidence check, which it is not', async () => {
@@ -167,14 +167,14 @@ describe('a figure asked for by spec', () => {
     renderIt();
     await screen.findByTestId('answer-requested-figures');
     expect(screen.queryByTestId('answer-visuals')).toBeNull();
-    expect(screen.queryByText(/Đối chiếu với bằng chứng độc lập/)).toBeNull();
+    expect(screen.queryByText(/Cross-check with independent evidence/)).toBeNull();
   });
 
   it('keeps the evidence figures in their own block beside it', async () => {
     getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [bar(), visual()] });
     renderIt();
     await screen.findByTestId('answer-requested-figures');
-    expect(screen.getByTestId('answer-visuals')).toHaveTextContent('Đối chiếu với bằng chứng độc lập (1 hình)');
+    expect(screen.getByTestId('answer-visuals')).toHaveTextContent('Cross-check with independent evidence (1 figure)');
   });
 });
 
@@ -200,17 +200,17 @@ describe('the statement above the answer', () => {
 describe('a hypothesis map', () => {
   it('is shown on its own with its caption and a table of its nodes, not as the evidence check', async () => {
     const map = visual({
-      visual_id: 'vis_map', kind: 'hypothesis_map', title: 'Các cách đọc kết quả này',
-      caption: 'Không giả thuyết nào ở đây là phát hiện về hợp chất này.',
-      alt_text: 'Sơ đồ 1 giả thuyết.',
-      data: { type: 'hypothesis_map', rows: [{ name: 'Giả thuyết', value: 'Tín hiệu có thể là nhiễu của phép thử.' }] },
+      visual_id: 'vis_map', kind: 'hypothesis_map', title: 'Ways to read this result',
+      caption: 'No hypothesis here is a finding about this compound.',
+      alt_text: 'Diagram of 1 hypothesis.',
+      data: { type: 'hypothesis_map', rows: [{ name: 'Hypothesis', value: 'The signal may be noise from the test.' }] },
     });
     getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [map] });
     renderIt();
-    expect(await screen.findByAltText('Sơ đồ 1 giả thuyết.')).toBeTruthy();
-    expect(screen.getByText('Không giả thuyết nào ở đây là phát hiện về hợp chất này.')).toBeTruthy();
-    fireEvent.click(screen.getByText('Xem bảng dữ liệu của hình'));
-    expect(screen.getByRole('table', { name: 'Dữ liệu của hình' })).toHaveTextContent('Tín hiệu có thể là nhiễu của phép thử.');
+    expect(await screen.findByAltText('Diagram of 1 hypothesis.')).toBeTruthy();
+    expect(screen.getByText('No hypothesis here is a finding about this compound.')).toBeTruthy();
+    fireEvent.click(screen.getByText('View the figure\'s data table'));
+    expect(screen.getByRole('table', { name: 'Data of the figure' })).toHaveTextContent('The signal may be noise from the test.');
     expect(screen.queryByTestId('answer-visuals')).toBeNull();
   });
 });
@@ -222,18 +222,18 @@ describe('the figures the reader asked for by saying so', () => {
 
   it('shows the sources of the check as rows and lets the reader take the table back', async () => {
     const table = user({
-      visual_id: 'vis_table', kind: 'evidence_table', title: 'Các nguồn của lần kiểm tra', svg: '',
-      media_type: 'application/json', caption: 'Mỗi dòng là một nguồn.',
-      data: { type: 'evidence_table', columns: ['Nguồn', 'Giá trị'], rows: [
+      visual_id: 'vis_table', kind: 'evidence_table', title: 'Sources of the check', svg: '',
+      media_type: 'application/json', caption: 'Each row is one source.',
+      data: { type: 'evidence_table', columns: ['Source', 'Value'], rows: [
         { ref: 'evd_1', cells: ['evd_1', '45000 nM'] }, { ref: 'evd_2', cells: ['evd_2', '3000 nM'] }] },
     });
     getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [table] });
     deleteAnswerFigure.mockResolvedValue(undefined);
     renderIt();
-    const grid = await screen.findByRole('table', { name: 'Các nguồn của lần kiểm tra' });
+    const grid = await screen.findByRole('table', { name: 'Sources of the check' });
     expect(grid).toHaveTextContent('45000 nM');
     expect(grid).toHaveTextContent('3000 nM');
-    fireEvent.click(screen.getByRole('button', { name: 'Bỏ hình này' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove this figure' }));
     await waitFor(() => expect(deleteAnswerFigure).toHaveBeenCalledWith('ses_1', 'ans_1', 'afg_1'));
   });
 
@@ -249,11 +249,11 @@ describe('the figures the reader asked for by saying so', () => {
     getAnswerVisuals.mockResolvedValue({ answer_id: 'ans_1', visuals: [card] });
     renderIt();
     const rights = await screen.findByTestId('figure-rights');
-    expect(rights).toHaveTextContent('Không hiển thị ảnh: the rights allow it, but the product holds no copy');
+    expect(rights).toHaveTextContent('Image not shown: the rights allow it, but the product holds no copy');
     expect(rights).toHaveTextContent('CC BY 4.0');
-    expect(rights).toHaveTextContent('gói chưa được nhóm khoa học duyệt');
+    expect(rights).toHaveTextContent('pack not yet reviewed by the science team');
     expect(screen.queryByRole('img')).toBeNull();
-    expect(screen.getByRole('link', { name: 'Mở bài gốc' })).toHaveAttribute('href', 'https://europepmc.org/article/MED/26811972');
+    expect(screen.getByRole('link', { name: 'Open the original paper' })).toHaveAttribute('href', 'https://europepmc.org/article/MED/26811972');
   });
 
   it('says what is hidden and brings it back with one click', async () => {
@@ -262,8 +262,8 @@ describe('the figures the reader asked for by saying so', () => {
     deleteAnswerFigure.mockResolvedValue(undefined);
     renderIt();
     const note = await screen.findByTestId('hidden-figures');
-    expect(note).toHaveTextContent('Đang ẩn: phần chất gần giống');
-    fireEvent.click(screen.getByRole('button', { name: 'Hiện lại' }));
+    expect(note).toHaveTextContent('Hidden: nearby-compounds panel');
+    fireEvent.click(screen.getByRole('button', { name: 'Show again' }));
     await waitFor(() => expect(deleteAnswerFigure).toHaveBeenCalledWith('ses_1', 'ans_1', 'afg_h'));
   });
 });

@@ -8,6 +8,7 @@ import { Button } from '../../../shared/ui/button';
 import { AnalysisPanel } from '../../analysis/AnalysisPanel';
 import { AnswerBlock } from '../transcript/AnswerBlock';
 import { buildPrintItems, printTitle } from './printModel';
+import { plural } from '../../../shared/lib/plural';
 
 /** A whole session as one document, for paper or for a PDF.
  *
@@ -48,39 +49,39 @@ export function SessionPrintPage() {
   }, [autoprint, ready]);
 
   if (session.isError || messages.isError) {
-    return <p className="p-8 text-sm text-danger">Không tải được session này để xuất.</p>;
+    return <p className="p-8 text-sm text-danger">Could not load this session for export.</p>;
   }
 
   return (
     <div className="print-doc min-h-screen bg-canvas text-ink" data-testid="print-doc" data-ready={ready ? 'true' : 'false'}>
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-line bg-canvas/95 px-6 py-3 print:hidden">
         <Button size="sm" className="gap-1.5" disabled={!ready} onClick={() => window.print()}>
-          <Printer className="size-4" /> Lưu thành PDF / In
+          <Printer className="size-4" /> Save as PDF / Print
         </Button>
         <Button size="sm" variant="outline" className="gap-1.5" onClick={() => window.close()}>
-          <X className="size-4" /> Đóng
+          <X className="size-4" /> Close
         </Button>
         <p className="min-w-0 flex-1 text-xs text-ink-tertiary">
           {ready
-            ? 'Trong hộp thoại in, chọn "Lưu dưới dạng PDF" ở mục Máy in. Bật "Đồ họa nền" nếu muốn giữ màu nền của các khung.'
-            : 'Đang tải toàn bộ session…'}
+            ? 'In the print dialog, choose "Save as PDF" under Printer. Turn on "Background graphics" if you want to keep the background colours of the boxes.'
+            : 'Loading the whole session…'}
         </p>
       </div>
 
       <main className="mx-auto max-w-[780px] px-6 py-8 print:max-w-none print:p-0">
         <header className="mb-6 space-y-1 border-b border-line pb-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">ToxAgent · bản xuất session</p>
-          <h1 className="text-2xl font-semibold leading-tight text-ink">{session.data?.title || 'Session không có tên'}</h1>
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">ToxAgent · session export</p>
+          <h1 className="text-2xl font-semibold leading-tight text-ink">{session.data?.title || 'Untitled session'}</h1>
           {session.data ? (
             <p className="text-xs text-ink-tertiary">
-              {session.data.session_id} · tạo {formatTime(session.data.created_at)} · ngôn ngữ {session.data.preferred_language} ·{' '}
-              {items.filter((i) => i.kind === 'message').length} tin nhắn · xuất {formatTime(new Date().toISOString())}
+              {session.data.session_id} · created {formatTime(session.data.created_at)} · language {session.data.preferred_language} ·{' '}
+              {plural(items.filter((i) => i.kind === 'message').length, 'message')} · export {formatTime(new Date().toISOString())}
             </p>
           ) : null}
         </header>
 
-        {!loaded ? <p className="text-sm text-ink-secondary">Đang tải toàn bộ session…</p> : null}
-        {loaded && items.length === 0 ? <p className="text-sm text-ink-secondary">Session này chưa có nội dung.</p> : null}
+        {!loaded ? <p className="text-sm text-ink-secondary">Loading the whole session…</p> : null}
+        {loaded && items.length === 0 ? <p className="text-sm text-ink-secondary">This session has no content yet.</p> : null}
 
         <div className="space-y-5">
           {items.map((item) =>
@@ -93,8 +94,7 @@ export function SessionPrintPage() {
         </div>
 
         <footer className="mt-8 border-t border-line pt-3 text-2xs leading-relaxed text-ink-tertiary">
-          Kết quả là sàng lọc tính toán và bằng chứng đã được đối chiếu với nguồn của chúng; đây không phải đánh giá an toàn
-          hay khuyến nghị lâm sàng. Mỗi con số trong câu trả lời truy được về kết quả hoặc tài liệu gốc trong ứng dụng.
+          The results are a computational screen and evidence cross-checked against its sources; they are not a safety assessment or a clinical recommendation. Every number in the answer traces back to the original result or document in the app.
         </footer>
       </main>
     </div>
@@ -104,12 +104,12 @@ export function SessionPrintPage() {
 function AnalysisBlock({ sessionId, analysisId }: { sessionId: string; analysisId: string }) {
   const query = useQuery({ queryKey: ['print', 'analysis', sessionId, analysisId], queryFn: () => getAnalysis(sessionId, analysisId) });
   if (query.isError) {
-    return <p className="text-xs text-ink-tertiary">Không tải được kết quả phân tích {analysisId}.</p>;
+    return <p className="text-xs text-ink-tertiary">Could not load the analysis results {analysisId}.</p>;
   }
   if (!query.data) return null;
   return (
-    <section aria-label="Kết quả phân tích" className="space-y-2">
-      <p className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">Kết quả phân tích</p>
+    <section aria-label="Analysis results" className="space-y-2">
+      <p className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">Analysis results</p>
       <div className="print-cards">
         <AnalysisPanel analysis={query.data} showExplain={false} />
       </div>
@@ -129,20 +129,20 @@ function PrintMessage({ message, sessionId }: { message: Message; sessionId: str
 
   if (message.role === 'user') {
     return (
-      <section className="break-inside-avoid border-l-4 border-brand pl-3" aria-label="Tin nhắn của bạn">
+      <section className="break-inside-avoid border-l-4 border-brand pl-3" aria-label="Your message">
         <p className="mb-1 text-2xs font-semibold uppercase tracking-wide text-brand-ink">
-          Bạn <span className="font-normal normal-case text-ink-tertiary">· {formatTime(message.created_at)}</span>
+          You <span className="font-normal normal-case text-ink-tertiary">· {formatTime(message.created_at)}</span>
         </p>
         {typeof text === 'string' && text ? <p className="whitespace-pre-wrap text-sm leading-relaxed">{text}</p> : null}
         {smiles ? <code className="mt-1 block break-all font-mono text-xs text-ink-secondary">{smiles}</code> : null}
-        {batch ? <p className="mt-1 text-xs text-ink-secondary">{batch.length} SMILES gửi hàng loạt</p> : null}
-        {image ? <p className="mt-1 text-xs text-ink-secondary">Đã gửi 1 ảnh cấu trúc.</p> : null}
+        {batch ? <p className="mt-1 text-xs text-ink-secondary">{batch.length} Batch-submitted SMILES</p> : null}
+        {image ? <p className="mt-1 text-xs text-ink-secondary">1 structure image sent.</p> : null}
       </section>
     );
   }
 
   return (
-    <section aria-label="Câu trả lời của ToxAgent">
+    <section aria-label="ToxAgent's answer">
       <p className="mb-1.5 text-2xs font-semibold uppercase tracking-wide text-ink-tertiary">
         ToxAgent <span className="font-normal normal-case">· {formatTime(message.created_at)}</span>
       </p>
@@ -154,7 +154,7 @@ function PrintMessage({ message, sessionId }: { message: Message; sessionId: str
           print
         />
       ) : report ? (
-        <p className="text-sm text-ink-secondary">Một báo cáo đã được tạo trong session này (xem trong ứng dụng).</p>
+        <p className="text-sm text-ink-secondary">A report was created in this session (see it in the app).</p>
       ) : typeof text === 'string' && text ? (
         <p className="whitespace-pre-wrap text-sm leading-relaxed">{text}</p>
       ) : null}
@@ -164,7 +164,7 @@ function PrintMessage({ message, sessionId }: { message: Message; sessionId: str
 
 function formatTime(iso: string): string {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' });
 }
 
 /** The reader's own date, not UTC's: a file saved at 1 a.m. is not yesterday's. */

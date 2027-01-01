@@ -20,8 +20,8 @@ export function ViolationList({ violations }: { violations: Violation[] }) {
           <p style={{ color: 'var(--ink-secondary)' }}>{violation.message}</p>
           {(violation.expected !== undefined || violation.actual !== undefined) && (
             <div className="mt-1 flex gap-4 font-mono text-ink-tertiary">
-              {violation.expected !== undefined && <span>mong đợi: {String(violation.expected)}</span>}
-              {violation.actual !== undefined && <span>nhận: {String(violation.actual)}</span>}
+              {violation.expected !== undefined && <span>expected: {String(violation.expected)}</span>}
+              {violation.actual !== undefined && <span>received: {String(violation.actual)}</span>}
             </div>
           )}
         </li>

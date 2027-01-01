@@ -34,7 +34,7 @@ export function FirebaseSignIn({ config }: { config: FirebaseAuthConfig }) {
     } catch (cause) {
       // Closing the window is a choice, not a failure: say nothing.
       if (!(cause instanceof GoogleSignInError && cause.cancelled)) {
-        setError(cause instanceof Error ? cause.message : 'Đăng nhập bằng Google thất bại.');
+        setError(cause instanceof Error ? cause.message : 'Google sign-in failed.');
       }
       setBusy(false);
     }
@@ -43,7 +43,7 @@ export function FirebaseSignIn({ config }: { config: FirebaseAuthConfig }) {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!email.trim() || !password) {
-      setError('Nhập email và mật khẩu.');
+      setError('Enter an email and password.');
       return;
     }
     setBusy(true);
@@ -51,7 +51,7 @@ export function FirebaseSignIn({ config }: { config: FirebaseAuthConfig }) {
     try {
       await (mode === 'sign-in' ? signInWithPassword : signUpWithPassword)(config, email.trim(), password);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Đăng nhập thất bại.');
+      setError(cause instanceof Error ? cause.message : 'Sign-in failed.');
       setBusy(false);
     }
   };
@@ -64,20 +64,20 @@ export function FirebaseSignIn({ config }: { config: FirebaseAuthConfig }) {
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--line)' }}
       >
         <h1 className="mb-1 text-lg font-semibold text-ink">
-          {mode === 'sign-in' ? 'Đăng nhập ToxAgent' : 'Tạo tài khoản ToxAgent'}
+          {mode === 'sign-in' ? 'Sign in to ToxAgent' : 'Create a ToxAgent account'}
         </h1>
         <p className="mb-6 text-sm text-ink-secondary">
-          {mode === 'sign-in' ? 'Dùng tài khoản ToxAgent bạn đã có.' : 'Mật khẩu cần ít nhất 6 ký tự.'}
+          {mode === 'sign-in' ? 'Use the ToxAgent account you already have.' : 'Password must be at least 6 characters.'}
         </p>
         {canUseGoogle && (
           <>
             <Button type="button" variant="outline" className="w-full gap-2" disabled={busy} onClick={() => void google()}>
               <GoogleMark />
-              Tiếp tục với Google
+              Continue with Google
             </Button>
             <div className="my-5 flex items-center gap-3 text-xs text-ink-tertiary">
               <span className="h-px flex-1" style={{ backgroundColor: 'var(--line)' }} />
-              hoặc
+              or
               <span className="h-px flex-1" style={{ backgroundColor: 'var(--line)' }} />
             </div>
           </>
@@ -98,7 +98,7 @@ export function FirebaseSignIn({ config }: { config: FirebaseAuthConfig }) {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="auth-password">Mật khẩu</Label>
+            <Label htmlFor="auth-password">Password</Label>
             <Input
               id="auth-password"
               type="password"
@@ -117,7 +117,7 @@ export function FirebaseSignIn({ config }: { config: FirebaseAuthConfig }) {
           </p>
         )}
         <Button type="submit" className="mt-6 w-full" disabled={busy}>
-          {busy ? 'Đang xử lý…' : mode === 'sign-in' ? 'Đăng nhập' : 'Tạo tài khoản'}
+          {busy ? 'Working…' : mode === 'sign-in' ? 'Sign in' : 'Create account'}
         </Button>
         <button
           type="button"
@@ -128,7 +128,7 @@ export function FirebaseSignIn({ config }: { config: FirebaseAuthConfig }) {
             setError(null);
           }}
         >
-          {mode === 'sign-in' ? 'Chưa có tài khoản? Tạo tài khoản' : 'Đã có tài khoản? Đăng nhập'}
+          {mode === 'sign-in' ? 'No account yet? Create one' : 'Already have an account? Sign in'}
         </button>
       </form>
     </div>

@@ -43,9 +43,9 @@ export function ExplanationLegend({ explanation }: { explanation: ReportExplanat
     <div className="space-y-3">
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-secondary">
         {[
-          { color: POSITIVE, label: `+ tăng ${target}` },
-          { color: NEGATIVE, label: `− giảm ${target}` },
-          { color: NEUTRAL, label: 'gần bằng 0' },
+          { color: POSITIVE, label: `+ increases ${target}` },
+          { color: NEGATIVE, label: `− decreases ${target}` },
+          { color: NEUTRAL, label: 'close to zero' },
         ].map((entry) => (
           <li key={entry.label} className="flex items-center gap-1.5">
             <span
@@ -62,15 +62,14 @@ export function ExplanationLegend({ explanation }: { explanation: ReportExplanat
         <div className="overflow-x-auto">
           <table className="w-full min-w-[380px] border-collapse text-xs">
             <caption className="pb-1 text-left text-ink-secondary">
-              Đóng góp mạnh nhất theo từng chiều. Đây là hành vi của model, không
-              phải cơ chế hoá học.
+              Strongest contribution for each dimension. This is the behaviour of the model, not a chemical mechanism.
             </caption>
             <thead>
               <tr className="text-left">
-                <th className="border-b py-1 pr-3 font-medium">Chiều</th>
+                <th className="border-b py-1 pr-3 font-medium">Dimension</th>
                 <th className="border-b py-1 pr-3 font-medium">Atom</th>
-                <th className="border-b py-1 pr-3 font-medium">Chỉ số</th>
-                <th className="border-b py-1 font-medium">Đóng góp có dấu</th>
+                <th className="border-b py-1 pr-3 font-medium">Index</th>
+                <th className="border-b py-1 font-medium">Signed contribution</th>
               </tr>
             </thead>
             <tbody>
@@ -85,7 +84,7 @@ export function ExplanationLegend({ explanation }: { explanation: ReportExplanat
                       className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm"
                       style={{ backgroundColor: direction === '+' ? POSITIVE : NEGATIVE }}
                     />
-                    {direction === '+' ? `tăng ${target}` : `giảm ${target}`}
+                    {direction === '+' ? `increases ${target}` : `decreases ${target}`}
                   </td>
                   <td className="border-b py-1 pr-3">{String(contributor.symbol ?? '?')}</td>
                   <td className="border-b py-1 pr-3 tabular-nums">
@@ -103,9 +102,9 @@ export function ExplanationLegend({ explanation }: { explanation: ReportExplanat
 
       <p className="text-xs text-ink-secondary">
         {unmapped === null || unmapped === undefined
-          ? 'Explainer không báo phần đóng góp không gán được vào cấu trúc.'
-          : `Phần đóng góp không gán được vào cấu trúc: ${(unmapped * 100).toFixed(1)}%.`}
-        {explanation.method ? ` Phương pháp: ${explanation.method}.` : ''}
+          ? 'The explainer does not report the part of the contribution that cannot be assigned to the structure.'
+          : `Part of the contribution that cannot be assigned to the structure: ${(unmapped * 100).toFixed(1)}%.`}
+        {explanation.method ? ` Method: ${explanation.method}.` : ''}
       </p>
     </div>
   );

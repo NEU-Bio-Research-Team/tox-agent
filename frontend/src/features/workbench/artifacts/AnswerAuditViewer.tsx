@@ -29,7 +29,7 @@ function ClaimCard({ claim, sessionId }: { claim: Claim; sessionId: string }) {
           <p className="text-13 leading-snug text-ink">{claim.text}</p>
           {claim.rendered_value !== undefined && (
             <p className="text-xs text-ink-tertiary">
-              Con số trong câu trả lời: <span className="font-mono font-medium text-ink">{claim.rendered_value}</span>
+              Numbers in the answer: <span className="font-mono font-medium text-ink">{claim.rendered_value}</span>
             </p>
           )}
           <div className="flex flex-wrap gap-2">
@@ -39,13 +39,13 @@ function ClaimCard({ claim, sessionId }: { claim: Claim; sessionId: string }) {
                 className={SOURCE_LINK}
               >
                 <Activity className="size-3.5" aria-hidden="true" />
-                Kết quả gốc của mô hình
+                The model's original result
               </Link>
             )}
             {claim.citation_ids.map((evidenceId, index) => (
               <Link key={evidenceId} to={`/s/${sessionId}/evidence/${evidenceId}`} className={SOURCE_LINK}>
                 <FileText className="size-3.5" aria-hidden="true" />
-                Nguồn tham khảo {claim.citation_ids.length > 1 ? index + 1 : ''}
+                Reference sources {claim.citation_ids.length > 1 ? index + 1 : ''}
               </Link>
             ))}
             {(claim.evidence_spans ?? []).map((span) => (
@@ -55,7 +55,7 @@ function ClaimCard({ claim, sessionId }: { claim: Claim; sessionId: string }) {
                 className={SOURCE_LINK}
               >
                 <Quote className="size-3.5" aria-hidden="true" />
-                Xem đoạn trích · {describeLocator(span.locator)}
+                View excerpt · {describeLocator(span.locator)}
               </Link>
             ))}
           </div>
@@ -66,11 +66,11 @@ function ClaimCard({ claim, sessionId }: { claim: Claim; sessionId: string }) {
 }
 
 /**
- * "Cách câu trả lời này được kiểm tra" (plan section 8.2.1): how the answer was
+ * "How this answer was checked" (plan section 8.2.1): how the answer was
  * checked, the points it makes and where each comes from, and the path it took
  * before it reached the reader — not a second copy of `answer_markdown` (that
- * stays the chat's job, section 5.3). Codes, hashes and ids sit in "Chi tiết kỹ
- * thuật", closed unless opened.
+ * stays the chat's job, section 5.3). Codes, hashes and ids sit in "Technical
+ * details", closed unless opened.
  */
 export function AnswerAuditViewer({ sessionId, answerId }: { sessionId: string; answerId: string }) {
   const query = useQuery({
@@ -86,10 +86,10 @@ export function AnswerAuditViewer({ sessionId, answerId }: { sessionId: string; 
   });
 
   if (query.isLoading) {
-    return <p className="text-sm text-ink-secondary">Đang tải…</p>;
+    return <p className="text-sm text-ink-secondary">Loading…</p>;
   }
   if (query.isError || !query.data) {
-    return <ArtifactUnavailable artifact="câu trả lời" error={query.error} />;
+    return <ArtifactUnavailable artifact="answer" error={query.error} />;
   }
 
   const answer = query.data;
@@ -98,25 +98,25 @@ export function AnswerAuditViewer({ sessionId, answerId }: { sessionId: string; 
   return (
     <div className="space-y-5 text-sm">
       <header className="space-y-1">
-        <h2 className="text-base font-semibold text-ink">Cách câu trả lời này được kiểm tra</h2>
+        <h2 className="text-base font-semibold text-ink">How this answer was checked</h2>
         <p className="text-13 leading-snug text-ink-secondary">
-          Tạo lúc {new Date(answer.created_at).toLocaleString('vi-VN')}. Mỗi ý bên dưới được nối với kết quả mô hình hoặc nguồn mà nó dựa vào.
+          Created at {new Date(answer.created_at).toLocaleString('en-GB')}. Each claim below is linked to the model result or source it relies on.
         </p>
         <button type="button" onClick={() => scrollToRun(answer.run_id)} className="text-xs font-medium text-link underline">
-          Về tin nhắn tạo ra câu trả lời
+          About the message that produced the answer
         </button>
       </header>
 
       <ReleaseBanner result={result.data} />
 
       {answer.is_fallback && (
-        <Callout tone="warning" title="Bản tóm tắt tự động" className="text-13">
-          Mô hình chưa viết được câu trả lời đạt yêu cầu sau hai lần thử, nên hệ thống dựng bản này từ những số liệu đã được xác nhận.
+        <Callout tone="warning" title="Automatic summary" className="text-13">
+          The model could not write an acceptable answer after two attempts, so the system built this version from the figures that were confirmed.
           {technical ? (
             <>
               {' '}
               <Link to={`/s/${sessionId}/runs/${answer.run_id}?tab=validation`} className="font-medium underline">
-                Xem lý do bản trước bị bác
+                See why the previous draft was rejected
               </Link>
             </>
           ) : null}
@@ -125,7 +125,7 @@ export function AnswerAuditViewer({ sessionId, answerId }: { sessionId: string; 
 
       <section aria-labelledby="audit-claims" className="space-y-2">
         <h3 id="audit-claims" className="text-xs font-semibold uppercase tracking-wider text-ink-tertiary">
-          Các ý chính · {answer.claims.length}
+          Main claims · {answer.claims.length}
         </h3>
         <ul className="space-y-2">
           {answer.claims.map((claim) => (
@@ -133,7 +133,7 @@ export function AnswerAuditViewer({ sessionId, answerId }: { sessionId: string; 
           ))}
         </ul>
         {answer.claims.length === 0 && (
-          <p className="text-xs italic text-ink-tertiary">Câu trả lời này không có ý nào cần dẫn nguồn (không có con số hay nhận định cần trích dẫn).</p>
+          <p className="text-xs italic text-ink-tertiary">This answer has no claim that needs a source (no number or statement needs a citation).</p>
         )}
       </section>
 
@@ -141,19 +141,19 @@ export function AnswerAuditViewer({ sessionId, answerId }: { sessionId: string; 
 
       <section className="space-y-2" aria-labelledby="audit-journey">
         <h3 id="audit-journey" className="text-xs font-semibold uppercase tracking-wider text-ink-tertiary">
-          Hành trình của câu trả lời
+          Journey of the answer
         </h3>
         <StageLineage sessionId={sessionId} runId={answer.run_id} />
       </section>
 
       {answer.recommended_next_steps.length > 0 && (
         <section className="space-y-1.5">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-tertiary">Gợi ý bước tiếp theo</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-tertiary">Suggested next steps</h3>
           <ul className="space-y-1">
             {answer.recommended_next_steps.map((step, index) => (
               <li key={index} className="text-xs text-ink-secondary">
                 • {step.text}
-                {step.basis_claim_ids.length === 0 && <span className="ml-1 italic text-ink-tertiary">(chưa gắn với ý nào)</span>}
+                {step.basis_claim_ids.length === 0 && <span className="ml-1 italic text-ink-tertiary">(not linked to any claim yet)</span>}
               </li>
             ))}
           </ul>
@@ -161,19 +161,19 @@ export function AnswerAuditViewer({ sessionId, answerId }: { sessionId: string; 
       )}
 
       <details className="rounded-lg border border-line bg-canvas-subtle px-3 py-2 text-xs">
-        <summary className="cursor-pointer font-medium text-ink-secondary">Chi tiết kỹ thuật</summary>
+        <summary className="cursor-pointer font-medium text-ink-secondary">Technical details</summary>
         <dl className="mt-2 space-y-1.5 font-mono text-ink-secondary">
-          <div><dt className="text-ink-tertiary">mã câu trả lời</dt><dd className="break-all">{answer.answer_id}</dd></div>
-          <div><dt className="text-ink-tertiary">bản nháp</dt><dd>{answer.candidate_generation}/2 · sha256 {answer.content_sha256.slice(0, 16)}…</dd></div>
+          <div><dt className="text-ink-tertiary">answer ID</dt><dd className="break-all">{answer.answer_id}</dd></div>
+          <div><dt className="text-ink-tertiary">draft</dt><dd>{answer.candidate_generation}/2 · sha256 {answer.content_sha256.slice(0, 16)}…</dd></div>
           <div>
-            <dt className="text-ink-tertiary">lượt chạy</dt>
+            <dt className="text-ink-tertiary">run</dt>
             <dd className="break-all">
               <Link to={`/s/${sessionId}/runs/${answer.run_id}`} className="underline">{answer.run_id}</Link>
             </dd>
           </div>
           {answer.claims.map((claim, index) => (
             <div key={claim.claim_id}>
-              <dt className="text-ink-tertiary">ý {index + 1} · {claim.kind} · {claim.transform}</dt>
+              <dt className="text-ink-tertiary">claim {index + 1} · {claim.kind} · {claim.transform}</dt>
               <dd className="break-all">{claim.field_path ?? '—'}{claim.source_value !== undefined ? ` = ${String(claim.source_value)}` : ''}</dd>
             </div>
           ))}

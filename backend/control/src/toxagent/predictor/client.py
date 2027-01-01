@@ -63,6 +63,27 @@ def _artifact_hash_strings(artifacts: Any) -> list[str]:
     return hashes
 
 
+def _selection_for(
+    endpoints: tuple[str, ...] | None, model_selection: Mapping[str, str] | None
+) -> dict[str, str]:
+    """The model choices for the endpoints this call asks for, and no others.
+
+    The predictor refuses a request whose ``model_selection`` names an endpoint that
+    ``endpoints`` does not (400 ``model_selection contains endpoint(s) not requested``).
+    A client that keeps one default model per served endpoint, as the web app does,
+    therefore failed with 502 the moment the person left ClinTox unticked (live,
+    2027-01-01). A choice for an endpoint nobody asked about changes nothing, so it is
+    dropped here rather than surfaced as an error. With no ``endpoints`` the predictor
+    picks the defaults itself and the selection is passed through unchanged.
+    """
+    if not model_selection:
+        return {}
+    if not endpoints:
+        return dict(model_selection)
+    requested = set(endpoints)
+    return {endpoint: model for endpoint, model in model_selection.items() if endpoint in requested}
+
+
 class PredictorClient:
     def __init__(
         self, settings: PredictorSettings, *, transport: httpx.AsyncBaseTransport | None = None
@@ -110,8 +131,8 @@ class PredictorClient:
         body: dict[str, Any] = {"smiles": smiles}
         if endpoints:
             body["endpoints"] = list(endpoints)
-        if model_selection:
-            body["model_selection"] = dict(model_selection)
+        if selection := _selection_for(endpoints, model_selection):
+            body["model_selection"] = selection
         if threshold_overrides:
             body["threshold_overrides"] = dict(threshold_overrides)
         response = await self._request("POST", "/v1/predictions", json=body)
@@ -135,8 +156,8 @@ class PredictorClient:
         body: dict[str, Any] = {"smiles": smiles}
         if endpoints:
             body["endpoints"] = list(endpoints)
-        if model_selection:
-            body["model_selection"] = dict(model_selection)
+        if selection := _selection_for(endpoints, model_selection):
+            body["model_selection"] = selection
         if threshold_overrides:
             body["threshold_overrides"] = dict(threshold_overrides)
         response = await self._request("POST", "/v1/predictions:batch", json=body)

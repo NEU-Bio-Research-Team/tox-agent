@@ -5,11 +5,11 @@ import { ScreeningCard } from './ScreeningCard';
 import { SubjectSelector, type SubjectOption } from './SubjectSelector';
 
 /**
- * Vùng chọn chủ thể đặt ngay trên composer (AG-UI, §10.1 bước 1–3).
+ * The subject selection area placed right above the composer (AG-UI, §10.1 steps 1–3).
  *
- * Khi chủ thể đang chọn là một activity screening, thẻ artifact hiện ngay các
- * dữ kiện đã có — người dùng không phải chờ một lượt LLM chỉ để thấy pIC50 hay
- * trạng thái "độc tính chưa chạy".
+ * When the selected subject is an activity screening, the artifact card shows the
+ * facts already available straight away — the user does not have to wait for an LLM turn
+ * just to see the pIC50 or the "toxicity not run" state.
  */
 export function SubjectPanel({
   sessionId,

@@ -126,18 +126,18 @@ export function reduceReportProgress(
 
 /** Vietnamese labels owned by the product, one per semantic stage code. */
 export const REPORT_STAGE_LABELS: Record<string, string> = {
-  queued: 'Đang xếp hàng',
-  preparing_analysis: 'Chuẩn bị phân tích',
-  assembling_substance: 'Xác định danh tính hợp chất',
-  assembling_predictions: 'Tổng hợp kết quả dự đoán',
-  generating_explanations: 'Tạo giải thích mô hình',
-  researching_evidence: 'Tìm bằng chứng tài liệu',
-  synthesizing: 'Viết phần diễn giải',
-  validating: 'Kiểm tra tính nhất quán',
-  rendering: 'Xuất báo cáo',
+  queued: 'Queued',
+  preparing_analysis: 'Preparing the analysis',
+  assembling_substance: 'Identifying the compound',
+  assembling_predictions: 'Compiling the prediction results',
+  generating_explanations: 'Generating the model explanation',
+  researching_evidence: 'Searching the literature for evidence',
+  synthesizing: 'Writing the interpretation',
+  validating: 'Consistency check',
+  rendering: 'Exporting the report',
 };
 
 export function reportStageLabel(stage: string | null | undefined): string {
-  if (!stage) return 'Đang xử lý';
+  if (!stage) return 'Processing';
   return REPORT_STAGE_LABELS[stage] ?? stage;
 }

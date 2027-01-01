@@ -3,24 +3,25 @@ import type { RunResult } from '../../../shared/api/endpoints';
 import { Callout, type Tone } from '../../../shared/ui/callout';
 import { cn } from '../../../shared/ui/utils';
 
-export const NO_CONFIRMED_FACTS = 'Chưa có dữ kiện đủ căn cứ để công bố';
+export const NO_CONFIRMED_FACTS = 'No well-founded fact to publish yet';
 
 /**
- * Cách một câu trả lời đã được kiểm tra, nói bằng lời thường (#47, §10.3).
+ * How an answer was checked, said in plain words (#47, §10.3).
  *
- * "Khớp nguồn" không bao giờ được trình bày thành "đúng về khoa học": lời nói
- * đúng việc hệ thống đã làm. Một run đời cũ không có bản ghi kiểm tra thì ghi là
- * *chưa có thông tin kiểm chứng*, không mặc định là đã qua.
+ * "Matches the source" is never presented as "scientifically correct": the words
+ * say exactly what the system did. An old run with no check record is shown as
+ * *no verification information yet*, never assumed to have passed.
  *
- * Khi kết quả bị giữ lại, thẻ nói ba điều: dữ kiện nào xác nhận được, ý nào chưa
- * có nguồn hỗ trợ, và cần gì để đi tiếp. Ba bước phía dưới cho thấy câu trả lời
- * dừng ở đâu, để người đọc không phải biết tên các bước kỹ thuật.
+ * When a result is held back, the card says three things: which facts could be
+ * confirmed, which claims have no source support, and what is needed to go on.
+ * The three steps below show where the answer stopped, so the reader need not
+ * know the names of the technical steps.
  */
 export function ReleaseBanner({ result }: { result: RunResult | null | undefined }) {
   if (!result) return null;
   const view = releaseView(result);
   return (
-    <Callout tone={view.tone} icon={<view.Icon />} title={view.title} role="status" aria-label="Trạng thái phát hành" className="border-transparent text-13">
+    <Callout tone={view.tone} icon={<view.Icon />} title={view.title} role="status" aria-label="Release status" className="border-transparent text-13">
       <p className="text-ink-secondary">{view.detail}</p>
       {view.steps.length > 0 ? <Steps steps={view.steps} /> : null}
     </Callout>
@@ -34,16 +35,16 @@ interface Step {
 }
 
 const STEP_STATE_TEXT: Record<StepState, string> = {
-  done: 'xong',
-  issue: 'chưa đạt',
-  todo: 'chưa tới',
-  skipped: 'bỏ qua',
+  done: 'done',
+  issue: 'not passed',
+  todo: 'not reached',
+  skipped: 'skipped',
 };
 
 /** Where the answer got to: written, checked against sources, published. */
 function Steps({ steps }: { steps: Step[] }) {
   return (
-    <ol aria-label="Các bước kiểm tra" className="mt-2.5 flex flex-wrap items-center gap-x-1 gap-y-1.5">
+    <ol aria-label="Checking steps" className="mt-2.5 flex flex-wrap items-center gap-x-1 gap-y-1.5">
       {steps.map((step, index) => (
         <li key={step.label} className="flex items-center gap-1">
           {index > 0 ? <span className="mx-1 h-px w-4 bg-line-strong" aria-hidden="true" /> : null}
@@ -88,51 +89,51 @@ type LegacyRelease = NonNullable<RunResult['legacy_release']>;
  * released anyway, so "published" is never read as "passed".
  */
 function legacyReleaseView(release: LegacyRelease): ReleaseView {
-  const written: Step = { label: 'Viết nháp', state: 'done' };
-  const published: Step = { label: 'Công bố', state: 'done' };
+  const written: Step = { label: 'Drafting', state: 'done' };
+  const published: Step = { label: 'Published', state: 'done' };
   switch (release.outcome) {
     case 'reviewed':
       return {
-        title: 'Các ý đã được đối chiếu với nguồn',
-        detail: 'Từng ý trong câu trả lời đã được người đối chiếu độc lập xem và khớp nguồn. Khớp nguồn chưa có nghĩa kết luận chắc chắn đúng về khoa học.',
+        title: 'Claims cross-checked against sources',
+        detail: 'Each claim in the answer was reviewed by an independent checker and matches its sources. Matching sources does not mean the conclusion is certainly scientifically correct.',
         tone: 'success',
         Icon: CircleCheck,
-        steps: [written, { label: 'Đối chiếu nguồn', state: 'done' }, published],
+        steps: [written, { label: 'Cross-check sources', state: 'done' }, published],
       };
     case 'repaired_and_reviewed':
       return {
-        title: 'Đã chỉnh lại một lần rồi mới khớp nguồn',
+        title: 'Revised once before it matched the sources',
         detail:
-          'Lần đối chiếu đầu có ý chưa được nguồn hỗ trợ đầy đủ nên câu trả lời được chỉnh lại một lần; bản chỉnh lại đã khớp nguồn. Khớp nguồn chưa có nghĩa kết luận chắc chắn đúng về khoa học.',
+          'On the first cross-check some claims were not fully supported by their sources, so the answer was revised once; the revised version matches its sources. Matching sources does not mean the conclusion is certainly scientifically correct.',
         tone: 'info',
         Icon: Wrench,
-        steps: [written, { label: 'Chỉnh lại', state: 'done' }, { label: 'Đối chiếu nguồn', state: 'done' }, published],
+        steps: [written, { label: 'Revised', state: 'done' }, { label: 'Cross-check sources', state: 'done' }, published],
       };
     case 'released_with_unresolved_review': {
       const open = release.unresolved_claim_count;
       return {
-        title: 'Đã công bố, nhưng còn ý chưa được nguồn hỗ trợ',
-        detail: `${open > 0 ? `${open} ý` : 'Một số ý'} vẫn chưa được nguồn hỗ trợ sau lần chỉnh lại. Câu trả lời vẫn được hiển thị, nên hãy đọc những ý đó thận trọng.`,
+        title: 'Published, but some claims are still not supported by sources',
+        detail: `${open === 1 ? '1 claim is' : open > 1 ? `${open} claims are` : 'Some claims are'} still not supported by their sources after the revision. The answer is still shown, so read those claims with caution.`,
         tone: 'warning',
         Icon: CircleAlert,
-        steps: [written, { label: 'Đối chiếu nguồn', state: 'issue' }, published],
+        steps: [written, { label: 'Cross-check sources', state: 'issue' }, published],
       };
     }
     case 'fallback':
       return {
-        title: 'Chỉ nêu các dữ kiện hệ thống đã tra',
-        detail: 'Mô hình không đưa ra được bản trả lời hợp lệ, nên câu trả lời chỉ gồm các dữ kiện hệ thống tự tra được; không có ý nào cần đối chiếu.',
+        title: 'Only states facts the system looked up',
+        detail: 'The model could not produce a valid answer, so the answer contains only facts the system looked up itself; no claim needed cross-checking.',
         tone: 'neutral',
         Icon: CircleHelp,
         steps: [],
       };
     default:
       return {
-        title: 'Chưa đối chiếu được câu trả lời này',
-        detail: 'Bước đối chiếu với nguồn không chạy được hoặc không có ý nào để đối chiếu, nên câu trả lời được hiển thị mà chưa qua đối chiếu.',
+        title: 'This answer could not be cross-checked',
+        detail: 'The source cross-check could not run or there was no claim to check, so the answer is shown without being cross-checked.',
         tone: 'neutral',
         Icon: CircleHelp,
-        steps: [written, { label: 'Đối chiếu nguồn', state: 'skipped' }, published],
+        steps: [written, { label: 'Cross-check sources', state: 'skipped' }, published],
       };
   }
 }
@@ -141,8 +142,8 @@ export function releaseView(result: RunResult): ReleaseView {
   if (!result.recorded) {
     if (result.legacy_release) return legacyReleaseView(result.legacy_release);
     return {
-      title: 'Chưa có thông tin kiểm chứng',
-      detail: 'Câu trả lời này được tạo trước khi hệ thống ghi nhận việc kiểm tra, nên chưa rõ nó đã được kiểm tra hay chưa.',
+      title: 'No verification information yet',
+      detail: 'This answer was created before the system recorded the check, so it is unclear whether it was checked.',
       tone: 'neutral',
       Icon: CircleHelp,
       steps: [],
@@ -151,32 +152,32 @@ export function releaseView(result: RunResult): ReleaseView {
   const reviewed = result.review_status;
   if (result.disposition === 'publish' && reviewed === 'repaired_and_passed') {
     return {
-      title: 'Đã chỉnh lại một lần rồi mới khớp nguồn',
+      title: 'Revised once before it matched the sources',
       detail:
-        'Một ý không được nguồn hỗ trợ nên đã được bỏ hoặc thu hẹp. Phần còn lại khớp nguồn; điều đó chưa có nghĩa kết luận chắc chắn đúng về khoa học.',
+        'One claim was not supported by its source and was removed or narrowed. The rest matches its sources; that does not mean the conclusion is certainly scientifically correct.',
       tone: 'info',
       Icon: Wrench,
       steps: [
-        { label: 'Viết nháp', state: 'done' },
-        { label: 'Chỉnh lại', state: 'done' },
-        { label: 'Đối chiếu nguồn', state: 'done' },
-        { label: 'Công bố', state: 'done' },
+        { label: 'Drafting', state: 'done' },
+        { label: 'Revised', state: 'done' },
+        { label: 'Cross-check sources', state: 'done' },
+        { label: 'Published', state: 'done' },
       ],
     };
   }
   if (result.disposition === 'publish') {
     const skipped = reviewed === 'not_reviewed_by_design';
     return {
-      title: skipped ? 'Chưa đọc soát lại nội dung' : 'Số liệu đã được đối chiếu với nguồn',
+      title: skipped ? 'The content has not been re-read' : 'The figures were cross-checked against sources',
       detail: skipped
-        ? 'Bản triển khai này chỉ kiểm tra số liệu và định dạng, không có bước đọc soát lại ý nghĩa của câu trả lời.'
-        : 'Mỗi con số trong câu trả lời khớp với kết quả mô hình hoặc bài báo mà nó dẫn. Khớp nguồn chưa có nghĩa kết luận chắc chắn đúng về khoa học.',
+        ? 'This deployment checks only numbers and format; there is no step that re-reads the meaning of the answer.'
+        : 'Every number in the answer matches the model result or the paper it cites. Matching sources does not mean the conclusion is certainly scientifically correct.',
       tone: skipped ? 'neutral' : 'success',
       Icon: skipped ? CircleHelp : CircleCheck,
       steps: [
-        { label: 'Viết nháp', state: 'done' },
-        { label: 'Đối chiếu nguồn', state: skipped ? 'skipped' : 'done' },
-        { label: 'Công bố', state: 'done' },
+        { label: 'Drafting', state: 'done' },
+        { label: 'Cross-check sources', state: skipped ? 'skipped' : 'done' },
+        { label: 'Published', state: 'done' },
       ],
     };
   }
@@ -188,37 +189,37 @@ export function releaseView(result: RunResult): ReleaseView {
   if (result.disposition === 'partial_facts' && facts === 0) {
     const skipped = reviewed === 'not_applicable';
     const reason = result.execution_outcome === 'provider_failed'
-      ? 'Không truy cập được nguồn cần kiểm tra. Bạn có thể thử lại hoặc cung cấp tài liệu cụ thể.'
+      ? 'The source to be checked could not be reached. You can try again or provide a specific document.'
       : skipped
-        ? 'Chưa có nhận định nào đủ căn cứ để đối chiếu. Thông tin về lượt tra cứu không phải là kết luận khoa học.'
+        ? 'No claim had enough basis to cross-check. Information about the lookup is not a scientific conclusion.'
         : reviewed === 'blocked'
-          ? 'Nguồn trích dẫn chưa hỗ trợ đầy đủ cho nhận định trong bản nháp. Hệ thống đã giữ lại bản nháp.'
-          : 'Việc kiểm chứng chưa hoàn tất nên chưa thể công bố kết luận.';
+          ? 'The cited sources do not fully support a claim in the draft. The system kept the draft.'
+          : 'Verification did not finish, so no conclusion can be published yet.';
     return {
       title: NO_CONFIRMED_FACTS,
-      detail: reason + (needed.length ? ` Cần thêm: ${needed.join('; ')}.` : ''),
+      detail: reason + (needed.length ? ` Still needed: ${needed.join('; ')}.` : ''),
       tone: 'warning',
       Icon: CircleAlert,
       steps: [
-        { label: 'Viết nháp', state: skipped ? 'skipped' : 'done' },
-        { label: 'Đối chiếu nguồn', state: skipped ? 'skipped' : 'issue' },
-        { label: 'Công bố', state: 'todo' },
+        { label: 'Drafting', state: skipped ? 'skipped' : 'done' },
+        { label: 'Cross-check sources', state: skipped ? 'skipped' : 'issue' },
+        { label: 'Published', state: 'todo' },
       ],
     };
   }
   return {
-    title: result.disposition === 'partial_facts' ? 'Chỉ công bố dữ kiện xác nhận được' : 'Kết quả bị giữ lại, chưa công bố',
+    title: result.disposition === 'partial_facts' ? 'Publish only confirmed facts' : 'Result held back, not published',
     detail:
-      `${facts > 0 ? `${facts} dữ kiện đã xác nhận vẫn được giữ lại; ` : ''}` +
-      `${unresolved > 0 ? `${unresolved} ý chưa có nguồn hỗ trợ nên không hiển thị; ` : ''}` +
-      `${reviewOutcomeVi(reviewed)}.` +
-      (needed.length > 0 ? ` Cần thêm: ${needed.join('; ')}.` : ' Bản nháp chỉ xem được ở màn kiểm chứng.'),
+      `${facts > 0 ? `${facts} confirmed ${facts === 1 ? 'fact is' : 'facts are'} still kept; ` : ''}` +
+      `${unresolved > 0 ? `${unresolved} ${unresolved === 1 ? 'claim' : 'claims'} without source support ${unresolved === 1 ? 'is' : 'are'} not shown; ` : ''}` +
+      `${reviewOutcome(reviewed)}.` +
+      (needed.length > 0 ? ` Still needed: ${needed.join('; ')}.` : ' The draft can be viewed only on the verification screen.'),
     tone: 'warning',
     Icon: CircleAlert,
     steps: [
-      { label: 'Viết nháp', state: 'done' },
-      { label: 'Đối chiếu nguồn', state: 'issue' },
-      { label: result.disposition === 'partial_facts' ? 'Công bố phần đã xác nhận' : 'Công bố', state: result.disposition === 'partial_facts' ? 'done' : 'todo' },
+      { label: 'Drafting', state: 'done' },
+      { label: 'Cross-check sources', state: 'issue' },
+      { label: result.disposition === 'partial_facts' ? 'Publish the confirmed part' : 'Published', state: result.disposition === 'partial_facts' ? 'done' : 'todo' },
     ],
   };
 }
@@ -232,19 +233,19 @@ function listOf(result: RunResult, key: string): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
-function reviewOutcomeVi(status: string | null | undefined): string {
+function reviewOutcome(status: string | null | undefined): string {
   switch (status) {
     case 'blocked':
-      return 'vẫn còn ý chưa được nguồn hỗ trợ';
+      return 'some claims are still not supported by sources';
     case 'cannot_judge':
-      return 'chưa đủ căn cứ để đánh giá';
+      return 'not enough basis to assess';
     case 'incomplete':
-      return 'việc đối chiếu chưa hoàn tất';
+      return 'the cross-check did not finish';
     case 'timed_out':
-      return 'việc đối chiếu quá thời gian';
+      return 'the cross-check timed out';
     case 'not_applicable':
-      return 'không có ý nào cần đối chiếu';
+      return 'no claim needed cross-checking';
     default:
-      return 'chưa rõ kết quả đối chiếu';
+      return 'cross-check result unclear';
   }
 }

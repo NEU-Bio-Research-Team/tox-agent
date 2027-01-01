@@ -86,10 +86,10 @@ describe('signInWithGoogle', () => {
   });
 
   it.each([
-    ['auth/popup-blocked', /chặn cửa sổ/],
-    ['auth/operation-not-allowed', /chưa được bật/],
-    ['auth/unauthorized-domain', /chưa được Firebase cho phép/],
-    ['auth/something-new', /thất bại/],
+    ['auth/popup-blocked', /blocked the Google sign-in window/],
+    ['auth/operation-not-allowed', /not enabled/],
+    ['auth/unauthorized-domain', /not allowed by Firebase/],
+    ['auth/something-new', /failed/],
   ])('explains %s in words a person can act on', async (code, message) => {
     sdk.signInWithPopup.mockRejectedValue({ code });
     const error = await signInWithGoogle(CONFIG).catch((cause) => cause);

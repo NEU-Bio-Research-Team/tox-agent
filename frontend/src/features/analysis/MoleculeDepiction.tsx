@@ -34,7 +34,7 @@ export function MoleculeDepiction({ smiles, size = 220 }: { smiles: string; size
         className="flex items-center justify-center rounded-lg text-xs"
         style={{ width: size, height: size, backgroundColor: 'var(--surface-muted)', color: 'var(--ink-tertiary)' }}
       >
-        Không vẽ được cấu trúc
+        Could not draw the structure
       </div>
     );
   }

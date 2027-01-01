@@ -17,17 +17,17 @@ describe('FirebaseSignIn', () => {
 
   it('offers Google only when the build names the Firebase project', () => {
     render(<FirebaseSignIn config={{ apiKey: 'k' }} />);
-    expect(screen.queryByRole('button', { name: /Tiếp tục với Google/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Continue with Google/ })).toBeNull();
     cleanup();
     render(<FirebaseSignIn config={{ apiKey: 'k', projectId: 'tox-agent' }} />);
-    expect(screen.getByRole('button', { name: /Tiếp tục với Google/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Continue with Google/ })).toBeTruthy();
   });
 
   it('starts the Google sign-in with the build\'s config', async () => {
     google.signInWithGoogle.mockResolvedValue(undefined);
     const config = { apiKey: 'k', projectId: 'tox-agent' };
     render(<FirebaseSignIn config={config} />);
-    fireEvent.click(screen.getByRole('button', { name: /Tiếp tục với Google/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Continue with Google/ }));
     await waitFor(() => expect(google.signInWithGoogle).toHaveBeenCalledWith(config));
   });
 
@@ -35,14 +35,14 @@ describe('FirebaseSignIn', () => {
     const config = { apiKey: 'k', projectId: 'tox-agent' };
     render(<FirebaseSignIn config={config} />);
 
-    google.signInWithGoogle.mockRejectedValueOnce(new GoogleSignInError('auth/operation-not-allowed', 'Đăng nhập bằng Google chưa được bật cho dự án này.'));
-    fireEvent.click(screen.getByRole('button', { name: /Tiếp tục với Google/ }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('chưa được bật');
+    google.signInWithGoogle.mockRejectedValueOnce(new GoogleSignInError('auth/operation-not-allowed', 'Google sign-in is not enabled for this project.'));
+    fireEvent.click(screen.getByRole('button', { name: /Continue with Google/ }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('not enabled');
 
-    google.signInWithGoogle.mockRejectedValueOnce(new GoogleSignInError('auth/popup-closed-by-user', 'Đã đóng cửa sổ đăng nhập.', true));
-    fireEvent.click(screen.getByRole('button', { name: /Tiếp tục với Google/ }));
+    google.signInWithGoogle.mockRejectedValueOnce(new GoogleSignInError('auth/popup-closed-by-user', 'The sign-in window was closed.', true));
+    fireEvent.click(screen.getByRole('button', { name: /Continue with Google/ }));
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
     // The button is usable again, so a person can try once more.
-    expect(screen.getByRole('button', { name: /Tiếp tục với Google/ })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: /Continue with Google/ })).not.toBeDisabled();
   });
 });

@@ -26,13 +26,13 @@ describe('ReportProgressTimeline', () => {
   it('names the current stage and states each status in text, not colour alone', () => {
     render(<ReportProgressTimeline progress={progress()} />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Viết phần diễn giải (2/4)');
-    const steps = within(screen.getByRole('list', { name: 'Các bước tạo báo cáo' })).getAllByRole('listitem');
+    expect(screen.getByRole('status')).toHaveTextContent('Writing the interpretation (2/4)');
+    const steps = within(screen.getByRole('list', { name: 'Steps of report generation' })).getAllByRole('listitem');
     expect(steps.map((step) => step.textContent)).toEqual([
-      'Chuẩn bị phân tích — xong',
-      'Tìm bằng chứng tài liệu — bỏ qua theo yêu cầu',
-      'Viết phần diễn giải — đang chạy',
-      'Xuất báo cáo — chưa bắt đầu',
+      'Preparing the analysis — done',
+      'Searching the literature for evidence — skipped by request',
+      'Writing the interpretation — running',
+      'Exporting the report — not started',
     ]);
     expect(steps[2]).toHaveAttribute('aria-current', 'step');
   });
@@ -49,14 +49,14 @@ describe('ReportProgressTimeline', () => {
       />,
     );
 
-    expect(screen.getByRole('status')).toHaveTextContent('Không tạo được báo cáo.');
-    expect(screen.getByRole('status')).toHaveTextContent('có bước phải chạy lại');
-    expect(screen.getByRole('listitem')).toHaveTextContent('Viết phần diễn giải — lỗi (lần thử 2)');
+    expect(screen.getByRole('status')).toHaveTextContent('Could not create the report.');
+    expect(screen.getByRole('status')).toHaveTextContent('some steps had to be re-run');
+    expect(screen.getByRole('listitem')).toHaveTextContent('Writing the interpretation — error (attempt 2)');
   });
 
   it('falls back to one line for the legacy single-stage event', () => {
     render(<ReportProgressTimeline progress={progress({ stages: [], currentStage: 'synthesizing' })} />);
-    expect(screen.getByRole('status')).toHaveTextContent('Viết phần diễn giải…');
+    expect(screen.getByRole('status')).toHaveTextContent('Writing the interpretation…');
     expect(screen.queryByRole('list')).toBeNull();
   });
 });

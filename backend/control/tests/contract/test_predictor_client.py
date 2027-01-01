@@ -195,3 +195,24 @@ async def test_a_409_from_a_model_with_no_explainer_is_its_own_error_not_an_outa
     assert raised.value.http_status == 409
     assert "does not implement attribution" in raised.value.message
     await client.aclose()
+
+
+async def test_a_model_choice_for_an_endpoint_that_was_not_requested_is_not_sent():
+    # Live, 2027-01-01: the web app keeps one default model per served endpoint, so the
+    # default request (hERG + Tox21) carried a ClinTox choice too and the predictor
+    # answered 400 "model_selection contains endpoint(s) not requested", surfaced as 502.
+    stub = StubPredictor()
+    client = stub.client()
+    await client.predict(
+        ASPIRIN, ("herg", "tox21"),
+        model_selection={"herg": "h", "tox21": "t", "clintox": "c"},
+    )
+    await client.predict_batch(
+        [ASPIRIN], ("herg",), model_selection={"herg": "h", "clintox": "c"},
+    )
+    await client.predict(ASPIRIN, ("herg",), model_selection={"clintox": "c"})
+    await client.aclose()
+    bodies = [r["body"] for r in stub.requests if r["path"].startswith("/v1/predictions")]
+    assert bodies[0]["model_selection"] == {"herg": "h", "tox21": "t"}
+    assert bodies[1]["model_selection"] == {"herg": "h"}
+    assert "model_selection" not in bodies[2]

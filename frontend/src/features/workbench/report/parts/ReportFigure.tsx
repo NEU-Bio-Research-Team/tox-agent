@@ -63,7 +63,7 @@ export function ReportFigure({
         >
           <ImageOff size={16} className="mt-0.5 shrink-0" aria-hidden />
           <span>
-            Không tải được hình. Nội dung hình: {figure.alt_text}
+            Could not load the figure. Figure content: {figure.alt_text}
           </span>
         </div>
       ) : url ? (
@@ -77,7 +77,7 @@ export function ReportFigure({
         <div
           className="h-48 w-full animate-pulse rounded-md border"
           style={{ borderColor: 'var(--line)' }}
-          aria-label="Đang tải hình"
+          aria-label="Loading figure"
         />
       )}
       <figcaption className="text-xs text-ink-secondary">

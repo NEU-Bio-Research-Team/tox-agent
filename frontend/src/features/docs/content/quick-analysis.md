@@ -1,24 +1,24 @@
-Phân tích nhanh nhận một cấu trúc và trả về kết quả từng phép đo. Kết quả chỉ hiện trên trang và không được lưu.
+Quick Predict takes one structure and returns the result of each measurement. The result is shown on the page only and is not saved.
 
-## Đưa cấu trúc vào
+## Entering a structure
 
-Mở [Phân tích nhanh](/analyze) và đưa cấu trúc vào bằng một trong ba cách:
+Open [Quick Predict](/analyze) and enter a structure in one of three ways:
 
-- **SMILES.** Dán hoặc gõ chuỗi, hoặc chọn một ví dụ. Chuyển sang **Danh sách** để gửi nhiều chuỗi, mỗi dòng một SMILES. Dòng nào lỗi sẽ được báo theo vị trí và các dòng còn lại vẫn chạy.
-- **Vẽ.** Vẽ cấu trúc rồi chọn **Dùng SMILES đã vẽ**.
-- **Ảnh.** Tải ảnh một cấu trúc để trích SMILES. Nhận diện chỉ là một phỏng đoán: hãy kiểm tra chuỗi và sửa trước khi phân tích. Nếu triển khai tắt nhận diện, tab sẽ nói rõ điều đó.
+- **SMILES.** Paste or type the string, or choose an example. Switch to **List** to submit several strings, one SMILES per line. A faulty line is reported by its position and the other lines still run.
+- **Draw.** Draw the structure, then choose **Use the drawn SMILES**.
+- **Image.** Upload an image of one structure to extract its SMILES. Recognition is only a guess: check the string and correct it before analysing. If the deployment has recognition turned off, the tab says so.
 
-Nhấn **Ctrl + Enter** (hoặc **⌘ + Enter**) để phân tích mà không cần rời bàn phím.
+Press **Ctrl + Enter** (or **⌘ + Enter**) to analyse without leaving the keyboard.
 
-## Chọn phép đo
+## Choosing measurements
 
-Phần **Phép đo** liệt kê những gì triển khai này phục vụ. Mỗi phép đo chạy riêng, với mô hình riêng. Phép đo không được phục vụ vẫn hiện trong danh sách, ở dạng bị khoá.
+The **Measurement** section lists what this deployment serves. Each measurement runs separately, with its own model. A measurement that is not served still appears in the list, locked.
 
-**Tuỳ chọn nâng cao** cho phép chọn mô hình cho từng phép đo hoặc so sánh nhiều mô hình trên cùng một phân tử. Mỗi mô hình giữ kết quả riêng của nó. Người dùng có role chuyên gia có thể ghi đè ngưỡng hERG; backend từ chối nếu danh tính của bạn không có role đó.
+**Advanced options** lets you choose the model for each measurement or compare several models on the same molecule. Each model keeps its own result. Users with the expert role can override the hERG threshold; the backend refuses if your identity does not have that role.
 
-## Giữ lại kết quả
+## Keeping a result
 
-Kết quả ở Phân tích nhanh không được lưu. Khi cần giữ, dùng thanh ở cuối kết quả:
+Results in Quick Predict are not saved. When you need to keep one, use the bar at the bottom of the results:
 
-- **Lưu vào session mới** mở một session mang cùng phân tử và tuỳ chọn, rồi chạy phân tích ở đó.
-- **Hỏi agent về kết quả** làm như trên và để sẵn một câu hỏi trong khung chat, chưa gửi.
+- **Save to a new session** opens a session carrying the same molecule and options, and runs the analysis there.
+- **Ask the agent about the results** does the same and leaves a question in the chat box, not yet sent.

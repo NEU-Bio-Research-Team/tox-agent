@@ -86,7 +86,7 @@ async function installApi(page: Page): Promise<Calls> {
     if (request.method() === 'POST') calls.posts.push({ path: url.pathname, body: (request.postDataJSON() ?? {}) as Record<string, unknown> });
     if (url.pathname === '/v1/sessions' && request.method() === 'GET') return respond({ sessions: [], next_offset: null });
     if (url.pathname === '/v1/sessions' && request.method() === 'POST') {
-      return respond({ session_id: 'ses_new', status: 'active', preferred_language: 'vi', title: null, version: 1,
+      return respond({ session_id: 'ses_new', status: 'active', preferred_language: 'en', title: null, version: 1,
         created_at: '2026-09-06T00:00:00Z', updated_at: '2026-09-06T00:00:00Z' }, 201);
     }
     if (url.pathname === '/v1/sessions/ses_new/messages' && request.method() === 'POST') {
@@ -115,8 +115,8 @@ test('predicts a typed SMILES with no session request', async ({ page }) => {
   const calls = await installApi(page);
   await page.goto('/analyze');
 
-  await page.getByLabel('Chuỗi SMILES').fill('CCO');
-  await page.getByRole('button', { name: 'Phân tích', exact: true }).click();
+  await page.getByLabel('SMILES string').fill('CCO');
+  await page.getByRole('button', { name: 'Analyse', exact: true }).click();
 
   await expect(page.getByRole('heading', { name: 'hERG' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Tox21' })).toBeVisible();
@@ -128,27 +128,27 @@ test('states the limitations the server requires beside the measurements', async
   await installApi(page);
   await page.goto('/analyze');
 
-  await page.getByLabel('Chuỗi SMILES').fill('CCO');
-  await page.getByRole('button', { name: 'Phân tích', exact: true }).click();
+  await page.getByLabel('SMILES string').fill('CCO');
+  await page.getByRole('button', { name: 'Analyse', exact: true }).click();
 
-  await expect(page.getByText(/chưa được hiệu chỉnh/)).toBeVisible();
-  await expect(page.getByText(/Đánh giá bằng luật cố định/)).toBeVisible();
+  await expect(page.getByText(/uncalibrated/)).toBeVisible();
+  await expect(page.getByText(/A fixed rule-based check/)).toBeVisible();
 });
 
 test('recognises an uploaded image into an editable SMILES then predicts', async ({ page }) => {
   await installApi(page);
   await page.goto('/predict');
 
-  await page.getByRole('tab', { name: 'Ảnh' }).click();
-  await page.getByLabel('Ảnh cấu trúc').setInputFiles({
+  await page.getByRole('tab', { name: 'Image' }).click();
+  await page.getByLabel('Structure image').setInputFiles({
     name: 'structure.png',
     mimeType: 'image/png',
     buffer: ONE_PIXEL_PNG,
   });
-  await page.getByRole('button', { name: 'Trích SMILES từ ảnh' }).click();
+  await page.getByRole('button', { name: 'Extract SMILES from image' }).click();
 
-  await expect(page.getByLabel('SMILES nhận diện được (có thể sửa)')).toHaveValue('CCO');
-  await page.getByRole('button', { name: 'Phân tích', exact: true }).click();
+  await expect(page.getByLabel('Recognised SMILES (editable)')).toHaveValue('CCO');
+  await page.getByRole('button', { name: 'Analyse', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'hERG' })).toBeVisible();
 });
 
@@ -156,11 +156,11 @@ test('runs a multi-SMILES batch with a per-item error', async ({ page }) => {
   await installApi(page);
   await page.goto('/predict');
 
-  await page.getByRole('button', { name: 'Danh sách', exact: true }).click();
-  await page.getByLabel('Danh sách SMILES').fill('CCO\nnope\nCCN');
-  await page.getByRole('button', { name: 'Phân tích', exact: true }).click();
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await page.getByLabel('SMILES list').fill('CCO\nnope\nCCN');
+  await page.getByRole('button', { name: 'Analyse', exact: true }).click();
 
-  await expect(page.getByText(/1 phân tử lỗi/)).toBeVisible();
+  await expect(page.getByText(/1 failed molecule/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'hERG' })).toHaveCount(2);
 });
 
@@ -168,26 +168,26 @@ test('opens the XAI section and renders atom attribution', async ({ page }) => {
   await installApi(page);
   await page.goto('/predict');
 
-  await page.getByLabel('Chuỗi SMILES').fill('CCO');
-  await page.getByRole('button', { name: 'Phân tích', exact: true }).click();
+  await page.getByLabel('SMILES string').fill('CCO');
+  await page.getByRole('button', { name: 'Analyse', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'hERG' })).toBeVisible();
 
-  await page.getByRole('button', { name: /Giải thích \(XAI\) · herg/ }).click();
-  await page.getByRole('button', { name: 'Giải thích', exact: true }).click();
+  await page.getByRole('button', { name: /Explain \(XAI\) · herg/ }).click();
+  await page.getByRole('button', { name: 'Explain', exact: true }).click();
 
-  await expect(page.getByText(/20% trọng số nằm ở liên kết\/tô-pô/)).toBeVisible();
-  await expect(page.getByText(/không phải quan hệ nhân quả/)).toBeVisible();
+  await expect(page.getByText(/20% of the weight sits on bonds\/topology/)).toBeVisible();
+  await expect(page.getByText(/not a causal relationship/)).toBeVisible();
 });
 
 test('keeps a result by opening a session with the same molecule', async ({ page }) => {
   const calls = await installApi(page);
   await page.goto('/analyze');
 
-  await page.getByLabel('Chuỗi SMILES').fill('CCO');
-  await page.getByRole('button', { name: 'Phân tích', exact: true }).click();
-  await expect(page.getByText('Kết quả này chưa được lưu')).toBeVisible();
+  await page.getByLabel('SMILES string').fill('CCO');
+  await page.getByRole('button', { name: 'Analyse', exact: true }).click();
+  await expect(page.getByText('This result has not been saved')).toBeVisible();
 
-  await page.getByRole('button', { name: /Lưu vào session mới/ }).click();
+  await page.getByRole('button', { name: /Save to a new session/ }).click();
   await expect(page).toHaveURL(/\/s\/ses_new$/);
   const message = calls.posts.find((post) => post.path === '/v1/sessions/ses_new/messages');
   expect(message?.body.molecule).toEqual({ smiles: 'CCO' });
@@ -197,37 +197,37 @@ test('keeps a result by opening a session with the same molecule', async ({ page
 test('serves the analysis page at the address existing links use', async ({ page }) => {
   await installApi(page);
   await page.goto('/predict');
-  await expect(page.getByRole('heading', { level: 1, name: 'Phân tích nhanh' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Quick Predict' })).toBeVisible();
 });
 
 test('reaches every destination from the rail, opens the palette and toggles the theme', async ({ page }) => {
   await installApi(page);
   await page.goto('/analyze');
 
-  await page.getByRole('button', { name: /Chuyển sang giao diện tối/ }).click();
+  await page.getByRole('button', { name: /Switch to dark theme/ }).click();
   await expect(page.locator('html')).toHaveClass(/dark/);
-  await page.getByRole('button', { name: /Chuyển sang giao diện sáng/ }).click();
+  await page.getByRole('button', { name: /Switch to light theme/ }).click();
   await expect(page.locator('html')).not.toHaveClass(/dark/);
 
-  const rail = page.getByRole('navigation', { name: 'Điều hướng chính' });
+  const rail = page.getByRole('navigation', { name: 'Main navigation' });
   await rail.getByRole('link', { name: 'Sessions' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Sessions' })).toBeVisible();
 
-  // Ctrl+K reaches any page by typing part of its name, without diacritics.
+  // Ctrl+K reaches any page by typing part of its name.
   await page.keyboard.press('Control+k');
-  await page.getByRole('combobox', { name: 'Tìm trang hoặc session' }).fill('cai dat');
+  await page.getByRole('combobox', { name: 'Find a page or session' }).fill('settin');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/settings$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Cài đặt' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Xem ghi chú' }).click();
-  await expect(page.getByRole('dialog', { name: 'Ghi chú phát hành' })).toBeVisible();
-  await page.getByRole('button', { name: 'Đóng', exact: true }).click();
+  await page.getByRole('button', { name: 'View notes' }).click();
+  await expect(page.getByRole('dialog', { name: 'Release notes' })).toBeVisible();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
 
-  await rail.getByRole('link', { name: 'Tài liệu' }).click();
+  await rail.getByRole('link', { name: 'Documentation' }).click();
   await expect(page).toHaveURL(/\/docs\/intro$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Giới thiệu' })).toBeVisible();
-  await page.getByRole('link', { name: /Mở ứng dụng/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'About' })).toBeVisible();
+  await page.getByRole('link', { name: /Open the app/ }).click();
   await expect(page).toHaveURL(/\/analyze$/);
 });
 
@@ -235,7 +235,7 @@ test('sends the old About and Documents addresses to the docs', async ({ page })
   await installApi(page);
   await page.goto('/about');
   await expect(page).toHaveURL(/\/docs\/principles$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Bốn ràng buộc của ToxAgent' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Four constraints of ToxAgent' })).toBeVisible();
   await page.goto('/documents');
   await expect(page).toHaveURL(/\/docs\/intro$/);
 });

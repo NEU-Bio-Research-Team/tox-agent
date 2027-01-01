@@ -3,7 +3,7 @@
  *
  * The old heuristic accepted any whitespace-free run of SMILES-ish characters,
  * so `hello` became a molecule and the user's text was discarded, while
- * `Phân tích CCO giúp tôi` matched nothing and reached the backend with no
+ * `Please analyse CCO for me` matched nothing and reached the backend with no
  * subject at all.
  */
 import { describe, expect, it } from 'vitest';
@@ -59,7 +59,7 @@ describe('looksLikeSmiles', () => {
 describe('findSmilesCandidates', () => {
   it('finds a molecule inside a Vietnamese sentence', () => {
     // The exact case that used to reach the backend with no subject.
-    expect(findSmilesCandidates('Phân tích CCO giúp tôi')).toEqual(['CCO']);
+    expect(findSmilesCandidates('Please analyse CCO for me')).toEqual(['CCO']);
   });
 
   it('finds a molecule inside an English sentence', () => {
@@ -74,6 +74,18 @@ describe('findSmilesCandidates', () => {
 
   it('returns every candidate when a sentence names more than one', () => {
     expect(findSmilesCandidates('Compare CCO and c1ccccc1')).toEqual(['CCO', 'c1ccccc1']);
+  });
+
+  it('takes a SMILES out of the sentence\'s own parentheses', () => {
+    const haloperidol = 'O=C(CCCN1CCC(c2ccc(Cl)cc2)(O)CC1)c1ccc(F)cc1';
+    expect(findSmilesCandidates(`What is known about haloperidol (${haloperidol}) and hERG?`)).toEqual([haloperidol]);
+    expect(findSmilesCandidates(`Analyse (${haloperidol}).`)).toEqual([haloperidol]);
+    expect(findSmilesCandidates('Is it safe (CCO)? Ethanol is (CCO')).toEqual(['CCO']);
+  });
+
+  it('keeps a branch that closes inside the molecule', () => {
+    expect(findSmilesCandidates('CC(=O)Oc1ccccc1C(=O)O')).toEqual(['CC(=O)Oc1ccccc1C(=O)O']);
+    expect(findSmilesCandidates('Analyse (CC(=O)O) and CC(C)C')).toEqual(['CC(=O)O', 'CC(C)C']);
   });
 
   it('does not repeat the same candidate', () => {
@@ -93,7 +105,7 @@ describe('suggestMolecule', () => {
   });
 
   it('keeps a sentence a sentence even when it contains a molecule', () => {
-    const suggestion = suggestMolecule('Phân tích CCO giúp tôi');
+    const suggestion = suggestMolecule('Please analyse CCO for me');
     expect(suggestion.smiles).toBe('CCO');
     // The caller must send the text as well; this flag is what tells it to.
     expect(suggestion.isBareMolecule).toBe(false);

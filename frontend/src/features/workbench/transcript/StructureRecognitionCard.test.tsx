@@ -17,9 +17,9 @@ describe('StructureRecognitionCard', () => {
       />,
     );
 
-    expect(screen.getByText('Độ tin cậy nhận diện: 91%')).toBeInTheDocument();
-    expect(screen.getByText(/không phải độ tin cậy dự đoán độc tính/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Chỉnh sửa SMILES/i }));
+    expect(screen.getByText('Recognition confidence: 91%')).toBeInTheDocument();
+    expect(screen.getByText(/not confidence in the toxicity prediction/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Edit the SMILES/i }));
     expect(onUseSmiles).toHaveBeenCalledOnce();
     expect(onUseSmiles).toHaveBeenCalledWith('CC(=O)Oc1ccccc1C(=O)O');
   });
@@ -36,6 +36,6 @@ describe('StructureRecognitionCard', () => {
       />,
     );
 
-    expect(screen.getByText(/không cung cấp độ tin cậy/i)).toBeInTheDocument();
+    expect(screen.getByText(/gave no confidence/i)).toBeInTheDocument();
   });
 });

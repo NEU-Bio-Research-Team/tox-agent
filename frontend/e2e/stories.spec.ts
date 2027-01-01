@@ -52,28 +52,28 @@ test('US1: one ligand on two targets is two subjects, the card states the screen
   const abl1 = page.getByRole('button', { name: /^ABL1/ });
   await expect(egfr).toHaveAttribute('aria-pressed', 'false');
   await expect(abl1).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.getByText(/hệ thống không tự chọn hộ/)).toBeVisible();
+  await expect(page.getByText(/the system will not choose for you/)).toBeVisible();
 
   await egfr.click();
   await expect(egfr).toHaveAttribute('aria-pressed', 'true');
   // The numbers are on screen before any model turn, in three separate zones.
-  await expect(page.getByText('Ước lượng hoạt tính')).toBeVisible();
+  await expect(page.getByText('Activity estimate')).toBeVisible();
   await expect(page.getByText('7.1', { exact: true })).toBeVisible();
   await expect(page.getByText(/6\.8–7\.4/)).toBeVisible();
   await expect(page.getByText('REVIEW', { exact: true })).toBeVisible();
-  await expect(page.getByText(/Chưa chạy hoặc thất bại không phải kết quả âm tính/)).toBeVisible();
+  await expect(page.getByText(/Not run, or failed, is not a negative result/)).toBeVisible();
 
-  await page.getByPlaceholder(/Nhập SMILES hoặc mô tả yêu cầu/i).fill('Why is this screening flagged for review?');
-  await page.getByRole('button', { name: 'Gửi' }).click();
+  await page.getByPlaceholder(/Enter a SMILES or describe your request/i).fill('Why is this screening flagged for review?');
+  await page.getByRole('button', { name: 'Send' }).click();
   await expect.poll(() => api.posts.length).toBe(1);
   expect(api.posts[0].body.subject_ref).toEqual({ kind: 'activity_screening', screening_id: SCREENING_EGFR });
 
   // Switching while the run waits changes the next question, not the run.
-  await expect(page.getByText(/Câu hỏi đang xử lý vẫn trả lời về chủ thể đã chọn lúc gửi/)).toBeVisible();
+  await expect(page.getByText(/A question in progress still answers about the subject selected when it was sent/)).toBeVisible();
   await abl1.click();
   await expect(abl1).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText(/Hoạt tính:\s*thất bại/)).toBeVisible();
-  await expect(page.getByText(/Hoạt tính:\s*thất bại \(descriptor_generation_failed\)/)).toBeVisible();
+  await expect(page.getByText(/Activity:\s*failed/)).toBeVisible();
+  await expect(page.getByText(/Activity:\s*failed \(descriptor_generation_failed\)/)).toBeVisible();
   expect(api.posts).toHaveLength(1);
   expect(api.posts[0].body.subject_ref).toEqual({ kind: 'activity_screening', screening_id: SCREENING_EGFR });
   expect(api.unmocked).toEqual([]);
@@ -101,30 +101,30 @@ const us2Routes: Routes = {
 test('US2: a claim opens on the table row it quotes, the deep link survives a reload, and a refused text says why', async ({ page }) => {
   const api = await open(page, us2Routes);
 
-  await expect(page.getByRole('status', { name: 'Trạng thái phát hành' })).toContainText('Số liệu đã được đối chiếu với nguồn');
+  await expect(page.getByRole('status', { name: 'Release status' })).toContainText('The figures were cross-checked against sources');
   // It says the claims were checked against their sources -- and, in words, that this is not scientific correctness.
-  await expect(page.getByRole('status', { name: 'Trạng thái phát hành' })).toContainText('chưa có nghĩa kết luận chắc chắn đúng về khoa học');
-  await page.getByRole('link', { name: 'Nguồn và kiểm chứng →' }).click();
+  await expect(page.getByRole('status', { name: 'Release status' })).toContainText('does not mean the conclusion is certainly scientifically correct');
+  await page.getByRole('link', { name: 'Sources and verification →' }).click();
   await expect(page).toHaveURL(new RegExp(`/answers/${ANSWER_1}$`));
-  await expect(page.getByText('Đối chiếu nguồn lần 1 (lần đầu)')).toBeVisible();
+  await expect(page.getByText('Source cross-check, pass 1 (first pass)')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Xem đoạn trích · Bảng 1, hàng 3, ô 2' }).click();
+  await page.getByRole('link', { name: 'View excerpt · Table 1, row 3, cell 2' }).click();
   await expect(page).toHaveURL(/locator=table-wrap%3A1%2Frow%3A3%2Fcell%3A2/);
   const table = page.getByRole('table', { name: 'Table 1' });
   await expect(table.getByRole('columnheader', { name: 'EGFR IC50 (nM)' })).toBeVisible();
   await expect(table.locator('td[aria-current="true"]')).toHaveText(/^85/);
   // A comparator stays part of the value, as written.
   await expect(table.getByText('> 10000')).toBeVisible();
-  await expect(page.getByText(/Phát lại từ bản chụp đóng băng của europepmc/)).toBeVisible();
-  await expect(page.getByText(/trực tiếp về subject/)).toBeVisible();
+  await expect(page.getByText(/Replayed from the frozen snapshot of europepmc/)).toBeVisible();
+  await expect(page.getByText(/directly about the subject/)).toBeVisible();
 
   await page.reload();
   await expect(page.getByRole('table', { name: 'Table 1' }).locator('td[aria-current="true"]')).toHaveText(/^85/);
 
   await page.getByRole('button', { name: /TX-301 kinase panel abstract/ }).click();
-  await expect(page.getByText('Không đọc được toàn văn')).toBeVisible();
+  await expect(page.getByText('Could not read the full text')).toBeVisible();
   await expect(page.getByText(/the provider holds no full text for PMC0000002/)).toBeVisible();
-  await expect(page.getByText(/bối cảnh \(cùng ligand, target khác\)/)).toBeVisible();
+  await expect(page.getByText(/context \(same ligand, different target\)/)).toBeVisible();
   expect(api.unmocked).toEqual([]);
 });
 
@@ -156,9 +156,9 @@ const us3Routes: Routes = {
   [`GET ${S}/runs/${RUN_3}`]: runWithheld,
 };
 
-for (const reply of ['2', 'cả ba']) {
+for (const reply of ['2', 'all three']) {
   test(`a research scope selection reaches the API as text: ${reply}`, async ({ page }) => {
-    const question = 'Bạn muốn tìm hiểu kiểu nhầm lẫn nào? Trả lời 1, 2, 3 hoặc “cả ba”.';
+    const question = 'What kind of confusion do you want to explore? Answer 1, 2, 3 or “all three”.';
     const clarification: ReturnType<typeof userMessage> = {
       sequence: 2, message_id: 'msg_scope', role: 'assistant', created_at: '2026-12-30T05:45:00Z',
       client_message_id: null, parts: [{ index: 0, part_id: 'prt_scope', type: 'text',
@@ -166,13 +166,13 @@ for (const reply of ['2', 'cả ba']) {
     };
     const api = await open(page, {
       ...us3Routes,
-      [`GET ${S}/messages`]: messages([userMessage(1, 'Có chất nào dễ bị nhầm với X không?'), clarification]),
+      [`GET ${S}/messages`]: messages([userMessage(1, 'Is there a substance that is easily confused with X?'), clarification]),
       [`POST ${S}/messages`]: [202, { message_id: 'msg_selection', run_id: RUN_1, run_status: 'queued',
         selected_intent: 'decision_support', lane: 'agentic', events_url: `${S}/events` }],
     });
     await expect(page.getByText(question)).toBeVisible();
-    await page.getByPlaceholder(/Nhập SMILES hoặc mô tả yêu cầu/i).fill(reply);
-    await page.getByRole('button', { name: 'Gửi' }).click();
+    await page.getByPlaceholder(/Enter a SMILES or describe your request/i).fill(reply);
+    await page.getByRole('button', { name: 'Send' }).click();
     await expect.poll(() => api.posts.length).toBe(1);
     expect(api.posts[0].body.content).toEqual([{ type: 'text', text: reply }]);
     expect(api.posts[0].body.molecule).toBeUndefined();
@@ -202,14 +202,14 @@ for (const width of [1280, 375]) {
         missing: { ...lineageWithheld.missing, confirmed_fact_count: 0, needed_inputs: [] },
       },
     });
-    const label = 'Chưa có dữ kiện đủ căn cứ để công bố';
-    const banner = page.getByRole('status', { name: 'Trạng thái phát hành' });
+    const label = 'No well-founded fact to publish yet';
+    const banner = page.getByRole('status', { name: 'Release status' });
     await expect(banner).toContainText(label);
-    await expect(banner).toContainText('Công bố (chưa tới)');
+    await expect(banner).toContainText('Published (not reached)');
     await expect(page.getByText(OVERREACH)).toHaveCount(0);
-    await page.getByRole('link', { name: 'Xem vì sao →' }).click();
-    await expect(page.getByRole('tabpanel', { name: 'Phát hành' })).toContainText(label);
-    await expect(page.getByText('Công bố phần đã xác nhận')).toHaveCount(0);
+    await page.getByRole('link', { name: 'See why →' }).click();
+    await expect(page.getByRole('tabpanel', { name: 'Release' })).toContainText(label);
+    await expect(page.getByText('Publish the confirmed part')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     expect(api.unmocked).toEqual([]);
     expect(errors).toEqual([]);
@@ -219,36 +219,36 @@ for (const width of [1280, 375]) {
 test('US3: a repaired answer, a withheld result and a legacy answer each say what was checked, and the audit shows why', async ({ page }) => {
   const api = await open(page, us3Routes);
 
-  const banners = page.getByRole('status', { name: 'Trạng thái phát hành' });
+  const banners = page.getByRole('status', { name: 'Release status' });
   await expect(banners).toHaveCount(3);
-  await expect(banners.nth(0)).toContainText('Đã chỉnh lại một lần rồi mới khớp nguồn');
-  await expect(banners.nth(1)).toContainText('Chỉ công bố dữ kiện xác nhận được');
-  await expect(banners.nth(1)).toContainText('Cần thêm: a free Cmax at the intended dose');
-  await expect(banners.nth(2)).toContainText('Chưa có thông tin kiểm chứng');
+  await expect(banners.nth(0)).toContainText('Revised once before it matched the sources');
+  await expect(banners.nth(1)).toContainText('Publish only confirmed facts');
+  await expect(banners.nth(1)).toContainText('Still needed: a free Cmax at the intended dose');
+  await expect(banners.nth(2)).toContainText('No verification information yet');
   // The candidate the review blocked is never in the transcript.
   await expect(page.getByText(OVERREACH)).toHaveCount(0);
 
-  await page.getByRole('link', { name: 'Xem vì sao →' }).click();
+  await page.getByRole('link', { name: 'See why →' }).click();
   await expect(page).toHaveURL(new RegExp(`/runs/${RUN_3}\\?tab=release$`));
-  await expect(page.getByRole('tab', { name: 'Phát hành' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByText('Bạn không nhận được gì, và vì sao')).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Release' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText('What you do not get, and why')).toBeVisible();
   // The same need is stated in the chat banner and in the journey; either proves it is shown.
-  await expect(page.getByText('Cần thêm: a free Cmax at the intended dose').first()).toBeVisible();
-  await expect(page.getByText('đang là câu trả lời bạn thấy')).toHaveCount(0);
+  await expect(page.getByText('Still needed: a free Cmax at the intended dose').first()).toBeVisible();
+  await expect(page.getByText('is the answer you are seeing')).toHaveCount(0);
 
   await page.goto(`/s/${SESSION_ID}/answers/${ANSWER_2}`);
-  const lineage = page.getByRole('list', { name: 'Hành trình từng ý' });
-  await expect(lineage).toContainText('Đã bỏ');
-  await expect(lineage).toContainText('lần 1: chưa có nguồn hỗ trợ');
-  await expect(page.getByText(/Bản sửa chỉ bỏ bớt ý/)).toBeVisible();
-  const stages = page.getByRole('list', { name: 'Bản nháp theo thứ tự' }).getByRole('listitem');
-  await stages.first().getByRole('button', { name: 'Xem nội dung bản này' }).click();
-  await expect(stages.first()).toContainText('Bản nháp, chỉ để tham khảo — không phải câu trả lời đã công bố.');
+  const lineage = page.getByRole('list', { name: 'Journey of each claim' });
+  await expect(lineage).toContainText('Dropped');
+  await expect(lineage).toContainText('pass 1: without supporting source');
+  await expect(page.getByText(/The revision only dropped claims/)).toBeVisible();
+  const stages = page.getByRole('list', { name: 'Drafts in order' }).getByRole('listitem');
+  await stages.first().getByRole('button', { name: 'View the content of this version' }).click();
+  await expect(stages.first()).toContainText('Draft, for reference only — not a published answer.');
   await expect(stages.first()).toContainText(OVERREACH);
 
   // Reload keeps every release state; the candidate still never reaches the chat.
   await page.goto(`/s/${SESSION_ID}`);
-  await expect(page.getByRole('status', { name: 'Trạng thái phát hành' })).toHaveCount(3);
+  await expect(page.getByRole('status', { name: 'Release status' })).toHaveCount(3);
   await expect(page.getByText(OVERREACH)).toHaveCount(0);
   expect(api.unmocked).toEqual([]);
 });
@@ -272,29 +272,29 @@ const us4Routes: Routes = {
 test('US4: the case board says what a turn changed and kept, and another target is another case', async ({ page }) => {
   const api = await open(page, us4Routes, `/s/${SESSION_ID}/evidence/${EVIDENCE_TABLE}`);
 
-  await page.getByText(/Điều tra khoa học \(2\)/).click();
-  await expect(page.getByLabel('Subject của hồ sơ')).toContainText('target EGFR');
-  const changed = page.getByRole('list', { name: 'Đã đổi' });
-  await expect(changed).toContainText('nhà nghiên cứu thêm bối cảnh: measured_pIC50 = 6.2 pIC50 (nguồn: researcher)');
-  await expect(changed).toContainText('h1: đang mở → bị yếu đi');
-  const kept = page.getByRole('list', { name: 'Giữ nguyên' });
-  await expect(kept).toContainText(`screening ${SCREENING_EGFR}: cùng hash cccccccccccc`);
-  await expect(kept).toContainText('quyết định policy và trạng thái stage không đổi');
-  await expect(kept).toContainText('Đổi target hoặc ligand là một hồ sơ khác');
+  await page.getByText(/Scientific investigation \(2\)/).click();
+  await expect(page.getByLabel('Subject of the case file')).toContainText('target EGFR');
+  const changed = page.getByRole('list', { name: 'Changed' });
+  await expect(changed).toContainText('researcher added context: measured_pIC50 = 6.2 pIC50 (source: researcher)');
+  await expect(changed).toContainText('h1: open → weakened');
+  const kept = page.getByRole('list', { name: 'Keep as is' });
+  await expect(kept).toContainText(`screening ${SCREENING_EGFR}: same hash cccccccccccc`);
+  await expect(kept).toContainText('policy decision and stage state unchanged');
+  await expect(kept).toContainText('Changing the target or ligand is a different case file');
 
-  await page.getByLabel('Chọn lượt').selectOption({ label: 'Lượt 1' });
-  await expect(page.getByText(/Lượt đầu tiên của hồ sơ/)).toBeVisible();
+  await page.getByLabel('Choose a turn').selectOption({ label: 'Turn 1' });
+  await expect(page.getByText(/First turn of the case file/)).toBeVisible();
 
   // Context the next turn will see, typed by the researcher.
-  await page.getByLabel('Loại dữ liệu').fill('free_cmax');
-  await page.getByLabel('Giá trị', { exact: true }).fill('0.05 µM');
-  await page.getByRole('button', { name: 'Thêm vào hồ sơ' }).click();
+  await page.getByLabel('Data type').fill('free_cmax');
+  await page.getByLabel('Value', { exact: true }).fill('0.05 µM');
+  await page.getByRole('button', { name: 'Add to the case file' }).click();
   await expect.poll(() => api.posts.length).toBe(1);
   expect(api.posts[0]).toEqual({ path: `${S}/cases/${CASE_EGFR}/context`, body: { key: 'free_cmax', value: '0.05 µM' } });
 
-  await page.getByLabel('Chọn hồ sơ').selectOption(CASE_ABL1);
-  await expect(page.getByLabel('Subject của hồ sơ')).toContainText('target ABL1');
-  await expect(page.getByText(/Lượt đầu tiên của hồ sơ/)).toBeVisible();
+  await page.getByLabel('Choose a case file').selectOption(CASE_ABL1);
+  await expect(page.getByLabel('Subject of the case file')).toContainText('target ABL1');
+  await expect(page.getByText(/First turn of the case file/)).toBeVisible();
   expect(api.unmocked).toEqual([]);
 });
 
@@ -302,12 +302,12 @@ test('a phone-width layout and the keyboard reach the subject and the release st
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, us2Routes);
 
-  await expect(page.getByRole('status', { name: 'Trạng thái phát hành' })).toBeVisible();
+  await expect(page.getByRole('status', { name: 'Release status' })).toBeVisible();
   const egfr = page.getByRole('button', { name: /^EGFR/ });
   await egfr.focus();
   await page.keyboard.press('Space');
   await expect(egfr).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText('Ước lượng hoạt tính')).toBeVisible();
+  await expect(page.getByText('Activity estimate')).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });

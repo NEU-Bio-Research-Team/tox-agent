@@ -45,6 +45,12 @@ _PLACEHOLDER = re.compile(r"\{\{\s*([a-z][a-z0-9_]{0,31})\s*\}\}")
 #: a claim it removed (application/investigation/claim_patch.py).
 PLACEHOLDER_PATTERN = _PLACEHOLDER
 
+#: Template syntax the model sometimes invents in place of ``{{local_ref}}``: Jinja-style
+#: ``{% recorded_here_state %}`` or a ``{{ dotted.path }}``. Nothing fills these in, so they
+#: reached the reader as literal text (live, 2027-01-01: "({% recorded_here_state %})" inside
+#: a published answer). Caught before the answer is stored, so the repair turn can rewrite it.
+_STRAY_MARKER = re.compile(r"\{%[^{}\n]{0,80}%\}|\{\{[^{}\n]{0,80}\}\}")
+
 
 @dataclass(frozen=True)
 class ResolvedDraft:
@@ -298,6 +304,7 @@ def resolve_draft(
         if position is not None:
             claims[position] = replace_claim(claims[position], marks=spans)
     violations.extend(placeholder_violations)
+    violations.extend(_stray_marker_violations(draft.answer_markdown))
 
     if violations:
         return ResolvedDraft(candidate=None, violations=tuple(violations), issued_ids=ids_by_ref)
@@ -321,6 +328,25 @@ def resolve_draft(
     return ResolvedDraft(
         candidate=candidate, violations=(), issued_ids=ids_by_ref, claimed_values=claimed_values,
     )
+
+
+def _stray_marker_violations(markdown: str) -> list[Violation]:
+    """One violation for every ``{% ... %}`` or ``{{ ... }}`` that is not a valid placeholder.
+
+    A well-formed ``{{local_ref}}`` is handled by ``_fill_placeholders`` (including the
+    unknown-ref case), so it is skipped here and is never reported twice.
+    """
+    return [
+        Violation(
+            "answer_placeholder_malformed",
+            f"answer_markdown contains {match.group(0)!r}, which is not a placeholder. A placeholder is "
+            "written exactly {{local_ref}}: lowercase letters, digits and underscores between double "
+            "braces. Do not write any other template syntax; write the words yourself",
+            path="answer_markdown", actual=match.group(0),
+        )
+        for match in _STRAY_MARKER.finditer(markdown)
+        if not _PLACEHOLDER.fullmatch(match.group(0))
+    ]
 
 
 def _utf16_length(text: str) -> int:

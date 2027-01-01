@@ -105,10 +105,10 @@ describe('linkifyClaims with the spans the server recorded', () => {
   });
 
   it('slices UTF-16 units: a character outside the BMP before the value does not shift the link', () => {
-    const markdown = 'Điểm 😀 là 0,73.';
-    const start = markdown.indexOf('0,73');
-    const c = claim({ claim_id: 'clm_1', rendered_value: '0,73', marks: [[start, start + 4]] });
-    expect(linkifyClaims(markdown, [c])).toBe(`Điểm 😀 là [0,73](${CLAIM_LINK_SCHEME}clm_1).`);
+    const markdown = 'Score 😀 is 0.73.';
+    const start = markdown.indexOf('0.73');
+    const c = claim({ claim_id: 'clm_1', rendered_value: '0.73', marks: [[start, start + 4]] });
+    expect(linkifyClaims(markdown, [c])).toBe(`Score 😀 is [0.73](${CLAIM_LINK_SCHEME}clm_1).`);
   });
 
   it('unwraps backticks around a placed value', () => {
@@ -153,14 +153,14 @@ describe('numberEvidenceMarkers', () => {
 
   it('turns a raw evidence id into the number the sources list shows', () => {
     // Live e2e, 2026-09-26: "[evd_…]" was printed verbatim under the answer.
-    expect(numberEvidenceMarkers(`Cơ chế khả dĩ. [${A}] Phụ thuộc thuốc [@${B}].`, cites)).toBe(
-      'Cơ chế khả dĩ. [1] Phụ thuộc thuốc [2].',
+    expect(numberEvidenceMarkers(`Possible mechanism. [${A}] Drug dependence [@${B}].`, cites)).toBe(
+      'Possible mechanism. [1] Drug dependence [2].',
     );
   });
 
   it('drops an id no claim cites rather than promise a source that is not listed', () => {
-    expect(numberEvidenceMarkers('Một nguồn khác evd_' + 'c'.repeat(32) + '.', cites)).toBe(
-      'Một nguồn khác.',
+    expect(numberEvidenceMarkers('Another source evd_' + 'c'.repeat(32) + '.', cites)).toBe(
+      'Another source.',
     );
   });
 });

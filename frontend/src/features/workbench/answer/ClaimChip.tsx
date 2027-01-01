@@ -27,7 +27,7 @@ export function ClaimChip({ claim, sessionId, index }: { claim: Claim; sessionId
         </button>
       </HoverCardTrigger>
       <HoverCardContent className="w-80 space-y-2 bg-surface text-xs">
-        <p className="text-sm font-semibold text-ink">Con số này đến từ đâu</p>
+        <p className="text-sm font-semibold text-ink">Where this number comes from</p>
         {claim.text ? <p className="text-13 leading-snug text-ink-secondary">{claim.text}</p> : null}
 
         <div className="space-y-1">
@@ -36,12 +36,12 @@ export function ClaimChip({ claim, sessionId, index }: { claim: Claim; sessionId
               to={artifactPath(sessionId, { kind: 'observation', entityId: claim.observation_id, fieldPath: claim.field_path })}
               className="block font-medium text-link underline"
             >
-              Xem kết quả gốc của mô hình →
+              View the model's original result →
             </Link>
           )}
           {claim.citation_ids.map((evidenceId, i) => (
             <Link key={evidenceId} to={`/s/${sessionId}/evidence/${evidenceId}`} className="block font-medium text-link underline">
-              Xem nguồn tham khảo {claim.citation_ids.length > 1 ? i + 1 : ''} →
+              View reference source {claim.citation_ids.length > 1 ? i + 1 : ''} →
             </Link>
           ))}
           {(claim.evidence_spans ?? []).map((span) => (
@@ -50,19 +50,19 @@ export function ClaimChip({ claim, sessionId, index }: { claim: Claim; sessionId
               to={artifactPath(sessionId, { kind: 'evidence', entityId: span.evidence_id, locator: span.locator })}
               className="block font-medium text-link underline"
             >
-              Xem đoạn trích · {describeLocator(span.locator)} →
+              View excerpt · {describeLocator(span.locator)} →
             </Link>
           ))}
         </div>
 
-        <p className="border-t border-line pt-2 text-success">✓ Con số này đã được đối chiếu với nguồn của nó</p>
+        <p className="border-t border-line pt-2 text-success">✓ This number was checked against its source</p>
 
         {technical ? (
           <dl className="space-y-1 border-t border-line pt-2">
-            <Row label="giá trị hiển thị" value={claim.display_value ?? claim.rendered_value ?? '—'} />
-            {claim.display_value ? <Row label="giá trị gốc" value={claim.rendered_value ?? '—'} /> : null}
-            <Row label="loại · phép biến đổi" value={`${claim.kind} · ${claim.transform}`} />
-            {claim.source_value !== undefined && <Row label="giá trị nguồn" value={String(claim.source_value)} />}
+            <Row label="displayed value" value={claim.display_value ?? claim.rendered_value ?? '—'} />
+            {claim.display_value ? <Row label="original value" value={claim.rendered_value ?? '—'} /> : null}
+            <Row label="type · transformation" value={`${claim.kind} · ${claim.transform}`} />
+            {claim.source_value !== undefined && <Row label="source value" value={String(claim.source_value)} />}
             {claim.field_path && <Row label="field_path" value={claim.field_path} wrap />}
             {claim.observation_id && <Row label="observation" value={claim.observation_id} wrap />}
           </dl>

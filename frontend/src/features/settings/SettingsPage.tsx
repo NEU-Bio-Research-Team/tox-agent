@@ -22,11 +22,11 @@ import { getHealthReady, listWorkspaceModels, type HealthReady, type WorkspaceMo
 import { providerDisplayName } from '../../shared/lib/modelChoice';
 
 const SECTIONS = [
-  { id: 'ai', label: 'Model AI' },
-  { id: 'account', label: 'Tài khoản' },
-  { id: 'display', label: 'Hiển thị' },
-  { id: 'advanced', label: 'Nâng cao' },
-  { id: 'about', label: 'Về bản này' },
+  { id: 'ai', label: 'AI model' },
+  { id: 'account', label: 'Account' },
+  { id: 'display', label: 'Display' },
+  { id: 'advanced', label: 'Advanced' },
+  { id: 'about', label: 'About this release' },
 ] as const;
 
 function Section({ id, title, description, children }: { id: string; title: string; description?: ReactNode; children: ReactNode }) {
@@ -42,10 +42,10 @@ function Section({ id, title, description, children }: { id: string; title: stri
 }
 
 function controlPlaneStatus(health: HealthReady | null) {
-  if (!health) return <StatusPill tone="neutral">Chưa đọc được trạng thái</StatusPill>;
-  if (!health.ready) return <StatusPill tone="warning" dot>Chưa sẵn sàng</StatusPill>;
-  const mode = health.mode === 'agent_enabled' ? 'chế độ agent' : health.mode === 'predictor_only' ? 'chỉ predictor' : null;
-  return <StatusPill tone="success" dot>{mode ? `Sẵn sàng · ${mode}` : 'Sẵn sàng'}</StatusPill>;
+  if (!health) return <StatusPill tone="neutral">Could not read the status</StatusPill>;
+  if (!health.ready) return <StatusPill tone="warning" dot>Not ready</StatusPill>;
+  const mode = health.mode === 'agent_enabled' ? 'agent mode' : health.mode === 'predictor_only' ? 'predictor only' : null;
+  return <StatusPill tone="success" dot>{mode ? `Ready · ${mode}` : 'Ready'}</StatusPill>;
 }
 
 /**
@@ -74,11 +74,11 @@ export function SettingsPage() {
   };
 
   return (
-    <WorkspacePage title="Cài đặt" width="page">
-      <PageHeader title="Cài đặt" description="Model AI, tài khoản và cách ToxAgent hiển thị." />
+    <WorkspacePage title="Settings" width="page">
+      <PageHeader title="Settings" description="AI model, account and how ToxAgent is displayed." />
 
       <div className="flex flex-wrap items-start gap-x-10 gap-y-6">
-        <nav aria-label="Các mục cài đặt" className="flex w-full shrink-0 gap-1 overflow-x-auto md:sticky md:top-2 md:w-[200px] md:flex-col md:gap-0.5 md:overflow-visible">
+        <nav aria-label="Settings sections" className="flex w-full shrink-0 gap-1 overflow-x-auto md:sticky md:top-2 md:w-[200px] md:flex-col md:gap-0.5 md:overflow-visible">
           {SECTIONS.map((section) => (
             <a
               key={section.id}
@@ -101,63 +101,63 @@ export function SettingsPage() {
         <div className="flex min-w-0 max-w-3xl flex-[1_1_520px] flex-col gap-12">
           <Section
             id="ai"
-            title="Model AI"
-            description={<>Agent chạy bằng model do đơn vị vận hành cấu hình. Câu hỏi và cấu trúc bạn gửi cho agent được chuyển tới nhà cung cấp đó. <Link to="/docs/ai-model" className="underline">Xem thêm</Link></>}
+            title="AI model"
+            description={<>The agent runs on a model configured by the operator. The question and structure you send to the agent are forwarded to that provider. <Link to="/docs/ai-model" className="underline">See more</Link></>}
           >
             <DataList>
-              <DataRow title="Nhà cung cấp" description="Nơi câu hỏi được gửi tới.">
+              <DataRow title="Provider" description="Where your questions are sent.">
                 <span className="text-sm text-ink">
-                  {models?.available ? providerDisplayName(models.provider_id) : 'Không có agent trên máy chủ này'}
+                  {models?.available ? providerDisplayName(models.provider_id) : 'No agent on this server'}
                 </span>
               </DataRow>
-              <DataRow title="Model mặc định" description="Đổi cho từng cuộc trò chuyện ngay trong khung chat.">
+              <DataRow title="Default model" description="Change it per conversation right in the chat box.">
                 <code className="font-mono text-13 text-ink">{models?.default_model_id ?? '—'}</code>
               </DataRow>
             </DataList>
           </Section>
 
-          <Section id="account" title="Tài khoản" description="Kết nối giữa trình duyệt này và máy chủ ToxAgent.">
+          <Section id="account" title="Account" description="The connection between this browser and the ToxAgent server.">
             <DataList>
-              <DataRow title="Control plane" description="Máy chủ mà giao diện này đang gọi.">
-                <code className="font-mono text-13 text-ink">{API_BASE_URL || 'cùng origin'}</code>
+              <DataRow title="Control plane" description="The server this interface is calling.">
+                <code className="font-mono text-13 text-ink">{API_BASE_URL || 'same origin'}</code>
                 {controlPlaneStatus(health)}
               </DataRow>
-              <DataRow title="Access token" description="Token đăng nhập, lưu trong trình duyệt này.">
-                <code className="font-mono text-sm tracking-widest text-ink">{getToken() ? '••••••••' : 'chưa kết nối'}</code>
+              <DataRow title="Access token" description="Sign-in token, saved in this browser.">
+                <code className="font-mono text-sm tracking-widest text-ink">{getToken() ? '••••••••' : 'not connected'}</code>
               </DataRow>
-              <DataRow title="Ngắt kết nối" description="Xoá token khỏi trình duyệt này. Session của bạn vẫn được lưu trên máy chủ.">
+              <DataRow title="Disconnect" description="Remove the token from this browser. Your sessions are still stored on the server.">
                 <Button variant="outline" className="border-danger-border text-danger hover:bg-danger-soft hover:text-danger" onClick={disconnect}>
-                  Ngắt kết nối
+                  Disconnect
                 </Button>
               </DataRow>
             </DataList>
           </Section>
 
-          <Section id="display" title="Hiển thị">
+          <Section id="display" title="Display">
             <DataList>
-              <DataRow title="Giao diện" description="Sáng hoặc tối. Lưu trong trình duyệt này.">
+              <DataRow title="Appearance" description="Light or dark. Saved in this browser.">
                 <Segmented<Theme>
-                  label="Giao diện"
+                  label="Appearance"
                   value={theme}
                   onValueChange={(next) => {
                     applyTheme(next);
                     setTheme(next);
                   }}
                   options={[
-                    { value: 'light', label: 'Sáng' },
-                    { value: 'dark', label: 'Tối' },
+                    { value: 'light', label: 'Light' },
+                    { value: 'dark', label: 'Dark' },
                   ]}
                 />
               </DataRow>
             </DataList>
           </Section>
 
-          <Section id="advanced" title="Nâng cao" description="Dành cho người cần xem dấu vết chi tiết của agent.">
+          <Section id="advanced" title="Advanced" description="For people who need to see the agent's detailed trail.">
             <DataList>
               <DataRow
                 titleId="developer-mode-label"
-                title="Hiện Run Details"
-                description="Hiện liên kết trace, runtime, usage và raw event trong từng run. Không đưa tool trace vào transcript thông thường."
+                title="Show Run Details"
+                description="Shows trace, runtime, usage and raw event links in each run. Tool traces are not put into the normal transcript."
               >
                 <Switch
                   id="developer-mode"
@@ -168,8 +168,8 @@ export function SettingsPage() {
               </DataRow>
               <DataRow
                 titleId="expert-mode-label"
-                title="Chế độ chuyên gia: ghi đè ngưỡng"
-                description={<>Chỉ hiển thị control. Backend vẫn từ chối (403) nếu token của bạn không có role <code className="font-mono text-xs">expert</code>, nên bật ở đây không tự cấp quyền.</>}
+                title="Expert mode: threshold override"
+                description={<>Only shows the control. The backend still refuses (403) if your token has no role <code className="font-mono text-xs">expert</code>, so turning it on here does not grant access by itself.</>}
               >
                 <Switch
                   id="expert-mode"
@@ -181,23 +181,23 @@ export function SettingsPage() {
             </DataList>
           </Section>
 
-          <Section id="about" title="Về bản này">
+          <Section id="about" title="About this release">
             <DataList>
-              <DataRow title="Phiên bản" description="Bản đang chạy trong trình duyệt này.">
+              <DataRow title="Version" description="The version running in this browser.">
                 <span className="flex items-center gap-2 font-mono text-13 text-ink">
                   v{APP_VERSION} · {APP_COMMIT}
                   <StatusPill tone="brand" className="uppercase tracking-wide">Beta</StatusPill>
                 </span>
               </DataRow>
-              <DataRow title="Thời điểm build">
+              <DataRow title="Build time">
                 <span className="font-mono text-13 text-ink">{BUILD_TIME_LABEL}</span>
               </DataRow>
-              <DataRow title="Ghi chú phát hành" description="Những gì thay đổi trong bản này.">
-                <Button variant="outline" onClick={() => setNotesOpen(true)}>Xem ghi chú</Button>
+              <DataRow title="Release notes" description="What changed in this release.">
+                <Button variant="outline" onClick={() => setNotesOpen(true)}>View notes</Button>
               </DataRow>
-              <DataRow title="Góp ý và mã nguồn">
+              <DataRow title="Feedback and source code">
                 <Button asChild variant="outline" className="gap-1.5">
-                  <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">Góp ý <ExternalLink /></a>
+                  <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">Feedback <ExternalLink /></a>
                 </Button>
                 <Button asChild variant="outline" className="gap-1.5">
                   <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub <ExternalLink /></a>

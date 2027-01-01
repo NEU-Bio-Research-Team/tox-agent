@@ -55,9 +55,9 @@ describe('SubjectSelector', () => {
       'analysis:ana_1', 'screening:scr_1', 'screening:scr_2',
     ]);
     expect(options[1].label).toBe('EGFR');
-    expect(options[1].detail).toContain('IC50 · bản gốc');
-    expect(options[1].detail).toContain('độc tính chưa chạy');
-    expect(options[2].detail).toContain('độc tính đã chạy');
+    expect(options[1].detail).toContain('IC50 · wild type');
+    expect(options[1].detail).toContain('toxicity not run');
+    expect(options[2].detail).toContain('toxicity run');
     // One ligand on two targets is two subjects, never one.
     expect(new Set(options.map((option) => option.key)).size).toBe(3);
   });
@@ -78,7 +78,7 @@ describe('SubjectSelector', () => {
     const onSelect = vi.fn();
     renderSelector({ onSelect });
 
-    expect(await screen.findByText(/Hãy chọn một trước khi hỏi/)).toBeInTheDocument();
+    expect(await screen.findByText(/Choose one before asking/)).toBeInTheDocument();
     expect(onSelect).not.toHaveBeenCalled();
     await userEvent.click(screen.getByText('KCNH2'));
     expect(onSelect).toHaveBeenCalledWith(
@@ -89,7 +89,7 @@ describe('SubjectSelector', () => {
   it('says a queued run keeps the subject it was sent with', async () => {
     listScreenings.mockResolvedValue({ screenings: [screening()], mode: 'replay' });
     renderSelector({ runPending: true, selected: 'screening:scr_1' });
-    expect(await screen.findByText(/Câu hỏi đang xử lý vẫn trả lời về chủ thể đã chọn lúc gửi/))
+    expect(await screen.findByText(/A question in progress still answers about the subject selected when it was sent/))
       .toBeInTheDocument();
   });
 

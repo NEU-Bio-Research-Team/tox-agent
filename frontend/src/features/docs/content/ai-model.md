@@ -1,17 +1,17 @@
-Dự đoán không cần model AI. Agent thì cần: nó dùng model do đơn vị vận hành cấu hình cho cả hệ thống, bạn không phải thêm khoá nào.
+Predictions do not need an AI model. The agent does: it uses a model that the operator configures for the whole system, and you do not have to add any key.
 
-## Chọn model
+## Choosing a model
 
-Model cho từng cuộc trò chuyện được chọn ngay trong khung chat, trong số các model hệ thống cho phép. Cài đặt cho biết nhà cung cấp và model mặc định.
+The model for each conversation is chosen right in the chat box, from the models the system allows. Settings shows the provider and the default model.
 
-## Dữ liệu đi đâu
+## Where data goes
 
-Câu hỏi của bạn và những cấu trúc, kết quả mà agent đọc để trả lời được gửi tới nhà cung cấp model, bằng khoá của đơn vị vận hành và theo điều khoản lưu trữ của tài khoản đó.
+Your question, and the structures and results the agent reads to answer it, are sent to the model provider, using the operator's key and under the retention terms of that account.
 
-> [!WARNING] Hợp chất chưa công bố
+> [!WARNING] Unpublished compounds
 >
-> Trước khi hỏi agent về một cấu trúc nhạy cảm, hãy chắc rằng bạn được phép gửi nó tới bên thứ ba. Phân tích nhanh không dùng model và không gửi gì ra ngoài.
+> Before asking the agent about a sensitive structure, make sure you are allowed to send it to a third party. Quick Predict uses no model and sends nothing out.
 
-## Hạn mức
+## Limits
 
-Mỗi người và cả hệ thống có hạn mức câu hỏi cho agent theo ngày (tính theo giờ UTC). Khi hết hạn mức, câu hỏi mới bị từ chối cho tới ngày hôm sau; dự đoán không bị ảnh hưởng.
+Each person and the system as a whole have a daily limit on questions to the agent (counted in UTC). Once the limit is reached, new questions are refused until the next day; predictions are not affected.

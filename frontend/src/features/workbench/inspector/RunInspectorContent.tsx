@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../shared/ui/tabs';
 import { Button } from '../../../shared/ui/button';
 import { cancelRun, getRun } from '../../../shared/api/endpoints';
-import { RUN_STATUS_LABEL_VI } from '../../../shared/lib/labels';
+import { RUN_STATUS_LABEL } from '../../../shared/lib/labels';
 import { scrollToRun } from '../lib/scrollToRun';
 import { RunTimelineTab } from './RunTimelineTab';
 import { RuntimeManifestTab } from './RuntimeManifestTab';
@@ -43,8 +43,8 @@ export function RunInspectorContent({ sessionId, runId }: { sessionId: string; r
       void queryClient.invalidateQueries({ queryKey: ['session', sessionId] });
       toast.info(
         result.runtime_cancel_supported
-          ? 'Đã yêu cầu huỷ run.'
-          : 'Đã yêu cầu dừng; runtime không hỗ trợ huỷ giữa lượt nên tiến trình sẽ bị chấm dứt.',
+          ? 'A run cancel was requested.'
+          : 'A stop was requested; the runtime does not support cancelling mid-turn, so the process will be terminated.',
       );
     },
   });
@@ -60,7 +60,7 @@ export function RunInspectorContent({ sessionId, runId }: { sessionId: string; r
           {runId}
         </p>
         <p className="text-xs text-ink-tertiary" role="status" aria-live="polite" aria-atomic="true">
-          {run ? `${RUN_STATUS_LABEL_VI[run.status]} · ${run.lane} · ${run.intent}` : 'Đang tải…'}
+          {run ? `${RUN_STATUS_LABEL[run.status]} · ${run.lane} · ${run.intent}` : 'Loading…'}
         </p>
         <button
           type="button"
@@ -68,23 +68,23 @@ export function RunInspectorContent({ sessionId, runId }: { sessionId: string; r
           className="mt-1 text-xs font-medium underline"
           style={{ color: 'var(--link)' }}
         >
-          về lượt chat tạo kết quả
+          about the chat turn that produced the result
         </button>
       </div>
 
       {canCancel && (
         <Button variant="outline" size="sm" disabled={cancelMutation.isPending} onClick={() => cancelMutation.mutate()}>
-          Huỷ run
+          Cancel run
         </Button>
       )}
       {cancelRequested && run && run.status !== 'cancelled' && (
         <p className="rounded-lg border p-2 text-xs border-warning text-ink-secondary">
-          Đã gửi yêu cầu huỷ; trạng thái sẽ đổi thành “đã huỷ” sau khi control plane xác nhận. Chưa coi run là đã huỷ.
+          The cancel request was sent; the status will change to "cancelled" once the control plane confirms. Do not treat the run as cancelled yet.
         </p>
       )}
 
-      {query.isLoading && <p className="text-sm text-ink-secondary">Đang tải…</p>}
-      {query.isError && <p className="text-sm text-danger">Không tải được run này.</p>}
+      {query.isLoading && <p className="text-sm text-ink-secondary">Loading…</p>}
+      {query.isError && <p className="text-sm text-danger">Could not load this run.</p>}
 
       {run && (
         <Tabs
@@ -97,13 +97,13 @@ export function RunInspectorContent({ sessionId, runId }: { sessionId: string; r
         >
           {/* The artifacts panel is often narrower than the five tab labels
               combined, so the list wraps onto a second row instead of
-              clipping "JSON thô" off the edge. */}
+              clipping "Raw JSON" off the edge. */}
           <TabsList className="h-auto flex-wrap justify-start">
-            <TabsTrigger value="timeline" className="h-8">Dòng thời gian</TabsTrigger>
-            <TabsTrigger value="release" className="h-8">Phát hành</TabsTrigger>
+            <TabsTrigger value="timeline" className="h-8">Timeline</TabsTrigger>
+            <TabsTrigger value="release" className="h-8">Release</TabsTrigger>
             <TabsTrigger value="runtime" className="h-8">Runtime</TabsTrigger>
-            <TabsTrigger value="validation" className="h-8">Kiểm định</TabsTrigger>
-            <TabsTrigger value="raw" className="h-8">JSON thô</TabsTrigger>
+            <TabsTrigger value="validation" className="h-8">Validation</TabsTrigger>
+            <TabsTrigger value="raw" className="h-8">Raw JSON</TabsTrigger>
           </TabsList>
           <TabsContent value="timeline" className="pt-4">
             <RunTimelineTab run={run} />

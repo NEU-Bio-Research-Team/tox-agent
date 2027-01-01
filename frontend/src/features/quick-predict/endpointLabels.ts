@@ -12,9 +12,9 @@ export const ENDPOINT_LABEL: Record<Endpoint, string> = {
 };
 
 export const ENDPOINT_DESCRIPTION: Record<Endpoint, string> = {
-  herg: 'Chặn kênh hERG',
-  tox21: '12 assay độc lập',
-  clintox: 'Tín hiệu thử nghiệm lâm sàng',
+  herg: 'hERG channel block',
+  tox21: '12 independent assays',
+  clintox: 'Clinical trial signal',
 };
 
 export const ENDPOINT_ORDER: ReadonlyArray<Endpoint> = ['herg', 'tox21', 'clintox'];
@@ -23,5 +23,5 @@ export const ENDPOINT_ORDER: ReadonlyArray<Endpoint> = ['herg', 'tox21', 'clinto
  * identifier. Marked when it is what an unnamed request gets for `endpoint`. */
 export function modelLabel(model: { model_id: string; display_name?: string; default_for?: string[] }, endpoint: Endpoint): string {
   const name = model.display_name?.trim() || model.model_id;
-  return (model.default_for ?? []).includes(endpoint) ? `${name} · mặc định` : name;
+  return (model.default_for ?? []).includes(endpoint) ? `${name} · default` : name;
 }

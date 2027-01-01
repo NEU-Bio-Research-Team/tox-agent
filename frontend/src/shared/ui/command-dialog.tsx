@@ -14,7 +14,7 @@ export interface CommandItem {
   onSelect: () => void;
 }
 
-/** Lower-case and strip diacritics so "phan tich" finds "Phân tích". */
+/** Lower-case and strip diacritics so "cafe" finds "Café". */
 export function fold(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').toLowerCase();
 }
@@ -28,8 +28,8 @@ export function CommandDialog({
   open,
   onOpenChange,
   items,
-  placeholder = 'Tìm…',
-  emptyText = 'Không có kết quả.',
+  placeholder = 'Search…',
+  emptyText = 'No results.',
   label,
 }: {
   open: boolean;
@@ -82,7 +82,7 @@ export function CommandDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="top-[20%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl">
         <DialogTitle className="sr-only">{label}</DialogTitle>
-        <DialogDescription className="sr-only">Gõ để lọc, dùng phím mũi tên để chọn và Enter để mở.</DialogDescription>
+        <DialogDescription className="sr-only">Type to filter, use the arrow keys to choose and Enter to open.</DialogDescription>
         <div className="flex items-center gap-3 border-b border-line px-4">
           <Search className="size-4 shrink-0 text-ink-tertiary" aria-hidden="true" />
           <input

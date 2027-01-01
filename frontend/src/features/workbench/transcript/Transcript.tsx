@@ -108,7 +108,7 @@ export function Transcript({
   if (messages.length === 0 && pendingSends.length === 0) {
     return (
       <div className="flex h-full min-h-[240px] items-center justify-center text-sm text-ink-tertiary">
-        Chưa có tin nhắn nào. Nhập SMILES hoặc đặt câu hỏi để bắt đầu.
+        No messages yet. Enter a SMILES or ask a question to begin.
       </div>
     );
   }
@@ -131,7 +131,7 @@ export function Transcript({
                 (run.run_id === latestCompletedAnalysisRunId ? (activeAnalysisId ?? undefined) : undefined);
               // A structure_recognition run can complete with no analysis to
               // show for it — the assistant's ClarificationCard already
-              // explains why, so claiming "Đã tạo phân tích" here would be
+              // explains why, so claiming "Analysis created" here would be
               // false. analysis/analysis_batch have no such case: completed
               // always means an analysis exists.
               const showAsAnalysis =
@@ -191,8 +191,8 @@ function PendingUserMessage({ pending }: { pending: PendingUserSend }) {
         {pending.smiles && (
           <code className="block break-all rounded bg-black/10 px-2 py-1 font-mono text-xs">{pending.smiles}</code>
         )}
-        {pending.hasImage && <p className="text-xs opacity-90">Đã đính kèm 1 ảnh cấu trúc</p>}
-        <p className="text-xs opacity-80">Đang gửi…</p>
+        {pending.hasImage && <p className="text-xs opacity-90">1 structure image attached</p>}
+        <p className="text-xs opacity-80">Sending…</p>
       </div>
     </MessageBubble>
   );
@@ -220,11 +220,11 @@ function UserMessageContent({ message }: { message: Message }) {
           <code className="block break-all rounded bg-black/10 px-2 py-1 font-mono text-xs">{smiles}</code>
         )}
         {batchSmiles && (
-          <p className="text-xs opacity-90">{batchSmiles.length} SMILES gửi hàng loạt</p>
+          <p className="text-xs opacity-90">{batchSmiles.length} Batch-submitted SMILES</p>
         )}
         {imageRefPart && (
           <p className="text-xs opacity-90">
-            Đã gửi 1 ảnh cấu trúc
+            1 structure image sent
             {imageSizeBytes ? ` (${Math.max(1, Math.round(imageSizeBytes / 1024))} KB)` : ''}
           </p>
         )}

@@ -54,13 +54,13 @@ describe('DossierBlock', () => {
   it('shows the run dossier under the answer', async () => {
     getRunDossier.mockResolvedValue(DOSSIER);
     renderBlock();
-    expect(await screen.findByRole('region', { name: 'Hồ sơ quyết định' })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Decision case file' })).toBeInTheDocument();
     expect(getRunDossier).toHaveBeenCalledWith('ses_1', 'run_1');
-    expect(screen.getByText(/bị yếu đi; ủng hộ 0, phản bác 0/)).toBeInTheDocument();
+    expect(screen.getByText(/weakened; supporting 0, counter-evidence 0/)).toBeInTheDocument();
     expect(screen.getByText('whether A blocks at exposure')).toBeInTheDocument();
     expect(screen.getByText('a free Cmax')).toBeInTheDocument();
-    expect(screen.getByText(/1 chặn kết luận/)).toBeInTheDocument();
-    expect(screen.getByText(/chỉ dữ liệu nội bộ/)).toBeInTheDocument();
+    expect(screen.getByText(/1 blocks the conclusion/)).toBeInTheDocument();
+    expect(screen.getByText(/internal data only/)).toBeInTheDocument();
   });
 
   it('renders nothing for a dossier with nothing to show', async () => {
@@ -74,8 +74,8 @@ describe('DossierBlock', () => {
   it('never presents a withheld proposal as what the case can say', async () => {
     getRunDossier.mockResolvedValue(PROPOSED_ONLY);
     renderBlock();
-    expect(await screen.findByTestId('conclusion-basis')).toHaveTextContent('Chưa có kết luận được duyệt');
-    expect(screen.queryByText('Có thể nói')).toBeNull();
+    expect(await screen.findByTestId('conclusion-basis')).toHaveTextContent('No approved conclusion yet');
+    expect(screen.queryByText('Can be said')).toBeNull();
     expect(screen.queryByText(/clinically relevant/)).toBeNull();
   });
 
@@ -88,7 +88,7 @@ describe('DossierBlock', () => {
     });
     renderBlock();
     expect(await screen.findByText('The model scores A above its cut-off', { exact: false })).toBeInTheDocument();
-    expect(screen.getByTestId('conclusion-basis')).toHaveTextContent('đã được duyệt trước đó');
+    expect(screen.getByTestId('conclusion-basis')).toHaveTextContent('approved earlier');
     expect(screen.queryByText(/clinically relevant/)).toBeNull();
   });
 });

@@ -8,7 +8,7 @@ export function FallbackBadge() {
   return (
     <StatusPill tone="warning">
       <Bot className="size-3" aria-hidden="true" />
-      Bản tóm tắt tự động
+      Automatic summary
     </StatusPill>
   );
 }

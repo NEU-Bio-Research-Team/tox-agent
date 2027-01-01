@@ -119,7 +119,7 @@ const EVIDENCE_TOKEN = /\[@?(evd_[0-9a-f]{32})\]|\b(evd_[0-9a-f]{32})\b/g;
 /**
  * A model sometimes writes a raw evidence id into the prose — "[evd_0a24…]"
  * — which read as noise (live e2e, 2026-09-26). The id becomes the "[n]" of
- * the matching entry in "Nguồn được trích dẫn"; an id no claim cites is
+ * the matching entry in "Cited sources"; an id no claim cites is
  * dropped, since pointing at it would promise a source the list does not show.
  */
 export function numberEvidenceMarkers(markdown: string, claims: Claim[]): string {

@@ -12,17 +12,17 @@ export function ArtifactUnavailable({ artifact, error }: { artifact: string; err
       <div className="rounded-xl border border-dashed p-4 text-sm bg-surface-muted">
         <div className="flex items-center gap-2 text-ink">
           <ArchiveX className="h-4 w-4 text-ink-tertiary" />
-          <p className="font-medium">Nội dung này đã hết hạn lưu</p>
+          <p className="font-medium">This content has passed its retention period</p>
         </div>
         <p className="mt-2 text-xs text-ink-secondary">
-          {artifact} này đã bị xoá theo chính sách lưu giữ dữ liệu. Liên kết vẫn còn nhưng nội dung không thể khôi phục từ giao diện.
+          {artifact} was deleted under the data retention policy. The link remains but the content cannot be restored from the interface.
         </p>
       </div>
     );
   }
   return (
     <p className="text-sm text-danger">
-      Không tải được {artifact} này — có thể nó không còn hoặc bạn không có quyền xem.
+      Could not load {artifact} — it may no longer exist or you may not have permission to view it.
     </p>
   );
 }

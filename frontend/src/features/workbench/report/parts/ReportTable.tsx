@@ -4,12 +4,12 @@ import type { ReportSourceClass, ReportTable as ReportTableData } from '../../..
  * (spec 3.4). Carrying that into the badge means a predictor number and a
  * published one are never presented as the same kind of statement. */
 export const SOURCE_CLASS_LABEL: Record<ReportSourceClass, string> = {
-  structure_fact: 'Cấu trúc',
+  structure_fact: 'Structure',
   predictor_fact: 'Model',
   explanation_fact: 'Explainer',
-  external_evidence: 'Tài liệu ngoài',
-  agent_synthesis: 'Tổng hợp của agent',
-  recommendation: 'Đề xuất',
+  external_evidence: 'External documents',
+  agent_synthesis: 'Agent synthesis',
+  recommendation: 'Proposed',
 };
 
 export function SourceClassBadge({ sourceClass }: { sourceClass: ReportSourceClass }) {

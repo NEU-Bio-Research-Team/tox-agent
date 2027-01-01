@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import type { RunProjection } from '../../../shared/api/types';
-import { ERROR_CODE_LABEL_VI } from '../../../shared/lib/labels';
+import { ERROR_CODE_LABEL } from '../../../shared/lib/labels';
 
 /** Lane D produces no assistant message (E2E doc section 1) — the only
  * visible trace of an `analysis`/`analysis_batch` run in the transcript is
@@ -29,7 +29,7 @@ export function AnalysisSystemCard({
       <div id={`run-anchor-${run.run_id}`} className="my-2 flex items-center gap-2 rounded-lg px-3 py-2 text-xs bg-surface-muted" role="status" aria-live="polite" aria-atomic="true">
         <XCircle className="h-3.5 w-3.5 shrink-0 text-danger" />
         <span style={{ color: 'var(--ink-secondary)' }}>
-          {isStructureRecognition ? 'Nhận diện/phân tích cấu trúc thất bại' : 'Phân tích thất bại'} — {run.failure_code ? (ERROR_CODE_LABEL_VI[run.failure_code] ?? run.failure_code) : 'lỗi không xác định'}
+          {isStructureRecognition ? 'Structure recognition/analysis failed' : 'The analysis failed'} — {run.failure_code ? (ERROR_CODE_LABEL[run.failure_code] ?? run.failure_code) : 'unknown error'}
         </span>
       </div>
     );
@@ -39,7 +39,7 @@ export function AnalysisSystemCard({
     return (
       <div id={`run-anchor-${run.run_id}`} className="my-2 flex items-center gap-2 rounded-lg px-3 py-2 text-xs bg-surface-muted" role="status" aria-live="polite" aria-atomic="true">
         <XCircle className="h-3.5 w-3.5 shrink-0 text-ink-tertiary" />
-        <span style={{ color: 'var(--ink-secondary)' }}>{isStructureRecognition ? 'Nhận diện cấu trúc đã bị huỷ' : 'Phân tích đã bị huỷ'}</span>
+        <span style={{ color: 'var(--ink-secondary)' }}>{isStructureRecognition ? 'Structure recognition was cancelled' : 'The analysis was cancelled'}</span>
       </div>
     );
   }
@@ -47,7 +47,7 @@ export function AnalysisSystemCard({
   if (run.status === 'completed') {
     const label = (
       <span style={{ color: 'var(--ink-secondary)' }}>
-        {isStructureRecognition ? 'Đã nhận diện và tạo phân tích' : 'Đã tạo phân tích'}{durationMs !== null ? ` · ${durationMs} ms` : ''} — xem ở cột bên phải
+        {isStructureRecognition ? 'Recognised and created an analysis' : 'Analysis created'}{durationMs !== null ? ` · ${durationMs} ms` : ''} — see the right-hand column
       </span>
     );
     return analysisId ? (
@@ -74,9 +74,9 @@ export function AnalysisSystemCard({
       <span style={{ color: 'var(--ink-secondary)' }}>
         {isStructureRecognition
           ? run.status === 'queued'
-            ? 'Đang nhận diện cấu trúc từ ảnh…'
-            : 'Đang phân tích SMILES đã nhận diện…'
-          : 'Đang chạy mô hình dự đoán…'}
+            ? 'Recognising the structure from the image…'
+            : 'Analysing the recognised SMILES…'
+          : 'Running the prediction model…'}
       </span>
     </div>
   );

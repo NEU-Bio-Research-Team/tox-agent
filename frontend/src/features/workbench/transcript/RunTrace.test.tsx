@@ -29,7 +29,7 @@ const renderTrace = (status: RunProjection['status'], entries = ENTRIES) =>
 describe('RunTrace', () => {
   it('shows every step while the run works', () => {
     renderTrace('running', [...ENTRIES, { kind: 'tool', id: 'd', at: '2026-11-07T00:00:08Z', toolName: 'read_evidence_text', args: null, state: 'running' }]);
-    expect(screen.getByText(/Đang đọc nguồn/)).toBeTruthy();
+    expect(screen.getByText(/Reading the source/)).toBeTruthy();
     expect(screen.getAllByText('gpt-5.1').length).toBeGreaterThan(0);
     expect(screen.getByText('assess-conflicting-evidence@1')).toBeTruthy();
     expect(screen.getByText('search_toxicology_evidence')).toBeTruthy();
@@ -39,22 +39,22 @@ describe('RunTrace', () => {
 
   it('says in words that the independent-evidence check is running, not "calling a tool"', () => {
     renderTrace('running', [...ENTRIES, { kind: 'tool', id: 'e', at: '2026-11-07T00:00:09Z', toolName: 'assess_prediction_standing', args: null, state: 'running' }]);
-    expect(screen.getByText(/Đang đối chiếu với bằng chứng độc lập/)).toBeTruthy();
-    expect(screen.queryByText('Đang gọi tool')).toBeNull();
+    expect(screen.getByText(/Cross-checking with independent evidence/)).toBeTruthy();
+    expect(screen.queryByText('Calling tool')).toBeNull();
   });
 
   it('labels reasoning as unverified and opens it on click', () => {
     renderTrace('running');
-    expect(screen.getByText('chưa kiểm chứng')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Đã suy nghĩ 3.0s/ }));
+    expect(screen.getByText('not yet verified')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Thought 3.0s/ }));
     expect(screen.getByText(/Then Tox21/)).toBeTruthy();
   });
 
   it('folds into a summary once the run is done', () => {
     renderTrace('completed');
-    const header = screen.getByRole('button', { name: /Đã xử lý trong 34s/ });
+    const header = screen.getByRole('button', { name: /Processed in 34s/ });
     expect(header.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.getByText('1 tool · 1 lần suy nghĩ')).toBeTruthy();
+    expect(screen.getByText('1 tool · 1 thought')).toBeTruthy();
     fireEvent.click(header);
     expect(header.getAttribute('aria-expanded')).toBe('true');
   });

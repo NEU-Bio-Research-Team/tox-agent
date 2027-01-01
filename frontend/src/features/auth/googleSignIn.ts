@@ -26,13 +26,13 @@ export class GoogleSignInError extends Error {
 }
 
 const MESSAGES: Record<string, string> = {
-  'auth/popup-blocked': 'Trình duyệt đã chặn cửa sổ đăng nhập Google. Hãy cho phép cửa sổ bật lên cho trang này rồi thử lại.',
-  'auth/operation-not-allowed': 'Đăng nhập bằng Google chưa được bật cho dự án này.',
-  'auth/unauthorized-domain': 'Địa chỉ trang này chưa được Firebase cho phép đăng nhập Google.',
-  'auth/account-exists-with-different-credential': 'Email này đã có tài khoản đăng nhập bằng mật khẩu. Hãy đăng nhập bằng email và mật khẩu.',
-  'auth/user-disabled': 'Tài khoản này đã bị vô hiệu hoá.',
-  'auth/network-request-failed': 'Không kết nối được dịch vụ đăng nhập. Kiểm tra mạng rồi thử lại.',
-  'auth/too-many-requests': 'Quá nhiều lần thử. Hãy thử lại sau.',
+  'auth/popup-blocked': 'The browser blocked the Google sign-in window. Allow pop-ups for this site and try again.',
+  'auth/operation-not-allowed': 'Google sign-in is not enabled for this project.',
+  'auth/unauthorized-domain': 'This page\'s address is not allowed by Firebase for Google sign-in.',
+  'auth/account-exists-with-different-credential': 'This email already has a password account. Sign in with email and password.',
+  'auth/user-disabled': 'This account has been disabled.',
+  'auth/network-request-failed': 'Could not reach the sign-in service. Check your network and try again.',
+  'auth/too-many-requests': 'Too many attempts. Try again later.',
 };
 
 /** What the sign-in popup needs beyond the API key: the project it belongs to. */
@@ -42,7 +42,7 @@ export function googleSignInAvailable(config: FirebaseAuthConfig): boolean {
 
 export async function signInWithGoogle(config: FirebaseAuthConfig): Promise<void> {
   if (!config.projectId) {
-    throw new GoogleSignInError('not-configured', 'Đăng nhập bằng Google chưa được cấu hình cho bản này.');
+    throw new GoogleSignInError('not-configured', 'Google sign-in is not configured for this build.');
   }
   const [{ getApps, initializeApp }, auth] = await Promise.all([import('firebase/app'), import('firebase/auth')]);
   const app =
@@ -76,9 +76,9 @@ export async function signInWithGoogle(config: FirebaseAuthConfig): Promise<void
   } catch (cause) {
     const code = typeof (cause as { code?: unknown })?.code === 'string' ? (cause as { code: string }).code : 'unknown';
     if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-      throw new GoogleSignInError(code, 'Đã đóng cửa sổ đăng nhập.', true);
+      throw new GoogleSignInError(code, 'The sign-in window was closed.', true);
     }
-    throw new GoogleSignInError(code, MESSAGES[code] ?? 'Đăng nhập bằng Google thất bại.');
+    throw new GoogleSignInError(code, MESSAGES[code] ?? 'Google sign-in failed.');
   } finally {
     // The session now lives in firebaseAuth.ts. Clear what the SDK holds.
     await auth.signOut(instance).catch(() => undefined);

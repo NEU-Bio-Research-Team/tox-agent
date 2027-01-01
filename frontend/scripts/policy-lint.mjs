@@ -34,16 +34,13 @@ function collectFiles(dir) {
   return out;
 }
 
-// A line that negates the phrase ("Không có aggregate toxicity score" / "no
+// A line that negates the phrase ("There is no aggregate toxicity score" / "no
 // overall toxicity score") is stating the product's own invariant, not
 // violating it. This is the same negation-blindness problem the backend's
 // own prohibited_claims.py documents for `_CLINICAL_OVERREACH`/
 // `_AGGREGATE_VERDICT` (progress doc section 4.7) — worth a comment here so
 // nobody "fixes" it back into a false positive later.
-// No `\b` around the Vietnamese alternatives: JS's ASCII-only `\b` never
-// matches next to a diacritic like "ô"/"ó", so it silently fails to find a
-// boundary at all next to those words.
-const NEGATION = /(không có|không phải|không (?:tồn tại|dùng)|\bno \b|\bnot a\b|\bdoes not\b|\bdoesn'?t\b|\bnever\b)/i;
+const NEGATION = /(\bno \b|\bnot a\b|\bdoes not\b|\bdoesn'?t\b|\bnever\b)/i;
 
 let violations = 0;
 for (const file of collectFiles(SRC_DIR)) {

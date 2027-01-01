@@ -29,8 +29,8 @@ describe('PassageCompare', () => {
     expect(await screen.findByTestId('passage-compare')).toBeTruthy();
     const marks = [...container.querySelectorAll('mark')].map((m) => m.textContent);
     expect(marks).toEqual(['4.5 µM', '45 µM']);
-    expect(screen.getByTestId('compare-verdict')).toHaveTextContent('Có 2 con số chỉ xuất hiện ở một đoạn');
-    expect(screen.getByTestId('compare-verdict')).toHaveTextContent('không cho biết đoạn nào đúng');
+    expect(screen.getByTestId('compare-verdict')).toHaveTextContent('2 numbers appear in only one passage');
+    expect(screen.getByTestId('compare-verdict')).toHaveTextContent('does not say which passage is right');
   });
 
   it('says a value is the same when only its unit is written differently', async () => {
@@ -42,12 +42,12 @@ describe('PassageCompare', () => {
     });
     show();
     expect(await screen.findByTestId('same-value')).toHaveTextContent('45 µM = 45000 nM');
-    expect(screen.getByTestId('compare-verdict')).toHaveTextContent('trùng nhau');
+    expect(screen.getByTestId('compare-verdict')).toHaveTextContent('the same');
   });
 
   it('explains a failure to fetch instead of showing half a comparison', async () => {
     comparePassages.mockRejectedValue(new Error('404'));
     show();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Không so sánh được hai đoạn này');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not compare these two passages');
   });
 });

@@ -56,8 +56,8 @@ export function AdvancedOptions({
         className="flex w-full items-center justify-between gap-3 text-left"
       >
         <span>
-          <span className="block text-13 font-semibold text-ink">Tuỳ chọn nâng cao</span>
-          <span className="mt-0.5 block text-xs text-ink-secondary">Ngưỡng hERG, chọn mô hình, so sánh mô hình</span>
+          <span className="block text-13 font-semibold text-ink">Advanced options</span>
+          <span className="mt-0.5 block text-xs text-ink-secondary">hERG threshold, model choice, model comparison</span>
         </span>
         <ChevronDown className={cn('size-4 shrink-0 text-ink-secondary transition-transform', open && 'rotate-180')} aria-hidden="true" />
       </button>
@@ -75,7 +75,7 @@ export function AdvancedOptions({
                     {!compareMode ? (
                       <div className="w-52">
                         <NativeSelect
-                          aria-label={`Mô hình cho ${ENDPOINT_LABEL[endpoint.id]}`}
+                          aria-label={`Model for ${ENDPOINT_LABEL[endpoint.id]}`}
                           className="h-8 text-xs"
                           value={modelSelection[endpoint.id] ?? ''}
                           disabled={disabled}
@@ -115,24 +115,24 @@ export function AdvancedOptions({
                 </div>
               );
             })}
-            {sharedModel ? <p className="text-xs text-link">Các phép đo đã chọn dùng chung một mô hình; predictor chỉ chạy suy luận một lần.</p> : null}
+            {sharedModel ? <p className="text-xs text-link">The selected measurements share one model; the predictor runs inference only once.</p> : null}
           </div>
 
           {!batchActive ? (
             <label className="flex items-center gap-2 text-13 text-ink">
               <input type="checkbox" className="accent-brand" checked={compareMode} disabled={disabled} onChange={(event) => onCompareMode(event.target.checked)} />
-              So sánh mô hình (mỗi mô hình giữ kết quả riêng)
+              Compare models (each model keeps its own result)
             </label>
           ) : null}
 
           {expertMode ? (
             <div className="space-y-1.5">
-              <Label htmlFor="qp-threshold" className="text-13 font-semibold">Ghi đè ngưỡng hERG (chuyên gia)</Label>
-              <p className="text-xs text-ink-secondary">Backend từ chối ghi đè nếu danh tính đang đăng nhập không có role expert.</p>
+              <Label htmlFor="qp-threshold" className="text-13 font-semibold">Override hERG threshold (expert)</Label>
+              <p className="text-xs text-ink-secondary">The backend rejects the override if the signed-in identity has no expert role.</p>
               <Input
                 id="qp-threshold"
                 className="h-9 w-40 font-mono text-sm"
-                placeholder="vd. 0.3"
+                placeholder="e.g. 0.3"
                 inputMode="decimal"
                 value={thresholdHerg}
                 disabled={disabled}

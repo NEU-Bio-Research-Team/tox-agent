@@ -1,27 +1,27 @@
-ToxAgent sàng lọc một phân tử theo ba phép đo độc tính độc lập. Mỗi phép đo được báo riêng, kèm mô hình đã tạo ra nó và ngưỡng đã áp dụng.
+ToxAgent screens a molecule with three independent toxicity measurements. Each measurement is reported on its own, together with the model that produced it and the threshold that was applied.
 
-## Hai cách làm việc
+## Two ways to work
 
-**Phân tích nhanh** trả lời một câu hỏi về một phân tử và không giữ lại gì. Dùng khi bạn chỉ cần nhìn nhanh một kết quả.
+**Quick Predict** answers one question about one molecule and keeps nothing. Use it when you only need a quick look at a result.
 
-**Session** giữ các phân tích, cho phép bạn hỏi agent về chúng và ghi lại mỗi con số trong câu trả lời đến từ đâu. Dùng khi kết quả cần được kiểm chứng hoặc cần điều tra tiếp.
+**Sessions** keep your analyses, let you ask the agent about them, and record where each number in an answer comes from. Use them when a result has to be verified or investigated further.
 
-## Ba phép đo
+## Three measurements
 
-| Phép đo | Đo gì |
+| Measurement | What it measures |
 |---|---|
-| hERG | Khả năng chặn kênh hERG |
-| Tox21 | Hoạt tính trên 12 assay độc lập |
-| ClinTox | Tín hiệu thử nghiệm lâm sàng |
+| hERG | Likelihood of blocking the hERG channel |
+| Tox21 | Activity across 12 independent assays |
+| ClinTox | Clinical-trial signal |
 
-Ba phép đo trả lời ba câu hỏi khác nhau nên không bao giờ được gộp thành một nhãn, một màu hay một con số. Xem [Đọc kết quả](/docs/reading-results).
+The three measurements answer three different questions, so they are never merged into one label, one colour or one number. See [Reading results](/docs/reading-results).
 
-> [!NOTE] Công cụ hỗ trợ sàng lọc
+> [!NOTE] A screening aid
 >
-> ToxAgent không thay thế phán đoán của chuyên gia hay dữ liệu thực nghiệm. Xem [Giới hạn của hệ thống](/docs/limitations).
+> ToxAgent does not replace expert judgement or experimental data. See [Limits of the system](/docs/limitations).
 
-## Bắt đầu từ đâu
+## Where to start
 
-- Muốn thử ngay: mở [Phân tích nhanh](/analyze) và chọn một ví dụ.
-- Muốn hiểu kết quả: đọc [Đọc kết quả](/docs/reading-results).
-- Muốn hỏi agent về một phân tử: đọc [Session và agent](/docs/sessions-agent).
+- To try it right away: open [Quick Predict](/analyze) and pick an example.
+- To understand a result: read [Reading results](/docs/reading-results).
+- To ask the agent about a molecule: read [Sessions and the agent](/docs/sessions-agent).

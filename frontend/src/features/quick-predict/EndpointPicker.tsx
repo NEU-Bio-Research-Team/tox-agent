@@ -24,9 +24,9 @@ export function EndpointPicker({
 
   return (
     <fieldset className="m-0 min-w-0 space-y-2 border-0 p-0">
-      <legend className="p-0 text-13 font-semibold text-ink">Phép đo</legend>
-      <p className="text-xs text-ink-secondary">Mỗi phép đo chạy riêng, với mô hình riêng.</p>
-      {rows.length === 0 ? <p className="text-xs text-ink-secondary">Danh sách phép đo của triển khai chưa tải xong.</p> : null}
+      <legend className="p-0 text-13 font-semibold text-ink">Measurement</legend>
+      <p className="text-xs text-ink-secondary">Each measurement runs separately, with its own model.</p>
+      {rows.length === 0 ? <p className="text-xs text-ink-secondary">The deployment's list of measurements has not finished loading.</p> : null}
       {rows.map((endpoint) => {
         const checked = selected.includes(endpoint.id);
         const model = (endpoint.models ?? []).find((item) => item.model_id === modelSelection[endpoint.id]);
@@ -38,7 +38,7 @@ export function EndpointPicker({
             key={endpoint.id}
             title={endpoint.blocked_reason ?? undefined}
             className={cn(
-              'flex items-center gap-3 rounded-lg border px-3.5 py-3 transition-colors',
+              'flex items-start gap-3 rounded-lg border px-3.5 py-3 transition-colors',
               !available && 'cursor-not-allowed border-line bg-surface-muted',
               available && checked && 'cursor-pointer border-brand-border bg-brand-soft',
               available && !checked && 'cursor-pointer border-line bg-card hover:bg-surface-muted',
@@ -46,7 +46,7 @@ export function EndpointPicker({
           >
             <input
               type="checkbox"
-              className="size-4 accent-brand"
+              className="mt-0.5 size-4 shrink-0 accent-brand"
               checked={available && checked}
               disabled={!available || disabled || lastOne}
               onChange={() => onChange(checked ? selected.filter((item) => item !== endpoint.id) : [...selected, endpoint.id])}
@@ -54,12 +54,17 @@ export function EndpointPicker({
             <span className="min-w-0 flex-1">
               <span className={cn('block text-sm font-semibold', available ? 'text-ink' : 'text-ink-tertiary')}>{ENDPOINT_LABEL[endpoint.id]}</span>
               <span className={cn('block text-xs', available ? 'text-ink-secondary' : 'text-ink-tertiary')}>{ENDPOINT_DESCRIPTION[endpoint.id]}</span>
+              {/* The model on its own line: a long release name used to run over the description and out of the card. */}
+              {available ? (
+                model ? (
+                  <span className="mt-1 block truncate font-mono text-2xs text-ink-tertiary" title={modelLabel(model, endpoint.id)}>
+                    {modelLabel(model, endpoint.id)}
+                  </span>
+                ) : null
+              ) : (
+                <span className="mt-1 block text-2xs text-ink-tertiary">not available in this deployment</span>
+              )}
             </span>
-            {available ? (
-              model ? <span className="shrink-0 font-mono text-2xs text-ink-secondary">{modelLabel(model, endpoint.id)}</span> : null
-            ) : (
-              <span className="shrink-0 text-2xs text-ink-tertiary">không có ở triển khai này</span>
-            )}
           </label>
         );
       })}

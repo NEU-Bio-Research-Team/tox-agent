@@ -5,7 +5,7 @@ const valid = {
   type: 'log_strip', version: 1,
   cutoff: { nm: 10000, text: '10 µM' },
   prediction: { active: false, label: 'non-blocker', score: 0.31 },
-  lanes: [{ id: 'this', kind: 'measured', label: 'Chính phân tử này', points: [{ nm: 200, relation: '=', ref: 'evd_a' }, { nm: -1 }] }],
+  lanes: [{ id: 'this', kind: 'measured', label: 'This molecule itself', points: [{ nm: 200, relation: '=', ref: 'evd_a' }, { nm: -1 }] }],
   skipped: 0,
   words: { title: 'T', counts: 'x' },
 };
@@ -74,7 +74,7 @@ describe('layout helpers', () => {
   });
 
   it('wraps by a character budget and never returns nothing', () => {
-    expect(wrapText('Thuốc đã biết (trung vị ChEMBL; chỉ để định vị)', 20)).toEqual(['Thuốc đã biết (trung', 'vị ChEMBL; chỉ để', 'định vị)']);
+    expect(wrapText('Known drug (ChEMBL median; for positioning only)', 20)).toEqual(['Known drug (ChEMBL', 'median; for', 'positioning only)']);
     expect(wrapText('', 20)).toEqual(['']);
   });
 });

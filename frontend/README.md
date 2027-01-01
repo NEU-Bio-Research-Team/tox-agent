@@ -63,7 +63,7 @@ One visual language across every route (plan: `docs/plans/frontend-design-unific
   (`text-ink-secondary`, `bg-brand-soft`, `border-line`, `bg-warning-soft`), not hex values,
   raw Tailwind palette classes or arbitrary pixel sizes.
 - **Two frames.** The *workspace* frame (`app/shell/WorkspaceLayout`, rail plus page via
-  `WorkspacePage`) holds Phân tích nhanh, Sessions, Cài đặt and the session workbench. The
+  `WorkspacePage`) holds Quick Predict, Sessions, Settings and the session workbench. The
   *docs* frame (`features/docs`) is public and has its own top bar. The landing page keeps its own.
 - **Components, not inline styles.** Status is drawn with `Callout` and `StatusPill`. A
   prediction's class label is `warning` or `neutral`, never `danger` (ADR-0002;

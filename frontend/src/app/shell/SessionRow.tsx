@@ -1,19 +1,21 @@
 import { NavLink } from 'react-router';
 import type { SessionListRow } from '../../shared/api/types';
-import { RUN_STATUS_LABEL_VI } from '../../shared/lib/labels';
+import { RUN_STATUS_LABEL } from '../../shared/lib/labels';
 import { SidebarMenuButton, SidebarMenuItem } from '../../shared/ui/sidebar';
 
-/** Compact row used in the rail's "Gần đây" group: one real link per row, so it
+/**
+ * Compact row used in the rail's "Recent" group: one real link per row, so it
  * works from the keyboard and opens in a new tab. A running session carries a
- * pulsing dot; the others carry none, so the dot always means "working". */
+ * pulsing dot; the others carry none, so the dot always means "working".
+ */
 export function SessionSidebarRow({ row }: { row: SessionListRow }) {
   const running = row.active_run !== null;
-  const title = row.title ?? 'Session mới';
+  const title = row.title ?? 'New session';
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
         asChild
-        tooltip={running ? `${title} — ${RUN_STATUS_LABEL_VI[row.active_run!.status]}` : title}
+        tooltip={running ? `${title} — ${RUN_STATUS_LABEL[row.active_run!.status]}` : title}
         className="h-8 text-13 text-ink-secondary data-[active=true]:text-sidebar-accent-foreground"
       >
         <NavLink to={`/s/${row.session_id}`}>

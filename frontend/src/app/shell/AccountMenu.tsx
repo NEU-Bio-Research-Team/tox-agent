@@ -13,7 +13,7 @@ export function AccountMenu() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const identity = identityFromToken(getToken());
-  const label = identity?.name ?? identity?.email ?? 'Đã đăng nhập';
+  const label = identity?.name ?? identity?.email ?? 'Signed in';
 
   // Signing out drops the token and everything fetched with it: a cached
   // session list belongs to the identity that loaded it.
@@ -29,7 +29,7 @@ export function AccountMenu() {
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label="Tài khoản"
+          aria-label="Account"
           className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
           <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-soft-strong text-brand-ink">
@@ -40,7 +40,7 @@ export function AccountMenu() {
       </PopoverTrigger>
       <PopoverContent align="start" side="top" className="w-60 p-1.5">
         <div className="space-y-0.5 px-2 py-1.5">
-          <p className="truncate text-sm font-medium text-ink">{identity?.name ?? 'Đã đăng nhập'}</p>
+          <p className="truncate text-sm font-medium text-ink">{identity?.name ?? 'Signed in'}</p>
           {identity?.email ? <p className="truncate text-xs text-ink-secondary">{identity.email}</p> : null}
         </div>
         <div className="my-1 h-px bg-line" />
@@ -50,7 +50,7 @@ export function AccountMenu() {
           className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-ink transition-colors hover:bg-surface-muted"
         >
           <Settings className="size-4" />
-          Cài đặt
+          Settings
         </Link>
         <button
           type="button"
@@ -58,7 +58,7 @@ export function AccountMenu() {
           className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-danger transition-colors hover:bg-surface-muted"
         >
           <LogOut className="size-4" />
-          Đăng xuất
+          Sign out
         </button>
       </PopoverContent>
     </Popover>

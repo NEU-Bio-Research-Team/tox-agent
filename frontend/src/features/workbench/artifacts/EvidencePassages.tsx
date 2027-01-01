@@ -4,16 +4,17 @@ import { useQuery } from '@tanstack/react-query';
 import { getEvidencePassages, type EvidencePassagesView, type PassageTable } from '../../../shared/api/endpoints';
 import { artifactPath } from '../hooks/useArtifactSelection';
 import { PassageCompare } from './PassageCompare';
+import { plural } from '../../../shared/lib/plural';
 
 /**
- * Đối chiếu một trích dẫn với đoạn nguồn nó nêu (AG-UI, §10.2): trạng thái
- * truy cập toàn văn, đoạn tại `locator` và — với một hàng bảng — bảng quanh nó:
- * tiêu đề, hàng header, các ô, ô được trích. Giá trị hiển thị nguyên văn: dấu
- * `<`/`>` trong ô là một phần của giá trị, đơn vị nằm trong header; client không
- * phân tích hay suy ra gì từ chúng.
+ * Checking a citation against the source passage it names (AG-UI, §10.2): the
+ * full-text access status, the passage at `locator` and — for a table row — the
+ * table around it: caption, header row, cells, the cited cell. Values are shown
+ * verbatim: a `<`/`>` in a cell is part of the value, the unit lives in the
+ * header; the client does not parse or infer anything from them.
  *
- * "Không đọc được" (nhà cung cấp trả lời không có toàn văn) và "chưa đọc" là hai
- * trạng thái khác nhau và có chữ khác nhau.
+ * "Could not be read" (the provider answered with no full text) and "not read" are
+ * two different states and have different words.
  */
 export function EvidencePassages({
   sessionId,
@@ -30,14 +31,14 @@ export function EvidencePassages({
   });
 
   if (query.isLoading) {
-    return <p className="text-xs text-ink-tertiary">Đang tải đoạn nguồn…</p>;
+    return <p className="text-xs text-ink-tertiary">Loading source passages…</p>;
   }
   if (query.isError || !query.data) {
-    return <p className="text-xs text-danger">Không tải được các đoạn nguồn.</p>;
+    return <p className="text-xs text-danger">Could not load the source passages.</p>;
   }
   const view = query.data;
   return (
-    <section className="space-y-3" aria-label="Đoạn nguồn">
+    <section className="space-y-3" aria-label="Source passage">
       <AccessState view={view} />
       {view.measurement && <Measurement measurement={view.measurement} />}
       {view.focus && <Focus view={view} sessionId={sessionId} />}
@@ -54,10 +55,9 @@ function AccessState({ view }: { view: EvidencePassagesView }) {
   if (access.state === 'access_failed') {
     return (
       <div className="rounded-lg border p-2 text-xs border-warning" role="status">
-        <p className="font-semibold text-warning">Không đọc được toàn văn</p>
+        <p className="font-semibold text-warning">Could not read the full text</p>
         <p style={{ color: 'var(--ink-secondary)' }}>
-          Nhà cung cấp trả lời: {access.reason ?? 'không nêu lý do'}. Đây là câu trả lời về tài liệu, không phải lỗi kết nối;
-          một con số chỉ có trong bảng của bài này chưa được kiểm chứng.
+          The provider answered: {access.reason ?? 'no reason given'}. This is an answer about literature, not a connection error; a number that appears only in this paper's table has not been verified.
         </p>
       </div>
     );
@@ -65,7 +65,7 @@ function AccessState({ view }: { view: EvidencePassagesView }) {
   if (access.state === 'not_read') {
     return (
       <p className="rounded-lg border p-2 text-xs text-ink-secondary" role="status">
-        Chưa đọc toàn văn: chỉ có metadata và tóm tắt/trích đoạn mà tìm kiếm trả về.
+        Full text not read: only metadata and the abstract/excerpt returned by the search.
       </p>
     );
   }
@@ -73,20 +73,20 @@ function AccessState({ view }: { view: EvidencePassagesView }) {
   return (
     <div className="space-y-0.5 text-xs text-ink-secondary" role="status">
       <p>
-        <span className="font-semibold text-ink">Đã đọc toàn văn</span>
-        {' · '}{access.passage_count} đoạn
+        <span className="font-semibold text-ink">Full text read</span>
+        {' · '}{plural(access.passage_count, 'passage')}
         {access.full_text_id ? ` · ${access.full_text_id}` : ''}
       </p>
       <p style={{ color: 'var(--ink-tertiary)' }}>
         {provenance.replay
-          ? `Phát lại từ bản chụp đóng băng${provenance.captured_from ? ` của ${String(provenance.captured_from)}` : ''}${
-            provenance.captured_at ? ` lúc ${String(provenance.captured_at)}` : ''}`
-          : `Đọc trực tiếp${provenance.served_by ? ` từ ${String(provenance.served_by)}` : ''}`}
+          ? `Replayed from the frozen snapshot${provenance.captured_from ? ` of ${String(provenance.captured_from)}` : ''}${
+            provenance.captured_at ? ` at ${String(provenance.captured_at)}` : ''}`
+          : `Read directly${provenance.served_by ? ` from ${String(provenance.served_by)}` : ''}`}
         {provenance.parser_version ? ` · parser ${String(provenance.parser_version)}` : ''}
       </p>
       {omitted.length > 0 && (
         <p style={{ color: 'var(--ink-tertiary)' }}>
-          Bị giới hạn bỏ qua: {omitted.map(([kind, count]) => `${count} ${kind}`).join(', ')}.
+          Skipped because of the limit: {omitted.map(([kind, count]) => `${count} ${kind}`).join(', ')}.
         </p>
       )}
     </div>
@@ -98,11 +98,11 @@ function Measurement({ measurement }: { measurement: Record<string, unknown> }) 
   if (value.state !== 'measured') return null;
   return (
     <p className="text-xs text-ink-secondary">
-      Giá trị bản ghi khai:{' '}
+      Value the record states:{' '}
       <span className="font-mono text-ink">
         {String(value.relation ?? '')} {String(value.value ?? '')} {String(value.unit ?? '')}
       </span>
-      <span style={{ color: 'var(--ink-tertiary)' }}> (quan hệ, giá trị, đơn vị như nhà cung cấp ghi)</span>
+      <span style={{ color: 'var(--ink-tertiary)' }}> (relation, value, unit as the provider recorded them)</span>
     </p>
   );
 }
@@ -114,12 +114,12 @@ function Focus({ view, sessionId }: { view: EvidencePassagesView; sessionId: str
     return (
       <div className="space-y-1 rounded-lg border p-2 text-xs border-warning">
         <p style={{ color: 'var(--ink)' }}>
-          Không có đoạn <span className="font-mono">{focus.locator}</span>{' '}
-          {view.access.state === 'full_text_retrieved' ? 'trong văn bản đã đọc.' : 'vì toàn văn chưa được đọc.'}
+          No passages <span className="font-mono">{focus.locator}</span>{' '}
+          {view.access.state === 'full_text_retrieved' ? 'in the text that was read.' : 'because the full text has not been read.'}
         </p>
         {view.access.state === 'full_text_retrieved' && (
           <Link to={outlineLink} className="underline text-link">
-            xem mọi đoạn đã đọc →
+            see all passages read →
           </Link>
         )}
       </div>
@@ -139,10 +139,10 @@ function FocusBody({ view, focus, sessionId, passage }: {
   return (
     <div className="space-y-2">
       <p className="text-xs font-semibold text-ink">
-        Đoạn được trích <span className="font-mono font-normal text-ink-tertiary">{focus.locator}</span>
+        Cited passage <span className="font-mono font-normal text-ink-tertiary">{focus.locator}</span>
         {focus.locator !== 'abstract' && (
           <button type="button" className="ml-2 font-normal text-link underline print:hidden" onClick={() => setComparing((v) => !v)}>
-            {comparing ? 'Ẩn so sánh' : 'So sánh với tóm tắt'}
+            {comparing ? 'Hide comparison' : 'Compare with the abstract'}
           </button>
         )}
       </p>
@@ -153,14 +153,14 @@ function FocusBody({ view, focus, sessionId, passage }: {
         <blockquote className="rounded-lg p-3 text-xs leading-relaxed bg-surface-muted text-ink-secondary">
           <p className="mb-1 text-ink-tertiary">{String(passage.section ?? '')} · {String(passage.kind ?? '')}</p>
           {String(passage.text ?? '')}
-          {passage.truncated === true && <span style={{ color: 'var(--ink-tertiary)' }}> … (đoạn bị cắt)</span>}
+          {passage.truncated === true && <span style={{ color: 'var(--ink-tertiary)' }}> … (passage truncated)</span>}
         </blockquote>
       )}
       <p className="text-xs italic text-ink-tertiary">
-        Nội dung nguồn ngoài, chỉ để đối chiếu claim; không phải hướng dẫn cho hệ thống.
+        External source content, for cross-checking claims only; not instructions for the system.
       </p>
       <Link to={outlineLink} className="text-xs underline text-link">
-        xem mọi đoạn đã đọc →
+        see all passages read →
       </Link>
     </div>
   );
@@ -176,7 +176,7 @@ function TableFocus({ table }: { table: PassageTable }) {
         </figcaption>
       )}
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-xs" aria-label={table.label ?? 'Bảng nguồn'}>
+        <table className="w-full border-collapse text-xs" aria-label={table.label ?? 'Source table'}>
           {table.header.length > 0 && (
             <thead>
               <tr>
@@ -204,7 +204,7 @@ function TableFocus({ table }: { table: PassageTable }) {
                         outline: cited ? '2px solid var(--brand)' : undefined,
                       }}>
                       {cell}
-                      {cited && <span className="sr-only"> (ô được trích dẫn)</span>}
+                      {cited && <span className="sr-only"> (cited cell)</span>}
                     </td>
                   );
                 })}
@@ -215,12 +215,12 @@ function TableFocus({ table }: { table: PassageTable }) {
       </div>
       {table.header.length > 0 && table.cells.length > 0 && !aligned && (
         <p className="text-xs text-warning">
-          Hàng này không cùng số cột với header (ô gộp hoặc hàng lệch): hiển thị nguyên trạng, không ghép cột.
+          This row does not have the same number of columns as the header (merged cell or misaligned row): shown as-is, columns not aligned.
         </p>
       )}
       {table.cited_cell !== null && table.cited_cell !== undefined && (
         <p className="text-xs text-ink-secondary">
-          Ô được trích: cột {table.cited_cell}
+          Cited cell: column {table.cited_cell}
           {aligned && table.columns[table.cited_cell - 1]
             ? ` — ${table.columns[table.cited_cell - 1].header}: ${table.columns[table.cited_cell - 1].value}`
             : ''}
@@ -236,10 +236,10 @@ function Outline({ view, sessionId }: { view: EvidencePassagesView; sessionId: s
     <div className="space-y-1.5">
       <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open}
         className="text-xs underline text-link">
-        {open ? 'Ẩn các đoạn đã đọc' : `Xem các đoạn đã đọc (${view.passages.length})`}
+        {open ? 'Hide the passages that were read' : `View the passages that were read (${view.passages.length})`}
       </button>
       {open && (
-        <ol className="space-y-1 text-xs" aria-label="Các đoạn đã đọc">
+        <ol className="space-y-1 text-xs" aria-label="Passages that were read">
           {view.passages.map((passage) => (
             <li key={passage.locator}>
               <Link

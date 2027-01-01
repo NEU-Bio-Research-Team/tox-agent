@@ -34,18 +34,18 @@ export function ImageUploadDialog({
     if (!file) return;
     const { type: mimeType } = file;
     if (!isAcceptedMimeType(mimeType)) {
-      setError('Chỉ hỗ trợ ảnh PNG, JPEG hoặc WEBP.');
+      setError('Only PNG, JPEG or WEBP images are supported.');
       return;
     }
     if (file.size > MAX_BYTES) {
-      setError(`Ảnh vượt quá giới hạn ${(MAX_BYTES / 1_000_000).toFixed(0)}MB.`);
+      setError(`Image exceeds the size limit ${(MAX_BYTES / 1_000_000).toFixed(0)}MB.`);
       return;
     }
     const reader = new FileReader();
     reader.onload = () => {
       const result = reader.result;
       if (typeof result !== 'string') {
-        setError('Không đọc được tệp ảnh.');
+        setError('Could not read the image file.');
         return;
       }
       onConfirm({
@@ -57,7 +57,7 @@ export function ImageUploadDialog({
       });
       onOpenChange(false);
     };
-    reader.onerror = () => setError('Không đọc được tệp ảnh.');
+    reader.onerror = () => setError('Could not read the image file.');
     reader.readAsDataURL(file);
   };
 
@@ -65,12 +65,12 @@ export function ImageUploadDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Tải ảnh cấu trúc</DialogTitle>
+          <DialogTitle>Upload structure image</DialogTitle>
           <DialogDescription>
             {available
-              ? 'Ảnh sẽ được nhận diện thành SMILES rồi phân tích như một cấu trúc nhập tay.'
-              : 'Bản này chưa bật nhận diện cấu trúc từ ảnh — ảnh vẫn được gửi kèm tin nhắn, nhưng ToxAgent sẽ trả ' +
-                'lời là chưa hỗ trợ. Dùng SMILES hoặc vẽ cấu trúc để phân tích ngay.'}
+              ? 'The image is recognised as a SMILES and then analysed like a hand-entered structure.'
+              : 'Structure recognition from images is not enabled in this build — the image is still sent with the message, but ToxAgent will answer that ' +
+                'it is not supported. Use a SMILES or draw the structure to analyse right away.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -82,10 +82,10 @@ export function ImageUploadDialog({
         >
           <ImageUp className="h-8 w-8 text-ink-tertiary" />
           <span className="text-sm font-medium text-ink">
-            Chọn ảnh cấu trúc
+            Choose a structure image
           </span>
           <span className="text-xs text-ink-tertiary">
-            PNG, JPEG hoặc WEBP — tối đa 5MB
+            PNG, JPEG or WEBP — up to 5MB
           </span>
         </button>
         <input
@@ -104,7 +104,7 @@ export function ImageUploadDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Huỷ
+            Cancel
           </Button>
         </DialogFooter>
       </DialogContent>

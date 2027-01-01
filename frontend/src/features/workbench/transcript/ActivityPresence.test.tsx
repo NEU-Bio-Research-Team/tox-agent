@@ -18,8 +18,8 @@ describe('ActivityPresence', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('Đang tìm các nghiên cứu liên quan…')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '2 hoạt động' })).toBeInTheDocument();
+    expect(screen.getByText('Searching for related studies…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '2 activities' })).toBeInTheDocument();
     expect(screen.queryByText('search_toxicology_evidence')).toBeNull();
   });
 
@@ -35,7 +35,7 @@ describe('ActivityPresence', () => {
         />
       </MemoryRouter>,
     );
-    expect(screen.getByText('Đang đối chiếu với bằng chứng độc lập…')).toBeInTheDocument();
+    expect(screen.getByText('Cross-checking with independent evidence…')).toBeInTheDocument();
     unmount();
     // Before the server's activity event arrives only the tool name is known.
     render(
@@ -47,7 +47,7 @@ describe('ActivityPresence', () => {
         />
       </MemoryRouter>,
     );
-    expect(screen.getByText('Đang đối chiếu với bằng chứng độc lập…')).toBeInTheDocument();
+    expect(screen.getByText('Cross-checking with independent evidence…')).toBeInTheDocument();
     expect(screen.queryByText('assess_prediction_standing')).toBeNull();
   });
 });

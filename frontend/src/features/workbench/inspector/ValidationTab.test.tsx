@@ -27,13 +27,13 @@ describe('ValidationTab', () => {
         occurred_at: '2026-09-06T00:00:00Z',
         payload: {
           candidate_generation: 1,
-          violations: [{ code: 'numeric_mismatch', message: 'Giá trị không khớp nguồn.' }],
+          violations: [{ code: 'numeric_mismatch', message: 'The value does not match the source.' }],
         },
       },
     ]);
     renderTab();
 
-    const details = await screen.findByText(/Chi tiết 1 vi phạm/i);
+    const details = await screen.findByText(/Details 1 violation/i);
     expect(details.closest('details')).not.toHaveAttribute('open');
     fireEvent.click(details);
     expect(details.closest('details')).toHaveAttribute('open');

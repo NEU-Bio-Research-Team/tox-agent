@@ -39,8 +39,8 @@ describe('RuntimeManifestTab', () => {
   it('shows unknown usage as unknown rather than a zero cost', () => {
     render(<RuntimeManifestTab run={run()} />);
 
-    expect(screen.getByText(/không biết.*không phải chi phí bằng 0/i)).toBeInTheDocument();
-    expect(screen.queryByText(/hiện luôn false/i)).toBeNull();
+    expect(screen.getByText(/unknown.*not zero cost/i)).toBeInTheDocument();
+    expect(screen.queryByText(/always false/i)).toBeNull();
   });
 
   it('keeps reported zero distinct from missing usage and warns about uncertain billing', () => {
@@ -60,7 +60,7 @@ describe('RuntimeManifestTab', () => {
       },
     })} />);
 
-    expect(screen.getByText(/có thể đã nhận lượt này/i)).toBeInTheDocument();
+    expect(screen.getByText(/may have received this turn/i)).toBeInTheDocument();
     expect(screen.getByText('0 USD')).toBeInTheDocument();
     expect(screen.getAllByText('0').length).toBeGreaterThanOrEqual(3);
   });
@@ -74,9 +74,9 @@ describe('RuntimeManifestTab', () => {
       },
     })} />);
 
-    expect(screen.getByText('Cấu hình đã pin khi chạy')).toBeInTheDocument();
+    expect(screen.getByText('Configuration pinned at run time')).toBeInTheDocument();
     expect(screen.getByText('herg-tox21-chemberta-v1')).toBeInTheDocument();
     expect(screen.getByText('vendor/model-1')).toBeInTheDocument();
-    expect(screen.getByText(/thay đổi cấu hình phiên sau đó không ảnh hưởng/i)).toBeInTheDocument();
+    expect(screen.getByText(/later changes to the session configuration do not affect/i)).toBeInTheDocument();
   });
 });

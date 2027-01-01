@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { getAnalysis } from '../../../shared/api/endpoints';
-import { errorMessageVi } from '../../../shared/lib/labels';
+import { errorMessage } from '../../../shared/lib/labels';
 import { ApiError } from '../../../shared/api/types';
 import type { ArtifactSelection } from '../hooks/useArtifactSelection';
 import { AnalysisPanel } from '../../analysis/AnalysisPanel';
@@ -24,14 +24,14 @@ function AnalysisArtifact({
   });
 
   if (query.isLoading) {
-    return <p className="text-sm text-ink-secondary">Đang tải…</p>;
+    return <p className="text-sm text-ink-secondary">Loading…</p>;
   }
   if (query.isError || !query.data) {
     return (
       <p className="text-sm text-danger">
         {query.error instanceof ApiError
-          ? errorMessageVi(query.error.code, query.error.message)
-          : 'Không tải được phân tích này.'}
+          ? errorMessage(query.error.code, query.error.message)
+          : 'Could not load this analysis.'}
       </p>
     );
   }

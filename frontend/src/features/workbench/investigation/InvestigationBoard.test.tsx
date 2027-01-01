@@ -120,17 +120,17 @@ describe('InvestigationBoard', () => {
 
     await screen.findByText('Should hERG stop us developing compound A?');
     expect(getScientificCaseEvents).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: /Xem lịch sử/ }));
-    const history = await screen.findByRole('list', { name: 'Lịch sử hồ sơ' });
+    fireEvent.click(screen.getByRole('button', { name: /View history/ }));
+    const history = await screen.findByRole('list', { name: 'Case file history' });
     const items = history.querySelectorAll('li');
     expect(items).toHaveLength(3);
-    expect(items[0]).toHaveTextContent('#3 cập nhật giả thuyết · mô hình');
+    expect(items[0]).toHaveTextContent('#3 hypothesis updated · model');
     expect(items[0]).toHaveTextContent('h1 → weakened: weak block');
-    expect(items[1]).toHaveTextContent('#2 thêm bối cảnh · nhà nghiên cứu');
-    expect(items[2]).toHaveTextContent('#1 mở hồ sơ · máy chủ');
+    expect(items[1]).toHaveTextContent('#2 context added · researcher');
+    expect(items[2]).toHaveTextContent('#1 case file opened · server');
   });
 
-  it('keeps a proposal no published answer carries out of "Có thể nói"', async () => {
+  it('keeps a proposal no published answer carries out of "Can be said"', async () => {
     const proposed: ScientificCase = {
       ...CASE,
       conclusion: { ...CASE.conclusion, status: 'proposed',
@@ -142,11 +142,11 @@ describe('InvestigationBoard', () => {
     getScientificCase.mockResolvedValue(proposed);
     renderBoard();
 
-    expect(await screen.findByTestId('conclusion-basis')).toHaveTextContent('Chưa có kết luận được duyệt');
-    expect(screen.queryByText('Có thể nói')).toBeNull();
+    expect(await screen.findByTestId('conclusion-basis')).toHaveTextContent('No approved conclusion yet');
+    expect(screen.queryByText('Can be said')).toBeNull();
     // The proposal is reachable, closed, under its own label.
     const details = screen.getByTestId('unpublished-proposal');
-    expect(details).toHaveTextContent('Đề xuất chưa được duyệt (không phải kết luận)');
+    expect(details).toHaveTextContent('Proposal not approved (not a conclusion)');
     expect(details.hasAttribute('open')).toBe(false);
   });
 
@@ -156,10 +156,10 @@ describe('InvestigationBoard', () => {
     setScientificCaseScope.mockResolvedValue(CASE);
     renderBoard();
 
-    expect(await screen.findByText('Người yêu cầu: user-1')).toBeInTheDocument();
-    const restrict = screen.getByRole('button', { name: 'Chỉ dùng dữ liệu nội bộ' });
+    expect(await screen.findByText('Requested by: user-1')).toBeInTheDocument();
+    const restrict = screen.getByRole('button', { name: 'Internal data only' });
     expect(restrict).toBeDisabled();
-    fireEvent.change(screen.getByLabelText('Lý do giới hạn'), { target: { value: 'unpublished structure' } });
+    fireEvent.change(screen.getByLabelText('Reason for the limit'), { target: { value: 'unpublished structure' } });
     fireEvent.click(restrict);
     await waitFor(() => expect(setScientificCaseScope).toHaveBeenCalledWith(
       'ses_1', 'scase_1', { external_search: false, reason: 'unpublished structure' },
@@ -173,8 +173,8 @@ describe('InvestigationBoard', () => {
     setScientificCaseScope.mockResolvedValue(CASE);
     renderBoard();
 
-    expect(await screen.findByText(/Chỉ dùng dữ liệu nội bộ: unpublished structure/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Cho phép tìm tài liệu bên ngoài' }));
+    expect(await screen.findByText(/Internal data only: unpublished structure/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Allow external literature search' }));
     await waitFor(() => expect(setScientificCaseScope).toHaveBeenCalledWith(
       'ses_1', 'scase_1', { external_search: true },
     ));
@@ -186,15 +186,15 @@ describe('InvestigationBoard', () => {
     renderBoard();
 
     expect(await screen.findByText('Should hERG stop us developing compound A?')).toBeInTheDocument();
-    expect(screen.getByText('bị yếu đi')).toBeInTheDocument();
-    expect(screen.getByText('Ủng hộ (1)')).toBeInTheDocument();
-    expect(screen.getByText('Phản bác (1)')).toBeInTheDocument();
+    expect(screen.getByText('weakened')).toBeInTheDocument();
+    expect(screen.getByText('Supporting (1)')).toBeInTheDocument();
+    expect(screen.getByText('Counter-evidence (1)')).toBeInTheDocument();
     // A model score is labelled as a model signal, never as independent evidence.
-    expect(screen.getByText(/Tín hiệu về mô hình, không phải bằng chứng độc lập/)).toBeInTheDocument();
-    expect(screen.getByText(/missing_exposure · chặn kết luận/)).toBeInTheDocument();
+    expect(screen.getByText(/A signal about the model, not independent evidence/)).toBeInTheDocument();
+    expect(screen.getByText(/missing_exposure · blocks the conclusion/)).toBeInTheDocument();
     expect(screen.getByText('a free Cmax near 30 µM')).toBeInTheDocument();
     expect(screen.getByText('Measure free Cmax at the intended dose')).toBeInTheDocument();
-    expect(screen.getByText(/không gộp thành một điểm/)).toBeInTheDocument();
+    expect(screen.getByText(/not merged into one score/)).toBeInTheDocument();
   });
 
   it('files researcher context against the open case', async () => {
@@ -204,9 +204,9 @@ describe('InvestigationBoard', () => {
     renderBoard();
 
     await screen.findByText('Should hERG stop us developing compound A?');
-    fireEvent.change(screen.getByLabelText('Loại dữ liệu'), { target: { value: 'free_cmax' } });
-    fireEvent.change(screen.getByLabelText('Giá trị'), { target: { value: '0.05 µM' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Thêm vào hồ sơ' }));
+    fireEvent.change(screen.getByLabelText('Data type'), { target: { value: 'free_cmax' } });
+    fireEvent.change(screen.getByLabelText('Value'), { target: { value: '0.05 µM' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add to the case file' }));
     await waitFor(() => expect(addScientificCaseContext).toHaveBeenCalledWith(
       'ses_1', 'scase_1', { key: 'free_cmax', value: '0.05 µM' },
     ));
@@ -225,19 +225,19 @@ describe('InvestigationBoard', () => {
     getCaseRunChanges.mockResolvedValue(CHANGES);
     renderBoard();
 
-    expect(await screen.findByLabelText('Subject của hồ sơ')).toHaveTextContent('CCO · target EGFR (T790M) · IC50|binding');
-    const changed = await screen.findByRole('list', { name: 'Đã đổi' });
+    expect(await screen.findByLabelText('Subject of the case file')).toHaveTextContent('CCO · target EGFR (T790M) · IC50|binding');
+    const changed = await screen.findByRole('list', { name: 'Changed' });
     expect(getCaseRunChanges).toHaveBeenCalledWith('ses_1', 'scase_1', 'run_2');
-    expect(changed).toHaveTextContent('h1: đang mở → bị yếu đi');
-    expect(screen.getByRole('list', { name: 'Giữ nguyên' })).toHaveTextContent('cùng hash aaaaaaaaaaaa');
-    fireEvent.change(screen.getByLabelText('Chọn lượt'), { target: { value: 'run_1' } });
+    expect(changed).toHaveTextContent('h1: open → weakened');
+    expect(screen.getByRole('list', { name: 'Keep as is' })).toHaveTextContent('same hash aaaaaaaaaaaa');
+    fireEvent.change(screen.getByLabelText('Choose a turn'), { target: { value: 'run_1' } });
     await waitFor(() => expect(getCaseRunChanges).toHaveBeenCalledWith('ses_1', 'scase_1', 'run_1'));
   });
 
   it('says plainly when the session has no case', async () => {
     listScientificCases.mockResolvedValue({ cases: [] });
     renderBoard();
-    expect(await screen.findByText(/chưa có hồ sơ điều tra/i)).toBeInTheDocument();
+    expect(await screen.findByText(/no investigation case file yet/i)).toBeInTheDocument();
     expect(getScientificCase).not.toHaveBeenCalled();
   });
 });

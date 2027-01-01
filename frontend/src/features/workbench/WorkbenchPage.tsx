@@ -21,7 +21,7 @@ import {
   renameSession,
   sendMessage,
 } from '../../shared/api/endpoints';
-import { errorMessageVi } from '../../shared/lib/labels';
+import { errorMessage } from '../../shared/lib/labels';
 import { ApiError } from '../../shared/api/types';
 import { useSessionEvents } from './hooks/useSessionEvents';
 import { useArtifactSelectionFromUrl, artifactPath } from './hooks/useArtifactSelection';
@@ -62,14 +62,14 @@ export function WorkbenchPage() {
     <WorkspaceLayout>
       {bootstrap.isLoading && (
         <div className="flex h-full items-center justify-center text-sm text-ink-secondary">
-          Đang tải session…
+          Loading the session…
         </div>
       )}
       {bootstrap.isError && (
         <div className="flex h-full items-center justify-center text-sm text-danger">
           {bootstrap.error instanceof ApiError
-            ? errorMessageVi(bootstrap.error.code, bootstrap.error.message)
-            : 'Không tải được session.'}
+            ? errorMessage(bootstrap.error.code, bootstrap.error.message)
+            : 'Could not load the session.'}
         </div>
       )}
       {bootstrap.data && <WorkbenchView key={sessionId} sessionId={sessionId} initial={bootstrap.data} />}
@@ -168,7 +168,7 @@ function WorkbenchView({ sessionId, initial }: { sessionId: string; initial: Ses
   }, [latestArtifact]);
 
   // Navigating to any artifact (via a chat link, the picker, or the effect
-  // above) counts as "đã xem" — clears the badge and un-sticks manualClose
+  // above) counts as "seen" — clears the badge and un-sticks manualClose
   // so a fresh badge can auto-open again next time.
   useEffect(() => {
     if (selection) {
@@ -186,7 +186,7 @@ function WorkbenchView({ sessionId, initial }: { sessionId: string; initial: Ses
       void queryClient.invalidateQueries({ queryKey: ['messages', sessionId] });
     },
     onError: (error) => {
-      const message = error instanceof ApiError ? errorMessageVi(error.code, error.message) : 'Gửi thất bại.';
+      const message = error instanceof ApiError ? errorMessage(error.code, error.message) : 'Send failed.';
       toast.error(message);
     },
   });
@@ -250,12 +250,12 @@ function WorkbenchView({ sessionId, initial }: { sessionId: string; initial: Ses
   const artifactsButton = (
     <Button variant="outline" size="sm" className="relative gap-1.5" onClick={toggleArtifacts} aria-expanded={panelVisible} aria-controls="artifacts-panel">
       <PanelRight className="h-4 w-4" />
-      Kết quả
+      Results
       {hasUnseenArtifact && (
         <span
           className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full"
           style={{ backgroundColor: 'var(--brand)' }}
-          aria-label="Có kết quả mới"
+          aria-label="New results"
         />
       )}
     </Button>
@@ -267,19 +267,19 @@ function WorkbenchView({ sessionId, initial }: { sessionId: string; initial: Ses
       variant="outline"
       size="sm"
       className="gap-1.5"
-      aria-label="Xuất toàn bộ session ra PDF"
-      title="Xuất toàn bộ session ra PDF"
+      aria-label="Export the whole session to PDF"
+      title="Export the whole session to PDF"
       onClick={() => window.open(`/s/${session.session_id}/print?autoprint=1`, '_blank', 'noopener')}
     >
       <FileDown className="h-4 w-4" />
-      <span className="hidden sm:inline">Xuất PDF</span>
+      <span className="hidden sm:inline">Export PDF</span>
     </Button>
   );
 
   const chatColumn = (
     <div className="flex h-full min-w-0 flex-col">
       <WorkspaceHeader
-        title={session.title ?? 'Phiên mới'}
+        title={session.title ?? 'New session'}
         sessionId={session.session_id}
         status={status}
         actions={<>{exportButton}{artifactsButton}</>}
@@ -295,12 +295,12 @@ function WorkbenchView({ sessionId, initial }: { sessionId: string; initial: Ses
         <div className="mx-auto max-w-[760px]">
           {messagesQuery.isLoading && (
             <p className="text-sm text-ink-secondary">
-              Đang tải hội thoại…
+              Loading the conversation…
             </p>
           )}
           {messagesQuery.isError && (
             <p className="text-sm text-danger">
-              Không tải được lịch sử hội thoại.
+              Could not load the conversation history.
             </p>
           )}
           {messagesQuery.data && messagesQuery.data.messages.length === 0 && pendingSends.length === 0 && (
@@ -335,7 +335,7 @@ function WorkbenchView({ sessionId, initial }: { sessionId: string; initial: Ses
           <div className="pointer-events-none absolute inset-x-0 -top-11 flex justify-center">
             <Button size="sm" className="pointer-events-auto gap-1.5 shadow-md" onClick={jumpToBottom}>
               <ArrowDown className="h-3.5 w-3.5" />
-              Tin nhắn mới
+              New message
             </Button>
           </div>
         )}
@@ -350,8 +350,8 @@ function WorkbenchView({ sessionId, initial }: { sessionId: string; initial: Ses
           }}
         >
           <div className="mx-auto max-w-[820px] space-y-2">
-            {/* #44/AG-UI: chọn chủ thể trước khi hỏi, và đọc ngay dữ kiện của
-                nó. Lựa chọn đi theo message; run đang chạy giữ chủ thể cũ. */}
+            {/* #44/AG-UI: choose the subject before asking, and read its facts
+                straight away. The choice travels with the message; a run already in progress keeps its old subject. */}
             <SubjectPanel
               sessionId={sessionId}
               activeAnalysis={session.active_analysis ?? null}
@@ -406,7 +406,7 @@ function WorkbenchView({ sessionId, initial }: { sessionId: string; initial: Ses
     <Suspense
       fallback={
         <div className="flex h-full items-center justify-center text-sm text-ink-secondary">
-          Đang tải artifacts…
+          Loading artifacts…
         </div>
       }
     >
@@ -462,8 +462,8 @@ function WorkbenchView({ sessionId, initial }: { sessionId: string; initial: Ses
           }
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Bảng kết quả</SheetTitle>
-            <SheetDescription>Kết quả phân tích, nguồn tham khảo và cách câu trả lời được kiểm tra.</SheetDescription>
+            <SheetTitle>Results panel</SheetTitle>
+            <SheetDescription>Analysis results, reference sources and how the answer was checked.</SheetDescription>
           </SheetHeader>
           {artifactsContent}
         </SheetContent>

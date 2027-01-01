@@ -199,7 +199,7 @@ describe('ReportBlock', () => {
     renderBlock();
 
     // The marker appears inline in the sentence and again in the section's
-    // "Nguồn của mục này" line; both must point at the same reference.
+    // "Sources for this item" line; both must point at the same reference.
     const markers = await screen.findAllByTitle('hERG blockade of the scaffold');
     expect(markers.length).toBeGreaterThan(0);
     for (const marker of markers) {
@@ -215,7 +215,7 @@ describe('ReportBlock', () => {
     getReportFigure.mockRejectedValue(new Error('no bytes in this test'));
     renderBlock();
 
-    const link = await screen.findByRole('link', { name: /Mở nguồn/i });
+    const link = await screen.findByRole('link', { name: /Open source/i });
     expect(link).toHaveAttribute('href', 'https://europepmc.org/article/MED/12345');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer nofollow');
@@ -228,8 +228,8 @@ describe('ReportBlock', () => {
     getReportFigure.mockRejectedValue(new Error('no bytes in this test'));
     renderBlock();
 
-    expect(await screen.findByText(/Không có link HTTPS an toàn/i)).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Mở nguồn/i })).not.toBeInTheDocument();
+    expect(await screen.findByText(/No safe HTTPS link/i)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Open source/i })).not.toBeInTheDocument();
     // Refusing the link is not refusing the citation.
     expect(screen.getByText('hERG blockade of the scaffold')).toBeInTheDocument();
   });
@@ -239,7 +239,7 @@ describe('ReportBlock', () => {
     getReportFigure.mockRejectedValue(new Error('no bytes in this test'));
     renderBlock();
 
-    const markers = await screen.findAllByTitle(new RegExp(`Nguồn ${EVIDENCE}`));
+    const markers = await screen.findAllByTitle(new RegExp(`Source ${EVIDENCE}`));
     expect(markers.length).toBeGreaterThan(0);
     expect(markers[0]).toHaveTextContent('[?]');
   });
@@ -251,7 +251,7 @@ describe('ReportBlock', () => {
     getReportFigure.mockRejectedValue(new Error('no bytes in this test'));
     renderBlock();
 
-    expect(await screen.findByText(/Chưa giải được/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Unresolved/i)).toBeInTheDocument();
   });
 
   it('fetches a figure with auth and shows it', async () => {
@@ -272,7 +272,7 @@ describe('ReportBlock', () => {
     // The alt text is written to carry the picture's content, so a reader who
     // cannot see it still gets the substance instead of an apology.
     expect(
-      await screen.findByText(/Không tải được hình/i),
+      await screen.findByText(/Could not load the figure/i),
     ).toHaveTextContent(/structure diagram of Ethanol/i);
   });
 
@@ -283,7 +283,7 @@ describe('ReportBlock', () => {
 
     // Once on the section heading, once on the table it contains.
     expect((await screen.findAllByText('Model')).length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Tổng hợp của agent').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Agent synthesis').length).toBeGreaterThan(0);
   });
 
   it('links each gap to the section it affects', async () => {
@@ -313,7 +313,7 @@ describe('ReportBlock', () => {
 
     // The plain .md links its figures at relative paths; the bundle is what
     // makes those paths resolve, so it has to be visibly a different thing.
-    expect(await screen.findByText(/MD \+ hình/i)).toBeInTheDocument();
+    expect(await screen.findByText(/MD \+ figures/i)).toBeInTheDocument();
   });
 
   it('shows an explanation gap with its reason code, not a bare failure', async () => {
@@ -365,8 +365,8 @@ describe('ReportBlock', () => {
     // classic indistinguishable pair (XAI-02).
     expect(await screen.findByText('+0.5000')).toBeInTheDocument();
     expect(screen.getByText('-0.3000')).toBeInTheDocument();
-    expect(screen.getAllByText(/tăng herg/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/giảm herg/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/increases herg/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/decreases herg/i).length).toBeGreaterThan(0);
     // Unmapped mass is stated, never omitted.
     expect(screen.getByText(/35\.0%/)).toBeInTheDocument();
   });
@@ -391,7 +391,7 @@ describe('ReportBlock', () => {
 
     expect(await screen.findByText('Toxicity Screening Report')).toBeInTheDocument();
     expect(
-      screen.getByText(/không trích dẫn nguồn ngoài hệ thống/i),
+      screen.getByText(/cites no source outside the system/i),
     ).toBeInTheDocument();
   });
 
@@ -410,6 +410,6 @@ describe('ReportBlock', () => {
     getReportFigure.mockRejectedValue(new Error('no bytes in this test'));
     renderBlock();
 
-    expect(await screen.findByText(/tham chiếu hình/i)).toBeInTheDocument();
+    expect(await screen.findByText(/references figure/i)).toBeInTheDocument();
   });
 });

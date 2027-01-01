@@ -31,8 +31,8 @@ const BASE: AtomAttribution = {
 async function open(data: AtomAttribution) {
   explainPrediction.mockResolvedValue(data);
   render(<ExplainPanel canonicalSmiles="CCO" endpoint="herg" />);
-  fireEvent.click(screen.getByRole('button', { name: /Giải thích \(XAI\)/i }));
-  fireEvent.click(screen.getByRole('button', { name: 'Giải thích' }));
+  fireEvent.click(screen.getByRole('button', { name: /Explain \(XAI\)/i }));
+  fireEvent.click(screen.getByRole('button', { name: 'Explain' }));
 }
 
 describe('ExplainPanel', () => {
@@ -40,23 +40,23 @@ describe('ExplainPanel', () => {
 
   it('shows the unmapped-importance line and the non-causality legend', async () => {
     await open(BASE);
-    expect(await screen.findByText(/30% trọng số nằm ở liên kết\/tô-pô/)).toBeInTheDocument();
-    expect(screen.getByText(/không phải quan hệ nhân quả/i)).toBeInTheDocument();
-    expect(screen.getByText(/không chứng minh quan hệ nhân quả/i)).toBeInTheDocument();
+    expect(await screen.findByText(/30% of the weight sits on bonds\/topology/)).toBeInTheDocument();
+    expect(screen.getByText(/not a causal relationship/i)).toBeInTheDocument();
+    expect(screen.getByText(/does not prove causation/i)).toBeInTheDocument();
   });
 
   it('renders a magnitude-only ramp with no red or green colour tokens', async () => {
     await open(BASE);
-    await screen.findByText(/30% trọng số/);
+    await screen.findByText(/30% of the weight/);
     expect(document.body.innerHTML).not.toMatch(/accent-red|accent-green/);
   });
 
   it('asks for the explanation of the release that produced the result', async () => {
     explainPrediction.mockResolvedValue(BASE);
     render(<ExplainPanel canonicalSmiles="CCO" endpoint="herg" modelId="herg-tox21-pubchem-v1" />);
-    fireEvent.click(screen.getByRole('button', { name: /Giải thích \(XAI\)/i }));
-    fireEvent.click(screen.getByRole('button', { name: 'Giải thích' }));
-    await screen.findByText(/30% trọng số/);
+    fireEvent.click(screen.getByRole('button', { name: /Explain \(XAI\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Explain' }));
+    await screen.findByText(/30% of the weight/);
     expect(explainPrediction).toHaveBeenCalledWith(
       expect.objectContaining({ endpoint: 'herg', model_id: 'herg-tox21-pubchem-v1' }),
     );
@@ -75,7 +75,7 @@ describe('ExplainPanel', () => {
   it('falls back without atom bars when the atom-order version does not match', async () => {
     await open({ ...BASE, atom_order_version: 'something-else' });
     expect(
-      await screen.findByText(/Không căn được attribution theo nguyên tử/),
+      await screen.findByText(/Could not align attribution to atoms/),
     ).toBeInTheDocument();
   });
 });

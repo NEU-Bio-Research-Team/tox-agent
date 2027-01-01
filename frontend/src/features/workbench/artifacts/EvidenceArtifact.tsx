@@ -5,10 +5,10 @@ import { ArtifactUnavailable } from './ArtifactUnavailable';
 import { EvidencePassages } from './EvidencePassages';
 
 const RELEVANCE_LABEL: Record<string, string> = {
-  direct: 'trực tiếp về subject (đúng ligand và target)',
-  contextual: 'bối cảnh (cùng ligand, target khác)',
-  uncertain: 'chưa xác định được',
-  irrelevant: 'không về subject này',
+  direct: 'directly about the subject (right ligand and target)',
+  contextual: 'context (same ligand, different target)',
+  uncertain: 'not determined',
+  irrelevant: 'not about this subject',
 };
 
 function safeExternalUrl(value: string | null): string | null {
@@ -31,10 +31,10 @@ export function EvidenceArtifact({
   });
 
   if (query.isLoading) {
-    return <p className="text-sm text-ink-secondary">Đang tải evidence…</p>;
+    return <p className="text-sm text-ink-secondary">Loading evidence…</p>;
   }
   if (query.isError || !query.data) {
-    return <ArtifactUnavailable artifact="nguồn tham khảo" error={query.error} />;
+    return <ArtifactUnavailable artifact="reference source" error={query.error} />;
   }
 
   const record = query.data;
@@ -48,7 +48,7 @@ export function EvidenceArtifact({
         <p className="text-xs text-ink-tertiary">
           {record.provider}
           {record.published_at ? ` · ${record.published_at.slice(0, 4)}` : ''}
-          {record.authors.length ? ` · ${record.authors.slice(0, 3).join(', ')}${record.authors.length > 3 ? ' và cộng sự' : ''}` : ''}
+          {record.authors.length ? ` · ${record.authors.slice(0, 3).join(', ')}${record.authors.length > 3 ? ' et al.' : ''}` : ''}
         </p>
       </div>
 
@@ -58,25 +58,25 @@ export function EvidenceArtifact({
 
       {record.rejection_reason && (
         <p className="rounded-lg border p-2 text-xs border-warning text-ink-secondary">
-          Lý do: {record.rejection_reason}
+          Reason: {record.rejection_reason}
         </p>
       )}
 
       {record.abstract_or_excerpt && (
         <section>
-          <p className="mb-1.5 text-xs font-semibold text-ink">Trích đoạn từ nguồn</p>
+          <p className="mb-1.5 text-xs font-semibold text-ink">Excerpt from the source</p>
           <p className="rounded-lg p-3 text-xs leading-relaxed bg-surface-muted text-ink-secondary">
             {record.abstract_or_excerpt}
           </p>
           <p className="mt-1 text-xs italic text-ink-tertiary">
-            Nội dung của nguồn bên ngoài, chỉ để đối chiếu; ToxAgent không coi đó là chỉ dẫn.
+            Content from an external source, for cross-checking only; ToxAgent does not treat it as instructions.
           </p>
         </section>
       )}
 
       {Object.keys(record.normalized_facts).length > 0 && (
         <section>
-          <p className="mb-1.5 text-xs font-semibold text-ink">Dữ kiện rút ra từ nguồn</p>
+          <p className="mb-1.5 text-xs font-semibold text-ink">Facts drawn from the source</p>
           <pre className="overflow-x-auto rounded-lg p-3 text-xs bg-surface-muted text-ink-secondary">
             {JSON.stringify(record.normalized_facts, null, 2)}
           </pre>
@@ -84,10 +84,10 @@ export function EvidenceArtifact({
       )}
 
       <details className="rounded-lg border border-line bg-canvas-subtle px-3 py-2 text-xs">
-        <summary className="cursor-pointer font-medium text-ink-secondary">Chi tiết kỹ thuật</summary>
+        <summary className="cursor-pointer font-medium text-ink-secondary">Technical details</summary>
         <dl className="mt-2 space-y-1 text-ink-secondary">
-          <Detail label="Trạng thái" value={`${record.status} · ${record.source_type} · ${record.source_quality_tier}`} />
-          <Detail label="Truy xuất" value={new Date(record.retrieved_at).toLocaleString('vi-VN')} />
+          <Detail label="Status" value={`${record.status} · ${record.source_type} · ${record.source_quality_tier}`} />
+          <Detail label="Retrieved" value={new Date(record.retrieved_at).toLocaleString('en-GB')} />
           {identifiers.map(([kind, value]) => <Detail key={kind} label={kind.toUpperCase()} value={value!} />)}
           <Detail label="SHA-256" value={record.content_sha256} mono />
         </dl>
@@ -101,7 +101,7 @@ export function EvidenceArtifact({
           className="inline-flex items-center gap-1 text-xs font-medium underline"
           style={{ color: 'var(--link)' }}
         >
-          Mở nguồn đã chuẩn hoá <ExternalLink className="h-3 w-3" />
+          Open the normalised source <ExternalLink className="h-3 w-3" />
         </a>
       )}
     </div>
@@ -127,7 +127,7 @@ function RelevanceLine({ assessment }: { assessment: Record<string, unknown> }) 
   const scopeText = Object.entries(scope).map(([key, value]) => `${key}: ${String(value)}`).join(' · ');
   return (
     <p className="text-xs text-ink-secondary">
-      Liên quan: <span style={{ color: 'var(--ink)' }}>{RELEVANCE_LABEL[relevance] ?? relevance}</span>
+      Related: <span style={{ color: 'var(--ink)' }}>{RELEVANCE_LABEL[relevance] ?? relevance}</span>
       {scopeText ? ` · ${scopeText}` : ''}
       {reasons.length > 0 && <span style={{ color: 'var(--ink-tertiary)' }}> ({reasons.join(', ')})</span>}
     </p>

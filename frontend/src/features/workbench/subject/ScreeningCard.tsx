@@ -1,18 +1,18 @@
 import type { ScreeningDetail } from '../../../shared/api/endpoints';
 
 /**
- * Thẻ artifact của một activity screening (AG-UI, §10.2).
+ * Artifact card of an activity screening (AG-UI, §10.2).
  *
- * Ba vùng tách nhau vì đó là ba loại dữ kiện khác nhau: giá trị mô hình dự
- * đoán, quyết định của policy, và trạng thái workflow. Không gộp để người đọc
- * không nhầm một quyết định policy thành một phép đo.
+ * Three areas are kept apart because they are three different kinds of fact: the value
+ * the model predicted, the policy's decision, and the workflow state. They are not merged,
+ * so the reader does not mistake a policy decision for a measurement.
  *
- * `not_run` và `failed` luôn có nhãn chữ kèm câu nói rõ "không phải kết quả
- * âm tính" — màu sắc một mình không đủ, và một stage chưa chạy không bao giờ
- * được trình bày như đã kiểm tra và an toàn.
+ * `not_run` and `failed` always carry a text label with a sentence saying "not a
+ * negative result" — colour alone is not enough, and a stage that has not run is never
+ * presented as checked and safe.
  *
- * Các trường lồng nhau của screening là JSON mở trong OpenAPI, nên đọc qua
- * các accessor hẹp dưới đây: thiếu trường thì nói "không rõ", không đoán.
+ * The nested fields of a screening are open JSON in the OpenAPI, so they are read through
+ * the narrow accessors below: a missing field is said to be "unknown", not guessed.
  */
 export function ScreeningCard({ screening }: { screening: ScreeningDetail }) {
   const subject = dict(screening.subject);
@@ -32,55 +32,54 @@ export function ScreeningCard({ screening }: { screening: ScreeningDetail }) {
   const toxicity = dict(stages.toxicity);
 
   return (
-    <section className="space-y-3 text-sm text-ink" aria-label="Thẻ screening">
+    <section className="space-y-3 text-sm text-ink" aria-label="Screening card">
       <header className="space-y-1">
         <h3 className="text-sm font-semibold">
-          {text(target.target_id) ?? 'Không rõ target'}
+          {text(target.target_id) ?? 'Target unknown'}
           {text(target.variant) ? ` (${text(target.variant)})` : ''} ·{' '}
-          {text(subject.assay_context) ?? 'không rõ bối cảnh assay'}
+          {text(subject.assay_context) ?? 'assay context unknown'}
         </h3>
         <p className="font-mono text-xs text-ink-secondary">
           {text(subject.canonical_smiles)}
         </p>
         <p className="text-xs text-ink-secondary">
           {screening.mode === 'replay'
-            ? 'Đọc lại từ bản ghi đã đóng băng (không chạy mô hình).'
-            : 'Đang phục vụ trực tiếp.'}
+            ? 'Read back from the frozen record (no model was run).'
+            : 'Served live.'}
         </p>
       </header>
 
       <div className="space-y-1">
         <h4 className="text-xs font-semibold uppercase text-ink-secondary">
-          Ước lượng hoạt tính
+          Activity estimate
         </h4>
         {estimate == null ? (
           <p>
-            Không có ước lượng:{' '}
+            No estimate:{' '}
             {text(activity.status) === 'failed'
-              ? `stage hoạt tính thất bại (${text(activity.failure_code) ?? 'không rõ mã'}).`
-              : 'stage hoạt tính chưa tạo ra ước lượng nào.'}{' '}
-            <strong>Đây không phải kết quả âm tính hay bằng chứng không hoạt tính.</strong>
+              ? `the activity stage failed (${text(activity.failure_code) ?? 'code unknown'}).`
+              : 'the activity stage produced no estimate.'}{' '}
+            <strong>This is not a negative result or evidence of inactivity.</strong>
           </p>
         ) : (
           <>
             <p>
-              pIC50 dự đoán <strong>{text(value.predicted_pic50) ?? String(value.predicted_pic50)}</strong>
+              Predicted pIC50 <strong>{text(value.predicted_pic50) ?? String(value.predicted_pic50)}</strong>
               {interval.length === 2
-                ? ` · khoảng ${Math.round((number(value.interval_level) ?? 0) * 100)}%: ${interval[0]}–${interval[1]}`
+                ? ` · about ${Math.round((number(value.interval_level) ?? 0) * 100)}%: ${interval[0]}–${interval[1]}`
                 : ''}
             </p>
             <p style={{ color: 'var(--ink-secondary)' }}>
-              Mô hình {text(model.model_id) ?? 'không rõ'}{' '}
+              Model {text(model.model_id) ?? 'unknown'}{' '}
               {screening.model_admitted
-                ? '(đã được admit)'
-                : '(chưa được admit — chưa đủ thẩm định để ra quyết định)'}
+                ? '(admitted)'
+                : '(not admitted — not vetted enough to base a decision on)'}
               {'. '}
-              Applicability: ligand {text(applicability.ligand) ?? 'không rõ'}, target{' '}
-              {text(applicability.target) ?? 'không rõ'}, chung {text(applicability.joint) ?? 'không rõ'}.
+              Applicability: ligand {text(applicability.ligand) ?? 'unknown'}, target{' '}
+              {text(applicability.target) ?? 'unknown'}, joint {text(applicability.joint) ?? 'unknown'}.
             </p>
             <p style={{ color: 'var(--ink-secondary)' }}>
-              pIC50 là tiềm lực in-vitro trên target và bối cảnh này, không phải hiệu lực điều trị. Khoảng dự đoán
-              là độ phủ trung bình trên phần dư thẩm định, không phải bảo đảm cho riêng chất này.
+              pIC50 is in-vitro potency on this target and context, not therapeutic efficacy. The predicted interval is mean coverage over the validation residuals, not a guarantee for this compound specifically.
             </p>
           </>
         )}
@@ -88,21 +87,20 @@ export function ScreeningCard({ screening }: { screening: ScreeningDetail }) {
 
       <div className="space-y-1">
         <h4 className="text-xs font-semibold uppercase text-ink-secondary">
-          Quyết định ưu tiên (policy)
+          Priority decision (policy)
         </h4>
         {decision == null ? (
-          <p>Chưa có quyết định policy nào cho screening này.</p>
+          <p>No policy decision for this screening yet.</p>
         ) : (
           <>
             <p>
-              <strong>{(text(decision.status) ?? 'không rõ').toUpperCase()}</strong>
+              <strong>{(text(decision.status) ?? 'unknown').toUpperCase()}</strong>
               {' · '}
-              {strings(decision.reason_codes).join(', ') || 'không có mã lý do'}
+              {strings(decision.reason_codes).join(', ') || 'no reason code'}
             </p>
             <p style={{ color: 'var(--ink-secondary)' }}>
-              Ngưỡng pIC50 {number(policy.threshold_pic50) ?? 'không rõ'} (
-              {text(policy.threshold_source) ?? 'không rõ nguồn'}). Đây là đầu ra của một quy tắc cố định,
-              không phải một phép đo và không phải kết luận của người điều tra.
+              pIC50 threshold {number(policy.threshold_pic50) ?? 'unknown'} (
+              {text(policy.threshold_source) ?? 'source unknown'}). This is the output of a fixed rule, not a measurement and not a conclusion of the investigator.
             </p>
           </>
         )}
@@ -110,29 +108,29 @@ export function ScreeningCard({ screening }: { screening: ScreeningDetail }) {
 
       <div className="space-y-1">
         <h4 className="text-xs font-semibold uppercase text-ink-secondary">
-          Trạng thái các stage
+          Stage status
         </h4>
         <ul className="space-y-1">
           <li>
-            Hoạt tính: <strong>{stageLabel(text(activity.status))}</strong>
+            Activity: <strong>{stageLabel(text(activity.status))}</strong>
             {text(activity.failure_code) ? ` (${text(activity.failure_code)})` : ''}
           </li>
           <li>
-            Ưu tiên: <strong>{stageLabel(text(prioritisation.status))}</strong>
+            Priority: <strong>{stageLabel(text(prioritisation.status))}</strong>
             {text(prioritisation.decision) ? ` → ${text(prioritisation.decision)}` : ''}
           </li>
           <li>
-            Độc tính: <strong>{stageLabel(text(toxicity.status))}</strong>
+            Toxicity: <strong>{stageLabel(text(toxicity.status))}</strong>
             {text(toxicity.not_run_reason) ? ` (${text(toxicity.not_run_reason)})` : ''}
             {text(toxicity.failure_code) ? ` (${text(toxicity.failure_code)})` : ''}
             {text(toxicity.status) !== 'completed' && (
               <>
                 {' '}
-                <strong>Chưa chạy hoặc thất bại không phải kết quả âm tính.</strong>
+                <strong>Not run, or failed, is not a negative result.</strong>
               </>
             )}
             {toxicity.frozen_analysis_available === true
-              ? ' Có phân tích độc tính đã đóng băng kèm theo.'
+              ? ' A frozen toxicity analysis is attached.'
               : ''}
           </li>
         </ul>
@@ -167,12 +165,12 @@ function strings(value: unknown): string[] {
 function stageLabel(status: string | undefined): string {
   switch (status) {
     case 'completed':
-      return 'đã chạy xong';
+      return 'finished';
     case 'failed':
-      return 'thất bại';
+      return 'failed';
     case 'not_run':
-      return 'chưa chạy';
+      return 'not run';
     default:
-      return 'không rõ';
+      return 'unknown';
   }
 }

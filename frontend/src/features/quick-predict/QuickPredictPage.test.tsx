@@ -89,8 +89,8 @@ describe('QuickPredictPage', () => {
     quickPredict.mockResolvedValue({ ...FIXTURE, analysis_id: null, persisted: false });
 
     renderPage();
-    fireEvent.change(screen.getByLabelText('Chuỗi SMILES'), { target: { value: 'CCO' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Phân tích' }));
+    fireEvent.change(screen.getByLabelText('SMILES string'), { target: { value: 'CCO' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Analyse' }));
 
     await waitFor(() => expect(quickPredict).toHaveBeenCalledOnce());
     expect(quickPredict.mock.calls[0][0]).toMatchObject({ smiles: 'CCO', endpoints: ['herg', 'tox21'] });
@@ -113,8 +113,8 @@ describe('QuickPredictPage', () => {
     quickPredictCapabilities.mockResolvedValue(CAPS);
 
     renderPage();
-    fireEvent.click(screen.getByRole('button', { name: /Tuỳ chọn nâng cao/ }));
-    expect(screen.queryByLabelText(/ghi đè ngưỡng/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Advanced options/ }));
+    expect(screen.queryByLabelText(/override hERG threshold/i)).not.toBeInTheDocument();
   });
 
   it('runs a batch and renders one panel per result plus the error list', async () => {
@@ -130,17 +130,17 @@ describe('QuickPredictPage', () => {
     });
 
     renderPage();
-    const batchToggle = screen.getByRole('button', { name: 'Danh sách' });
+    const batchToggle = screen.getByRole('button', { name: 'List' });
     fireEvent.click(batchToggle);
     await waitFor(() => expect(batchToggle).toHaveAttribute('aria-pressed', 'true'));
-    fireEvent.change(await screen.findByLabelText('Danh sách SMILES'), {
+    fireEvent.change(await screen.findByLabelText('SMILES list'), {
       target: { value: 'CCO\nnope\nCCN' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Phân tích' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Analyse' }));
 
     await waitFor(() => expect(quickPredictBatch).toHaveBeenCalledOnce());
     expect(quickPredictBatch.mock.calls[0][0].smiles).toEqual(['CCO', 'nope', 'CCN']);
-    expect(await screen.findByText(/1 phân tử lỗi/)).toBeInTheDocument();
+    expect(await screen.findByText(/1 failed molecule/)).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { name: 'hERG' })).toHaveLength(2);
   });
 
@@ -149,10 +149,10 @@ describe('QuickPredictPage', () => {
     quickPredictCapabilities.mockResolvedValue(CAPS);
 
     renderPage();
-    const analyze = screen.getByRole('button', { name: 'Phân tích' });
+    const analyze = screen.getByRole('button', { name: 'Analyse' });
     expect(analyze).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: /Aspirin/ }));
-    expect(screen.getByLabelText('Chuỗi SMILES')).toHaveValue('CC(=O)Oc1ccccc1C(=O)O');
+    expect(screen.getByLabelText('SMILES string')).toHaveValue('CC(=O)Oc1ccccc1C(=O)O');
     expect(analyze).toBeEnabled();
   });
 
@@ -161,11 +161,11 @@ describe('QuickPredictPage', () => {
     quickPredictCapabilities.mockResolvedValue(CAPS);
 
     renderPage();
-    const tab = screen.getByRole('tab', { name: 'Ảnh' });
+    const tab = screen.getByRole('tab', { name: 'Image' });
     fireEvent.mouseDown(tab);
     fireEvent.click(tab);
-    expect(await screen.findByText(/chưa bật nhận diện cấu trúc từ ảnh/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Chọn ảnh/ })).toBeDisabled();
+    expect(await screen.findByText(/Structure recognition from images is not enabled/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Choose an image/ })).toBeDisabled();
   });
 
   it('looks a name up, and fills the SMILES tab only with the structure the person chooses', async () => {
@@ -182,18 +182,18 @@ describe('QuickPredictPage', () => {
     });
 
     renderPage();
-    const tab = screen.getByRole('tab', { name: 'Tên' });
+    const tab = screen.getByRole('tab', { name: 'Name' });
     fireEvent.mouseDown(tab);
     fireEvent.click(tab);
-    fireEvent.change(await screen.findByLabelText('Tên chất'), { target: { value: 'paracetamol' } });
-    fireEvent.click(screen.getByRole('button', { name: /Tra trên PubChem/ }));
+    fireEvent.change(await screen.findByLabelText('Substance name'), { target: { value: 'paracetamol' } });
+    fireEvent.click(screen.getByRole('button', { name: /Search PubChem/ }));
     await screen.findByText('Acetaminophen');
     // nothing is analysed or even filled in until a candidate is chosen
     expect(quickPredict).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dùng cấu trúc Acetaminophen' }));
-    expect(await screen.findByLabelText('Chuỗi SMILES')).toHaveValue('CC(=O)NC1=CC=C(O)C=C1');
-    expect(screen.getByRole('button', { name: 'Phân tích' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Use structure Acetaminophen' }));
+    expect(await screen.findByLabelText('SMILES string')).toHaveValue('CC(=O)NC1=CC=C(O)C=C1');
+    expect(screen.getByRole('button', { name: 'Analyse' })).toBeEnabled();
     expect(quickPredict).not.toHaveBeenCalled();
   });
 
@@ -214,20 +214,20 @@ describe('QuickPredictPage', () => {
     quickPredict.mockResolvedValue({ ...FIXTURE, analysis_id: null, persisted: false });
 
     renderPage();
-    fireEvent.click(screen.getByRole('button', { name: /Tuỳ chọn nâng cao/ }));
-    const select = (await screen.findByLabelText('Mô hình cho hERG')) as HTMLSelectElement;
+    fireEvent.click(screen.getByRole('button', { name: /Advanced options/ }));
+    const select = (await screen.findByLabelText('Model for hERG')) as HTMLSelectElement;
     await waitFor(() => expect(select.value).toBe('herg-tox21-chemberta-v1'));
     expect(Array.from(select.options).map((option) => option.textContent)).toEqual([
       'ChemBERTa quick',
-      'ChemBERTa full · mặc định',
+      'ChemBERTa full · default',
     ]);
     expect(screen.getAllByText('The standard release.').length).toBeGreaterThan(0);
 
     fireEvent.change(select, { target: { value: 'herg-tox21-chemberta-quick-v1' } });
     expect(screen.getAllByText('Short training run.').length).toBeGreaterThan(0);
 
-    fireEvent.change(screen.getByLabelText('Chuỗi SMILES'), { target: { value: 'CCO' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Phân tích' }));
+    fireEvent.change(screen.getByLabelText('SMILES string'), { target: { value: 'CCO' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Analyse' }));
     await waitFor(() => expect(quickPredict).toHaveBeenCalledOnce());
     expect(quickPredict.mock.calls[0][0].model_selection).toMatchObject({
       herg: 'herg-tox21-chemberta-quick-v1',
@@ -235,12 +235,39 @@ describe('QuickPredictPage', () => {
     });
   });
 
+  it('sends a model choice only for the measurements that are asked for', async () => {
+    // Every served measurement has a default model, ClinTox included, but the default selection is hERG + Tox21.
+    const model = (id: string, capability: string) => ({
+      model_id: id, display_name: id, capabilities: [capability], loaded: true, required: false, detail: '', blocked_reason: null, notes: '', default_for: [capability],
+    });
+    quickPredictCapabilities.mockResolvedValue({
+      ...CAPS,
+      served_endpoints: ['herg', 'tox21', 'clintox'] as const,
+      endpoints: [
+        { ...CAPS.endpoints[0], models: [model('herg-model', 'herg')] },
+        { ...CAPS.endpoints[1], models: [model('tox21-model', 'tox21')] },
+        { ...CAPS.endpoints[2], enabled: true, blocked_reason: null, model_id: 'clintox-model', models: [model('clintox-model', 'clintox')] },
+      ],
+    });
+    quickPredict.mockResolvedValue({ ...FIXTURE, analysis_id: null, persisted: false });
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: /Advanced options/ }));
+    const select = (await screen.findByLabelText('Model for hERG')) as HTMLSelectElement;
+    await waitFor(() => expect(select.value).toBe('herg-model'));
+    fireEvent.change(screen.getByLabelText('SMILES string'), { target: { value: 'CCO' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Analyse' }));
+    await waitFor(() => expect(quickPredict).toHaveBeenCalledOnce());
+    const call = quickPredict.mock.calls[0][0];
+    expect(call.endpoints).toEqual(['herg', 'tox21']);
+    expect(call.model_selection).toEqual({ herg: 'herg-model', tox21: 'tox21-model' });
+  });
+
   it('shows the threshold override field for an expert', async () => {
     getExpertModeEnabled.mockReturnValue(true);
     quickPredictCapabilities.mockResolvedValue(CAPS);
 
     renderPage();
-    fireEvent.click(screen.getByRole('button', { name: /Tuỳ chọn nâng cao/ }));
-    expect(screen.getByLabelText(/ghi đè ngưỡng/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Advanced options/ }));
+    expect(screen.getByLabelText(/override hERG threshold/i)).toBeInTheDocument();
   });
 });

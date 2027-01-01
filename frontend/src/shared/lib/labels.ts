@@ -1,103 +1,103 @@
 import type { LimitationCode, RunStatus } from '../api/types';
 
-export const RUN_STATUS_LABEL_VI: Record<RunStatus, string> = {
-  queued: 'đang chờ',
-  running: 'đang chạy',
-  validating: 'đang kiểm định',
-  completed: 'hoàn tất',
-  failed: 'thất bại',
-  cancelled: 'đã huỷ',
+export const RUN_STATUS_LABEL: Record<RunStatus, string> = {
+  queued: 'waiting',
+  running: 'running',
+  validating: 'validating',
+  completed: 'completed',
+  failed: 'failed',
+  cancelled: 'cancelled',
 };
 
-export const INTENT_LABEL_VI: Record<string, string> = {
-  analysis: 'phân tích',
-  analysis_batch: 'phân tích hàng loạt',
+export const INTENT_LABEL: Record<string, string> = {
+  analysis: 'analysis',
+  analysis_batch: 'batch analysis',
   // ADR 0010: report_qa/evidence_research/attribution no longer route as
   // distinct destinations — new runs land on decision_support. The three
   // legacy labels stay so a historical run still renders.
-  decision_support: 'hỗ trợ quyết định',
-  report_qa: 'hỏi báo cáo',
-  evidence_research: 'tìm evidence',
+  decision_support: 'decision support',
+  report_qa: 'ask about the report',
+  evidence_research: 'evidence search',
   attribution: 'attribution',
-  structure_recognition: 'nhận diện cấu trúc',
-  clarification_required: 'cần làm rõ',
-  out_of_scope: 'ngoài phạm vi',
+  structure_recognition: 'structure recognition',
+  clarification_required: 'needs clarification',
+  out_of_scope: 'out of scope',
 };
 
 /** Plan section 9.4 — each code a fixed, non-optional sentence. A
  * limitation is content, not a disclaimer to summarize or shorten. Five of
  * them belong to the activity workflow's artifacts, and the last to a value
  * the researcher supplied (#61). */
-export const LIMITATION_LABEL_VI: Record<LimitationCode, string> = {
+export const LIMITATION_LABEL: Record<LimitationCode, string> = {
   uncalibrated_probability:
-    'Xác suất từ mô hình chưa được hiệu chỉnh (uncalibrated) — không phải nguy cơ lâm sàng đã được định cỡ.',
+    'The model probability is uncalibrated — not a calibrated clinical risk.',
   applicability_is_rule_based:
-    'Applicability được đánh giá bằng luật cố định (element_rules_v1), không phải phát hiện out-of-distribution đã học.',
+    'Applicability is assessed by a fixed rule (element_rules_v1), not a learned out-of-distribution detector.',
   attribution_not_causality:
-    'Attribution chỉ cho biết trọng số đóng góp của mô hình cho đúng một endpoint/task, không chứng minh quan hệ nhân quả.',
-  endpoint_unavailable: 'Một hoặc nhiều endpoint được hỏi hiện không khả dụng cho phân tử này.',
+    'Attribution only shows the model\'s contribution weights for exactly one endpoint/task; it does not prove causation.',
+  endpoint_unavailable: 'One or more of the requested endpoints are currently unavailable for this molecule.',
   evidence_scope_limited:
-    'Evidence được trích dẫn có phạm vi giới hạn — không phải tổng quan toàn diện của y văn.',
+    'The cited evidence has a limited scope — it is not a comprehensive review of the literature.',
   screening_not_safety_assessment:
-    'Đây là kết quả sàng lọc tính toán, không phải đánh giá an toàn hay khuyến nghị lâm sàng.',
+    'This is a computational screening result, not a safety assessment or a clinical recommendation.',
   background_not_measurement:
-    'Phần này dựa trên tài liệu nền từ gói tri thức đã rà soát: nó giải thích phép thử hay phương pháp có thể và không thể cho thấy điều gì, không phải phép đo của hợp chất này và không làm đổi điểm của mô hình hay kết luận đối chiếu.',
+    'This section relies on background documents from a reviewed knowledge pack: it explains what a test or method can and cannot show, it is not a measurement of this compound, and it does not change the model score or the cross-check conclusion.',
   knowledge_pack_not_approved:
-    'Phần này dẫn một gói tri thức mà người phụ trách chưa phê duyệt: đây là bản xem trước để đọc và kiểm tra, chưa phải bằng chứng đã rà soát, và không làm đổi điểm của mô hình hay kết luận đối chiếu.',
+    'This section cites a knowledge pack that the owner has not approved: it is a preview to read and check, not reviewed evidence, and it does not change the model score or the cross-check conclusion.',
   evidence_full_text_not_read:
-    'Ít nhất một bài báo được trích dẫn chỉ được đọc phần tóm tắt; các kết quả chỉ có trong thân bài hoặc bảng chưa được kiểm tra.',
+    'At least one cited paper was read only as an abstract; results that appear only in the body text or tables were not checked.',
   activity_interval_is_marginal_coverage:
-    'Khoảng activity bao phủ tỷ lệ đã nêu tính trên nhiều ứng viên, không phải bảo đảm cho riêng ứng viên này.',
+    'The activity interval covers the stated proportion across many candidates, not a guarantee for this candidate specifically.',
   pic50_not_therapeutic_efficacy:
-    'pIC50 là ước lượng hoạt lực in vitro trên một target trong một bối cảnh assay, không nói gì về hiệu quả điều trị.',
+    'pIC50 is an in-vitro potency estimate for one target in one assay context; it says nothing about therapeutic efficacy.',
   activity_model_not_admitted:
-    'Mô hình activity tạo ra ước lượng này chưa qua admission, nên chưa được kiểm định để dùng cho quyết định.',
+    'The activity model that produced this estimate has not passed admission, so it has not been validated for use in decisions.',
   policy_decision_not_a_measurement:
-    'Mức ưu tiên là đầu ra của một quy tắc cố định áp lên ước lượng, không phải một phép đo thứ hai.',
+    'Priority is the output of a fixed rule applied to the estimate, not a second measurement.',
   toxicity_not_run_not_negative:
-    'Bước đánh giá độc tính chưa chạy cho ứng viên này — đó là chưa có kết quả, không phải kết quả âm tính.',
+    'The toxicity assessment step has not run for this candidate — that means no result, not a negative result.',
   user_supplied_value_not_verified:
-    'Con số này do nhà nghiên cứu cung cấp — là đầu vào của phép tính, không phải phép đo do sản phẩm này thực hiện hay xác minh.',
+    'This number was supplied by the researcher — it is an input to the calculation, not a measurement made or verified by this product.',
 };
 
-export const ERROR_CODE_LABEL_VI: Record<string, string> = {
-  invalid_request: 'Yêu cầu không hợp lệ.',
-  invalid_smiles: 'SMILES không hợp lệ.',
-  not_found: 'Không tìm thấy.',
-  session_not_found: 'Không tìm thấy session.',
-  analysis_not_found: 'Không tìm thấy phân tích.',
-  screening_not_found: 'Không tìm thấy screening này trong session hoặc trong dữ liệu replay.',
-  api_route_not_found: 'API không có route này. Frontend và control-plane có thể đang lệch phiên bản.',
-  unauthenticated: 'Token xác thực không hợp lệ hoặc đã hết hạn.',
-  forbidden: 'Bạn không có quyền thực hiện thao tác này.',
-  conflict: 'Trạng thái đã thay đổi, vui lòng tải lại.',
-  endpoint_unavailable: 'Endpoint này hiện không khả dụng.',
+export const ERROR_CODE_LABEL: Record<string, string> = {
+  invalid_request: 'Invalid request.',
+  invalid_smiles: 'Invalid SMILES.',
+  not_found: 'Not found.',
+  session_not_found: 'Session not found.',
+  analysis_not_found: 'Analysis not found.',
+  screening_not_found: 'This screening was not found in the session or in the replay data.',
+  api_route_not_found: 'The API has no such route. The frontend and control plane may be out of version sync.',
+  unauthenticated: 'The authentication token is invalid or has expired.',
+  forbidden: 'You do not have permission to do this.',
+  conflict: 'The state has changed; please reload.',
+  endpoint_unavailable: 'This endpoint is currently unavailable.',
   explanation_not_supported:
-    'Mô hình này không có giải thích theo token (rừng ngẫu nhiên, bộ nhớ đồ thị và mạng SMILESGNN không tạo được). Hãy chọn một mô hình ChemBERTa để xem giải thích.',
-  capability_unavailable: 'Bản triển khai này chưa bật tính năng đó.',
-  structure_recognition_unavailable: 'Dịch vụ nhận diện cấu trúc hiện không phản hồi.',
-  smiles_not_detected: 'Không nhận ra cấu trúc trong ảnh. Thử ảnh rõ hơn hoặc nhập SMILES.',
-  predictor_not_ready: 'Predictor chưa sẵn sàng.',
-  predictor_protocol_error: 'Predictor trả về phản hồi không hợp lệ.',
-  runtime_unavailable: 'Runtime agent hiện không khả dụng.',
-  runtime_protocol_error: 'Runtime agent trả về phản hồi không hợp lệ.',
+    'This model has no per-token explanation (random forest, graph memory and SMILESGNN networks cannot produce one). Choose a ChemBERTa model to see an explanation.',
+  capability_unavailable: 'This deployment has not enabled that feature.',
+  structure_recognition_unavailable: 'The structure recognition service is not responding.',
+  smiles_not_detected: 'No structure was recognised in the image. Try a clearer image or enter a SMILES.',
+  predictor_not_ready: 'The predictor is not ready.',
+  predictor_protocol_error: 'The predictor returned an invalid response.',
+  runtime_unavailable: 'The agent runtime is currently unavailable.',
+  runtime_protocol_error: 'The agent runtime returned an invalid response.',
   model_not_supported:
-    'Nhà cung cấp không chạy được model đã chọn. Hãy chọn model khác ở ô model của khung chat.',
+    'The provider could not run the selected model. Choose another model in the model box of the chat.',
   ai_credential_rejected:
-    'Nhà cung cấp model từ chối khoá của hệ thống. Người vận hành cần kiểm tra khoá hoặc số dư.',
+    'The model provider rejected the system key. The operator needs to check the key or the balance.',
   run_budget_exhausted:
-    'Agent dùng hết số bước hoặc token cho phép của một lượt mà chưa có câu trả lời đạt kiểm định. Hãy hỏi hẹp hơn.',
+    'The agent used up the steps or tokens allowed for a turn without an answer that passed validation. Ask a narrower question.',
   spend_cap_reached:
-    'Đã hết hạn mức hỏi agent trong ngày. Hạn mức mở lại vào ngày mới (giờ UTC); dự đoán vẫn dùng được.',
-  tool_denied: 'Tool bị từ chối theo capability profile.',
-  tool_timeout: 'Tool call vượt quá thời gian cho phép.',
-  provider_rate_limited: 'Nhà cung cấp model đang giới hạn tốc độ.',
-  evidence_unavailable: 'Evidence hiện không khả dụng.',
-  answer_validation_failed: 'Đáp án không qua được kiểm định.',
-  deadline_exceeded: 'Run vượt quá thời hạn cho phép.',
-  internal_error: 'Lỗi hệ thống nội bộ.',
+    'The daily limit for asking the agent has been reached. The limit reopens on the new day (UTC); predictions are still available.',
+  tool_denied: 'The tool was refused by the capability profile.',
+  tool_timeout: 'The tool call exceeded the allowed time.',
+  provider_rate_limited: 'The model provider is rate-limiting requests.',
+  evidence_unavailable: 'Evidence is currently unavailable.',
+  answer_validation_failed: 'The answer did not pass validation.',
+  deadline_exceeded: 'The run exceeded its allowed time.',
+  internal_error: 'Internal system error.',
 };
 
-export function errorMessageVi(code: string, fallback: string): string {
-  return ERROR_CODE_LABEL_VI[code] ?? fallback;
+export function errorMessage(code: string, fallback: string): string {
+  return ERROR_CODE_LABEL[code] ?? fallback;
 }

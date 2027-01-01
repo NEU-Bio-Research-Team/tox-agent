@@ -22,11 +22,11 @@ export function ApplicabilityChip({ applicability }: { applicability: Applicabil
             </span>
           </TooltipTrigger>
           <TooltipContent className="max-w-xs text-xs">
-            {applicability.reasons.length > 0 ? applicability.reasons.join('; ') : 'Không có lý do bổ sung.'}
+            {applicability.reasons.length > 0 ? applicability.reasons.join('; ') : 'No additional reason.'}
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <p className="text-xs text-ink-tertiary">Đánh giá bằng luật cố định, KHÔNG phải out-of-distribution học được.</p>
+      <p className="text-xs text-ink-tertiary">A fixed rule-based check, NOT a learned out-of-distribution detector.</p>
     </div>
   );
 }

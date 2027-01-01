@@ -35,7 +35,7 @@ export const TABLE_CELL = 'table-wrap:1/row:3/cell:2';
 
 export function session(overrides: Partial<S['SessionProjection']> = {}): S['SessionProjection'] {
   return {
-    session_id: SESSION_ID, status: 'active', preferred_language: 'vi', title: 'Story workspace',
+    session_id: SESSION_ID, status: 'active', preferred_language: 'en', title: 'Story workspace',
     title_source: 'manual', title_status: 'ready', version: 2, created_at: NOW, updated_at: NOW,
     latest_event_sequence: 0, active_run: null, recent_runs: [], active_analysis: null,
     ...overrides,

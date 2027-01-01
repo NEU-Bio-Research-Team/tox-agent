@@ -3,6 +3,7 @@ import { Label } from '../../shared/ui/label';
 import { Segmented } from '../../shared/ui/segmented';
 import { Textarea } from '../../shared/ui/textarea';
 import { cn } from '../../shared/ui/utils';
+import { plural } from '../../shared/lib/plural';
 
 export const EXAMPLE_MOLECULES = [
   { name: 'Caffeine', smiles: 'Cn1cnc2c1c(=O)n(c(=O)n2C)C' },
@@ -62,20 +63,20 @@ export function SmilesField({
           <Label htmlFor={batchMode ? 'qp-batch' : 'qp-smiles'} className="text-13 font-semibold">
             {batchMode ? (
               <>
-                Danh sách SMILES <span className="font-normal text-ink-tertiary">· mỗi dòng một chuỗi · {batchCount} phân tử</span>
+                SMILES list <span className="font-normal text-ink-tertiary">· one string per line · {plural(batchCount, 'molecule')}</span>
               </>
             ) : (
-              'Chuỗi SMILES'
+              'SMILES string'
             )}
           </Label>
           <Segmented<'one' | 'many'>
             size="sm"
-            label="Số lượng phân tử"
+            label="Number of molecules"
             value={batchMode ? 'many' : 'one'}
             onValueChange={(value) => onBatchMode(value === 'many')}
             options={[
-              { value: 'one', label: 'Một chất', disabled: loading },
-              { value: 'many', label: 'Danh sách', disabled: loading },
+              { value: 'one', label: 'One substance', disabled: loading },
+              { value: 'many', label: 'List', disabled: loading },
             ]}
           />
         </div>
@@ -83,7 +84,7 @@ export function SmilesField({
         {batchMode ? (
           <Textarea
             id="qp-batch"
-            aria-label="Danh sách SMILES"
+            aria-label="SMILES list"
             rows={6}
             className="min-h-[148px] rounded-lg border-line-strong px-3.5 py-3 font-mono text-sm"
             placeholder={'CCO\nCC(=O)Oc1ccccc1C(=O)O'}
@@ -103,7 +104,7 @@ export function SmilesField({
               value={smiles}
               onChange={(event) => onSmiles(event.target.value)}
               onKeyDown={submitOnShortcut}
-              placeholder="Dán hoặc gõ SMILES, ví dụ CC(=O)Oc1ccccc1C(=O)O"
+              placeholder="Paste or type a SMILES, e.g. CC(=O)Oc1ccccc1C(=O)O"
               className={cn(
                 'min-h-[84px] rounded-lg px-3.5 py-3 pr-9 font-mono text-sm',
                 invalid ? 'border-danger' : validation?.tone === 'valid' ? 'border-brand-border' : 'border-line-strong',
@@ -118,7 +119,7 @@ export function SmilesField({
               <button
                 type="button"
                 onClick={() => onSmiles('')}
-                aria-label="Xoá SMILES"
+                aria-label="Clear SMILES"
                 className="absolute right-2.5 top-2.5 rounded-md p-1 text-ink-tertiary transition-colors hover:bg-surface-muted hover:text-ink"
               >
                 <X className="size-4" />
@@ -133,13 +134,13 @@ export function SmilesField({
             {validation.message}
           </p>
         ) : !batchMode ? (
-          <p className="text-xs text-ink-tertiary">Chưa có SMILES</p>
+          <p className="text-xs text-ink-tertiary">No SMILES yet</p>
         ) : null}
       </div>
 
       {!batchMode ? (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-0.5 text-xs text-ink-tertiary">Ví dụ</span>
+          <span className="mr-0.5 text-xs text-ink-tertiary">Examples</span>
           {EXAMPLE_MOLECULES.map((molecule) => (
             <button
               type="button"

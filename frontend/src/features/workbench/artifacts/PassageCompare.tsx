@@ -1,13 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { comparePassages } from '../../../shared/api/endpoints';
+import { plural } from '../../../shared/lib/plural';
 
 /**
- * Hai trích đoạn của một bài, đặt cạnh nhau (U23): "con số trong bảng khác tóm tắt, vì sao?".
+ * Two excerpts of one paper, side by side (U23): "the number in the table differs from the abstract, why?".
  *
- * Việc đầu tiên đáng biết là cơ học: mỗi đoạn nêu những con số nào, đơn vị nào, và hai con số
- * là cùng một giá trị viết khác đơn vị hay là hai giá trị khác nhau. Màn này chỉ đặt nguyên văn
- * hai đoạn cạnh nhau và tô con số chỉ có ở một bên. Nó không chọn bên nào đúng và không giải
- * thích vì sao chúng khác nhau.
+ * The first thing worth knowing is mechanical: which numbers and which units each passage states, and whether
+ * two numbers are the same value written in different units or two different values. This screen only places the
+ * two passages verbatim side by side and highlights a number found on one side only. It does not choose which
+ * side is right and does not explain why they differ.
  */
 export function PassageCompare({ sessionId, evidenceId, a, b }: { sessionId: string; evidenceId: string; a: string; b: string }) {
   const query = useQuery({
@@ -16,9 +17,9 @@ export function PassageCompare({ sessionId, evidenceId, a, b }: { sessionId: str
     staleTime: Infinity,
     retry: false,
   });
-  if (query.isLoading) return <p className="text-xs text-ink-tertiary">Đang đặt hai đoạn cạnh nhau…</p>;
+  if (query.isLoading) return <p className="text-xs text-ink-tertiary">Placing the two passages side by side…</p>;
   if (query.isError || !query.data) {
-    return <p className="text-xs text-danger" role="alert">Không so sánh được hai đoạn này (thiếu đoạn hoặc chưa đọc toàn văn).</p>;
+    return <p className="text-xs text-danger" role="alert">Could not compare these two passages (a passage is missing or the full text was not read).</p>;
   }
   const { a: left, b: right, numbers } = query.data;
   const only = (side: 'only_in_a' | 'only_in_b') => new Set(((numbers[side] ?? []) as { text: string }[]).map((q) => q.text));
@@ -43,16 +44,16 @@ export function PassageCompare({ sessionId, evidenceId, a, b }: { sessionId: str
       </div>
       {same.length > 0 && (
         <p className="text-ink-secondary" data-testid="same-value">
-          Cùng một giá trị, viết khác đơn vị: {same.map((pair) => `${pair.a.text} = ${pair.b.text}`).join('; ')}.
+          The same value, written with a different unit: {same.map((pair) => `${pair.a.text} = ${pair.b.text}`).join('; ')}.
         </p>
       )}
       <p className="text-ink-secondary" data-testid="compare-verdict">
         {numbers.agree
-          ? 'Các con số trong hai đoạn trùng nhau.'
+          ? 'The numbers in the two passages are the same.'
           : onlyA.size + onlyB.size > 0
-            ? `Có ${onlyA.size + onlyB.size} con số chỉ xuất hiện ở một đoạn (được tô).`
-            : 'Một trong hai đoạn không nêu con số nào để so.'}
-        {' '}Màn này không cho biết đoạn nào đúng hay vì sao chúng khác nhau.
+            ? `${plural(onlyA.size + onlyB.size, 'number')} ${onlyA.size + onlyB.size === 1 ? 'appears' : 'appear'} in only one passage (highlighted).`
+            : 'One of the two passages states no number to compare.'}
+        {' '}This screen does not say which passage is right or why they differ.
       </p>
     </div>
   );

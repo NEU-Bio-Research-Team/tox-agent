@@ -21,6 +21,7 @@ import {
 import type { ActivityLive, RunProjection } from '../../../shared/api/types';
 import { getDeveloperModeEnabled } from '../../../shared/lib/preferences';
 import type { TraceEntry } from '../store/sessionEventsReducer';
+import { plural } from '../../../shared/lib/plural';
 
 // The run's live log, the way an agent harness shows it: what the turn runs on,
 // which skills it was given, the model's reasoning as it streams, every tool
@@ -35,13 +36,13 @@ type Icon = ComponentType<LucideProps>;
 const RUNNING = new Set(['queued', 'running', 'validating']);
 
 const PHASES: Record<string, string> = {
-  investigator: 'điều tra',
-  workflow_acquisition: 'thu thập dữ liệu',
-  workflow_synthesis: 'tổng hợp',
-  hard_correction: 'sửa lỗi',
-  review_initial: 'rà soát',
-  semantic_repair: 'sửa nội dung',
-  review_final: 'rà soát cuối',
+  investigator: 'investigation',
+  workflow_acquisition: 'data collection',
+  workflow_synthesis: 'synthesis',
+  hard_correction: 'fix errors',
+  review_initial: 'review',
+  semantic_repair: 'fix content',
+  review_final: 'final review',
 };
 
 function toolIcon(name: string): Icon {
@@ -55,14 +56,14 @@ function toolIcon(name: string): Icon {
 }
 
 function toolVerb(name: string): string {
-  if (name.includes('skill')) return 'Đang đọc skill';
-  if (name.includes('standing')) return 'Đang đối chiếu với bằng chứng độc lập';
-  if (name.startsWith('search')) return 'Đang tìm bằng chứng';
-  if (name.includes('evidence') || name.startsWith('read_')) return 'Đang đọc nguồn';
-  if (name.startsWith('submit')) return 'Đang nộp câu trả lời';
-  if (name.includes('report') || name.includes('draft')) return 'Đang soạn báo cáo';
-  if (name.includes('procedure')) return 'Đang chạy quy trình';
-  return 'Đang gọi tool';
+  if (name.includes('skill')) return 'Reading the skill';
+  if (name.includes('standing')) return 'Cross-checking with independent evidence';
+  if (name.startsWith('search')) return 'Searching for evidence';
+  if (name.includes('evidence') || name.startsWith('read_')) return 'Reading the source';
+  if (name.startsWith('submit')) return 'Submitting the answer';
+  if (name.includes('report') || name.includes('draft')) return 'Drafting the report';
+  if (name.includes('procedure')) return 'Running the procedure';
+  return 'Calling tool';
 }
 
 /** The arguments worth a glance: a skill's id, a query, else the JSON. */
@@ -129,10 +130,10 @@ function ReasoningRow({ entry, live, now }: { entry: Extract<TraceEntry, { kind:
     <div className="min-w-0 flex-1">
       <button type="button" onClick={() => setOpen((v) => !v)} disabled={streaming} className="flex w-full items-center gap-1.5 text-left text-13" aria-expanded={streaming || open}>
         <span className={streaming ? 'trace-shimmer font-medium' : 'font-medium'} style={streaming ? undefined : { color: 'var(--ink-secondary)' }}>
-          {streaming ? 'Đang suy nghĩ' : `Đã suy nghĩ ${seconds(took)}`}
+          {streaming ? 'Thinking' : `Thought ${seconds(took)}`}
         </span>
         {!streaming && <ChevronRight className={`h-3 w-3 transition-transform ${open ? 'rotate-90' : ''}`} style={{ color: 'var(--ink-tertiary)' }} />}
-        <span className="ml-auto text-2xs uppercase tracking-wide text-ink-tertiary" title="Suy nghĩ của model chưa qua kiểm chứng; câu trả lời cuối mới được kiểm chứng.">chưa kiểm chứng</span>
+        <span className="ml-auto text-2xs uppercase tracking-wide text-ink-tertiary" title="The model's thinking has not been verified; only the final answer is verified.">not yet verified</span>
       </button>
       {streaming ? (
         <div ref={box} className="trace-fade-top mt-1 max-h-28 overflow-hidden whitespace-pre-wrap text-xs italic leading-relaxed text-ink-tertiary">
@@ -140,7 +141,7 @@ function ReasoningRow({ entry, live, now }: { entry: Extract<TraceEntry, { kind:
         </div>
       ) : open ? (
         <div className="mt-1 max-h-80 overflow-y-auto whitespace-pre-wrap border-l-2 pl-3 text-xs italic leading-relaxed animate-in fade-in duration-200 text-ink-secondary">
-          {entry.truncated && <span className="not-italic text-ink-tertiary">… (phần đầu đã lược) </span>}
+          {entry.truncated && <span className="not-italic text-ink-tertiary">… (beginning omitted) </span>}
           {entry.text}
         </div>
       ) : (
@@ -158,12 +159,12 @@ function EntryRow({ entry, live, now }: { entry: TraceEntry; live: boolean; now:
           <Dot icon={Cpu} />
           <div className="min-w-0 flex-1 text-13">
             <p style={{ color: 'var(--ink-secondary)' }}>
-              Bắt đầu lượt {entry.phase ? (PHASES[entry.phase] ?? entry.phase) : 'agent'}
+              Turn started {entry.phase ? (PHASES[entry.phase] ?? entry.phase) : 'agent'}
             </p>
             <div className="mt-1 flex flex-wrap gap-1">
               <Chip mono>{entry.modelId}</Chip>
-              <Chip>{entry.toolCount} tool</Chip>
-              {entry.promptTokens ? <Chip>~{(entry.promptTokens / 1000).toFixed(1)}k token ngữ cảnh</Chip> : null}
+              <Chip>{plural(entry.toolCount, 'tool')}</Chip>
+              {entry.promptTokens ? <Chip>~{(entry.promptTokens / 1000).toFixed(1)}k context tokens</Chip> : null}
             </div>
           </div>
         </>
@@ -174,7 +175,7 @@ function EntryRow({ entry, live, now }: { entry: TraceEntry; live: boolean; now:
           <Dot icon={BookOpen} tone="purple" />
           <div className="min-w-0 flex-1 text-13">
             <p style={{ color: 'var(--ink-secondary)' }}>
-              Nạp {entry.skills.length} skill {entry.mode === 'static' ? 'vào prompt' : '(mục lục — đọc khi cần)'}
+              Loaded {entry.skills.length} skill {entry.mode === 'static' ? 'into the prompt' : '(table of contents — read when needed)'}
             </p>
             <div className="mt-1 flex flex-wrap gap-1">
               {entry.skills.map((skill) => (
@@ -202,7 +203,7 @@ function EntryRow({ entry, live, now }: { entry: TraceEntry; live: boolean; now:
             <span className={`shrink-0 font-mono text-xs ${running ? 'trace-shimmer' : ''}`} style={running ? undefined : { color: 'var(--ink)' }}>{entry.toolName}</span>
             {summary && <span className="min-w-0 truncate font-mono text-2xs text-ink-tertiary" title={entry.args ?? undefined}>{summary}</span>}
             <span className="ml-auto flex shrink-0 items-center gap-1 text-2xs tabular-nums text-ink-tertiary">
-              {entry.state === 'failed' && <span style={{ color: 'var(--danger)' }}>{entry.errorCode ?? 'lỗi'}</span>}
+              {entry.state === 'failed' && <span style={{ color: 'var(--danger)' }}>{entry.errorCode ?? 'error'}</span>}
               {took !== null && seconds(took)}
               {entry.state === 'completed' && <Check className="h-3 w-3 text-success" />}
               {entry.state === 'failed' && <X className="h-3 w-3 text-danger" />}
@@ -216,7 +217,7 @@ function EntryRow({ entry, live, now }: { entry: TraceEntry; live: boolean; now:
         <>
           <Dot icon={ShieldAlert} tone="amber" />
           <p className="flex-1 text-13 text-ink-secondary">
-            Trình kiểm chứng từ chối câu trả lời ({entry.violations} vi phạm){live ? ' — model đang sửa' : ''}
+            The verifier rejected the answer ({plural(entry.violations, 'violation')}){live ? ' — the model is fixing it' : ''}
           </p>
         </>
       );
@@ -224,33 +225,33 @@ function EntryRow({ entry, live, now }: { entry: TraceEntry; live: boolean; now:
       return (
         <>
           <Dot icon={ShieldCheck} tone="green" />
-          <p className="flex-1 text-13 text-ink-secondary">Kiểm chứng câu trả lời với bằng chứng</p>
+          <p className="flex-1 text-13 text-ink-secondary">Verify the answer against the evidence</p>
         </>
       );
   }
 }
 
 const ACTIVITY_LABELS: Record<string, string> = {
-  'activity.searching_literature': 'Đang tìm các nghiên cứu liên quan',
-  'activity.reading_sources': 'Đang đọc những nguồn phù hợp nhất',
-  'activity.running_predictor': 'Đang chạy mô hình dự đoán độc tính',
-  'activity.recognizing_structure': 'Đang nhận diện cấu trúc',
-  'activity.reviewing_results': 'Đang kiểm tra kết quả',
-  'activity.inspecting_factors': 'Đang xem xét các yếu tố ảnh hưởng',
-  'activity.synthesizing': 'Đang tổng hợp bằng chứng',
-  'activity.checking_independent_evidence': 'Đang đối chiếu với bằng chứng độc lập',
+  'activity.searching_literature': 'Searching for related studies',
+  'activity.reading_sources': 'Reading the best-matching sources',
+  'activity.running_predictor': 'Running the toxicity prediction model',
+  'activity.recognizing_structure': 'Recognising the structure',
+  'activity.reviewing_results': 'Checking the results',
+  'activity.inspecting_factors': 'Considering the influencing factors',
+  'activity.synthesizing': 'Compiling the evidence',
+  'activity.checking_independent_evidence': 'Cross-checking with independent evidence',
 };
 
 function liveHeadline(entries: TraceEntry[], activities: ActivityLive[], status: string): string {
-  if (status === 'queued') return 'Đang xếp hàng';
-  if (status === 'validating') return 'Đang kiểm chứng câu trả lời';
+  if (status === 'queued') return 'Queued';
+  if (status === 'validating') return 'Verifying the answer';
   const last = entries.at(-1);
-  if (last?.kind === 'reasoning' && !last.done) return 'Đang suy nghĩ';
+  if (last?.kind === 'reasoning' && !last.done) return 'Thinking';
   if (last?.kind === 'tool' && last.state === 'running') return toolVerb(last.toolName);
-  if (last?.kind === 'rejected') return 'Đang sửa câu trả lời';
+  if (last?.kind === 'rejected') return 'Fixing the answer';
   const active = [...activities].reverse().find((item) => item.status === 'started' || item.status === 'progress');
   if (active && ACTIVITY_LABELS[active.label_key]) return ACTIVITY_LABELS[active.label_key];
-  return entries.length ? 'Đang xử lý' : 'Đang khởi động agent';
+  return entries.length ? 'Processing' : 'Starting the agent';
 }
 
 export function RunTrace({
@@ -288,10 +289,10 @@ export function RunTrace({
   const headline = live
     ? liveHeadline(entries, activities, run.status)
     : failed
-      ? 'Không thể hoàn tất phản hồi'
+      ? 'Could not complete the response'
       : cancelled
-        ? 'Đã dừng theo yêu cầu'
-        : `Đã xử lý trong ${seconds(elapsed)}`;
+        ? 'Stopped on request'
+        : `Processed in ${seconds(elapsed)}`;
 
   const details = getDeveloperModeEnabled()
     ? <Link className="text-2xs underline text-ink-tertiary" to={`/s/${sessionId}/runs/${run.run_id}`}>Run details</Link>
@@ -318,7 +319,7 @@ export function RunTrace({
         </span>
         {!live && entries.length > 0 && (
           <span className="truncate text-xs text-ink-tertiary">
-            {[stats.tools ? `${stats.tools} tool` : null, stats.thoughts ? `${stats.thoughts} lần suy nghĩ` : null].filter(Boolean).join(' · ')}
+            {[stats.tools ? plural(stats.tools, 'tool') : null, stats.thoughts ? plural(stats.thoughts, 'thought') : null].filter(Boolean).join(' · ')}
           </span>
         )}
         <span className="ml-auto flex shrink-0 items-center gap-2 text-xs tabular-nums text-ink-tertiary">
@@ -339,7 +340,7 @@ export function RunTrace({
           </ol>
           {(failed || details) && (
             <div className="ml-6 mt-1 flex items-center gap-2 text-xs">
-              {failed && <span style={{ color: 'var(--danger)' }}>{run.failure_code ? `Lỗi: ${run.failure_code}. ` : ''}Hãy thử lại.</span>}
+              {failed && <span style={{ color: 'var(--danger)' }}>{run.failure_code ? `Error: ${run.failure_code}. ` : ''}Please try again.</span>}
               {details}
             </div>
           )}

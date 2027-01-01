@@ -65,14 +65,13 @@ export function AtomHighlightDepiction({
     <div className="space-y-3">
       <div className="flex justify-center rounded-xl bg-white p-2">
         {depictionSvg ? (
-          <img className="max-w-full" style={{ width: size, height: Math.round(size * .68) }} src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(depictionSvg)}`} alt={`Cấu trúc ${smiles} với atom và bond attribution`} />
+          <img className="max-w-full" style={{ width: size, height: Math.round(size * .68) }} src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(depictionSvg)}`} alt={`Structure ${smiles} with atom and bond attribution`} />
         ) : <MoleculeDepiction smiles={smiles} size={size} />}
       </div>
 
       {!aligned ? (
         <p className="text-xs text-warning">
-          Không căn được attribution theo nguyên tử cho phiên bản thứ tự nguyên tử
-          này ({atomOrderVersion ?? 'không rõ'}); chỉ hiển thị cấu trúc và danh sách token.
+          Could not align attribution to atoms for this atom-order version ({atomOrderVersion ?? 'unknown'}); showing only the structure and the token list.
         </p>
       ) : (
         <>
@@ -103,7 +102,7 @@ export function AtomHighlightDepiction({
             ))}
           </ul>
           {bonds.length > 0 && <p className="text-xs text-ink-secondary">
-            Liên kết: {bonds.filter((bond) => bond.source === 'explicit_token').length} gán trực tiếp từ token; các liên kết còn lại dùng màu hiển thị suy ra từ atom kề.
+            Bonds: {bonds.filter((bond) => bond.source === 'explicit_token').length} assigned directly from a token; the remaining bonds use a display colour inferred from adjacent atoms.
           </p>}
         </>
       )}

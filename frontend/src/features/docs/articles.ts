@@ -6,7 +6,7 @@ import sessionsAgent from './content/sessions-agent.md?raw';
 import aiModel from './content/ai-model.md?raw';
 import principles from './content/principles.md?raw';
 
-export const DOC_GROUPS = ['Bắt đầu', 'Hiểu kết quả', 'Làm việc với agent', 'Nguyên tắc'] as const;
+export const DOC_GROUPS = ['Getting started', 'Understanding results', 'Working with the agent', 'Principles'] as const;
 export type DocGroup = (typeof DOC_GROUPS)[number];
 
 export interface DocArticle {
@@ -30,13 +30,13 @@ function withLede(seed: ArticleSeed): DocArticle {
 }
 
 const SEEDS: ReadonlyArray<ArticleSeed> = [
-  { slug: 'intro', group: 'Bắt đầu', title: 'Giới thiệu', source: intro },
-  { slug: 'quick-analysis', group: 'Bắt đầu', title: 'Phân tích nhanh', source: quickAnalysis },
-  { slug: 'reading-results', group: 'Hiểu kết quả', title: 'Đọc kết quả', source: readingResults },
-  { slug: 'limitations', group: 'Hiểu kết quả', title: 'Giới hạn của hệ thống', source: limitations },
-  { slug: 'sessions-agent', group: 'Làm việc với agent', title: 'Session và agent', source: sessionsAgent },
-  { slug: 'ai-model', group: 'Làm việc với agent', title: 'Model AI và dữ liệu', source: aiModel },
-  { slug: 'principles', group: 'Nguyên tắc', title: 'Bốn ràng buộc của ToxAgent', source: principles },
+  { slug: 'intro', group: 'Getting started', title: 'About', source: intro },
+  { slug: 'quick-analysis', group: 'Getting started', title: 'Quick Predict', source: quickAnalysis },
+  { slug: 'reading-results', group: 'Understanding results', title: 'Reading results', source: readingResults },
+  { slug: 'limitations', group: 'Understanding results', title: 'Limits of the system', source: limitations },
+  { slug: 'sessions-agent', group: 'Working with the agent', title: 'Sessions and the agent', source: sessionsAgent },
+  { slug: 'ai-model', group: 'Working with the agent', title: 'AI model and data', source: aiModel },
+  { slug: 'principles', group: 'Principles', title: 'Four constraints of ToxAgent', source: principles },
 ];
 
 export const ARTICLES: ReadonlyArray<DocArticle> = SEEDS.map(withLede);

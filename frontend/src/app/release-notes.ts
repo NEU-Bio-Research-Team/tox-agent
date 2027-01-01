@@ -1,6 +1,6 @@
 export const RELEASE_NOTES_ITEMS = [
-  'Giao diện được thiết kế lại: một khung điều hướng chung cho Phân tích nhanh, Sessions và Cài đặt, và Ctrl+K để tìm trang hoặc session.',
-  'Phân tích nhanh có hai pane: nhập cấu trúc ở trái, kết quả từng phép đo (hERG, Tox21, ClinTox) ở phải. Các phép đo vẫn không bao giờ bị gộp thành một nhãn.',
-  'Tài liệu có khung riêng với tìm kiếm và mục lục; bài "Bốn ràng buộc của ToxAgent" thay cho trang About.',
-  'Phân tích nhanh không lưu gì trên máy chủ. "Lưu vào session mới" chuyển kết quả sang một session có dấu vết kiểm chứng.',
+  'The interface was redesigned: one shared navigation frame for Quick Predict, Sessions and Settings, and Ctrl+K to find a page or session.',
+  'Quick Predict has two panes: structure input on the left, the result of each measurement (hERG, Tox21, ClinTox) on the right. The measurements are still never merged into a single label.',
+  'Documentation has its own frame with search and a table of contents; the article "Four constraints of ToxAgent" replaces the About page.',
+  'Quick Predict stores nothing on the server. "Save to a new session" moves the result into a session with a verification trail.',
 ];

@@ -24,12 +24,12 @@ export function Tox21AssayTable({ section }: { section: Tox21Section }) {
 
       <div className="max-h-[26rem] overflow-y-auto">
         <table className="w-full border-collapse text-13">
-          <caption className="sr-only">Kết quả từng assay Tox21, theo thứ tự cố định của mô hình</caption>
+          <caption className="sr-only">Result of each Tox21 assay, in the model's fixed order</caption>
           <thead>
             <tr className="text-left text-2xs font-semibold uppercase tracking-wider text-ink-tertiary">
               <th scope="col" className="pb-2 pr-3 font-semibold">Assay</th>
-              <th scope="col" className="w-[38%] pb-2 pr-3 font-semibold">Xác suất</th>
-              <th scope="col" className="pb-2 text-right font-semibold">Nhãn</th>
+              <th scope="col" className="w-[38%] pb-2 pr-3 font-semibold">Probability</th>
+              <th scope="col" className="pb-2 text-right font-semibold">Label</th>
             </tr>
           </thead>
           <tbody>
@@ -56,7 +56,7 @@ export function Tox21AssayTable({ section }: { section: Tox21Section }) {
       </div>
 
       <p className="border-t border-line pt-3 text-xs text-ink-tertiary">
-        model {section.model_id} · 12 assay độc lập, không có chỉ số tổng hợp
+        model {section.model_id} · 12 independent assays, no combined index
       </p>
     </article>
   );

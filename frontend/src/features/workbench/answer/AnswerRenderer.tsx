@@ -11,6 +11,7 @@ import { LimitationBlock } from './LimitationBlock';
 import { Bot } from 'lucide-react';
 import { Callout } from '../../../shared/ui/callout';
 import { FallbackBadge } from './FallbackBadge';
+import { plural } from '../../../shared/lib/plural';
 
 /** PROD-08: `answer_markdown` is model output — untrusted data, never an
  * instruction. react-markdown (without rehype-raw) already refuses to render
@@ -112,8 +113,8 @@ export function AnswerRenderer({
   return (
     <div className="space-y-4">
       {answer.is_fallback && (
-        <Callout tone="warning" icon={<Bot />} title="Bản tóm tắt tự động" className="border-transparent text-13">
-          Mô hình chưa viết được câu trả lời đạt yêu cầu, nên hệ thống dựng bản này từ những số liệu đã được xác nhận.
+        <Callout tone="warning" icon={<Bot />} title="Automatic summary" className="border-transparent text-13">
+          The model could not write an acceptable answer, so the system built this version from the figures that were confirmed.
         </Callout>
       )}
 
@@ -145,7 +146,7 @@ export function AnswerRenderer({
       {answer.recommended_next_steps.length > 0 && (
         <div className="rounded-lg p-3 bg-brand-soft-strong">
           <p className="mb-1.5 text-xs font-semibold text-ink">
-            Gợi ý bước tiếp theo
+            Suggested next steps
           </p>
           <ul className="space-y-1">
             {answer.recommended_next_steps.map((step, index) => {
@@ -162,7 +163,7 @@ export function AnswerRenderer({
                     </span>
                   ) : (
                     <span className="ml-1 italic text-ink-tertiary">
-                      (chưa gắn với ý nào)
+                      (not linked to any claim yet)
                     </span>
                   )}
                 </li>
@@ -175,20 +176,20 @@ export function AnswerRenderer({
       <div className="space-y-1.5 border-t pt-3 text-xs">
         {/* candidate_generation/content_sha256/full IDs belong in the audit
             artifact (AnswerAuditViewer), not this footer — plan section 8.4:
-            "không chiếm phần chân mọi message". */}
+            "must not take up the foot of every message". */}
         <div className="flex flex-wrap items-center gap-2 text-ink-tertiary">
           <span>
-            {answer.claims.length} ý được đối chiếu · {answer.limitations.length} lưu ý
+            {plural(answer.claims.length, 'claim')} checked · {plural(answer.limitations.length, 'note')}
           </span>
           <Link to={`/s/${sessionId}/answers/${answer.answer_id}`} className="font-medium underline text-link print:hidden">
-            Nguồn và kiểm chứng →
+            Sources and verification →
           </Link>
         </div>
         {answer.is_fallback && (
           <div className="flex flex-wrap items-center gap-2">
             <FallbackBadge />
             <Link to={`/s/${sessionId}/answers/${answer.answer_id}`} className="font-medium underline text-link print:hidden">
-              Xem vì sao →
+              See why →
             </Link>
           </div>
         )}

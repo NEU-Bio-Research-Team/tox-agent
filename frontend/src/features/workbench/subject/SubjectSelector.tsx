@@ -4,7 +4,7 @@ import { ApiError } from '../../../shared/api/types';
 import { cn } from '../../../shared/ui/utils';
 
 export interface SubjectOption {
-  /** `analysis:<id>` hoặc `screening:<id>` — khóa ổn định để so sánh lựa chọn. */
+  /** `analysis:<id>` or `screening:<id>` — a stable key for comparing choices. */
   key: string;
   ref: SubjectRef;
   label: string;
@@ -12,16 +12,16 @@ export interface SubjectOption {
 }
 
 /**
- * Chọn chủ thể cho câu hỏi tiếp theo (AG-UI, §10.2).
+ * Choose the subject for the next question (AG-UI, §10.2).
  *
- * Phân biệt rõ ligand – target – bối cảnh: cùng một phân tử trên hai target là
- * hai chủ thể khác nhau, nên nhãn luôn nói đủ cả ba. Lựa chọn là tường minh;
- * khi session có nhiều chủ thể mà chưa chọn, hệ thống hỏi lại chứ không tự lấy
- * cái đầu tiên, nên component này không bao giờ tự chọn hộ.
+ * Ligand, target and context are told apart clearly: the same molecule on two targets
+ * is two different subjects, so the label always says all three. The choice is explicit;
+ * when the session has several subjects and none is chosen, the system asks again rather
+ * than taking the first, so this component never chooses for the user.
  *
- * Đổi lựa chọn trong lúc một run đang chờ không đổi chủ thể của run đó: nó đã
- * được bind khi message được nhận. Dòng chú thích dưới nói điều đó cho người
- * dùng, vì nếu không thì việc đổi selection trông như đã đổi cả run đang chạy.
+ * Changing the selection while a run is waiting does not change that run's subject: it was
+ * bound when the message was received. The note below says so to the user, because
+ * otherwise changing the selection would look like it had changed the running run too.
  */
 export function SubjectSelector({
   sessionId,
@@ -39,8 +39,8 @@ export function SubjectSelector({
   const screenings = useQuery({
     queryKey: ['screenings', sessionId],
     queryFn: () => listScreenings(sessionId),
-    // 404 = deployment không bật activity replay: không có screening nào, không
-    // phải lỗi để hiện cho người dùng.
+    // 404 = the deployment has no activity replay: there is no screening, so this is not
+    // an error to show the user.
     retry: (count, error) => !(error instanceof ApiError && error.status === 404) && count < 2,
   });
 
@@ -48,7 +48,7 @@ export function SubjectSelector({
   if (options.length === 0) return null;
 
   return (
-    <div className="space-y-1" aria-label="Chọn chủ thể">
+    <div className="space-y-1" aria-label="Choose a subject">
       <div className="flex flex-wrap gap-1.5">
         {options.map((option) => {
           const isSelected = option.key === selected;
@@ -71,12 +71,12 @@ export function SubjectSelector({
       </div>
       {options.length > 1 && !selected && (
         <p className="text-xs text-ink-secondary">
-          Session này có nhiều chủ thể. Hãy chọn một trước khi hỏi — hệ thống không tự chọn hộ.
+          This session has several subjects. Choose one before asking — the system will not choose for you.
         </p>
       )}
       {runPending && (
         <p className="text-xs text-ink-secondary">
-          Câu hỏi đang xử lý vẫn trả lời về chủ thể đã chọn lúc gửi; đổi lựa chọn chỉ áp dụng cho câu hỏi sau.
+          A question in progress still answers about the subject selected when it was sent; changing the selection only applies to later questions.
         </p>
       )}
     </div>
@@ -92,32 +92,34 @@ export function subjectOptions(
     options.push({
       key: `analysis:${activeAnalysis.analysis_id}`,
       ref: { kind: 'analysis', analysis_id: activeAnalysis.analysis_id },
-      label: 'Phân tích độc tính',
+      label: 'Toxicity analysis',
       detail: activeAnalysis.canonical_smiles ?? activeAnalysis.analysis_id,
     });
   }
   for (const screening of screenings) {
     const target = (screening.target ?? {}) as Record<string, unknown>;
-    const targetId = String(target.target_id ?? 'không rõ target');
+    const targetId = String(target.target_id ?? 'target unknown');
     const variant = target.variant ? ` (${String(target.variant)})` : '';
     options.push({
       key: `screening:${screening.screening_id}`,
       ref: { kind: 'activity_screening', screening_id: screening.screening_id },
       label: `${targetId}${variant}`,
       detail: `${describeAssayContext(screening.assay_context)} · ${
-        screening.toxicity_run ? 'độc tính đã chạy' : 'độc tính chưa chạy'
+        screening.toxicity_run ? 'toxicity run' : 'toxicity not run'
       }`,
     });
   }
   return options;
 }
 
-/** `IC50|wild_type` said the way a reader would: "IC50 · bản gốc". An unknown
- * variant is shown as written; nothing is guessed. */
+/**
+ * `IC50|wild_type` said the way a reader would: "IC50 · wild type". An unknown
+ * variant is shown as written; nothing is guessed.
+ */
 export function describeAssayContext(context: string | null | undefined): string {
-  if (!context) return 'chưa rõ bối cảnh';
+  if (!context) return 'context unclear';
   return context
     .split('|')
-    .map((part) => (part === 'wild_type' ? 'bản gốc' : part))
+    .map((part) => (part === 'wild_type' ? 'wild type' : part))
     .join(' · ');
 }

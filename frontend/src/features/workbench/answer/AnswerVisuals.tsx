@@ -6,6 +6,7 @@ import { Callout, type Tone } from '../../../shared/ui/callout';
 import { LogStripChart } from './LogStripChart';
 import { parseLogStrip } from './logStrip';
 import { WhatIfPanel } from './WhatIfPanel';
+import { plural } from '../../../shared/lib/plural';
 
 /** Figures the server drew from the independent-evidence check behind an answer.
  *
@@ -55,14 +56,14 @@ export function AnswerSummaryCard({ sessionId, answerId }: { sessionId: string; 
     <Callout
       tone={SUMMARY_TONE[summary.verdict] ?? 'neutral'}
       className="border-transparent"
-      title={`Bằng chứng độc lập: ${summary.verdict_label}`}
+      title={`Independent evidence: ${summary.verdict_label}`}
       data-testid="answer-summary"
     >
       <p>{summary.sentence}</p>
       {summary.values ? <p className="text-xs text-ink-tertiary">{summary.values}</p> : null}
       {figures > 0 ? (
         <button type="button" onClick={show} className="mt-1 text-xs font-medium text-link underline print:hidden">
-          Xem {figures} hình ↓
+          View {plural(figures, 'figure')} ↓
         </button>
       ) : null}
       {/* Try-without-a-source: a read on a copy, opened only when asked for. A prediction no
@@ -73,7 +74,7 @@ export function AnswerSummaryCard({ sessionId, answerId }: { sessionId: string; 
         onToggle={(event) => setExploring((event.currentTarget as HTMLDetailsElement).open)}
       >
         <summary className="cursor-pointer select-none text-xs font-medium text-link underline">
-          Nếu bỏ một nguồn thì sao?
+          What if one source is dropped?
         </summary>
         {exploring ? <div className="mt-2"><WhatIfPanel sessionId={sessionId} observationId={summary.observation_id} /></div> : null}
       </details>}
@@ -119,7 +120,7 @@ export function AnswerVisuals({ sessionId, answerId, print = false }: { sessionI
 type FigureRow = { name: string; value: string; ref?: { observation_id?: string; field_path?: string } };
 
 const HIDE_LABEL: Record<string, string> = {
-  neighbour_panel: 'phần chất gần giống', standing_strip: 'biểu đồ thang log', ladder_status: 'sơ đồ bậc bằng chứng',
+  neighbour_panel: 'nearby-compounds panel', standing_strip: 'log-scale chart', ladder_status: 'evidence-ladder diagram',
 };
 
 /** What the reader asked to leave out, with the way back. Taking the request away shows the figure again. */
@@ -133,11 +134,11 @@ function HiddenFigures({ sessionId, answerId, hidden }: {
   });
   return (
     <p className="text-xs text-ink-secondary print:hidden" data-testid="hidden-figures">
-      Đang ẩn: {hidden.map((item, index) => (
+      Hidden: {hidden.map((item, index) => (
         <span key={item.figure_id}>
           {index > 0 ? ', ' : ''}{HIDE_LABEL[item.target] ?? item.target}{' '}
           <button type="button" className="font-medium text-link underline" onClick={() => restore.mutate(item.figure_id)}>
-            Hiện lại
+            Show again
           </button>
         </span>
       ))}
@@ -164,7 +165,7 @@ function RequestedFigure({ visual, print, sessionId, answerId }: {
       {visual.kind !== 'source_figure' && <figcaption className="text-xs text-ink-secondary">{visual.caption}</figcaption>}
       {removable && (
         <button type="button" onClick={() => remove.mutate()} className="text-xs font-medium text-link underline print:hidden">
-          Bỏ hình này
+          Remove this figure
         </button>
       )}
     </figure>
@@ -181,8 +182,8 @@ function FigurePicture({ visual, print }: { visual: AnswerVisual; print: boolean
       </div>
       {rows.length > 0 && (
         <details open={print} className="text-xs">
-          <summary className="cursor-pointer select-none font-medium text-ink print:hidden">Xem bảng dữ liệu của hình</summary>
-          <table className="mt-1 w-full max-w-[480px] border-collapse" aria-label="Dữ liệu của hình">
+          <summary className="cursor-pointer select-none font-medium text-ink print:hidden">View the figure's data table</summary>
+          <table className="mt-1 w-full max-w-[480px] border-collapse" aria-label="Data of the figure">
             <tbody>
               {rows.map((row) => (
                 <tr key={row.ref?.field_path ?? row.name} className="border-b border-line">
@@ -250,13 +251,13 @@ function SourceFigure({ visual }: { visual: AnswerVisual }) {
       {embed && url && <img src={url} alt={visual.alt_text} className="block h-auto max-w-[420px] rounded bg-white" />}
       {visual.caption && <p className="text-ink-secondary">{visual.caption}</p>}
       <p className="text-ink-tertiary" data-testid="figure-rights">
-        {data.display.mode === 'embed' ? 'Hiển thị đúng như bản gốc.' : `Không hiển thị ảnh: ${data.display.reason}.`}
+        {data.display.mode === 'embed' ? 'Shown exactly as in the original.' : `Image not shown: ${data.display.reason}.`}
         {' '}{data.display.attribution}
-        {data.pack.approved ? '' : ' · gói chưa được nhóm khoa học duyệt'}
+        {data.pack.approved ? '' : ' · pack not yet reviewed by the science team'}
       </p>
       {data.display.url && (
         <a href={data.display.url} target="_blank" rel="noreferrer noopener" className="font-medium text-link underline">
-          Mở bài gốc
+          Open the original paper
         </a>
       )}
     </div>
@@ -269,10 +270,10 @@ function EvidenceFigures({ sessionId, answerId, print, visuals }: {
   return (
     <details open id={figuresId(answerId)} className="group scroll-mt-20 rounded-xl bg-surface-muted p-3" data-testid="answer-visuals">
       <summary className="cursor-pointer select-none text-xs font-semibold text-ink">
-        Đối chiếu với bằng chứng độc lập ({visuals.length} hình)
+        Cross-check with independent evidence ({plural(visuals.length, 'figure')})
       </summary>
       <p className="mt-1 text-xs text-ink-tertiary">
-        Máy chủ vẽ từ kết quả kiểm tra đã lưu của lần chạy này; mô hình không viết số hay chú thích nào trong các hình.
+        The server draws these from the saved check of this run; the model writes no number or caption in the figures.
       </p>
       <div className="mt-3 space-y-4">
         {visuals.map((visual) => (
@@ -316,7 +317,7 @@ function VisualFigure({ visual, sessionId, print }: { visual: AnswerVisual; sess
       <div className="max-w-[640px] overflow-x-auto rounded-lg bg-white" data-testid="answer-figure-scroller">
         <img src={src} alt={visual.alt_text} className="block h-auto w-full min-w-[560px]" />
       </div>
-      <p className="text-2xs text-ink-tertiary sm:hidden">Vuốt ngang để xem đủ hình.</p>
+      <p className="text-2xs text-ink-tertiary sm:hidden">Swipe sideways to see the whole figure.</p>
       <figcaption className="text-xs text-ink-secondary">{visual.caption}</figcaption>
     </figure>
   );

@@ -5,10 +5,10 @@ import { Input } from '../../shared/ui/input';
 import { resolveCompoundName } from '../../shared/api/endpoints';
 import { ApiError, type CompoundCandidate, type CompoundNameResult } from '../../shared/api/types';
 
-const CAUTION_LABEL_VI: Record<CompoundCandidate['caution_codes'][number], string> = {
-  charged: 'ion (mang điện tích)',
-  multi_component: 'nhiều thành phần (muối hoặc hỗn hợp)',
-  very_small: 'rất nhỏ (không quá 3 nguyên tử nặng)',
+const CAUTION_LABEL: Record<CompoundCandidate['caution_codes'][number], string> = {
+  charged: 'ion (charged)',
+  multi_component: 'multi-component (salt or mixture)',
+  very_small: 'very small (no more than 3 heavy atoms)',
 };
 
 type Phase =
@@ -19,13 +19,13 @@ type Phase =
 
 function describeFailure(error: unknown): string {
   if (error instanceof ApiError) {
-    if (error.code === 'capability_unavailable') return 'Bản triển khai này chưa bật tra cứu cấu trúc theo tên.';
+    if (error.code === 'capability_unavailable') return 'Name-based structure lookup is not enabled in this deployment.';
     if (error.code === 'invalid_request') {
-      return 'Hãy chỉ nhập tên chất. Nếu bạn có SMILES, hãy nhập vào ô SMILES.';
+      return 'Enter only a substance name. If you have a SMILES, enter it in the SMILES box.';
     }
-    if (error.status === 429) return 'Đang có quá nhiều yêu cầu tra cứu. Thử lại sau ít giây.';
+    if (error.status === 429) return 'Too many lookup requests. Try again in a few seconds.';
   }
-  return 'Không tra cứu được lúc này. Thử lại sau.';
+  return 'Lookup failed right now. Try again later.';
 }
 
 /**
@@ -70,12 +70,12 @@ export function CompoundNameLookup({
   return (
     <div className="mt-3 border-t pt-3" style={{ borderColor: 'var(--line)' }}>
       <form onSubmit={search} className="flex flex-wrap items-center gap-2">
-        <label className="sr-only" htmlFor="compound-name-lookup">Tên chất</label>
+        <label className="sr-only" htmlFor="compound-name-lookup">Substance name</label>
         <Input
           id="compound-name-lookup"
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Tên chất, ví dụ paracetamol hoặc xyanua"
+          placeholder="Substance name, e.g. paracetamol or cyanide"
           maxLength={100}
           className="h-8 min-w-0 flex-1 text-sm"
         />
@@ -83,11 +83,11 @@ export function CompoundNameLookup({
           {phase.kind === 'loading'
             ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
             : <Search className="mr-1 h-3.5 w-3.5" />}
-          Tra trên PubChem
+          Search PubChem
         </Button>
       </form>
       <p className="mt-1 text-xs text-ink-tertiary">
-        Chỉ tên chất được gửi tới PubChem (NIH). Không gửi SMILES hay nội dung cuộc trò chuyện.
+        Only the substance name is sent to PubChem (NIH). No SMILES or conversation content is sent.
       </p>
 
       {phase.kind === 'error' && <p role="alert" className="mt-2 text-sm text-danger-ink">{phase.message}</p>}
@@ -112,14 +112,14 @@ function Outcome({
   if (result.status === 'unavailable') {
     return (
       <p role="status" className="mt-2 text-sm text-ink-secondary">
-        Chưa hỏi được PubChem. Chưa biết có hay không có chất này; hãy thử lại sau.
+        PubChem could not be reached. It is unknown whether this substance exists; try again later.
       </p>
     );
   }
   if (result.status === 'not_found') {
     return (
       <p role="status" className="mt-2 text-sm text-ink-secondary">
-        PubChem không có bản ghi nào cho «{result.query}». Thử tên tiếng Anh hoặc tên IUPAC, hoặc nhập SMILES.
+        PubChem has no record for «{result.query}». Try the English name or the IUPAC name, or enter a SMILES.
       </p>
     );
   }
@@ -127,9 +127,9 @@ function Outcome({
   return (
     <div className="mt-2">
       <p className="text-sm text-ink">
-        Tìm thấy {result.candidates.length} cấu trúc cho «{result.query}»
-        {searchedAs.length > 0 && <span className="text-ink-secondary"> (đã tra: {result.terms.join(', ')})</span>}.
-        {' '}Hãy kiểm tra rồi chọn đúng chất bạn muốn phân tích.
+        Found {result.candidates.length} structures for «{result.query}»
+        {searchedAs.length > 0 && <span className="text-ink-secondary"> (searched: {result.terms.join(', ')})</span>}.
+        {' '}Check, then choose the substance you actually want to analyse.
       </p>
       <ul className="mt-2 space-y-2">
         {result.candidates.map((candidate) => (
@@ -140,7 +140,7 @@ function Outcome({
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <span className="text-sm font-medium text-ink">
-                {candidate.name ?? 'PubChem không ghi tên cho bản ghi này'}
+                {candidate.name ?? 'PubChem lists no name for this record'}
               </span>
               <a
                 href={candidate.canonical_url}
@@ -155,37 +155,36 @@ function Outcome({
             <p className="mt-0.5 text-xs text-ink-secondary">
               {[candidate.formula, candidate.molecular_weight == null ? null : `${candidate.molecular_weight} g/mol`]
                 .filter(Boolean).join(' · ')}
-              {candidate.matched_term.toLowerCase() !== result.query.toLowerCase() && ` · tìm theo “${candidate.matched_term}”`}
+              {candidate.matched_term.toLowerCase() !== result.query.toLowerCase() && ` · matched by “${candidate.matched_term}”`}
             </p>
             <code className="mt-1 block break-all rounded bg-black/10 px-2 py-1 font-mono text-xs text-ink">
               {candidate.smiles}
             </code>
             {candidate.caution_codes.length > 0 && (
               <p className="mt-1 text-xs text-warning-ink">
-                Lưu ý: {candidate.caution_codes.map((code) => CAUTION_LABEL_VI[code]).join('; ')}. Mô hình có thể không áp dụng
-                được cho dạng này.
+                Note: {candidate.caution_codes.map((code) => CAUTION_LABEL[code]).join('; ')}. The model may not apply to this form.
               </p>
             )}
             <Button
               size="sm"
               variant={chosen === candidate.cid ? 'default' : 'outline'}
               className="mt-2"
-              aria-label={`Dùng cấu trúc ${candidate.name ?? `CID ${candidate.cid}`}`}
+              aria-label={`Use structure ${candidate.name ?? `CID ${candidate.cid}`}`}
               onClick={() => onChoose(candidate)}
             >
-              {chosen === candidate.cid ? 'Đã đưa vào ô SMILES' : 'Dùng cấu trúc này'}
+              {chosen === candidate.cid ? 'Added to the SMILES box' : 'Use this structure'}
             </Button>
           </li>
         ))}
       </ul>
       {result.not_found.length > 0 && (
-        <p className="mt-2 text-xs text-ink-tertiary">PubChem không có bản ghi cho: {result.not_found.join(', ')}.</p>
+        <p className="mt-2 text-xs text-ink-tertiary">PubChem has no record for: {result.not_found.join(', ')}.</p>
       )}
       {result.truncated && (
-        <p className="mt-1 text-xs text-ink-tertiary">Còn nhiều bản ghi khác. Gõ tên cụ thể hơn để thu hẹp.</p>
+        <p className="mt-1 text-xs text-ink-tertiary">There are more records. Type a more specific name to narrow them.</p>
       )}
       <p className="mt-2 text-xs text-ink-tertiary">
-        Cấu trúc được lấy nguyên từ PubChem, không do mô hình suy đoán. Chọn xong, bạn vẫn kiểm tra và gửi như bình thường.
+        Structures are taken verbatim from PubChem, not guessed by the model. After you choose, you still review and send as usual.
       </p>
     </div>
   );

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { listAllEventsForRun } from '../../../shared/api/endpoints';
 import type { Violation } from '../../../shared/api/types';
 import { ViolationList } from './ViolationList';
+import { plural } from '../../../shared/lib/plural';
 
 interface CandidateRow {
   generation: number;
@@ -21,10 +22,10 @@ export function ValidationTab({ sessionId, runId }: { sessionId: string; runId: 
   });
 
   if (query.isLoading) {
-    return <p className="text-xs text-ink-secondary">Đang tải…</p>;
+    return <p className="text-xs text-ink-secondary">Loading…</p>;
   }
   if (query.isError || !query.data) {
-    return <p className="text-xs text-danger">Không tải được lịch sử kiểm định.</p>;
+    return <p className="text-xs text-danger">Could not load the validation history.</p>;
   }
 
   const candidates = new Map<number, CandidateRow>();
@@ -55,7 +56,7 @@ export function ValidationTab({ sessionId, runId }: { sessionId: string; runId: 
   if (rows.length === 0) {
     return (
       <p className="text-xs text-ink-tertiary">
-        Không có lượt sửa nào — model qua validator ngay lần đầu, hoặc run này không phải report_qa/evidence_research.
+        No revisions — the model passed the validator on the first try, or this run is not report_qa/evidence_research.
       </p>
     );
   }
@@ -68,16 +69,16 @@ export function ValidationTab({ sessionId, runId }: { sessionId: string; runId: 
             Candidate {row.generation} —{' '}
             {row.accepted ? (
               <span style={{ color: row.isFallback ? 'var(--warning)' : 'var(--success)' }}>
-                {row.isFallback ? 'được nhận (dự phòng)' : 'được nhận'}
+                {row.isFallback ? 'accepted (fallback)' : 'accepted'}
               </span>
             ) : (
-              <span style={{ color: 'var(--danger)' }}>bị bác ({row.violations.length} vi phạm)</span>
+              <span style={{ color: 'var(--danger)' }}>rejected ({plural(row.violations.length, 'violation')})</span>
             )}
           </p>
           {row.violations.length > 0 && (
             <details className="rounded-lg border p-2.5 bg-surface-muted">
               <summary className="cursor-pointer text-xs font-medium text-link">
-                Chi tiết {row.violations.length} vi phạm
+                Details {plural(row.violations.length, 'violation')}
               </summary>
               <div className="mt-2">
                 <ViolationList violations={row.violations} />

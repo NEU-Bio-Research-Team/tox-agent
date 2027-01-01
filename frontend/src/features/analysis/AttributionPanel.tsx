@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { listAttributions } from '../../shared/api/endpoints';
-import { LIMITATION_LABEL_VI } from '../../shared/lib/labels';
+import { LIMITATION_LABEL } from '../../shared/lib/labels';
 
 export function AttributionPanel({ sessionId, analysisId }: { sessionId: string; analysisId: string }) {
   const query = useQuery({
@@ -14,7 +14,7 @@ export function AttributionPanel({ sessionId, analysisId }: { sessionId: string;
   if (query.isError) {
     return (
       <section className="rounded-xl border p-4 text-sm bg-surface text-warning">
-        Không tải được attribution. API attribution có thể chưa được deploy cùng phiên bản với giao diện.
+        Could not load attribution. The attribution API may not be deployed at the same version as the interface.
       </section>
     );
   }
@@ -24,9 +24,9 @@ export function AttributionPanel({ sessionId, analysisId }: { sessionId: string;
   return (
     <section className="space-y-2 rounded-xl border p-4 bg-surface">
       <div>
-        <h2 className="text-sm font-semibold text-ink">Attribution theo endpoint</h2>
+        <h2 className="text-sm font-semibold text-ink">Attribution by endpoint</h2>
         <p className="mt-1 text-xs text-ink-secondary">
-          {LIMITATION_LABEL_VI.attribution_not_causality}
+          {LIMITATION_LABEL.attribution_not_causality}
         </p>
       </div>
       {query.data.attributions.map((attribution) => (
@@ -41,7 +41,7 @@ export function AttributionPanel({ sessionId, analysisId }: { sessionId: string;
           </div>
           {attribution.status === 'partial' && (
             <p className="mb-2 text-warning">
-              Predictor báo attribution partial; không coi đây là danh sách đóng góp hoàn chỉnh.
+              The predictor reported partial attribution; do not treat this as a complete list of contributions.
             </p>
           )}
           <ul className="space-y-1 font-mono text-ink-secondary">
@@ -57,7 +57,7 @@ export function AttributionPanel({ sessionId, analysisId }: { sessionId: string;
             className="mt-2 inline-block font-medium underline"
             style={{ color: 'var(--link)' }}
           >
-            Mở observation attribution →
+            Open attribution observation →
           </Link>
         </div>
       ))}

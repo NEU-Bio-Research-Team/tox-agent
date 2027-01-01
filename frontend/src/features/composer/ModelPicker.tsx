@@ -23,7 +23,7 @@ export function ModelPicker({
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const label = value ?? (loading ? 'Đang tải…' : 'Không có agent');
+  const label = value ?? (loading ? 'Loading…' : 'No agent');
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -31,7 +31,7 @@ export function ModelPicker({
         <button
           type="button"
           disabled={disabled || !value}
-          aria-label={`Model AI: ${label}`}
+          aria-label={`AI model: ${label}`}
           className="group flex h-8 max-w-[240px] items-center gap-1.5 rounded-full border px-2.5 text-xs transition-colors hover:bg-[var(--surface-hover)] disabled:opacity-50"
           style={{ borderColor: 'var(--line)', color: 'var(--ink-secondary)' }}
         >
@@ -41,7 +41,7 @@ export function ModelPicker({
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" side="top" sideOffset={8} className="w-[320px] overflow-hidden p-0">
-        <div role="listbox" aria-label="Các model khả dụng" className="max-h-[320px] overflow-y-auto overscroll-contain py-1">
+        <div role="listbox" aria-label="Available models" className="max-h-[320px] overflow-y-auto overscroll-contain py-1">
           {models.map((model) => (
             <button
               key={model}
@@ -60,7 +60,7 @@ export function ModelPicker({
           ))}
         </div>
         <p className="border-t px-3 py-2 text-2xs leading-relaxed text-ink-tertiary">
-          Câu hỏi và cấu trúc bạn gửi cho agent được chuyển tới {providerName ?? 'nhà cung cấp model'} bằng khoá của hệ thống.
+          The question and structure you send to the agent are forwarded to {providerName ?? 'the model provider'} using the system's key.
         </p>
       </PopoverContent>
     </Popover>

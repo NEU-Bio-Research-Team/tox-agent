@@ -51,16 +51,16 @@ const IDENTITY_URL = 'https://identitytoolkit.googleapis.com/v1/accounts';
 const TOKEN_URL = 'https://securetoken.googleapis.com/v1/token';
 
 const MESSAGES: Record<string, string> = {
-  EMAIL_NOT_FOUND: 'Email hoặc mật khẩu không đúng.',
-  INVALID_PASSWORD: 'Email hoặc mật khẩu không đúng.',
-  INVALID_LOGIN_CREDENTIALS: 'Email hoặc mật khẩu không đúng.',
-  INVALID_EMAIL: 'Email không hợp lệ.',
-  MISSING_PASSWORD: 'Nhập mật khẩu.',
-  USER_DISABLED: 'Tài khoản này đã bị vô hiệu hoá.',
-  EMAIL_EXISTS: 'Email này đã có tài khoản. Hãy đăng nhập.',
-  WEAK_PASSWORD: 'Mật khẩu cần ít nhất 6 ký tự.',
-  TOO_MANY_ATTEMPTS_TRY_LATER: 'Quá nhiều lần thử. Hãy thử lại sau.',
-  OPERATION_NOT_ALLOWED: 'Đăng nhập bằng mật khẩu chưa được bật cho dự án này.',
+  EMAIL_NOT_FOUND: 'Incorrect email or password.',
+  INVALID_PASSWORD: 'Incorrect email or password.',
+  INVALID_LOGIN_CREDENTIALS: 'Incorrect email or password.',
+  INVALID_EMAIL: 'Invalid email.',
+  MISSING_PASSWORD: 'Enter a password.',
+  USER_DISABLED: 'This account has been disabled.',
+  EMAIL_EXISTS: 'This email already has an account. Please sign in.',
+  WEAK_PASSWORD: 'Password must be at least 6 characters.',
+  TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many attempts. Try again later.',
+  OPERATION_NOT_ALLOWED: 'Password sign-in is not enabled for this project.',
 };
 
 export class FirebaseAuthError extends Error {
@@ -102,7 +102,7 @@ async function post(url: string, body: Record<string, unknown>): Promise<Record<
       body: JSON.stringify(body),
     });
   } catch {
-    throw new FirebaseAuthError('network', 'Không kết nối được dịch vụ đăng nhập. Kiểm tra mạng rồi thử lại.');
+    throw new FirebaseAuthError('network', 'Could not reach the sign-in service. Check your network and try again.');
   }
   const payload = (await response.json().catch(() => ({}))) as Record<string, unknown>;
   if (!response.ok) {
@@ -110,7 +110,7 @@ async function post(url: string, body: Record<string, unknown>): Promise<Record<
     // is the part before the colon.
     const raw = String((payload.error as { message?: string } | undefined)?.message ?? 'UNKNOWN');
     const code = raw.split(/[ :]/, 1)[0];
-    throw new FirebaseAuthError(code, MESSAGES[code] ?? 'Đăng nhập thất bại.');
+    throw new FirebaseAuthError(code, MESSAGES[code] ?? 'Sign-in failed.');
   }
   return payload;
 }
@@ -122,7 +122,7 @@ export function adoptSession(idToken: string, refreshToken: string, lifetimeS: n
 
 function adopt(idToken: unknown, refreshToken: unknown, expiresIn: unknown): void {
   if (typeof idToken !== 'string' || typeof refreshToken !== 'string') {
-    throw new FirebaseAuthError('malformed', 'Dịch vụ đăng nhập trả về phản hồi không hợp lệ.');
+    throw new FirebaseAuthError('malformed', 'The sign-in service returned an invalid response.');
   }
   const lifetimeS = Number(expiresIn) > 0 ? Number(expiresIn) : 3600;
   setToken(idToken);

@@ -1,6 +1,6 @@
 import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import type { RunDetail } from '../../../shared/api/types';
-import { RUN_STATUS_LABEL_VI } from '../../../shared/lib/labels';
+import { RUN_STATUS_LABEL } from '../../../shared/lib/labels';
 
 function msBetween(a: string, b: string): number {
   return new Date(b).getTime() - new Date(a).getTime();
@@ -21,12 +21,12 @@ export function RunTimelineTab({ run }: { run: RunDetail }) {
         className="rounded-lg p-3 text-xs"
         style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--ink-secondary)' }}
       >
-        {(totalMs / 1000).toFixed(1)}s tổng · {totalToolMs}ms trong tool · {thinkingPct.toFixed(2)}% là model/runtime đang xử lý
+        {(totalMs / 1000).toFixed(1)}s total · {totalToolMs}ms in tools · {thinkingPct.toFixed(2)}% is the model/runtime processing
       </div>
 
       {!hasTimestamps && (
         <p className="text-xs italic text-ink-tertiary">
-          Run này không có mốc thời gian tool call đầy đủ — thứ tự dưới đây đúng, tỉ lệ độ dài có thể không chính xác.
+          This run has no complete tool-call timeline — the order below is correct, but the length proportions may be inaccurate.
         </p>
       )}
 
@@ -64,13 +64,13 @@ export function RunTimelineTab({ run }: { run: RunDetail }) {
         })}
         {run.tool_calls.length === 0 && (
           <p className="text-xs text-ink-tertiary">
-            Chưa có tool call nào.
+            No tool calls yet.
           </p>
         )}
       </div>
 
       <p className="border-t pt-2 text-xs text-ink-tertiary">
-        {RUN_STATUS_LABEL_VI[run.status]} · deadline {new Date(run.deadline_at).toLocaleString('vi-VN')}
+        {RUN_STATUS_LABEL[run.status]} · deadline {new Date(run.deadline_at).toLocaleString('en-GB')}
       </p>
     </div>
   );

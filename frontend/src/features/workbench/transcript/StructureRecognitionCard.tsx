@@ -20,11 +20,11 @@ export function StructureRecognitionCard({
       <div className="flex items-center gap-2">
         <ScanLine className="h-4 w-4 shrink-0 text-link" />
         <h3 className="text-sm font-medium text-ink">
-          Đã nhận diện cấu trúc từ ảnh
+          Structure recognised from the image
         </h3>
       </div>
       <p className="mt-2 text-xs text-ink-secondary">
-        SMILES nhận diện
+        Recognised SMILES
       </p>
       <code className="mt-1 block break-all rounded bg-black/10 px-2 py-1 font-mono text-xs text-ink">
         {content.smiles}
@@ -36,14 +36,14 @@ export function StructureRecognitionCard({
       )}
       <p className="mt-2 text-xs text-ink-secondary">
         {confidence === null
-          ? 'Dịch vụ OCR không cung cấp độ tin cậy cho lần nhận diện này.'
-          : `Độ tin cậy nhận diện: ${confidence}%`}
+          ? 'The OCR service gave no confidence for this recognition.'
+          : `Recognition confidence: ${confidence}%`}
       </p>
       <p className="mt-1 text-xs text-ink-tertiary">
-        Độ tin cậy này chỉ phản ánh nhận diện ảnh, không phải độ tin cậy dự đoán độc tính hay đánh giá an toàn.
+        This confidence reflects only the image recognition, not confidence in the toxicity prediction or a safety assessment.
       </p>
       <Button size="sm" variant="outline" className="mt-3" onClick={() => onUseSmiles(content.smiles)}>
-        Chỉnh sửa SMILES để phân tích mới
+        Edit the SMILES for a new analysis
       </Button>
     </div>
   );

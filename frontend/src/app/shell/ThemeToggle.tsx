@@ -8,7 +8,7 @@ import { applyTheme, getTheme, type Theme } from '../../shared/lib/theme';
 export function ThemeToggle({ className }: { className?: string }) {
   const [theme, setTheme] = useState<Theme>(() => getTheme());
   const next: Theme = theme === 'dark' ? 'light' : 'dark';
-  const label = next === 'dark' ? 'Chuyển sang giao diện tối' : 'Chuyển sang giao diện sáng';
+  const label = next === 'dark' ? 'Switch to dark theme' : 'Switch to light theme';
   return (
     <Button
       type="button"

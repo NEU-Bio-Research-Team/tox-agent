@@ -1,27 +1,27 @@
-Đây là những điều hệ thống tự thực thi, không phải lời hứa. Mỗi ràng buộc dưới đây đi kèm chỗ bạn có thể nhìn thấy nó trong sản phẩm.
+These are things the system enforces on itself, not promises. Each constraint below comes with the place where you can see it in the product.
 
-## Ba ranh giới triển khai
+## Three deployment boundaries
 
-Ba thành phần được tách ra để mỗi phần chỉ có đúng quyền nó cần.
+Three components are kept apart so that each one has exactly the permissions it needs.
 
-- **ToxPred** đo. Nó stateless và chạy offline sau khi cấp phát.
-- **Control plane** của ToxAgent sở hữu product state, session, validator và audit trail.
-- **Vòng agent** chạy ngay trong control plane và chỉ làm việc model-tool: nó không gọi được gì ngoài những tool đã khai báo cho đúng một run.
+- **ToxPred** measures. It is stateless and runs offline once it has been provisioned.
+- The ToxAgent **control plane** owns product state, sessions, the validator and the audit trail.
+- The **agent loop** runs inside the control plane and only does model-tool work: it cannot call anything except the tools declared for exactly one run.
 
-## Không có điểm tổng về độc tính
+## No single toxicity number
 
-hERG channel blockade, Tox21 assay activity và ClinTox clinical-trial signal là ba phép đo độc lập. Không màn hình nào trong sản phẩm gộp chúng thành một nhãn, một màu hay một con số duy nhất.
+hERG channel blockade, Tox21 assay activity and the ClinTox clinical-trial signal are three independent measurements. No screen in the product merges them into one label, one colour or one number.
 
-**Bạn thấy ở đâu:** mỗi phép đo một thẻ riêng trong Phân tích nhanh. Xem [Đọc kết quả](/docs/reading-results).
+**Where you see it:** one separate card per measurement in Quick Predict. See [Reading results](/docs/reading-results).
 
-## Mỗi con số neo vào một observation
+## Every number is anchored to an observation
 
-Một claim trong câu trả lời luôn mang `observation_id` và `field_path` trỏ về đúng giá trị predictor đã trả. Validator từ chối bất kỳ con số nào không đối chiếu được với nguồn, trước khi câu trả lời được lưu.
+A claim in an answer always carries an `observation_id` and a `field_path` that point back to the exact value the predictor returned. The validator rejects any number that cannot be checked against its source, before the answer is stored.
 
-**Bạn thấy ở đâu:** liên kết "Nguồn và kiểm chứng" dưới mỗi câu trả lời của agent.
+**Where you see it:** the "Sources and verification" link under each agent answer.
 
-## Model không tự commit câu trả lời
+## The model does not commit an answer by itself
 
-Text của model chỉ thành nội dung sản phẩm sau khi qua validator: số liệu, phân loại, giới hạn bắt buộc và claim bị cấm. Model được sửa tối đa hai lượt. Nếu vẫn sai, hệ thống tự dựng một câu trả lời dự phòng và đánh dấu rõ đó là bản dự phòng.
+The model's text becomes product content only after it passes the validator: numbers, classifications, mandatory limitations and prohibited claims. The model may revise at most twice. If it is still wrong, the system builds a fallback answer itself and marks it clearly as a fallback.
 
-**Bạn thấy ở đâu:** banner trạng thái phát hành ở đầu mỗi câu trả lời.
+**Where you see it:** the release-status banner at the top of every answer.

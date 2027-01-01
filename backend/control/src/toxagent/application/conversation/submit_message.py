@@ -53,21 +53,25 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _deterministic_title(submission: "MessageSubmission") -> str | None:
+def _deterministic_title(submission: "MessageSubmission", language: str = "en") -> str | None:
     """A useful title immediately, without waiting for a model or an analysis.
 
     This intentionally uses only the durable first-message input. A later model
     refinement may improve it, but it must compare-and-set and never overwrite
-    a manual title.
+    a manual title. The wording follows the session's language.
     """
+    vi = language == "vi"
     if submission.batch_smiles:
-        return f"Phân tích batch · {len(submission.batch_smiles)} phân tử"
+        count = len(submission.batch_smiles)
+        if vi:
+            return f"Phân tích batch · {count} phân tử"
+        return f"Batch analysis · {count} {'molecule' if count == 1 else 'molecules'}"
     if submission.image_mime_type:
-        return "Phân tích cấu trúc từ ảnh"
+        return "Phân tích cấu trúc từ ảnh" if vi else "Analysis from image"
     if submission.smiles:
         endpoints = " + ".join(endpoint.upper() if endpoint == "herg" else endpoint.title() for endpoint in (submission.endpoints or ("herg", "tox21")))
         short_smiles = " ".join(submission.smiles.split())[:36]
-        return f"Phân tích {endpoints} · {short_smiles}"
+        return f"Phân tích {endpoints} · {short_smiles}" if vi else f"{endpoints} analysis · {short_smiles}"
     text = " ".join(submission.text.split())
     return text[:80] if text else None
 
@@ -487,7 +491,7 @@ class SubmitMessage:
         # also protects a title sent at session creation and any manual rename
         # from this auto path.
         if session.title is None:
-            title = _deterministic_title(submission)
+            title = _deterministic_title(submission, session.preferred_language.value)
             if title:
                 titled_session = session.with_title(title, source=TitleSource.DETERMINISTIC, now=_now())
                 await uow.sessions.update(titled_session, expected_version=session.version)

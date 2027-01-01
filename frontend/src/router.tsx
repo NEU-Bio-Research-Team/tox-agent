@@ -90,7 +90,7 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorBoundary />,
     lazy: loadAnalysisRoute,
   })),
-  // A whole session as one printable document (docs: "Xuất PDF"). Its own page, outside the workbench frame.
+  // A whole session as one printable document (docs: "Export PDF"). Its own page, outside the workbench frame.
   {
     path: '/s/:sessionId/print',
     errorElement: <RouteErrorBoundary />,

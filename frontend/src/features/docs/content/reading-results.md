@@ -1,28 +1,28 @@
-Mỗi phép đo cho ra một thẻ riêng. Bài này chỉ cho bạn nhìn vào đâu trên thẻ, và những gì thẻ không nói.
+Each measurement produces its own card. This article shows you where to look on a card, and what a card does not say.
 
-## Một thẻ cho mỗi phép đo
+## One card for each measurement
 
-hERG và ClinTox cho một xác suất cùng nhãn tương ứng với ngưỡng đã dùng. Tox21 cho một dòng cho mỗi assay. Ba phép đo trả lời ba câu hỏi khác nhau, nên chúng không bao giờ được gộp lại.
+hERG and ClinTox give one probability and a label that corresponds to the threshold used. Tox21 gives one row per assay. The three measurements answer three different questions, so they are never merged.
 
 ```card-anatomy
 ```
 
-> [!NOTE] Không có kết luận gộp
+> [!NOTE] No combined conclusion
 >
-> Ba phép đo không bao giờ được gộp thành một nhãn, một màu hay một con số. Đếm số assay Tox21 đang active cũng không phải thước đo mức độ nghiêm trọng, nên trang không hiển thị con số đó.
+> The three measurements are never merged into one label, one colour or one number. The count of active Tox21 assays is not a measure of severity either, so the page does not show that number.
 
 ## Applicability
 
-Một dòng ghi chú cho biết phân tử có nằm ngoài những gì mô hình được xây dựng cho hay không. Đánh giá này dựa trên luật cố định (`element_rules_v1`), không phải một đo lường out-of-distribution học được. Hãy coi kết quả có ghi chú này là yếu hơn.
+A note line says whether the molecule lies outside what the model was built for. This assessment rests on a fixed rule (`element_rules_v1`), not on a learned out-of-distribution measure. Treat a result that carries this note as weaker.
 
-## Giải thích nguyên tử
+## Atom-level explanation
 
-Với hERG và Tox21, bạn có thể hỏi nguyên tử nào ảnh hưởng nhiều nhất đến dự đoán. Phần này cho thấy mô hình chú ý vào đâu, không phải nguyên nhân gây ra tác dụng.
+For hERG and Tox21 you can ask which atoms influenced the prediction most. This shows where the model paid attention, not what causes the effect.
 
-> [!WARNING] Không phải bằng chứng cơ chế
+> [!WARNING] Not mechanistic evidence
 >
-> Vùng được tô sáng là gợi ý để diễn giải. Đừng dùng nó để kết luận về cơ chế.
+> The highlighted region is a hint for interpretation. Do not use it to draw conclusions about mechanism.
 
-## Phép đo không có sẵn
+## Measurements that are not available
 
-Nếu triển khai không phục vụ một phép đo, thẻ của nó hiện là không có sẵn thay vì bị ẩn. Chưa chạy hoặc chạy thất bại không phải là kết quả âm tính.
+If the deployment does not serve a measurement, its card appears as unavailable instead of being hidden. Not run, or run and failed, is not a negative result.

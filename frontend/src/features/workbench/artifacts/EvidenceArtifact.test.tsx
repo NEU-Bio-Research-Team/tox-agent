@@ -60,8 +60,8 @@ describe('EvidenceArtifact', () => {
     renderArtifact();
 
     expect(await screen.findByText('A source about hERG')).toBeInTheDocument();
-    expect(screen.getByText(/Nội dung của nguồn bên ngoài/i)).toBeInTheDocument();
-    const sourceLink = screen.getByRole('link', { name: /Mở nguồn đã chuẩn hoá/i });
+    expect(screen.getByText(/Content from an external source/i)).toBeInTheDocument();
+    const sourceLink = screen.getByRole('link', { name: /Open the normalised source/i });
     expect(sourceLink).toHaveAttribute('href', 'https://europepmc.org/articles/PMC1');
     expect(sourceLink).toHaveAttribute('rel', expect.stringContaining('nofollow'));
     expect(document.querySelector('[onclick]')).toBeNull();
@@ -73,9 +73,9 @@ describe('EvidenceArtifact', () => {
     getEvidencePassages.mockResolvedValue(NOT_READ);
     renderArtifact();
 
-    expect(await screen.findByText(/bối cảnh \(cùng ligand, target khác\)/)).toBeInTheDocument();
+    expect(await screen.findByText(/context \(same ligand, different target\)/)).toBeInTheDocument();
     expect(screen.getByText(/ligand_on_other_target/)).toBeInTheDocument();
-    expect(await screen.findByText(/Chưa đọc toàn văn/)).toBeInTheDocument();
+    expect(await screen.findByText(/Full text not read/)).toBeInTheDocument();
   });
 
   it('does not turn a non-https canonical URL into a clickable browser link', async () => {
@@ -84,6 +84,6 @@ describe('EvidenceArtifact', () => {
     renderArtifact();
 
     await screen.findByText('A source about hERG');
-    expect(screen.queryByRole('link', { name: /Mở nguồn đã chuẩn hoá/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Open the normalised source/i })).toBeNull();
   });
 });

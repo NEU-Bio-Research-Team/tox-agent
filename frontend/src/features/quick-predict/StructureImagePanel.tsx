@@ -6,7 +6,7 @@ import { Input } from '../../shared/ui/input';
 import { cn } from '../../shared/ui/utils';
 import { recognizeStructure } from '../../shared/api/endpoints';
 import { ApiError, type RecognizedStructure } from '../../shared/api/types';
-import { errorMessageVi } from '../../shared/lib/labels';
+import { errorMessage } from '../../shared/lib/labels';
 import { MAX_IMAGE_BYTES, isAcceptedMimeType, type AcceptedMimeType } from '../composer/structureImage';
 
 function readBase64(file: File): Promise<string> {
@@ -68,11 +68,11 @@ export function StructureImagePanel({
     setRecognized(null);
     if (!candidate) return;
     if (!isAcceptedMimeType(candidate.type)) {
-      setError('Chỉ hỗ trợ ảnh PNG, JPEG hoặc WebP.');
+      setError('Only PNG, JPEG or WebP images are supported.');
       return;
     }
     if (candidate.size > MAX_IMAGE_BYTES) {
-      setError(`Ảnh vượt giới hạn ${(MAX_IMAGE_BYTES / 1_000_000).toFixed(0)}MB.`);
+      setError(`Image exceeds the limit ${(MAX_IMAGE_BYTES / 1_000_000).toFixed(0)}MB.`);
       return;
     }
     setFile(candidate as File & { type: AcceptedMimeType });
@@ -94,7 +94,7 @@ export function StructureImagePanel({
       setRecognized(result);
       onSmilesChange(result.canonical_smiles);
     } catch (err) {
-      setError(err instanceof ApiError ? errorMessageVi(err.code, err.message) : 'Không nhận diện được ảnh.');
+      setError(err instanceof ApiError ? errorMessage(err.code, err.message) : 'Could not recognise the image.');
     } finally {
       setExtracting(false);
     }
@@ -103,7 +103,7 @@ export function StructureImagePanel({
   return (
     <div className="space-y-3">
       {!available && (
-        <Callout tone="neutral">Triển khai này chưa bật nhận diện cấu trúc từ ảnh. Hãy nhập SMILES hoặc vẽ phân tử.</Callout>
+        <Callout tone="neutral">Structure recognition from images is not enabled in this deployment. Enter a SMILES or draw the molecule.</Callout>
       )}
 
       <div
@@ -124,7 +124,7 @@ export function StructureImagePanel({
           type="file"
           accept="image/png,image/jpeg,image/webp"
           className="hidden"
-          aria-label="Ảnh cấu trúc"
+          aria-label="Structure image"
           disabled={locked}
           onChange={(event) => {
             choose(event.target.files?.[0]);
@@ -133,18 +133,18 @@ export function StructureImagePanel({
         />
         <div className="flex flex-col items-center gap-2 text-center">
           <UploadCloud className="size-8 text-link" />
-          <p className="text-sm font-medium text-ink">Kéo thả ảnh phân tử vào đây</p>
-          <p className="text-xs text-ink-secondary">PNG, JPG hoặc WebP, tối đa 5MB</p>
+          <p className="text-sm font-medium text-ink">Drag and drop a molecule image here</p>
+          <p className="text-xs text-ink-secondary">PNG, JPG or WebP, up to 5MB</p>
           <Button type="button" variant="outline" onClick={() => inputRef.current?.click()} disabled={locked}>
             <ImagePlus />
-            Chọn ảnh
+            Choose an image
           </Button>
         </div>
       </div>
 
       {previewUrl && (
         <div className="overflow-hidden rounded-xl border border-line">
-          <img src={previewUrl} alt="Ảnh phân tử đã tải lên" className="max-h-[280px] w-full bg-depiction object-contain" />
+          <img src={previewUrl} alt="Uploaded molecule image" className="max-h-[280px] w-full bg-depiction object-contain" />
         </div>
       )}
 
@@ -153,12 +153,12 @@ export function StructureImagePanel({
           {extracting ? (
             <>
               <Loader2 className="animate-spin" />
-              Đang nhận diện…
+              Recognising…
             </>
           ) : (
             <>
               <CheckCircle2 />
-              Trích SMILES từ ảnh
+              Extract SMILES from image
             </>
           )}
         </Button>
@@ -175,19 +175,19 @@ export function StructureImagePanel({
         <div className="space-y-2 rounded-lg border border-line px-4 py-3 text-sm text-ink">
           <div className="flex items-center gap-2 font-medium">
             <CheckCircle2 className="size-4 text-success" />
-            Đã trích SMILES
+            SMILES extracted
           </div>
           <p className="text-xs text-ink-secondary">
             {recognized.confidence != null
-              ? `Độ tin cậy: ${(recognized.confidence * 100).toFixed(1)}%.`
-              : 'Bộ nhận diện không báo độ tin cậy.'}{' '}
-            Kiểm tra cấu trúc và sửa SMILES nếu cần. Nhận diện chỉ là một phỏng đoán.
+              ? `Confidence: ${(recognized.confidence * 100).toFixed(1)}%.`
+              : 'The recogniser reported no confidence.'}{' '}
+            Check the structure and correct the SMILES if needed. Recognition is only a guess.
           </p>
           <Input
             className="font-mono text-xs"
             value={smiles}
             onChange={(event) => onSmilesChange(event.target.value)}
-            aria-label="SMILES nhận diện được (có thể sửa)"
+            aria-label="Recognised SMILES (editable)"
             disabled={disabled}
             spellCheck={false}
           />

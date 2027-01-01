@@ -23,7 +23,7 @@ import type {
   QuickPredictResult,
 } from '../../shared/api/types';
 import { queryClient } from '../../shared/lib/queryClient';
-import { errorMessageVi } from '../../shared/lib/labels';
+import { errorMessage } from '../../shared/lib/labels';
 import { getEndpointSelection, getExpertModeEnabled, setDraft, setEndpointSelection } from '../../shared/lib/preferences';
 import { looksLikeSmiles } from '../composer/smiles';
 import { AdvancedOptions } from './AdvancedOptions';
@@ -51,21 +51,21 @@ function useDebounced<T>(value: T, delayMs: number): T {
 }
 
 /**
- * Phân tích nhanh in the workspace frame (plan section 6.4): the input on the
+ * Quick Predict in the workspace frame (plan section 6.4): the input on the
  * left, one card per measurement on the right. Every request is the control
  * plane's stateless prediction API, unchanged. Endpoints and models come from the
  * capability inventory, not from a list in the page; results are one card per
- * measurement with no combined label (ADR-0002); nothing is saved, and "Lưu vào
- * session mới" is the explicit way to keep a result.
+ * measurement with no combined label (ADR-0002); nothing is saved, and "Save to a
+ * new session" is the explicit way to keep a result.
  */
 export function QuickPredictPage() {
   return (
     <WorkspacePage
-      title="Phân tích nhanh"
+      title="Quick Predict"
       width="wide"
       headerActions={
         <Link to="/docs/reading-results" className="flex items-center gap-1 text-13 font-medium text-link hover:underline">
-          Cách đọc kết quả
+          How to read the results
           <ChevronRight className="size-3.5" />
         </Link>
       }
@@ -155,18 +155,25 @@ export function QuickPredictContent() {
 
   const fail = (err: unknown, field: boolean) => {
     if (err instanceof ApiError) {
-      setError({ field: field && err.code === 'invalid_smiles', message: errorMessageVi(err.code, err.message) });
+      setError({ field: field && err.code === 'invalid_smiles', message: errorMessage(err.code, err.message) });
     } else {
-      setError({ message: 'Không phân tích được. Thử lại.' });
+      setError({ message: 'Could not analyse. Try again.' });
     }
   };
+
+  // A model choice is kept for every measurement the deployment serves, so the default carries one for
+  // ClinTox even when ClinTox is not ticked; the predictor refuses a choice for a measurement that was not
+  // asked for (the first click on the live site answered "invalid response").
+  const requestedModels = Object.fromEntries(
+    Object.entries(modelSelection).filter(([endpoint]) => endpoints.includes(endpoint as Endpoint)),
+  ) as Partial<Record<Endpoint, string>>;
 
   const analyse = async () => {
     if (batchActive) {
       return void analyseBatch();
     }
     if (!trimmedSmiles) {
-      setError({ field: true, message: 'Nhập SMILES để phân tích.' });
+      setError({ field: true, message: 'Enter a SMILES to analyse.' });
       return;
     }
     setLoading(true);
@@ -179,14 +186,14 @@ export function QuickPredictContent() {
           .filter(([endpoint, models]) => endpoints.includes(endpoint as Endpoint) && models && models.length));
         const count = Object.values(selected).reduce((total, models) => total + models.length, 0);
         if (count < 2) {
-          setError({ message: 'Chọn ít nhất hai cặp phép đo/mô hình để so sánh.' });
+          setError({ message: 'Choose at least two measurement/model pairs to compare.' });
           setAdvancedOpen(true);
           return;
         }
         setResult(null);
         setCompareResult(await quickPredictCompare({ smiles: trimmedSmiles, model_selection: selected, threshold_overrides: overrides }));
       } else {
-        setResult(await quickPredict({ smiles: trimmedSmiles, endpoints, model_selection: modelSelection, threshold_overrides: overrides }));
+        setResult(await quickPredict({ smiles: trimmedSmiles, endpoints, model_selection: requestedModels, threshold_overrides: overrides }));
       }
     } catch (err) {
       fail(err, true);
@@ -197,7 +204,7 @@ export function QuickPredictContent() {
 
   const analyseBatch = async () => {
     if (batchLines.length === 0) {
-      setError({ field: true, message: 'Nhập ít nhất một SMILES (mỗi dòng một chuỗi).' });
+      setError({ field: true, message: 'Enter at least one SMILES (one string per line).' });
       return;
     }
     setLoading(true);
@@ -206,7 +213,7 @@ export function QuickPredictContent() {
     setCompareResult(null);
     try {
       setBatchResult(
-        await quickPredictBatch({ smiles: batchLines, endpoints, model_selection: modelSelection, threshold_overrides: overrides }),
+        await quickPredictBatch({ smiles: batchLines, endpoints, model_selection: requestedModels, threshold_overrides: overrides }),
       );
     } catch (err) {
       fail(err, false);
@@ -217,22 +224,22 @@ export function QuickPredictContent() {
 
   // Keep the result: open a session carrying the same molecule(s) and options,
   // and go to it. The analysis then runs there, persisted, with an audit trail.
-  // "Hỏi agent" also leaves a draft question in the composer without sending it.
+  // "Ask the agent" also leaves a draft question in the composer without sending it.
   const saveToSession = async (askAgent: boolean) => {
     setSaving(askAgent ? 'ask' : 'save');
     setError(null);
     try {
-      const session = await createSession({ preferred_language: 'vi' });
+      const session = await createSession({ preferred_language: 'en' });
       await sendMessage(session.session_id, {
         molecule: batchResult ? { batch_smiles: batchLines } : { smiles: trimmedSmiles },
-        analysis_options: { endpoints, model_selection: modelSelection, threshold_overrides: overrides },
+        analysis_options: { endpoints, model_selection: requestedModels, threshold_overrides: overrides },
       });
-      if (askAgent) setDraft(session.session_id, 'Giải thích kết quả phân tích này.');
+      if (askAgent) setDraft(session.session_id, 'Explain the result of this analysis.');
       void queryClient.invalidateQueries({ queryKey: ['sessions'] });
       navigate(`/s/${session.session_id}`);
     } catch (err) {
       setSaving(null);
-      setError({ message: err instanceof ApiError ? errorMessageVi(err.code, err.message) : 'Không lưu được vào session. Thử lại.' });
+      setError({ message: err instanceof ApiError ? errorMessage(err.code, err.message) : 'Could not save to a session. Try again.' });
     }
   };
 
@@ -249,30 +256,30 @@ export function QuickPredictContent() {
     : error?.field
       ? { tone: 'invalid', message: error.message }
       : looksLikeSmiles(trimmedSmiles)
-        ? { tone: 'valid', message: 'Cú pháp trông hợp lệ. Backend sẽ kiểm tra đầy đủ khi phân tích.' }
-        : { tone: 'note', message: 'Chuỗi này không giống SMILES. Vẫn có thể gửi; backend sẽ kiểm tra.' };
+        ? { tone: 'valid', message: 'The syntax looks valid. The backend will check it fully during analysis.' }
+        : { tone: 'note', message: 'This string does not look like a SMILES. You can still submit it; the backend will check.' };
 
   return (
     <>
       <PageHeader
-        title="Phân tích nhanh"
-        description="Một phân tử, một câu hỏi. Kết quả chỉ hiện ở trang này và không được lưu."
+        title="Quick Predict"
+        description="One molecule, one question. The result appears only on this page and is not saved."
         actions={
           <StatusPill tone="neutral" className="gap-2 px-3 py-1.5 text-xs font-normal text-ink">
             <Info className="size-3.5" aria-hidden="true" />
-            Không lưu kết quả
+            Result not saved
           </StatusPill>
         }
       />
 
       <div className="flex flex-wrap items-start gap-6">
-        <section aria-label="Cấu trúc đầu vào" className="flex min-w-0 max-w-full flex-[0_0_440px] flex-col gap-5 rounded-xl border border-line bg-card p-5">
+        <section aria-label="Input structure" className="flex min-w-0 max-w-full flex-[0_0_440px] flex-col gap-5 rounded-xl border border-line bg-card p-5">
           <Tabs value={inputMode} onValueChange={(next) => setInputMode(next as InputMode)} className="gap-4">
             <TabsList className="grid h-10 w-full grid-cols-4 overflow-visible">
               <TabsTrigger value="text" className="gap-1.5"><Type />SMILES</TabsTrigger>
-              <TabsTrigger value="name" className="gap-1.5"><Search />Tên</TabsTrigger>
-              <TabsTrigger value="draw" className="gap-1.5"><Pencil />Vẽ</TabsTrigger>
-              <TabsTrigger value="image" className="gap-1.5"><ImageIcon />Ảnh</TabsTrigger>
+              <TabsTrigger value="name" className="gap-1.5"><Search />Name</TabsTrigger>
+              <TabsTrigger value="draw" className="gap-1.5"><Pencil />Draw</TabsTrigger>
+              <TabsTrigger value="image" className="gap-1.5"><ImageIcon />Image</TabsTrigger>
             </TabsList>
 
             <TabsContent value="text">
@@ -297,7 +304,7 @@ export function QuickPredictContent() {
             </TabsContent>
 
             <TabsContent value="draw">
-              <Suspense fallback={<p className="rounded-xl border border-line p-4 text-sm text-ink-secondary">Đang tải công cụ vẽ…</p>}>
+              <Suspense fallback={<p className="rounded-xl border border-line p-4 text-sm text-ink-secondary">Loading the drawing tool…</p>}>
                 <StructureDrawPanel onSmilesExtracted={changeSmiles} disabled={loading} />
               </Suspense>
             </TabsContent>
@@ -342,10 +349,10 @@ export function QuickPredictContent() {
               className="h-[46px] w-full gap-2 rounded-lg text-sm font-semibold"
             >
               {loading ? <Loader2 className="animate-spin" /> : <Zap />}
-              {loading ? 'Đang phân tích…' : hasResult ? 'Phân tích lại' : 'Phân tích'}
+              {loading ? 'Analysing…' : hasResult ? 'Analyse again' : 'Analyse'}
             </Button>
             <p className="text-center text-xs text-ink-tertiary">
-              {hasInput ? 'Ctrl + Enter để phân tích' : 'Nhập SMILES hoặc vẽ/tải cấu trúc để bắt đầu'}
+              {hasInput ? 'Ctrl + Enter to analyse' : 'Enter a SMILES or draw/upload a structure to begin'}
             </p>
           </div>
         </section>

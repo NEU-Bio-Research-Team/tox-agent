@@ -38,7 +38,7 @@ export function CitationMarker({
       <span
         className="font-semibold"
         style={{ color: 'var(--danger)' }}
-        title={`Nguồn ${evidenceId} không giải được trong báo cáo này`}
+        title={`Source ${evidenceId} cannot be resolved in this report`}
       >
         [?]
       </span>
@@ -72,7 +72,7 @@ export function SectionSources({
   if (evidenceIds.length === 0) return null;
   return (
     <p className="text-xs text-ink-secondary">
-      Nguồn của mục này:{' '}
+      Sources for this item:{' '}
       {evidenceIds.map((evidenceId, index) => (
         <span key={evidenceId}>
           {index > 0 ? '; ' : ''}
@@ -98,7 +98,7 @@ export function ReportReferences({
   if (references.length === 0) {
     return (
       <p className="text-sm text-ink-secondary">
-        Báo cáo này không trích dẫn nguồn ngoài hệ thống.
+        This report cites no source outside the system.
       </p>
     );
   }
@@ -126,7 +126,7 @@ export function ReportReferences({
                       ([key, value]) => `${key.toUpperCase()}: ${value}`,
                     ),
                     reference.retrieved_at
-                      ? `truy xuất ${reference.retrieved_at.slice(0, 10)}`
+                      ? `retrieved ${reference.retrieved_at.slice(0, 10)}`
                       : null,
                   ]
                     .filter(Boolean)
@@ -144,7 +144,7 @@ export function ReportReferences({
                       className="inline-flex items-center gap-1 underline"
                       style={{ color: 'var(--link)' }}
                     >
-                      <ExternalLink size={12} aria-hidden /> Mở nguồn
+                      <ExternalLink size={12} aria-hidden /> Open source
                     </a>
                   ) : (
                     <span
@@ -152,9 +152,9 @@ export function ReportReferences({
                       style={{ color: 'var(--ink-secondary)' }}
                       // The URL is recorded but was refused as a link. Saying so
                       // beats a link a reader clicks that goes nowhere safe.
-                      title={reference.canonical_url ?? 'không có URL'}
+                      title={reference.canonical_url ?? 'no URL'}
                     >
-                      <AlertTriangle size={12} aria-hidden /> Không có link HTTPS an toàn
+                      <AlertTriangle size={12} aria-hidden /> No safe HTTPS link
                     </span>
                   )}
                   <button
@@ -164,8 +164,8 @@ export function ReportReferences({
                     onClick={() => {
                       void navigator.clipboard
                         ?.writeText(citationText(reference))
-                        .then(() => toast.success('Đã copy citation'))
-                        .catch(() => toast.error('Không copy được citation'));
+                        .then(() => toast.success('Citation copied'))
+                        .catch(() => toast.error('Could not copy the citation'));
                     }}
                   >
                     <Copy size={12} aria-hidden /> Copy citation
@@ -173,7 +173,7 @@ export function ReportReferences({
                 </div>
                 {reference.unresolved_reason && (
                   <p className="text-xs text-danger">
-                    Chưa giải được: {reference.unresolved_reason}
+                    Unresolved: {reference.unresolved_reason}
                   </p>
                 )}
               </div>

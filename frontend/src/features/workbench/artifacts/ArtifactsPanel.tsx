@@ -18,7 +18,7 @@ import type { SessionProjection } from '../../../shared/api/types';
  * tablet/mobile Sheet (section 8.2.2), so this component never renders its
  * own overlay.
  *
- * One scrolling panel rather than Sources/Results/Điều tra tabs: a selected
+ * One scrolling panel rather than Sources/Results/Investigation tabs: a selected
  * source opens in the same viewer as any other result, and the investigation
  * board appears only for a session that has a scientific case — with
  * `scientific_case_v1` off, which is the default, it had nothing to show.
@@ -55,9 +55,9 @@ export function ArtifactsPanel({
     <div className="flex h-full flex-col bg-surface">
       <div className="flex h-14 shrink-0 items-center gap-2 border-b px-3">
         <p className="flex-1 truncate text-sm font-semibold text-ink">
-          Kết quả
+          Results
         </p>
-        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onClose} aria-label="Đóng bảng kết quả">
+        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onClose} aria-label="Close the results panel">
           <X className="h-4 w-4" />
         </Button>
       </div>
@@ -66,7 +66,7 @@ export function ArtifactsPanel({
         <div className="border-b px-3 py-2">
           <Select
             value={currentValue || undefined}
-            aria-label="Chọn kết quả để xem"
+            aria-label="Choose a result to view"
             onValueChange={(value) => {
               const separatorIndex = value.indexOf(':');
               const kind = value.slice(0, separatorIndex) as ArtifactKind;
@@ -75,7 +75,7 @@ export function ArtifactsPanel({
             }}
           >
             <SelectTrigger className="h-8 text-xs">
-              <SelectValue placeholder="Chọn kết quả…" />
+              <SelectValue placeholder="Choose a result…" />
             </SelectTrigger>
             <SelectContent>
               {options.map((option) => (
@@ -98,7 +98,7 @@ export function ArtifactsPanel({
           >
             <PackageOpen className="h-6 w-6 text-ink-tertiary" />
             <p className="text-sm text-ink-tertiary">
-              Chưa có kết quả nào để xem. Phân tích một phân tử hoặc nhận đáp án để kết quả xuất hiện ở đây.
+              There is no result to view yet. Analyse a molecule or get an answer and results will appear here.
             </p>
           </div>
         )}
@@ -106,11 +106,11 @@ export function ArtifactsPanel({
         {(evidence.length > 0 || evidenceQuery.isError) && (
           <section aria-labelledby="artifacts-sources-heading" className="space-y-2">
             <h2 id="artifacts-sources-heading" className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">
-              Nguồn
+              Source
             </h2>
             {evidenceQuery.isError && (
               <p className="text-xs text-danger">
-                Không tải được danh sách nguồn.
+                Could not load the source list.
               </p>
             )}
             {evidence.map((record, index) => {
@@ -139,7 +139,7 @@ export function ArtifactsPanel({
         {caseCount > 0 && (
           <details className="rounded-lg border p-3">
             <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-ink-secondary">
-              Điều tra khoa học ({caseCount})
+              Scientific investigation ({caseCount})
             </summary>
             <div className="mt-3">
               <InvestigationBoard sessionId={sessionId} />

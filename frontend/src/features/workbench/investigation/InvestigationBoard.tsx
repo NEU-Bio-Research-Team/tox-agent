@@ -8,6 +8,7 @@ import type { CaseEvidenceEntry, HypothesisStatus, ScientificCase, ScientificCas
 import { CaseChanges } from './CaseChanges';
 import { basisNote } from '../lib/trustedConclusion';
 import { NativeSelect } from '../../../shared/ui/native-select';
+import { plural } from '../../../shared/lib/plural';
 
 /**
  * The investigation board (ADR 0012, RETHINK §4.4 step 4): the session's
@@ -24,11 +25,11 @@ import { NativeSelect } from '../../../shared/ui/native-select';
  */
 
 const STATUS_LABEL: Record<HypothesisStatus, string> = {
-  open: 'đang mở',
-  supported: 'được ủng hộ',
-  weakened: 'bị yếu đi',
-  refuted: 'bị bác bỏ',
-  unresolvable: 'chưa thể giải quyết',
+  open: 'open',
+  supported: 'supported',
+  weakened: 'weakened',
+  refuted: 'refuted',
+  unresolvable: 'cannot be resolved yet',
 };
 
 const STATUS_COLOR: Record<HypothesisStatus, string> = {
@@ -40,51 +41,51 @@ const STATUS_COLOR: Record<HypothesisStatus, string> = {
 };
 
 const SOURCE_LABEL: Record<string, string> = {
-  predictor_fact: 'điểm mô hình',
-  explanation_fact: 'attribution của mô hình',
-  external_experimental: 'dữ liệu thực nghiệm',
-  external_regulatory: 'nguồn quy định',
-  report_fact: 'báo cáo',
-  user_supplied: 'dữ liệu nhà nghiên cứu',
+  predictor_fact: 'model score',
+  explanation_fact: 'model attribution',
+  external_experimental: 'experimental data',
+  external_regulatory: 'governing source',
+  report_fact: 'report',
+  user_supplied: 'researcher data',
 };
 
 const MODEL_SIGNALS = new Set(['predictor_fact', 'explanation_fact']);
 
 const SEVERITY_LABEL: Record<string, string> = {
-  low: 'thấp', medium: 'trung bình', high: 'cao', blocking: 'chặn kết luận',
+  low: 'low', medium: 'medium', high: 'high', blocking: 'blocks the conclusion',
 };
 
 const OP_LABEL: Record<string, string> = {
-  open: 'mở hồ sơ',
-  set_question: 'đặt câu hỏi',
-  set_scope: 'đặt phạm vi dữ liệu',
-  add_context: 'thêm bối cảnh',
-  add_hypothesis: 'thêm giả thuyết',
-  revise_hypothesis: 'cập nhật giả thuyết',
-  record_evidence: 'ghi bằng chứng',
-  record_uncertainty: 'ghi điều chưa biết',
-  resolve_uncertainty: 'giải quyết điều chưa biết',
-  record_action: 'ghi hành động',
-  propose_next_test: 'đề xuất phép thử',
-  set_conclusion: 'đặt kết luận',
-  attach_run: 'bắt đầu lượt',
-  finish_run: 'kết thúc lượt',
-  close: 'đóng hồ sơ',
+  open: 'case file opened',
+  set_question: 'question asked',
+  set_scope: 'data scope set',
+  add_context: 'context added',
+  add_hypothesis: 'hypothesis added',
+  revise_hypothesis: 'hypothesis updated',
+  record_evidence: 'evidence recorded',
+  record_uncertainty: 'unknown recorded',
+  resolve_uncertainty: 'unknown resolved',
+  record_action: 'action recorded',
+  propose_next_test: 'test proposed',
+  set_conclusion: 'conclusion set',
+  attach_run: 'turn started',
+  finish_run: 'turn ended',
+  close: 'case file closed',
 };
 
 const ACTOR_LABEL: Record<ScientificCaseEvent['actor'], string> = {
-  user: 'nhà nghiên cứu', model: 'mô hình', server: 'máy chủ',
+  user: 'researcher', model: 'model', server: 'server',
 };
 
 /** The first readable field of an update, for a one-line history entry. */
 function eventSummary(event: ScientificCaseEvent): string {
   const p = event.payload;
   if (event.op === 'set_scope') {
-    return p.external_search ? 'cho phép tìm tài liệu bên ngoài' : `chỉ dữ liệu nội bộ — ${String(p.reason ?? '')}`;
+    return p.external_search ? 'external literature search allowed' : `internal data only — ${String(p.reason ?? '')}`;
   }
   if (event.op === 'revise_hypothesis') return `${String(p.hypothesis_id)} → ${String(p.status)}: ${String(p.reason ?? '')}`;
   if (event.op === 'add_context') return `${String(p.key)}: ${String(p.value)}`;
-  if (event.op === 'finish_run') return String(p.stop_reason ?? 'không có lý do dừng');
+  if (event.op === 'finish_run') return String(p.stop_reason ?? 'no stop reason');
   for (const key of ['statement', 'claim', 'question', 'description', 'test', 'action', 'goal']) {
     const value = p[key];
     if (typeof value === 'string' && value) return value;
@@ -112,7 +113,7 @@ function EvidenceLine({ entry }: { entry: CaseEvidenceEntry }) {
       </p>
       {MODEL_SIGNALS.has(entry.source_class) && (
         <p className="mt-1 text-warning">
-          Tín hiệu về mô hình, không phải bằng chứng độc lập.
+          A signal about the model, not independent evidence.
         </p>
       )}
     </li>
@@ -129,9 +130,9 @@ function CaseSubject({ data }: { data: ScientificCase }) {
     return <p className="text-xs text-ink-tertiary">Subject: {data.subject_key}</p>;
   }
   return (
-    <p className="text-xs text-ink-secondary" aria-label="Subject của hồ sơ">
+    <p className="text-xs text-ink-secondary" aria-label="Subject of the case file">
       Subject: <span className="font-mono text-ink">{String(identity.canonical_smiles ?? '')}</span>
-      {target && ` · target ${String(target.target_id ?? 'không rõ')}${target.variant ? ` (${String(target.variant)})` : ''}`}
+      {target && ` · target ${String(target.target_id ?? 'unknown')}${target.variant ? ` (${String(target.variant)})` : ''}`}
       {identity.assay_context ? ` · ${String(identity.assay_context)}` : ''}
     </p>
   );
@@ -146,15 +147,15 @@ function CaseHistory({ sessionId, data }: { sessionId: string; data: ScientificC
   });
   const rows = [...(events.data?.events ?? [])].reverse();
   return (
-    <Section title="Lịch sử hồ sơ">
+    <Section title="Case file history">
       <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open}
         className="text-xs underline text-link">
-        {open ? 'Ẩn lịch sử' : `Xem lịch sử (${data.revision} thay đổi)`}
+        {open ? 'Hide history' : `View history (${plural(data.revision, 'change')})`}
       </button>
-      {open && events.isLoading && <p className="text-xs text-ink-tertiary">Đang tải lịch sử…</p>}
-      {open && events.isError && <p className="text-xs text-danger">Không tải được lịch sử.</p>}
+      {open && events.isLoading && <p className="text-xs text-ink-tertiary">Loading history…</p>}
+      {open && events.isError && <p className="text-xs text-danger">Could not load the history.</p>}
       {open && rows.length > 0 && (
-        <ol className="space-y-1 text-xs text-ink" aria-label="Lịch sử hồ sơ">
+        <ol className="space-y-1 text-xs text-ink" aria-label="Case file history">
           {rows.map((event) => (
             <li key={event.revision} className="rounded-md p-2 bg-surface-muted">
               <p>
@@ -163,7 +164,7 @@ function CaseHistory({ sessionId, data }: { sessionId: string; data: ScientificC
                 {event.run_id ? ` · ${event.run_id.slice(0, 12)}…` : ''}
               </p>
               {eventSummary(event) && <p style={{ color: 'var(--ink-secondary)' }}>{eventSummary(event)}</p>}
-              <p className="text-2xs text-ink-tertiary">{new Date(event.at).toLocaleString('vi-VN')}</p>
+              <p className="text-2xs text-ink-tertiary">{new Date(event.at).toLocaleString('en-GB')}</p>
             </li>
           ))}
         </ol>
@@ -187,32 +188,32 @@ function CaseScope({ sessionId, data }: { sessionId: string; data: ScientificCas
     },
   });
   return (
-    <Section title="Người yêu cầu và phạm vi dữ liệu">
-      <p className="text-xs text-ink-secondary">Người yêu cầu: {data.requester || 'không ghi nhận'}</p>
+    <Section title="Requester and data scope">
+      <p className="text-xs text-ink-secondary">Requested by: {data.requester || 'not recorded'}</p>
       <p className="text-xs text-ink">
         {scope.external_search
-          ? 'Được phép tìm tài liệu bên ngoài cho hợp chất này.'
-          : `Chỉ dùng dữ liệu nội bộ: ${scope.reason}. Tác tử không được gửi hợp chất tới nguồn tài liệu bên ngoài.`}
+          ? 'External literature search is allowed for this compound.'
+          : `Internal data only: ${scope.reason}. The agent is not allowed to send the compound to external literature sources.`}
       </p>
       {data.status === 'open' && (scope.external_search ? (
-        <form className="flex gap-2" aria-label="Giới hạn phạm vi dữ liệu"
+        <form className="flex gap-2" aria-label="Limit the data scope"
           onSubmit={(event) => { event.preventDefault(); if (reason.trim()) update.mutate(false); }}>
           <input className="min-w-0 flex-1 rounded-md border px-2 py-1 text-xs"
             style={{ borderColor: 'var(--line)', backgroundColor: 'var(--surface)' }}
-            placeholder="Lý do (vd. cấu trúc chưa công bố)" aria-label="Lý do giới hạn"
+            placeholder="Reason (e.g. structure not yet published)" aria-label="Reason for the limit"
             value={reason} onChange={(event) => setReason(event.target.value)} />
           <button type="submit" disabled={!reason.trim() || update.isPending}
             className="shrink-0 rounded-md border px-2 py-1 text-xs disabled:opacity-50">
-            Chỉ dùng dữ liệu nội bộ
+            Internal data only
           </button>
         </form>
       ) : (
         <button type="button" disabled={update.isPending} onClick={() => update.mutate(true)}
           className="rounded-md border px-2 py-1 text-xs disabled:opacity-50">
-          Cho phép tìm tài liệu bên ngoài
+          Allow external literature search
         </button>
       ))}
-      {update.isError && <p className="text-xs text-danger">Không đổi được phạm vi dữ liệu.</p>}
+      {update.isError && <p className="text-xs text-danger">Could not change the data scope.</p>}
     </Section>
   );
 }
@@ -220,7 +221,7 @@ function CaseScope({ sessionId, data }: { sessionId: string; data: ScientificCas
 /**
  * What the case may be said to conclude. The server picks the conclusion
  * (`trusted_conclusion`); a proposal no published answer carries is shown only
- * inside a closed, separately labelled block, never under "Có thể nói".
+ * inside a closed, separately labelled block, never under "Can be said".
  */
 function ConclusionSection({ data }: { data: ScientificCase }) {
   const trusted = data.trusted_conclusion;
@@ -231,7 +232,7 @@ function ConclusionSection({ data }: { data: ScientificCase }) {
       {note && <p data-testid="conclusion-basis" className="text-xs text-ink-secondary">{note}</p>}
       {trusted.can_say.length > 0 && (
         <div className="text-xs text-ink">
-          <p className="font-medium">Có thể nói</p>
+          <p className="font-medium">Can be said</p>
           <ul className="list-disc pl-4">
             {trusted.can_say.map((line, index) => <li key={index}>{line.text} <span style={{ color: 'var(--ink-tertiary)' }}>({line.evidence_ids.join(', ')})</span></li>)}
           </ul>
@@ -239,20 +240,20 @@ function ConclusionSection({ data }: { data: ScientificCase }) {
       )}
       {trusted.cannot_say.length > 0 && (
         <div className="text-xs text-ink">
-          <p className="font-medium">Chưa thể nói</p>
+          <p className="font-medium">Cannot be said yet</p>
           <ul className="list-disc pl-4">{trusted.cannot_say.map((line, index) => <li key={index}>{line}</li>)}</ul>
         </div>
       )}
       <div className="text-xs text-ink">
-        <p className="font-medium">Điều gì sẽ thay đổi nhận định</p>
+        <p className="font-medium">What would change the assessment</p>
         {trusted.what_would_change.length === 0
-          ? <p style={{ color: 'var(--ink-tertiary)' }}>Chưa được nêu.</p>
+          ? <p style={{ color: 'var(--ink-tertiary)' }}>Not stated.</p>
           : <ul className="list-disc pl-4">{trusted.what_would_change.map((line, index) => <li key={index}>{line}</li>)}</ul>}
       </div>
       {proposal && trusted.unpublished_proposal_present && (
         <details data-testid="unpublished-proposal" className="text-xs text-ink-secondary">
-          <summary>Đề xuất chưa được duyệt (không phải kết luận)</summary>
-          <p className="mt-1">Lượt này viết đề xuất dưới đây nhưng câu trả lời của lượt chưa được công bố. Hãy coi đó là điều cần kiểm tra, không phải điều case có thể nói.</p>
+          <summary>Proposal not approved (not a conclusion)</summary>
+          <p className="mt-1">This turn wrote the proposal below but its answer was not published. Treat it as something to check, not something the case can state.</p>
           <ul className="list-disc pl-4">{proposal.can_say.map((line, index) => <li key={index}>{line.text}</li>)}</ul>
         </details>
       )}
@@ -284,8 +285,8 @@ function CaseBody({ sessionId, data }: { sessionId: string; data: ScientificCase
 
   return (
     <div className="space-y-4">
-      <Section title="Câu hỏi quyết định">
-        <p className="text-sm text-ink">{data.question || 'Chưa ghi câu hỏi.'}</p>
+      <Section title="Decision question">
+        <p className="text-sm text-ink">{data.question || 'No question recorded.'}</p>
         {data.decision_context && <p className="text-xs text-ink-secondary">{data.decision_context}</p>}
         <CaseSubject data={data} />
       </Section>
@@ -294,18 +295,18 @@ function CaseBody({ sessionId, data }: { sessionId: string; data: ScientificCase
 
       <CaseScope sessionId={sessionId} data={data} />
 
-      <Section title="Độ phủ bằng chứng">
-        <ul className="grid grid-cols-2 gap-2 text-xs text-ink-secondary" aria-label="Độ phủ bằng chứng">
-          <li>Có nguồn: {cov.with_any_source}/{cov.hypotheses}</li>
-          <li>Có bằng chứng độc lập trực tiếp: {cov.with_independent_direct_evidence}/{cov.hypotheses}</li>
-          <li>Đã xét phản chứng: {cov.with_counterevidence_considered}/{cov.hypotheses}</li>
-          <li>Bất định còn mở: {cov.open_uncertainties} (chặn: {cov.blocking_uncertainties})</li>
+      <Section title="Evidence coverage">
+        <ul className="grid grid-cols-2 gap-2 text-xs text-ink-secondary" aria-label="Evidence coverage">
+          <li>Has a source: {cov.with_any_source}/{cov.hypotheses}</li>
+          <li>Direct independent evidence: {cov.with_independent_direct_evidence}/{cov.hypotheses}</li>
+          <li>Counter-evidence considered: {cov.with_counterevidence_considered}/{cov.hypotheses}</li>
+          <li>Open uncertainty: {cov.open_uncertainties} (blocking: {cov.blocking_uncertainties})</li>
         </ul>
-        <p className="text-2xs text-ink-tertiary">Các chỉ số tách riêng, không gộp thành một điểm.</p>
+        <p className="text-2xs text-ink-tertiary">The metrics are kept separate, not merged into one score.</p>
       </Section>
 
-      <Section title="Giả thuyết cạnh tranh">
-        {data.hypotheses.length === 0 && <p className="text-xs text-ink-tertiary">Chưa có giả thuyết.</p>}
+      <Section title="Competing hypotheses">
+        {data.hypotheses.length === 0 && <p className="text-xs text-ink-tertiary">No hypothesis yet.</p>}
         {data.hypotheses.map((h) => {
           const forIt = data.evidence.filter((e) => e.hypothesis_ids.includes(h.id) && e.stance === 'supports');
           const against = data.evidence.filter((e) => e.hypothesis_ids.includes(h.id) && e.stance === 'contradicts');
@@ -315,20 +316,20 @@ function CaseBody({ sessionId, data }: { sessionId: string; data: ScientificCase
                 <p className="text-sm font-medium text-ink">{h.id}. {h.statement}</p>
                 <span className="shrink-0 text-xs font-medium" style={{ color: STATUS_COLOR[h.status] }}>{STATUS_LABEL[h.status]}</span>
               </div>
-              <p className="text-xs text-ink-secondary">Bị bác bỏ nếu: {h.refutation_condition}</p>
-              {h.status_reason && <p className="text-xs text-ink-secondary">Lý do trạng thái: {h.status_reason}</p>}
-              <p className="text-xs font-medium text-ink">Ủng hộ ({forIt.length})</p>
+              <p className="text-xs text-ink-secondary">Refuted if: {h.refutation_condition}</p>
+              {h.status_reason && <p className="text-xs text-ink-secondary">Reason for the status: {h.status_reason}</p>}
+              <p className="text-xs font-medium text-ink">Supporting ({forIt.length})</p>
               <ul className="space-y-1">{forIt.map((e) => <EvidenceLine key={e.id} entry={e} />)}</ul>
-              <p className="text-xs font-medium text-ink">Phản bác ({against.length})</p>
+              <p className="text-xs font-medium text-ink">Counter-evidence ({against.length})</p>
               <ul className="space-y-1">{against.map((e) => <EvidenceLine key={e.id} entry={e} />)}</ul>
             </article>
           );
         })}
       </Section>
 
-      <Section title="Điều chưa biết">
+      <Section title="Unknowns">
         {openUncertainties.length === 0
-          ? <p className="text-xs text-ink-tertiary">Không có bất định nào đang mở được ghi nhận.</p>
+          ? <p className="text-xs text-ink-tertiary">No open uncertainty is recorded.</p>
           : (
             <ul className="space-y-1 text-xs text-ink">
               {openUncertainties.map((u) => (
@@ -338,43 +339,43 @@ function CaseBody({ sessionId, data }: { sessionId: string; data: ScientificCase
           )}
       </Section>
 
-      <Section title="Kết luận có điều kiện">
+      <Section title="Conditional conclusion">
         <ConclusionSection data={data} />
       </Section>
 
-      <Section title="Phép thử đề xuất">
+      <Section title="Proposed test">
         {data.next_tests.length === 0
-          ? <p className="text-xs text-ink-tertiary">Chưa có phép thử nào được đề xuất.</p>
+          ? <p className="text-xs text-ink-tertiary">No test has been proposed yet.</p>
           : data.next_tests.map((t) => (
             <div key={t.id} className="rounded-md p-2 text-xs bg-surface-muted text-ink">
               <p className="font-medium">{t.test}</p>
               <p style={{ color: 'var(--ink-secondary)' }}>{t.rationale}</p>
-              <p style={{ color: 'var(--ink-tertiary)' }}>Phân biệt: {t.discriminates.join(', ')}</p>
+              <p style={{ color: 'var(--ink-tertiary)' }}>Distinguishes: {t.discriminates.join(', ')}</p>
               {t.expected_readouts.length > 0 && <ul className="list-disc pl-4">{t.expected_readouts.map((r, index) => <li key={index}>{r}</li>)}</ul>}
             </div>
           ))}
       </Section>
 
-      <Section title="Bối cảnh từ nhà nghiên cứu">
+      <Section title="Context from the researcher">
         {data.context.length > 0 && (
           <ul className="space-y-1 text-xs text-ink">
             {data.context.map((c) => <li key={c.id}>{c.id} · {c.key}: {c.value}{c.note ? ` — ${c.note}` : ''}</li>)}
           </ul>
         )}
         {data.status === 'open' && (
-          <form onSubmit={submit} className="space-y-2" aria-label="Thêm bối cảnh">
+          <form onSubmit={submit} className="space-y-2" aria-label="Add context">
             <input className="w-full rounded-md border px-2 py-1 text-xs bg-surface"
-              placeholder="Loại dữ liệu (vd. patch_clamp_ic50)" aria-label="Loại dữ liệu" value={key} onChange={(e) => setKey(e.target.value)} />
+              placeholder="Data type (e.g. patch_clamp_ic50)" aria-label="Data type" value={key} onChange={(e) => setKey(e.target.value)} />
             <input className="w-full rounded-md border px-2 py-1 text-xs bg-surface"
-              placeholder="Giá trị (vd. 30 µM, in-house, HEK293)" aria-label="Giá trị" value={value} onChange={(e) => setValue(e.target.value)} />
+              placeholder="Value (e.g. 30 µM, in-house, HEK293)" aria-label="Value" value={value} onChange={(e) => setValue(e.target.value)} />
             <input className="w-full rounded-md border px-2 py-1 text-xs bg-surface"
-              placeholder="Ghi chú (không bắt buộc)" aria-label="Ghi chú" value={note} onChange={(e) => setNote(e.target.value)} />
+              placeholder="Note (optional)" aria-label="Note" value={note} onChange={(e) => setNote(e.target.value)} />
             <button type="submit" disabled={!key.trim() || !value.trim() || addContext.isPending}
               className="rounded-md px-3 py-1 text-xs font-medium disabled:opacity-50" style={{ backgroundColor: 'var(--brand)', color: 'white' }}>
-              Thêm vào hồ sơ
+              Add to the case file
             </button>
-            {addContext.isError && <p className="text-xs text-danger">Không thêm được bối cảnh.</p>}
-            <p className="text-2xs text-ink-tertiary">Lượt hỏi tiếp theo sẽ thấy bối cảnh này trong hồ sơ.</p>
+            {addContext.isError && <p className="text-xs text-danger">Could not add the context.</p>}
+            <p className="text-2xs text-ink-tertiary">The next question will see this context in the case file.</p>
           </form>
         )}
       </Section>
@@ -382,7 +383,7 @@ function CaseBody({ sessionId, data }: { sessionId: string; data: ScientificCase
       <CaseHistory sessionId={sessionId} data={data} />
 
       <p className="text-2xs text-ink-tertiary">
-        Hồ sơ {data.case_id} · phiên bản {data.revision} · {data.runs.length} lượt điều tra
+        Case file {data.case_id} · version {data.revision} · {plural(data.runs.length, 'investigation turn')}
       </p>
     </div>
   );
@@ -399,25 +400,25 @@ export function InvestigationBoard({ sessionId }: { sessionId: string }) {
     enabled: caseId !== null,
   });
 
-  if (list.isLoading) return <p className="text-xs text-ink-tertiary">Đang tải hồ sơ điều tra…</p>;
-  if (list.isError) return <p className="text-xs text-danger">Không tải được hồ sơ điều tra.</p>;
+  if (list.isLoading) return <p className="text-xs text-ink-tertiary">Loading the investigation case file…</p>;
+  if (list.isError) return <p className="text-xs text-danger">Could not load the investigation case file.</p>;
   if (cases.length === 0) {
     return (
       <p className="text-xs text-ink-tertiary">
-        Phiên này chưa có hồ sơ điều tra. Hồ sơ được tạo khi một lượt hỗ trợ quyết định chạy trên bản triển khai bật hồ sơ điều tra.
+        This session has no investigation case file yet. A case file is created when a decision-support turn runs on a deployment with case files enabled.
       </p>
     );
   }
   return (
     <div className="space-y-3">
       {cases.length > 1 && (
-        <NativeSelect aria-label="Chọn hồ sơ" className="h-8 text-xs"
+        <NativeSelect aria-label="Choose a case file" className="h-8 text-xs"
           value={caseId ?? ''} onChange={(event) => setSelected(event.target.value)}>
           {cases.map((c) => <option key={c.case_id} value={c.case_id}>{c.question.slice(0, 80) || c.case_id} ({c.status})</option>)}
         </NativeSelect>
       )}
-      {detail.isLoading && <p className="text-xs text-ink-tertiary">Đang tải…</p>}
-      {detail.isError && <p className="text-xs text-danger">Không tải được hồ sơ.</p>}
+      {detail.isLoading && <p className="text-xs text-ink-tertiary">Loading…</p>}
+      {detail.isError && <p className="text-xs text-danger">Could not load the case file.</p>}
       {detail.data && <CaseBody sessionId={sessionId} data={detail.data} />}
     </div>
   );

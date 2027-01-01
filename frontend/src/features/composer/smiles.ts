@@ -6,7 +6,7 @@
  *
  * - `hello` and `aspirin` matched, and the composer then replaced the user's
  *   question with them as a molecule, losing the text entirely.
- * - `Phân tích CCO giúp tôi` did not match, because it contains spaces, so a
+ * - `Please analyse CCO for me` did not match, because it contains spaces, so a
  *   question with a molecule in it reached the backend with no subject.
  *
  * What is here does two things differently. It tokenises against the SMILES
@@ -113,10 +113,38 @@ export function looksLikeSmiles(text: string): boolean {
 }
 
 /**
+ * A SMILES written inside a sentence's own parentheses: "haloperidol (O=C(CCCN1...)c1ccc(F)cc1)".
+ *
+ * A SMILES never starts with "(" (a branch needs an atom before it), so a leading "(" can only
+ * be the sentence's. The whole wrapping pair is removed when it closes at the end of the token,
+ * and one stray bracket left by prose ("(CCO" or "CCO)") is dropped. Live, 2027-01-01: the
+ * wrapped form was sent as the molecule and the run failed at once with `invalid_smiles`.
+ */
+function unwrapParentheses(token: string): string {
+  let text = token;
+  while (text.startsWith('(') && matchingClose(text) === text.length - 1) text = text.slice(1, -1);
+  const opens = (text.match(/\(/g) ?? []).length;
+  const closes = (text.match(/\)/g) ?? []).length;
+  if (opens > closes && text.startsWith('(')) return text.slice(1);
+  if (closes > opens && text.endsWith(')')) return text.slice(0, -1);
+  return text;
+}
+
+/** Index of the ")" that closes the "(" at position 0, or -1 when it never closes. */
+function matchingClose(text: string): number {
+  let depth = 0;
+  for (let index = 0; index < text.length; index += 1) {
+    if (text[index] === '(') depth += 1;
+    else if (text[index] === ')' && (depth -= 1) === 0) return index;
+  }
+  return -1;
+}
+
+/**
  * Every token in a sentence that could be a molecule.
  *
  * Splits on whitespace and on punctuation that cannot appear in SMILES, so
- * `Phân tích CCO nhé.` yields `CCO` — the trailing full stop is a valid
+ * `Analyse CCO please.` yields `CCO` — the trailing full stop is a valid
  * SMILES character (disconnection), which is why a bare trailing `.` is
  * trimmed rather than tokenised.
  */
@@ -124,7 +152,7 @@ export function findSmilesCandidates(text: string): string[] {
   const seen = new Set<string>();
   const candidates: string[] = [];
   for (const raw of text.split(/[\s,;?!"'“”‘’]+/)) {
-    const token = raw.replace(/\.+$/, '');
+    const token = unwrapParentheses(raw.replace(/\.+$/, ''));
     if (!looksLikeSmiles(token)) continue;
     if (seen.has(token)) continue;
     seen.add(token);

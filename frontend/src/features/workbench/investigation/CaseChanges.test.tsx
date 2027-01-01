@@ -28,28 +28,28 @@ describe('CaseChanges', () => {
 
   it('says what the turn changed, and that the frozen numbers did not', () => {
     render(<ChangesBody changes={SECOND} />);
-    const changed = screen.getByRole('list', { name: 'Đã đổi' });
-    expect(changed).toHaveTextContent('nhà nghiên cứu thêm bối cảnh: measured_pIC50 = 5.4 pIC50 (nguồn: researcher)');
-    expect(changed).toHaveTextContent('h1: đang mở → bị yếu đi — the measurement is below the interval');
-    expect(changed).toHaveTextContent("u1 đã giải quyết: the researcher's assay");
-    expect(changed).toHaveTextContent('Kết luận được đề xuất (chưa phát hành)');
-    expect(changed).toHaveTextContent('Kết luận đã phát hành trước đó vẫn được giữ: chưa thể nói: Whether it is potent');
-    const kept = screen.getByRole('list', { name: 'Giữ nguyên' });
-    expect(kept).toHaveTextContent('screening scr_frozen_1: cùng hash aaaaaaaaaaaa');
-    expect(kept).toHaveTextContent('quyết định policy và trạng thái stage không đổi');
-    expect(kept).toHaveTextContent('Đổi target hoặc ligand là một hồ sơ khác');
-    expect(screen.getByText(/Revision 6 → 13/)).toHaveTextContent('1 của nhà nghiên cứu');
+    const changed = screen.getByRole('list', { name: 'Changed' });
+    expect(changed).toHaveTextContent('researcher added context: measured_pIC50 = 5.4 pIC50 (source: researcher)');
+    expect(changed).toHaveTextContent('h1: open → weakened — the measurement is below the interval');
+    expect(changed).toHaveTextContent("u1 resolved: the researcher's assay");
+    expect(changed).toHaveTextContent('Conclusions proposed (not yet released)');
+    expect(changed).toHaveTextContent('The conclusion released earlier is kept: cannot be said yet: Whether it is potent');
+    const kept = screen.getByRole('list', { name: 'Keep as is' });
+    expect(kept).toHaveTextContent('screening scr_frozen_1: same hash aaaaaaaaaaaa');
+    expect(kept).toHaveTextContent('policy decision and stage state unchanged');
+    expect(kept).toHaveTextContent('Changing the target or ligand is a different case file');
+    expect(screen.getByText(/Revision 6 → 13/)).toHaveTextContent('1 from the researcher');
   });
 
   it('calls out a changed input hash instead of hiding it', () => {
     render(<ChangesBody changes={{ ...SECOND, artifacts: { ...SECOND.artifacts, kept: [],
       changed: [{ kind: 'screening', source_id: 'scr_frozen_1', before_sha256: 'a'.repeat(64), after_sha256: 'd'.repeat(64) }] } }} />);
-    expect(screen.getByRole('list', { name: 'Đã đổi' })).toHaveTextContent('Đầu vào khác lượt trước: screening scr_frozen_1 đổi hash aaaaaaaaaaaa… → dddddddddddd…');
+    expect(screen.getByRole('list', { name: 'Changed' })).toHaveTextContent('Input differs from the previous turn: screening scr_frozen_1 hash changed aaaaaaaaaaaa… → dddddddddddd…');
   });
 
   it('says the first turn has nothing to compare with', () => {
     render(<ChangesBody changes={{ ...SECOND, previous_run_id: null, from_revision: 0,
       artifacts: { ...SECOND.artifacts, compared: false, reason: 'the first run of the case', kept: [] } }} />);
-    expect(screen.getByText(/Lượt đầu tiên của hồ sơ/)).toBeInTheDocument();
+    expect(screen.getByText(/First turn of the case file/)).toBeInTheDocument();
   });
 });

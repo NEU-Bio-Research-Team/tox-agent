@@ -10,12 +10,14 @@ import { PageHeader } from '../../shared/ui/page-header';
 import { Segmented } from '../../shared/ui/segmented';
 import { Skeleton } from '../../shared/ui/skeleton';
 import { StatusPill } from '../../shared/ui/status-pill';
-import { RUN_STATUS_LABEL_VI } from '../../shared/lib/labels';
+import { RUN_STATUS_LABEL } from '../../shared/lib/labels';
 import type { SessionListRow } from '../../shared/api/types';
 import { fold } from '../../shared/ui/command-dialog';
-import { groupByRecency, relativeTimeVi } from './dateGroups';
+import { groupByRecency, relativeTime } from './dateGroups';
 import { useCreateSession } from './useCreateSession';
 import { useSessionsList } from './useSessionsList';
+import { plainText } from '../../shared/lib/plainText';
+import { plural } from '../../shared/lib/plural';
 
 type Filter = 'all' | 'running';
 type Sort = 'updated' | 'created' | 'runs';
@@ -30,17 +32,17 @@ function SessionListItem({ row }: { row: SessionListRow }) {
       <div className="min-w-0 flex-[1_1_280px]">
         <p className="flex items-center gap-2 text-sm font-semibold text-ink">
           {running ? <span className="size-[7px] shrink-0 animate-pulse rounded-full bg-brand" aria-hidden="true" /> : null}
-          <span className="truncate">{row.title ?? 'Session mới'}</span>
+          <span className="truncate">{row.title ?? 'New session'}</span>
         </p>
         {row.last_message_preview ? (
-          <p className="mt-0.5 truncate text-13 text-ink-secondary">{row.last_message_preview}</p>
+          <p className="mt-0.5 truncate text-13 text-ink-secondary">{plainText(row.last_message_preview)}</p>
         ) : (
-          <p className="mt-0.5 text-13 italic text-ink-tertiary">Chưa có tin nhắn</p>
+          <p className="mt-0.5 text-13 italic text-ink-tertiary">No messages yet</p>
         )}
       </div>
-      {running ? <StatusPill tone="brand">{RUN_STATUS_LABEL_VI[row.active_run!.status]}</StatusPill> : null}
-      <span className="w-14 text-right font-mono text-xs text-ink-tertiary">{row.run_count} run</span>
-      <span className="w-24 text-right text-xs text-ink-tertiary">{relativeTimeVi(row.updated_at)}</span>
+      {running ? <StatusPill tone="brand">{RUN_STATUS_LABEL[row.active_run!.status]}</StatusPill> : null}
+      <span className="w-16 text-right font-mono text-xs text-ink-tertiary">{plural(row.run_count, 'run')}</span>
+      <span className="w-24 text-right text-xs text-ink-tertiary">{relativeTime(row.updated_at)}</span>
     </Link>
   );
 }
@@ -72,14 +74,14 @@ export function SessionsPage() {
   }, [rows, search, filter, sort]);
 
   const groups = useMemo(
-    () => (sort === 'updated' ? groupByRecency(visible, (row) => row.updated_at) : [{ label: 'Tất cả', rows: visible }]),
+    () => (sort === 'updated' ? groupByRecency(visible, (row) => row.updated_at) : [{ label: 'All', rows: visible }]),
     [visible, sort],
   );
 
   const newSession = (
     <Button onClick={() => create.mutate()} disabled={create.isPending} className="h-10 gap-2 rounded-lg px-4 font-semibold">
       <Plus />
-      {create.isPending ? 'Đang tạo…' : 'Session mới'}
+      {create.isPending ? 'Creating…' : 'New session'}
     </Button>
   );
 
@@ -87,24 +89,24 @@ export function SessionsPage() {
     <WorkspacePage title="Sessions" width="page">
       <PageHeader
         title="Sessions"
-        description="Mỗi session giữ các phân tích, cuộc trò chuyện với agent và dấu vết kiểm chứng của chúng."
+        description="Each session holds its analyses, the conversation with the agent and their verification trail."
         actions={newSession}
       />
 
       {running.length > 0 ? (
-        <section aria-label="Đang chạy" className="space-y-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-tertiary">Đang chạy · {running.length}</h2>
+        <section aria-label="Running" className="space-y-2">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-tertiary">Running · {running.length}</h2>
           {running.map((row) => (
             <div key={row.session_id} className="flex flex-wrap items-center gap-3 rounded-[14px] border border-brand-soft-strong bg-brand-soft px-4 py-3.5">
               <span className="size-2 shrink-0 animate-pulse rounded-full bg-brand" aria-hidden="true" />
               <div className="min-w-0 flex-[1_1_240px]">
-                <p className="truncate text-sm font-semibold text-ink">{row.title ?? 'Session mới'}</p>
+                <p className="truncate text-sm font-semibold text-ink">{row.title ?? 'New session'}</p>
                 <p className="text-13 text-ink-secondary">
-                  Run {RUN_STATUS_LABEL_VI[row.active_run!.status]} · cập nhật {relativeTimeVi(row.updated_at)}
+                  Run {RUN_STATUS_LABEL[row.active_run!.status]} · updated {relativeTime(row.updated_at)}
                 </p>
               </div>
               <Button asChild variant="outline" size="sm" className="bg-surface-solid">
-                <Link to={`/s/${row.session_id}`}>Mở session</Link>
+                <Link to={`/s/${row.session_id}`}>Open session</Link>
               </Button>
             </div>
           ))}
@@ -116,34 +118,34 @@ export function SessionsPage() {
           <Search className="size-4 shrink-0 text-ink-tertiary" aria-hidden="true" />
           <input
             type="search"
-            aria-label="Tìm session"
-            placeholder="Tìm theo tiêu đề hoặc nội dung"
+            aria-label="Search sessions"
+            placeholder="Search by title or content"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-tertiary"
           />
-          <span className="hidden whitespace-nowrap text-xs text-ink-tertiary sm:inline">trong {rows.length} session đã tải</span>
+          <span className="hidden whitespace-nowrap text-xs text-ink-tertiary sm:inline">in {plural(rows.length, 'loaded session')}</span>
         </div>
         <Segmented<Filter>
-          label="Lọc session"
+          label="Filter sessions"
           value={filter}
           onValueChange={setFilter}
           options={[
-            { value: 'all', label: 'Tất cả' },
-            { value: 'running', label: `Đang chạy · ${running.length}` },
+            { value: 'all', label: 'All' },
+            { value: 'running', label: `Running · ${running.length}` },
           ]}
         />
         <div className="w-44">
-          <NativeSelect aria-label="Sắp xếp" className="h-10 rounded-lg" value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
-            <option value="updated">Mới cập nhật</option>
-            <option value="created">Mới tạo</option>
-            <option value="runs">Nhiều run nhất</option>
+          <NativeSelect aria-label="Sort" className="h-10 rounded-lg" value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
+            <option value="updated">Recently updated</option>
+            <option value="created">Recently created</option>
+            <option value="runs">Most runs</option>
           </NativeSelect>
         </div>
       </div>
 
       {isLoading ? (
-        <div className="space-y-px overflow-hidden rounded-xl border border-line" aria-busy="true" aria-label="Đang tải danh sách session">
+        <div className="space-y-px overflow-hidden rounded-xl border border-line" aria-busy="true" aria-label="Loading the session list">
           {Array.from({ length: 5 }, (_, index) => (
             <Skeleton key={index} className="h-[66px] rounded-none" />
           ))}
@@ -153,10 +155,10 @@ export function SessionsPage() {
       {isError ? (
         <Callout
           tone="danger"
-          title="Không tải được danh sách session"
+          title="Could not load the session list"
         >
           <Button variant="outline" size="sm" className="mt-1 bg-surface-solid" onClick={() => void refetch()}>
-            Thử lại
+            Try again
           </Button>
         </Callout>
       ) : null}
@@ -165,18 +167,18 @@ export function SessionsPage() {
         <EmptyState
           dashed
           icon={<MessageSquare />}
-          title="Chưa có session nào"
-          description="Một session giữ các phân tích, cho phép bạn hỏi agent về từng con số và lưu dấu vết kiểm chứng."
+          title="No sessions yet"
+          description="A session holds analyses, lets you ask the agent about each number, and keeps the verification trail."
           action={
             <div className="flex flex-wrap justify-center gap-2">
               <Button onClick={() => create.mutate()} disabled={create.isPending} className="gap-2 rounded-lg">
                 <Plus />
-                Tạo session đầu tiên
+                Create your first session
               </Button>
               <Button asChild variant="outline" className="gap-2 rounded-lg">
                 <Link to="/analyze">
                   <FlaskConical />
-                  Thử Phân tích nhanh
+                  Try Quick Predict
                 </Link>
               </Button>
             </div>
@@ -185,11 +187,11 @@ export function SessionsPage() {
       ) : null}
 
       {!isLoading && !isError && rows.length > 0 && visible.length === 0 ? (
-        <EmptyState icon={<Search />} title="Không có session nào khớp" description="Tìm kiếm chỉ áp dụng cho các session đã tải. Bỏ bộ lọc hoặc tải thêm." />
+        <EmptyState icon={<Search />} title="No session matches" description="Search applies only to loaded sessions. Clear the filter or load more." />
       ) : null}
 
       {visible.length > 0 ? (
-        <section aria-label="Danh sách session" className="overflow-hidden rounded-xl border border-line bg-card">
+        <section aria-label="Session list" className="overflow-hidden rounded-xl border border-line bg-card">
           {groups.map((group) => (
             <div key={group.label}>
               <h2 className="border-b border-line bg-canvas-subtle px-5 py-2 text-xs font-semibold uppercase tracking-wider text-ink-tertiary [&:not(:first-child)]:border-t">
@@ -208,11 +210,11 @@ export function SessionsPage() {
       {rows.length > 0 ? (
         <div className="flex items-center justify-center gap-4">
           <span className="text-13 text-ink-tertiary">
-            Đang hiển thị {visible.length} trong {rows.length} session đã tải
+            Showing {visible.length} of {plural(rows.length, 'loaded session')}
           </span>
           {hasNextPage && !search.trim() ? (
             <Button variant="outline" size="sm" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>
-              {isFetchingNextPage ? 'Đang tải thêm…' : 'Tải thêm'}
+              {isFetchingNextPage ? 'Loading more…' : 'Load more'}
             </Button>
           ) : null}
         </div>

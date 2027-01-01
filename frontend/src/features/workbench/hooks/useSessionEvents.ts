@@ -69,7 +69,7 @@ function invalidateQueriesForEvent(
       void queryClient.invalidateQueries({ queryKey: messagesKey(sessionId) });
       void queryClient.invalidateQueries({ queryKey: sessionsListKey });
       // The assistant may have changed the figures of an earlier answer by being asked to
-      // ("đổi sang dạng bảng"); those are cached for good, so they are refreshed here.
+      // ("switch to table form"); those are cached for good, so they are refreshed here.
       void queryClient.invalidateQueries({ queryKey: ['answer-visuals', sessionId] });
       return;
 

@@ -16,6 +16,7 @@ import { ReportFigure } from './parts/ReportFigure';
 import { citedInProse, ReportProse } from './parts/ReportProse';
 import { ReportReferences, SectionSources } from './parts/ReportReferences';
 import { ReportTable, SourceClassBadge } from './parts/ReportTable';
+import { plural } from '../../../shared/lib/plural';
 
 /** The filename a download gets. `markdown_bundle` is a zip of `report.md` plus
  * a `figures/` directory — the plain `.md` links its images at relative paths,
@@ -29,7 +30,7 @@ const DOWNLOAD_SUFFIX: Record<string, string> = {
 
 const FORMAT_LABEL: Record<string, string> = {
   markdown: 'MD',
-  markdown_bundle: 'MD + hình (.zip)',
+  markdown_bundle: 'MD + figures (.zip)',
   html: 'HTML',
   pdf: 'PDF',
 };
@@ -40,9 +41,9 @@ export function ReportBlock({ sessionId, reportId }: { sessionId: string; report
     queryFn: () => getReport(sessionId, reportId),
   });
 
-  if (query.isLoading) return <p className="text-sm text-muted-foreground">Đang tải báo cáo…</p>;
+  if (query.isLoading) return <p className="text-sm text-muted-foreground">Loading the report…</p>;
   if (query.isError || !query.data) {
-    return <p className="text-sm text-danger">Không tải được báo cáo {reportId}.</p>;
+    return <p className="text-sm text-danger">Could not load the report {reportId}.</p>;
   }
   return <ReportBody sessionId={sessionId} reportId={reportId} report={query.data} />;
 }
@@ -88,7 +89,7 @@ function ReportBody({
       // whole file in memory for the lifetime of the tab.
       URL.revokeObjectURL(url);
     } catch {
-      toast.error(`Không tải được bản ${format}.`);
+      toast.error(`Could not load the version ${format}.`);
     }
   }
 
@@ -99,7 +100,7 @@ function ReportBody({
           <div>
             <h2 className="text-lg font-semibold">{report.title}</h2>
             <p className="text-xs text-muted-foreground">
-              Phiên bản {report.version} · {report.content_sha256.slice(0, 12)}
+              Version {report.version} · {report.content_sha256.slice(0, 12)}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -109,7 +110,7 @@ function ReportBody({
               className="rounded-md border px-2 py-1 text-xs"
               aria-pressed={technical}
             >
-              {technical ? 'Xem bản tóm tắt' : 'Xem bản đầy đủ'}
+              {technical ? 'View the summary version' : 'View the full version'}
             </button>
             {report.renderings.map((item) => (
               <button
@@ -127,8 +128,7 @@ function ReportBody({
         {report.status === 'completed_with_gaps' && (
           <div className="space-y-1 rounded-md bg-warning-soft p-2 text-sm text-warning-ink">
             <p className="flex items-center gap-2">
-              <FileWarning size={16} /> Báo cáo hoàn tất với {report.gaps.length} khoảng
-              trống dữ liệu được ghi rõ.
+              <FileWarning size={16} /> Report finished with {report.gaps.length} data gaps are stated explicitly.
             </p>
             {/* Each gap links to the section it affects, so "completed with
                 gaps" is a claim a reader can check rather than a badge. */}
@@ -147,7 +147,7 @@ function ReportBody({
           </div>
         )}
 
-        <nav className="flex flex-wrap gap-2" aria-label="Mục báo cáo">
+        <nav className="flex flex-wrap gap-2" aria-label="Report section">
           {report.sections.map((section) => (
             <a
               key={section.section_id}
@@ -261,7 +261,7 @@ function SectionView({
       {(section.table_ids ?? []).map((tableId) => {
         const table = tables.get(tableId);
         return table ? <ReportTable key={tableId} table={table} /> : (
-          <MissingRef key={tableId} kind="bảng" id={tableId} />
+          <MissingRef key={tableId} kind="table" id={tableId} />
         );
       })}
 
@@ -275,7 +275,7 @@ function SectionView({
             figure={figure}
           />
         ) : (
-          <MissingRef key={figureId} kind="hình" id={figureId} />
+          <MissingRef key={figureId} kind="figure" id={figureId} />
         );
       })}
 
@@ -347,7 +347,7 @@ function sectionGaps(report: ReportArtifact, section: ReportSection) {
 function MissingRef({ kind, id }: { kind: string; id: string }) {
   return (
     <p className="rounded-md bg-warning-soft p-2 text-xs text-warning-ink">
-      Mục này tham chiếu {kind} <code>{id}</code> nhưng báo cáo không chứa nó.
+      This section references {kind} <code>{id}</code> but the report does not contain it.
     </p>
   );
 }
@@ -360,15 +360,15 @@ function SubstanceFacts({ report }: { report: ReportArtifact }) {
     <dl className="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1 text-sm">
       {subject.preferred_name && (
         <>
-          <dt className="text-muted-foreground">Tên</dt>
+          <dt className="text-muted-foreground">Name</dt>
           <dd>{subject.preferred_name}</dd>
         </>
       )}
-      <dt className="text-muted-foreground">SMILES chuẩn hoá</dt>
+      <dt className="text-muted-foreground">Standardised SMILES</dt>
       <dd className="break-all font-mono text-xs">{subject.canonical_smiles}</dd>
       {identifiers.length > 0 && (
         <>
-          <dt className="text-muted-foreground">Định danh</dt>
+          <dt className="text-muted-foreground">Identity</dt>
           <dd>
             {identifiers.map(([key, value]) => `${key}: ${String(value)}`).join(' · ')}
           </dd>
@@ -376,7 +376,7 @@ function SubstanceFacts({ report }: { report: ReportArtifact }) {
       )}
       {(subject.synonyms ?? []).length > 0 && (
         <>
-          <dt className="text-muted-foreground">Tên khác</dt>
+          <dt className="text-muted-foreground">Other names</dt>
           <dd>{subject.synonyms.slice(0, 8).join(', ')}</dd>
         </>
       )}
@@ -405,7 +405,7 @@ function ExplanationView({
         // The reason code, not "explanation failed". Five different causes lead
         // to five different actions (XAI-01).
         <p className="rounded-md bg-warning-soft p-2 text-sm text-warning-ink">
-          Không tạo được explanation cho {target}
+          Could not create an explanation for {target}
           {explanation.failure_reason ? `: ${explanation.failure_reason}` : '.'}
         </p>
       ) : (
@@ -418,7 +418,7 @@ function ExplanationView({
             />
           ) : (
             <p className="rounded-md bg-warning-soft p-2 text-sm text-warning-ink">
-              Có số liệu attribution nhưng không có hình
+              Attribution numbers exist but there is no figure
               {explanation.failure_reason ? `: ${explanation.failure_reason}` : '.'}
             </p>
           )}
@@ -427,7 +427,7 @@ function ExplanationView({
       )}
       {explanation.status === 'partial' && (
         <p className="text-xs text-ink-secondary">
-          Explanation này là một phần, không phải kết quả hoàn chỉnh.
+          This explanation is partial, not a complete result.
         </p>
       )}
     </div>
@@ -435,10 +435,10 @@ function ExplanationView({
 }
 
 const RELATION_LABEL: Record<string, string> = {
-  supports: 'Ủng hộ',
-  contradicts: 'Mâu thuẫn',
-  contextualizes: 'Bổ sung ngữ cảnh',
-  insufficient: 'Không đủ dữ liệu',
+  supports: 'Supporting',
+  contradicts: 'Conflicting',
+  contextualizes: 'Add context',
+  insufficient: 'Not enough data',
 };
 
 function EvidenceSynthesisView({
@@ -466,8 +466,8 @@ function EvidenceSynthesisView({
             {[
               item.endpoint ? `endpoint: ${item.endpoint}` : null,
               item.assay ? `assay: ${item.assay}` : null,
-              item.organism ? `sinh vật: ${item.organism}` : null,
-              item.dose_context ? `liều: ${item.dose_context}` : null,
+              item.organism ? `organism: ${item.organism}` : null,
+              item.dose_context ? `dose: ${item.dose_context}` : null,
             ]
               .filter(Boolean)
               .join(' · ')}
@@ -497,7 +497,7 @@ function ConclusionsView({ report }: { report: ReportArtifact }) {
         <li key={item.conclusion_id}>
           <span className="font-medium">
             {item.is_integrated
-              ? 'Diễn giải tích hợp'
+              ? 'Integrated interpretation'
               : [item.endpoint, item.task].filter(Boolean).join(' / ')}
             :
           </span>{' '}
@@ -520,8 +520,8 @@ function RecommendationsView({ report }: { report: ReportArtifact }) {
             {item.text}
           </p>
           <p className="text-xs text-ink-secondary">
-            Cơ sở: {item.rationale}
-            {item.conditions ? ` · Điều kiện: ${item.conditions}` : ''}
+            Basis: {item.rationale}
+            {item.conditions ? ` · Condition: ${item.conditions}` : ''}
           </p>
         </li>
       ))}
@@ -553,7 +553,7 @@ function ClaimsView({
   return (
     <details className="text-xs">
       <summary className="cursor-pointer text-ink-secondary">
-        Truy nguồn {resolved.length} phát biểu
+        Trace to sources {plural(resolved.length, 'statement')}
       </summary>
       <ul className="mt-1 space-y-1">
         {resolved.map((claim) => (
@@ -583,7 +583,7 @@ function ProvenanceView({ report }: { report: ReportArtifact }) {
     ['Predictor version', String(provenance.predictor_service_version ?? '—')],
     ['Compiler', String(provenance.compiler_version ?? '—')],
     ['Report hash', report.content_sha256.slice(0, 16)],
-    ['Tạo lúc', report.created_at],
+    ['Created at', report.created_at],
   ];
   return (
     <div className="space-y-2 text-sm">
@@ -597,7 +597,7 @@ function ProvenanceView({ report }: { report: ReportArtifact }) {
       </dl>
       <details>
         <summary className="cursor-pointer text-xs text-ink-secondary">
-          Provenance đầy đủ
+          Full provenance
         </summary>
         <pre className="mt-1 overflow-x-auto rounded-md border p-2 text-2xs">
           {JSON.stringify(provenance, null, 2)}

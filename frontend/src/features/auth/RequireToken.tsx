@@ -47,7 +47,7 @@ export function RequireToken({ children }: { children: ReactNode }) {
         setLocalToken(accessToken);
       })
       .catch((cause: unknown) => {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : 'Đăng nhập thất bại.');
+        if (!cancelled) setError(cause instanceof Error ? cause.message : 'Sign-in failed.');
       })
       .finally(() => {
         if (cancelled) return;
@@ -78,7 +78,7 @@ export function RequireToken({ children }: { children: ReactNode }) {
         window.location.assign(await beginLogin(provider));
       } catch (cause) {
         setSigningIn(false);
-        setError(cause instanceof Error ? cause.message : 'Không bắt đầu được đăng nhập.');
+        setError(cause instanceof Error ? cause.message : 'Could not start sign-in.');
       }
     };
     return (
@@ -91,10 +91,10 @@ export function RequireToken({ children }: { children: ReactNode }) {
           style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--line)' }}
         >
           <h1 className="mb-1 text-lg font-semibold text-ink">
-            Kết nối ToxAgent
+            Connect to ToxAgent
           </h1>
           <p className="mb-6 text-sm text-ink-secondary">
-            Đăng nhập bằng tài khoản tổ chức của bạn.
+            Sign in with your organisation account.
           </p>
           {error && (
             <p className="mb-4 text-sm text-danger">
@@ -102,7 +102,7 @@ export function RequireToken({ children }: { children: ReactNode }) {
             </p>
           )}
           <Button type="button" className="w-full" disabled={signingIn} onClick={startLogin}>
-            {signingIn ? 'Đang đăng nhập…' : 'Đăng nhập'}
+            {signingIn ? 'Signing in…' : 'Sign in'}
           </Button>
         </div>
       </div>
@@ -119,7 +119,7 @@ export function RequireToken({ children }: { children: ReactNode }) {
     event.preventDefault();
     const trimmed = draft.trim();
     if (!trimmed) {
-      setError('Nhập access token trước khi tiếp tục.');
+      setError('Enter an access token before continuing.');
       return;
     }
     setToken(trimmed);
@@ -137,10 +137,10 @@ export function RequireToken({ children }: { children: ReactNode }) {
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--line)' }}
       >
         <h1 className="mb-1 text-lg font-semibold text-ink">
-          Kết nối ToxAgent
+          Connect to ToxAgent
         </h1>
         <p className="mb-6 text-sm text-ink-secondary">
-          Dán access token được cấp cho phiên internal alpha.
+          Paste the access token issued for the internal alpha session.
         </p>
         <div className="space-y-2">
           <Label htmlFor="token">Access token</Label>
@@ -162,7 +162,7 @@ export function RequireToken({ children }: { children: ReactNode }) {
           </p>
         )}
         <Button type="submit" className="mt-6 w-full">
-          Kết nối
+          Connect
         </Button>
       </form>
     </div>

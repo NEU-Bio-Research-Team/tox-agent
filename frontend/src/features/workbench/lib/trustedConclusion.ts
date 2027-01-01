@@ -19,13 +19,13 @@ export function trustedConclusionOf(source: Pick<DecisionDossier | ScientificCas
 export function basisNote(trusted: TrustedConclusion): string | null {
   if (trusted.basis === 'earlier_release') {
     return trusted.unpublished_proposal_present
-      ? 'Đây là kết luận đã được duyệt trước đó. Lượt gần nhất có đề xuất mới nhưng chưa được duyệt nên chưa hiển thị ở đây.'
-      : 'Đây là kết luận đã được duyệt trước đó.';
+      ? 'This is the conclusion approved earlier. The latest turn has a new proposal that has not been approved, so it is not shown here.'
+      : 'This is the conclusion approved earlier.';
   }
   if (trusted.basis === 'none') {
     return trusted.unpublished_proposal_present
-      ? 'Chưa có kết luận được duyệt. Lượt gần nhất có một đề xuất chưa được duyệt nên không hiển thị như kết luận.'
-      : 'Chưa có kết luận được duyệt.';
+      ? 'No approved conclusion yet. The latest turn has a proposal that has not been approved, so it is not shown as a conclusion.'
+      : 'No approved conclusion yet.';
   }
   return null;
 }

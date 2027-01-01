@@ -4,7 +4,7 @@ import { CanvasMoleculeEditor, type CanvasEditorOnChangeMolecule } from 'react-o
 import { Button } from '../../shared/ui/button';
 
 /**
- * The "Vẽ" tab: the same client-side openchemlib editor the
+ * The "Draw" tab: the same client-side openchemlib editor the
  * composer's dialog uses, laid out inline the way the production page had its
  * editor. Nothing is sent anywhere while drawing; the SMILES reaches the
  * analysis input only when the user asks for it, so a half-drawn structure
@@ -25,7 +25,7 @@ export function StructureDrawPanel({
 
   return (
     <div className="space-y-3">
-      <p className="text-13 text-ink-secondary">Vẽ cấu trúc, rồi dùng SMILES của nó để phân tích.</p>
+      <p className="text-13 text-ink-secondary">Draw a structure, then use its SMILES to analyse.</p>
 
       <div className="overflow-hidden rounded-xl border border-line bg-depiction">
         <div className="w-full" style={{ minHeight: 320, height: 'clamp(320px, 44vh, 420px)' }}>
@@ -33,11 +33,11 @@ export function StructureDrawPanel({
         </div>
       </div>
 
-      <p className="truncate font-mono text-xs text-ink-secondary">{pendingSmiles || 'Chưa vẽ cấu trúc nào.'}</p>
+      <p className="truncate font-mono text-xs text-ink-secondary">{pendingSmiles || 'No structure drawn yet.'}</p>
 
       <Button type="button" variant="outline" className="w-full gap-2" onClick={() => onSmilesExtracted(pendingSmiles)} disabled={disabled || !pendingSmiles}>
         <WandSparkles />
-        Dùng SMILES đã vẽ
+        Use the drawn SMILES
       </Button>
     </div>
   );

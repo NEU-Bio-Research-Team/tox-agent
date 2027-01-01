@@ -6,8 +6,10 @@ import { AnswerSummaryCard, AnswerVisuals } from '../answer/AnswerVisuals';
 import { ReleaseBanner } from '../answer/ReleaseBanner';
 import { ApiError } from '../../../shared/api/types';
 
-/** #47: trạng thái phát hành của một run, đọc từ run chứ không suy từ văn bản.
- * Dùng cho cả câu trả lời đã công bố và kết quả bị giữ lại (không có answer). */
+/**
+ * #47: the release status of a run, read from the run rather than inferred from text.
+ * Used for both a published answer and a held-back result (no answer).
+ */
 export function RunResultBanner({ sessionId, runId }: { sessionId: string; runId: string }) {
   const result = useRunResult(sessionId, runId);
   return (
@@ -18,7 +20,7 @@ export function RunResultBanner({ sessionId, runId }: { sessionId: string; runId
           to={`/s/${sessionId}/runs/${runId}?tab=release`}
           className="text-xs font-medium text-link underline"
         >
-          Xem vì sao →
+          See why →
         </Link>
       )}
     </div>
@@ -50,23 +52,23 @@ export function AnswerBlock({
     queryKey: ['answer', sessionId, answerId],
     queryFn: () => getAnswer(sessionId, answerId),
   });
-  // Cùng một câu trả lời có thể là bản đã review, bản đã sửa rồi review, hoặc
-  // chỉ là dữ kiện của một kết quả bị giữ lại. Một message đời cũ không có
-  // result_ref: hỏi theo run của chính answer, để server trả "không biết đã
-  // review hay chưa" thay vì không hiện gì (§10.3).
+  // The same answer can be a reviewed version, a version fixed and then reviewed, or
+  // is only a fact about a held-back result. An old message has no
+  // result_ref: ask by the answer's own run, so the server returns "unknown whether
+  // reviewed" instead of showing nothing (§10.3).
   const result = useRunResult(sessionId, runId ?? query.data?.run_id);
 
   if (query.isLoading) {
     return (
       <p className="text-sm text-ink-secondary">
-        Đang tải câu trả lời…
+        Loading the answer…
       </p>
     );
   }
   if (query.isError || !query.data) {
     return (
       <p className="text-sm text-danger">
-        Không tải được câu trả lời này.
+        Could not load this answer.
       </p>
     );
   }

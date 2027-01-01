@@ -3,7 +3,7 @@ import { formatThreshold } from './EndpointCard';
 
 describe('formatThreshold', () => {
   it('shows three decimals at most, not the float the model stored', () => {
-    // Live 2026-12-28: the card printed "ngưỡng 0.4133453071117401".
+    // Live 2026-12-28: the card printed "threshold 0.4133453071117401".
     expect(formatThreshold(0.4133453071117401)).toBe('0.413');
   });
 

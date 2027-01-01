@@ -41,10 +41,10 @@ describe('AttributionPanel', () => {
     });
     renderPanel();
 
-    expect(await screen.findByText('Attribution theo endpoint')).toBeInTheDocument();
-    expect(screen.getByText(/không chứng minh quan hệ nhân quả/i)).toBeInTheDocument();
-    expect(screen.getByText(/partial.*không coi.*hoàn chỉnh/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Mở observation attribution/i })).toHaveAttribute(
+    expect(await screen.findByText('Attribution by endpoint')).toBeInTheDocument();
+    expect(screen.getByText(/does not prove causation/i)).toBeInTheDocument();
+    expect(screen.getByText(/partial.*do not treat.*complete/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Open attribution observation/i })).toHaveAttribute(
       'href', '/s/ses_1/observations/obs_1',
     );
   });
@@ -53,6 +53,6 @@ describe('AttributionPanel', () => {
     listAttributions.mockRejectedValue(new Error('HTTP 404'));
     renderPanel();
 
-    expect(await screen.findByText(/Không tải được attribution/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Could not load attribution/i)).toBeInTheDocument();
   });
 });

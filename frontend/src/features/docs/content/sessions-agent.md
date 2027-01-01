@@ -1,19 +1,19 @@
-Session là nơi công việc được giữ lại. Trong một session bạn chạy phân tích, hỏi agent về chúng và theo dõi điều tra: dấu vết agent đã làm, bằng chứng nó đọc và báo cáo nó viết.
+A session is where work is kept. In a session you run analyses, ask the agent about them and follow the investigation: the trail of what the agent did, the evidence it read and the report it wrote.
 
-## Hỏi agent
+## Asking the agent
 
-Gõ SMILES hoặc một câu hỏi vào khung chat. Một SMILES đứng một mình được phân tích trực tiếp, không cần model. Một câu hỏi cần agent, và agent gửi câu hỏi tới một [model AI](/docs/ai-model).
+Type a SMILES or a question into the chat box. A SMILES on its own is analysed directly, without a model. A question needs the agent, and the agent sends the question to an [AI model](/docs/ai-model).
 
-Khi session có nhiều chủ thể, hãy chọn một trước khi hỏi. Hệ thống không tự chọn hộ, vì đổi target hoặc ligand là một hồ sơ khác.
+When a session has several subjects, choose one before asking. The system does not choose for you, because changing the target or the ligand makes it a different case file.
 
-## Mỗi con số được kiểm tra
+## Every number is checked
 
-Mỗi con số trong câu trả lời của agent được đối chiếu với quan sát mà nó đến từ, trước khi câu trả lời được lưu. Câu trả lời không kiểm tra được sẽ bị thay bằng một bản dự phòng được đánh dấu rõ.
+Every number in the agent's answer is checked against the observation it came from, before the answer is stored. An answer that cannot be verified is replaced by a clearly marked fallback.
 
-> [!NOTE] Đã kiểm tra không có nghĩa là đúng
+> [!NOTE] Checked does not mean correct
 >
-> Banner "Đã kiểm tra hỗ trợ của nguồn" nghĩa là các claim được đối chiếu với nguồn mà chúng dẫn. Điều đó không có nghĩa kết luận đúng về khoa học.
+> The "Claims cross-checked against sources" banner means that each claim was compared with the source it cites. It does not mean the conclusion is scientifically correct.
 
-## Xem nguồn và kiểm chứng
+## Viewing sources and verification
 
-Dưới mỗi câu trả lời, liên kết **Nguồn và kiểm chứng** mở bảng kết quả bên phải: các giai đoạn trước khi phát hành, từng claim, và những nguồn được trích dẫn. Xem thêm [Bốn ràng buộc của ToxAgent](/docs/principles).
+Under each answer, the **Sources and verification** link opens the results panel on the right: the stages before release, each claim, and the cited sources. See also [Four constraints of ToxAgent](/docs/principles).

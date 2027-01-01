@@ -5,15 +5,15 @@ import { Logo } from '../shared/ui/logo';
 function describeError(error: unknown): { title: string; detail: string; status?: string } {
   if (isRouteErrorResponse(error)) {
     return {
-      title: 'Không tải được trang',
+      title: 'Could not load the page',
       status: `${error.status} ${error.statusText}`.trim(),
-      detail: typeof error.data === 'string' ? error.data : 'Đã xảy ra lỗi định tuyến không mong đợi.',
+      detail: typeof error.data === 'string' ? error.data : 'An unexpected routing error occurred.',
     };
   }
   if (error instanceof Error) {
-    return { title: 'Lỗi ứng dụng', detail: error.message || 'Đã xảy ra lỗi không mong đợi.' };
+    return { title: 'Application error', detail: error.message || 'An unexpected error occurred.' };
   }
-  return { title: 'Lỗi ứng dụng', detail: 'Đã xảy ra lỗi không xác định.' };
+  return { title: 'Application error', detail: 'An unknown error occurred.' };
 }
 
 export function RouteErrorBoundary() {
@@ -29,10 +29,10 @@ export function RouteErrorBoundary() {
           <p className="text-sm text-ink-secondary">{description.detail}</p>
           <div className="flex flex-wrap gap-3">
             <Button type="button" onClick={() => window.location.reload()}>
-              Tải lại trang
+              Reload page
             </Button>
             <Button type="button" variant="outline" onClick={() => { window.location.href = '/sessions'; }}>
-              Về danh sách session
+              Back to sessions
             </Button>
           </div>
         </section>

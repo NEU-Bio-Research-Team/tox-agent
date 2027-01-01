@@ -24,7 +24,7 @@ function StructureEditorLoadingDialog() {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="status" aria-live="polite">
       <div className="rounded-xl border p-4 text-sm shadow-lg bg-surface">
-        Đang tải trình vẽ cấu trúc…
+        Loading the structure editor…
       </div>
     </div>
   );
@@ -76,8 +76,10 @@ export function MessageComposer({
   sessionId: string;
   hasActiveAnalysis: boolean;
   disabled: boolean;
-  /** Bumped by the parent to open and focus the SMILES field — e.g. when a
-   * "Nhập SMILES" clarification button is pressed. */
+  /**
+   * Bumped by the parent to open and focus the SMILES field — e.g. when a
+   * "Enter SMILES" clarification button is pressed.
+   */
   focusSmilesSignal?: number;
   /** Recognition/edit actions can fill the field, but never submit it. */
   smilesPrefill?: SmilesPrefill;
@@ -87,9 +89,11 @@ export function MessageComposer({
    * deployment fact (is `TOXAGENT_OCR_URL` configured?), not a permanent
    * limitation, so the upload dialog's copy must not hardcode "unsupported". */
   structureRecognitionAvailable?: boolean;
-  /** Section 8.2.1's "Hỏi về phân tích này": a non-active analysis the user
+  /**
+   * Section 8.2.1's "Ask about this analysis": a non-active analysis the user
    * is explicitly targeting the next message at, shown as a removable chip
-   * so it's clear this differs from whatever is `active_analysis` today. */
+   * so it's clear this differs from whatever is `active_analysis` today.
+   */
   analysisContext?: AnalysisContext | null;
   onClearAnalysisContext?: () => void;
   onSend: (input: SendMessageInput) => Promise<boolean>;
@@ -252,12 +256,12 @@ export function MessageComposer({
     <div className="ta-glass rounded-[var(--radius-floating)] border p-3 shadow-[var(--shadow-float)] transition-shadow focus-within:shadow-[0_0_0_3px_var(--purple-glow),var(--shadow-float)] bg-surface border-line-strong">
       {analysisContext && (
         <div className="mb-2 flex items-center gap-1.5 self-start rounded-full px-2.5 py-1 text-xs font-medium" style={chipStyle}>
-          <span>Đang hỏi về {analysisContext.label}</span>
+          <span>Asking about {analysisContext.label}</span>
           {onClearAnalysisContext && (
             <button
               type="button"
               onClick={onClearAnalysisContext}
-              aria-label="Bỏ ngữ cảnh phân tích, quay về analysis đang active"
+              aria-label="Drop the analysis context and return to the active analysis"
               className="rounded-full hover:opacity-70"
             >
               <X className="h-3 w-3" />
@@ -277,7 +281,7 @@ export function MessageComposer({
           <button
             type="button"
             onClick={clearStagedImage}
-            aria-label="Bỏ ảnh đã chọn"
+            aria-label="Remove the selected image"
             className="rounded-full p-0.5 hover:opacity-70"
           >
             <X className="h-3.5 w-3.5 text-ink-tertiary" />
@@ -286,7 +290,7 @@ export function MessageComposer({
       )}
       <Textarea
         ref={textareaRef}
-        placeholder={hasActiveAnalysis ? 'Hỏi về kết quả này…' : 'Nhập SMILES hoặc mô tả yêu cầu…'}
+        placeholder={hasActiveAnalysis ? 'Ask about this result…' : 'Enter a SMILES or describe your request…'}
         value={text}
         onChange={(event) => setText(event.target.value)}
         onCompositionStart={() => setComposing(true)}
@@ -318,7 +322,7 @@ export function MessageComposer({
                 onChange={(event) => setSmiles(event.target.value)}
                 className="h-6 w-[220px] border-0 bg-transparent px-1 font-mono text-xs shadow-none focus-visible:ring-0"
               />
-              <button type="button" onClick={closeSmilesField} aria-label="Bỏ SMILES" className="rounded-full p-0.5 hover:opacity-70">
+              <button type="button" onClick={closeSmilesField} aria-label="Remove SMILES" className="rounded-full p-0.5 hover:opacity-70">
                 <X className="h-3 w-3" />
               </button>
             </div>
@@ -330,7 +334,7 @@ export function MessageComposer({
               <button
                 type="button"
                 onClick={() => setDismissedDetection(detectedSmiles)}
-                aria-label="Không phân tích chuỗi này như phân tử"
+                aria-label="Do not analyse this string as a molecule"
                 className="rounded-full hover:opacity-70"
               >
                 <X className="h-3 w-3" />
@@ -340,7 +344,7 @@ export function MessageComposer({
           {ambiguousMolecule && (
             <>
               <p role="status" className="text-2xs leading-snug text-ink-secondary">
-                Câu này có {suggestion.candidates.length} chuỗi giống SMILES. Chọn chuỗi cần phân tích:
+                This message has {suggestion.candidates.length} SMILES-like strings. Choose the one to analyse:
               </p>
               {suggestion.candidates.map((candidate) => (
                 <button
@@ -364,14 +368,14 @@ export function MessageComposer({
       <div className="flex items-center gap-1.5 border-t pt-2">
         <Popover open={attachMenuOpen} onOpenChange={setAttachMenuOpen}>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Thêm SMILES, ảnh hoặc bản vẽ">
+            <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Add SMILES, image or drawing">
               <Plus className="h-4 w-4" />
             </Button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-48 p-1">
             {attachItem('SMILES', Hash, openSmilesField)}
-            {attachItem('Ảnh', ImageUp, () => setImageDialogOpen(true))}
-            {attachItem('Vẽ cấu trúc', PenTool, () => setDrawDialogOpen(true))}
+            {attachItem('Image', ImageUp, () => setImageDialogOpen(true))}
+            {attachItem('Draw structure', PenTool, () => setDrawDialogOpen(true))}
           </PopoverContent>
         </Popover>
 
@@ -384,7 +388,7 @@ export function MessageComposer({
                 variant="ghost"
                 size="sm"
                 className="h-8 gap-1 px-2 text-xs"
-                aria-label="Ngưỡng hERG (chuyên gia)"
+                aria-label="hERG threshold (expert)"
               >
                 <Gauge className="h-3.5 w-3.5" />
                 {thresholdHerg.trim() ? `hERG ${thresholdHerg.trim()}` : null}
@@ -392,12 +396,12 @@ export function MessageComposer({
             </PopoverTrigger>
             <PopoverContent align="start" className="w-64">
               <Label htmlFor="herg-threshold" className="text-xs">
-                hERG threshold override (expert — backend từ chối nếu token không có role expert)
+                hERG threshold override (expert — the backend rejects it if the token has no expert role)
               </Label>
               <Input
                 id="herg-threshold"
                 className="mt-1 h-8 text-xs"
-                placeholder="vd. 0.3"
+                placeholder="e.g. 0.3"
                 value={thresholdHerg}
                 onChange={(event) => setThresholdHerg(event.target.value)}
               />
@@ -411,7 +415,7 @@ export function MessageComposer({
           variant="primary-gloss"
           size="icon-circle"
           className="ml-auto"
-          aria-label="Gửi"
+          aria-label="Send"
         >
           <Send className="h-3.5 w-3.5" />
         </Button>

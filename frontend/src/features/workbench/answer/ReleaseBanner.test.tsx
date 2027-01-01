@@ -25,14 +25,14 @@ describe('ReleaseBanner', () => {
 
   it('says the claims were checked against their sources, not that they are right', () => {
     render(<ReleaseBanner result={result()} />);
-    expect(screen.getByText('Số liệu đã được đối chiếu với nguồn')).toBeInTheDocument();
-    expect(screen.getByText(/chưa có nghĩa kết luận chắc chắn đúng về khoa học/)).toBeInTheDocument();
+    expect(screen.getByText('The figures were cross-checked against sources')).toBeInTheDocument();
+    expect(screen.getByText(/does not mean the conclusion is certainly scientifically correct/)).toBeInTheDocument();
   });
 
   it('distinguishes an answer that was repaired once and then passed', () => {
     render(<ReleaseBanner result={result({ review_status: 'repaired_and_passed' })} />);
-    expect(screen.getByText('Đã chỉnh lại một lần rồi mới khớp nguồn')).toBeInTheDocument();
-    expect(screen.getByText(/đã được bỏ hoặc thu hẹp/)).toBeInTheDocument();
+    expect(screen.getByText('Revised once before it matched the sources')).toBeInTheDocument();
+    expect(screen.getByText(/removed or narrowed/)).toBeInTheDocument();
   });
 
   it('tells the reader what was confirmed, what is open and what is needed when withheld', () => {
@@ -45,16 +45,16 @@ describe('ReleaseBanner', () => {
           detail: {
             confirmed_facts: [{ text: 'hERG probability', value: 0.81 }],
             unresolved_claim_ids: ['c2'],
-            needed_inputs: ['free plasma Cmax ở liều dự kiến'],
+            needed_inputs: ['free plasma Cmax at the intended dose'],
           },
         })}
       />,
     );
-    expect(screen.getByText('Chỉ công bố dữ kiện xác nhận được')).toBeInTheDocument();
-    const detail = screen.getByText(/dữ kiện đã xác nhận vẫn được giữ lại/);
-    expect(detail.textContent).toContain('1 ý chưa có nguồn hỗ trợ nên không hiển thị');
-    expect(detail.textContent).toContain('vẫn còn ý chưa được nguồn hỗ trợ');
-    expect(detail.textContent).toContain('free plasma Cmax ở liều dự kiến');
+    expect(screen.getByText('Publish only confirmed facts')).toBeInTheDocument();
+    const detail = screen.getByText(/confirmed fact is still kept/);
+    expect(detail.textContent).toContain('1 claim without source support is not shown');
+    expect(detail.textContent).toContain('some claims are still not supported by sources');
+    expect(detail.textContent).toContain('free plasma Cmax at the intended dose');
   });
 
   it.each([null, 'ans_coverage'])('does not mark an empty result as published (public ref: %s)', (id) => {
@@ -62,11 +62,11 @@ describe('ReleaseBanner', () => {
       disposition: 'partial_facts', review_status: id ? 'not_applicable' : 'blocked',
       public_answer_id: id, detail: { confirmed_facts: [] },
     })} />);
-    expect(screen.getByText('Chưa có dữ kiện đủ căn cứ để công bố')).toBeInTheDocument();
-    const steps = screen.getByRole('list', { name: 'Các bước kiểm tra' });
-    expect(steps).toHaveTextContent('Công bố (chưa tới)');
-    expect(steps).not.toHaveTextContent('Công bố phần đã xác nhận');
-    expect(steps).toHaveTextContent(id ? 'Đối chiếu nguồn (bỏ qua)' : 'Đối chiếu nguồn (chưa đạt)');
+    expect(screen.getByText('No well-founded fact to publish yet')).toBeInTheDocument();
+    const steps = screen.getByRole('list', { name: 'Checking steps' });
+    expect(steps).toHaveTextContent('Published (not reached)');
+    expect(steps).not.toHaveTextContent('Publish the confirmed part');
+    expect(steps).toHaveTextContent(id ? 'Cross-check sources (skipped)' : 'Cross-check sources (not passed)');
   });
 
   it('does not call provider failure a negative finding', () => {
@@ -74,16 +74,16 @@ describe('ReleaseBanner', () => {
       disposition: 'partial_facts', execution_outcome: 'provider_failed',
       review_status: 'not_applicable', detail: { confirmed_facts: [] },
     })} />);
-    expect(screen.getByText(/Không truy cập được nguồn cần kiểm tra/)).toBeInTheDocument();
+    expect(screen.getByText(/The source to be checked could not be reached/)).toBeInTheDocument();
   });
 
   it('does not call a reviewer that could not judge a pass', () => {
     render(
       <ReleaseBanner result={result({ disposition: 'withhold', review_status: 'cannot_judge' })} />,
     );
-    expect(screen.getByText('Kết quả bị giữ lại, chưa công bố')).toBeInTheDocument();
-    expect(screen.getByText(/chưa đủ căn cứ để đánh giá/)).toBeInTheDocument();
-    expect(screen.queryByText(/đã được đối chiếu với nguồn/)).not.toBeInTheDocument();
+    expect(screen.getByText('Result held back, not published')).toBeInTheDocument();
+    expect(screen.getByText(/not enough basis to assess/)).toBeInTheDocument();
+    expect(screen.queryByText(/cross-checked against sources/)).not.toBeInTheDocument();
   });
 
   it('calls a legacy run unknown rather than passed', () => {
@@ -92,8 +92,8 @@ describe('ReleaseBanner', () => {
         result={{ run_id: 'run_0', recorded: false, release_policy: 'legacy' } as RunResult}
       />,
     );
-    expect(screen.getByText('Chưa có thông tin kiểm chứng')).toBeInTheDocument();
-    expect(screen.getByText(/chưa rõ nó đã được kiểm tra hay chưa/)).toBeInTheDocument();
+    expect(screen.getByText('No verification information yet')).toBeInTheDocument();
+    expect(screen.getByText(/it is unclear whether it was checked/)).toBeInTheDocument();
   });
 
   describe('a legacy run that the release gate reviewed', () => {
@@ -117,17 +117,17 @@ describe('ReleaseBanner', () => {
 
     it('reports the review that ran instead of saying it is unknown', () => {
       render(<ReleaseBanner result={legacy()} />);
-      expect(screen.getByText('Đã chỉnh lại một lần rồi mới khớp nguồn')).toBeInTheDocument();
-      expect(screen.queryByText('Chưa có thông tin kiểm chứng')).not.toBeInTheDocument();
-      const steps = screen.getByRole('list', { name: 'Các bước kiểm tra' });
-      expect(steps).toHaveTextContent('Chỉnh lại (xong)');
-      expect(steps).toHaveTextContent('Đối chiếu nguồn (xong)');
+      expect(screen.getByText('Revised once before it matched the sources')).toBeInTheDocument();
+      expect(screen.queryByText('No verification information yet')).not.toBeInTheDocument();
+      const steps = screen.getByRole('list', { name: 'Checking steps' });
+      expect(steps).toHaveTextContent('Revised (done)');
+      expect(steps).toHaveTextContent('Cross-check sources (done)');
     });
 
     it('does not claim a review that passed when the first pass already matched the sources', () => {
       render(<ReleaseBanner result={legacy({ outcome: 'reviewed', repaired: false, review_rounds: 1 })} />);
-      expect(screen.getByText('Các ý đã được đối chiếu với nguồn')).toBeInTheDocument();
-      expect(screen.getByText(/chưa có nghĩa kết luận chắc chắn đúng về khoa học/)).toBeInTheDocument();
+      expect(screen.getByText('Claims cross-checked against sources')).toBeInTheDocument();
+      expect(screen.getByText(/does not mean the conclusion is certainly scientifically correct/)).toBeInTheDocument();
     });
 
     it('never presents an answer released over an unresolved review as passed', () => {
@@ -136,10 +136,10 @@ describe('ReleaseBanner', () => {
           result={legacy({ outcome: 'released_with_unresolved_review', semantically_passed: false, unresolved_claim_count: 2 })}
         />,
       );
-      expect(screen.getByText('Đã công bố, nhưng còn ý chưa được nguồn hỗ trợ')).toBeInTheDocument();
-      expect(screen.getByText(/2 ý vẫn chưa được nguồn hỗ trợ/)).toBeInTheDocument();
-      expect(screen.getByRole('list', { name: 'Các bước kiểm tra' })).toHaveTextContent('Đối chiếu nguồn (chưa đạt)');
-      expect(screen.queryByText(/khớp nguồn/)).not.toBeInTheDocument();
+      expect(screen.getByText('Published, but some claims are still not supported by sources')).toBeInTheDocument();
+      expect(screen.getByText(/2 claims are still not supported by their sources/)).toBeInTheDocument();
+      expect(screen.getByRole('list', { name: 'Checking steps' })).toHaveTextContent('Cross-check sources (not passed)');
+      expect(screen.queryByText(/match/)).not.toBeInTheDocument();
     });
 
     it('says an ungated answer was not checked', () => {
@@ -148,13 +148,13 @@ describe('ReleaseBanner', () => {
           result={legacy({ outcome: 'ungated', semantically_passed: false, repaired: false, review_rounds: 0, ungated_reason: 'review did not complete' })}
         />,
       );
-      expect(screen.getByText('Chưa đối chiếu được câu trả lời này')).toBeInTheDocument();
-      expect(screen.getByRole('list', { name: 'Các bước kiểm tra' })).toHaveTextContent('Đối chiếu nguồn (bỏ qua)');
+      expect(screen.getByText('This answer could not be cross-checked')).toBeInTheDocument();
+      expect(screen.getByRole('list', { name: 'Checking steps' })).toHaveTextContent('Cross-check sources (skipped)');
     });
 
     it('describes a server-built fallback as only the facts the system looked up', () => {
       render(<ReleaseBanner result={legacy({ outcome: 'fallback', semantically_passed: false, repaired: false, review_rounds: 0 })} />);
-      expect(screen.getByText('Chỉ nêu các dữ kiện hệ thống đã tra')).toBeInTheDocument();
+      expect(screen.getByText('Only states facts the system looked up')).toBeInTheDocument();
     });
   });
 
@@ -167,21 +167,21 @@ describe('ReleaseBanner', () => {
     render(
       <ReleaseBanner result={result({ review_status: 'not_reviewed_by_design' })} />,
     );
-    expect(screen.getByText('Chưa đọc soát lại nội dung')).toBeInTheDocument();
-    expect(screen.getByText(/không có bước đọc soát lại/)).toBeInTheDocument();
+    expect(screen.getByText('The content has not been re-read')).toBeInTheDocument();
+    expect(screen.getByText(/there is no step that re-reads/)).toBeInTheDocument();
   });
 
   it('shows where the answer stopped as a short list of steps, not as step names to learn', () => {
     const { unmount } = render(<ReleaseBanner result={result()} />);
-    const done = screen.getByRole('list', { name: 'Các bước kiểm tra' });
-    expect(done).toHaveTextContent('Viết nháp');
-    expect(done).toHaveTextContent('Đối chiếu nguồn (xong)');
-    expect(done).toHaveTextContent('Công bố (xong)');
+    const done = screen.getByRole('list', { name: 'Checking steps' });
+    expect(done).toHaveTextContent('Drafting');
+    expect(done).toHaveTextContent('Cross-check sources (done)');
+    expect(done).toHaveTextContent('Published (done)');
     unmount();
 
     render(<ReleaseBanner result={result({ disposition: 'withhold', review_status: 'blocked', public_answer_id: null })} />);
-    const stopped = screen.getByRole('list', { name: 'Các bước kiểm tra' });
-    expect(stopped).toHaveTextContent('Đối chiếu nguồn (chưa đạt)');
-    expect(stopped).toHaveTextContent('Công bố (chưa tới)');
+    const stopped = screen.getByRole('list', { name: 'Checking steps' });
+    expect(stopped).toHaveTextContent('Cross-check sources (not passed)');
+    expect(stopped).toHaveTextContent('Published (not reached)');
   });
 });

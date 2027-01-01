@@ -49,27 +49,27 @@ describe('ScreeningCard', () => {
   it('keeps the estimate, the policy decision and the stage statuses apart', () => {
     render(<ScreeningCard screening={REVIEW} />);
 
-    expect(screen.getByText('Ước lượng hoạt tính')).toBeInTheDocument();
-    expect(screen.getByText('Quyết định ưu tiên (policy)')).toBeInTheDocument();
-    expect(screen.getByText('Trạng thái các stage')).toBeInTheDocument();
+    expect(screen.getByText('Activity estimate')).toBeInTheDocument();
+    expect(screen.getByText('Priority decision (policy)')).toBeInTheDocument();
+    expect(screen.getByText('Stage status')).toBeInTheDocument();
     expect(screen.getByText('7.1')).toBeInTheDocument();
     expect(screen.getByText(/6.8–7.4/)).toBeInTheDocument();
     expect(screen.getByText('REVIEW')).toBeInTheDocument();
     expect(screen.getByText(/prediction_interval_crosses_target_threshold/)).toBeInTheDocument();
     // A policy decision is never presented as a measurement, and the model
     // behind the estimate says it is not admitted.
-    expect(screen.getByText(/không phải một phép đo/)).toBeInTheDocument();
-    expect(screen.getByText(/chưa được admit/)).toBeInTheDocument();
-    expect(screen.getByText(/không phải hiệu lực điều trị/)).toBeInTheDocument();
+    expect(screen.getByText(/not a measurement/)).toBeInTheDocument();
+    expect(screen.getByText(/not admitted/)).toBeInTheDocument();
+    expect(screen.getByText(/not therapeutic efficacy/)).toBeInTheDocument();
   });
 
   it('labels a toxicity stage that did not run in words and denies it is a negative', () => {
     render(<ScreeningCard screening={REVIEW} />);
 
-    expect(screen.getByText('chưa chạy')).toBeInTheDocument();
+    expect(screen.getByText('not run')).toBeInTheDocument();
     expect(screen.getByText(/review_required_awaiting_researcher/)).toBeInTheDocument();
     expect(
-      screen.getByText('Chưa chạy hoặc thất bại không phải kết quả âm tính.'),
+      screen.getByText('Not run, or failed, is not a negative result.'),
     ).toBeInTheDocument();
   });
 
@@ -89,17 +89,17 @@ describe('ScreeningCard', () => {
 
     render(<ScreeningCard screening={failed} />);
 
-    expect(screen.getByText(/stage hoạt tính thất bại \(activity_model_unavailable\)/)).toBeInTheDocument();
+    expect(screen.getByText(/the activity stage failed \(activity_model_unavailable\)/)).toBeInTheDocument();
     expect(
-      screen.getByText(/Đây không phải kết quả âm tính hay bằng chứng không hoạt tính/),
+      screen.getByText(/This is not a negative result or evidence of inactivity/),
     ).toBeInTheDocument();
-    expect(screen.getByText('thất bại')).toBeInTheDocument();
-    expect(screen.getByText('Chưa có quyết định policy nào cho screening này.')).toBeInTheDocument();
+    expect(screen.getByText('failed')).toBeInTheDocument();
+    expect(screen.getByText('No policy decision for this screening yet.')).toBeInTheDocument();
     expect(screen.queryByText('7.1')).not.toBeInTheDocument();
   });
 
   it('says a replayed screening is read from a frozen record', () => {
     render(<ScreeningCard screening={REVIEW} />);
-    expect(screen.getByText(/đã đóng băng \(không chạy mô hình\)/)).toBeInTheDocument();
+    expect(screen.getByText(/frozen record \(no model was run\)/)).toBeInTheDocument();
   });
 });

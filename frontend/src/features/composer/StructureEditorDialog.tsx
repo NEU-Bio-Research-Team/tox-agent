@@ -35,9 +35,9 @@ export function StructureEditorDialog({
     >
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Vẽ cấu trúc phân tử</DialogTitle>
+          <DialogTitle>Draw molecular structure</DialogTitle>
           <DialogDescription>
-            Vẽ cấu trúc 2D bằng công cụ bên dưới rồi dùng SMILES sinh ra để phân tích.
+            Draw a 2D structure with the tool below, then use the generated SMILES to analyse.
           </DialogDescription>
         </DialogHeader>
 
@@ -49,12 +49,12 @@ export function StructureEditorDialog({
         </div>
 
         <p className="truncate font-mono text-xs text-ink-secondary">
-          {pendingSmiles || 'Chưa có cấu trúc nào được vẽ.'}
+          {pendingSmiles || 'No structure drawn yet.'}
         </p>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Huỷ
+            Cancel
           </Button>
           <Button
             disabled={!pendingSmiles}
@@ -64,7 +64,7 @@ export function StructureEditorDialog({
               setPendingSmiles('');
             }}
           >
-            Dùng cấu trúc này
+            Use this structure
           </Button>
         </DialogFooter>
       </DialogContent>

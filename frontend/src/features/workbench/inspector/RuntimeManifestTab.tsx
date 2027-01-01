@@ -16,7 +16,7 @@ export function RuntimeManifestTab({ run }: { run: RunDetail }) {
   if (!run.runtime) {
     return (
       <div className="space-y-3 text-xs text-ink-tertiary">
-        <p>Run này không có runtime binding (lane deterministic không mở agent runtime).</p>
+        <p>This run has no runtime binding (the deterministic lane does not open an agent runtime).</p>
         <ConfigurationSnapshot configuration={configuration} />
         {run.potentially_billed && <PotentiallyBilledWarning />}
       </div>
@@ -45,22 +45,22 @@ function ConfigurationSnapshot({ configuration }: { configuration: RunDetail['co
   if (!configuration) {
     return (
       <p className="mt-4 text-xs italic text-ink-tertiary">
-        Run này được tạo trước khi hệ thống lưu snapshot cấu hình.
+        This run was created before the system saved configuration snapshots.
       </p>
     );
   }
   const bindings = Object.entries(configuration.predictor_bindings);
   return (
-    <section className="mt-4 space-y-2 border-t pt-3" aria-label="Cấu hình đã pin">
-      <p className="text-xs font-medium text-ink">Cấu hình đã pin khi chạy</p>
-      <Row label="model đã chọn" value={configuration.ai_model_id ?? 'mặc định'} />
+    <section className="mt-4 space-y-2 border-t pt-3" aria-label="Pinned configuration">
+      <p className="text-xs font-medium text-ink">Configuration pinned at run time</p>
+      <Row label="selected model" value={configuration.ai_model_id ?? 'default'} />
       {bindings.length === 0 ? (
-        <p className="text-xs text-ink-tertiary">Predictor dùng lựa chọn tự động.</p>
+        <p className="text-xs text-ink-tertiary">The predictor uses automatic selection.</p>
       ) : bindings.map(([endpoint, modelId]) => (
         <Row key={endpoint} label={`predictor.${endpoint}`} value={modelId} />
       ))}
       <p className="text-xs text-ink-tertiary">
-        Đã pin lúc {new Date(configuration.created_at).toLocaleString('vi-VN')}; thay đổi cấu hình phiên sau đó không ảnh hưởng kết quả này.
+        Pinned at {new Date(configuration.created_at).toLocaleString('en-GB')}; later changes to the session configuration do not affect this result.
       </p>
     </section>
   );
@@ -69,7 +69,7 @@ function ConfigurationSnapshot({ configuration }: { configuration: RunDetail['co
 function PotentiallyBilledWarning() {
   return (
     <p className="mt-3 rounded-lg border p-2 text-xs border-warning text-ink-secondary">
-      Nhà cung cấp có thể đã nhận lượt này trước khi run kết thúc. Chi phí thực tế chưa thể xác nhận từ trạng thái run.
+      The provider may have received this turn before the run ended. The actual cost cannot be confirmed from the run status.
     </p>
   );
 }
@@ -78,14 +78,14 @@ function UsageReports({ run }: { run: RunDetail }) {
   if (run.usage.status === 'unknown') {
     return (
       <p className="mt-3 text-xs italic text-ink-tertiary">
-        Runtime chưa báo usage/cost. Đây là “không biết”, không phải chi phí bằng 0.
+        The runtime has not reported usage/cost. This means "unknown", not zero cost.
       </p>
     );
   }
 
   return (
     <div className="mt-4 space-y-3 border-t pt-3">
-      <p className="text-xs font-medium text-ink">Usage do runtime báo</p>
+      <p className="text-xs font-medium text-ink">Usage reported by the runtime</p>
       {run.usage.events.map((event) => <UsageReport key={event.usage_event_id} event={event} />)}
     </div>
   );
@@ -102,7 +102,7 @@ function UsageReport({ event }: { event: RuntimeUsageEvent }) {
   ] as const;
   const cost = event.cost.amount !== null && event.cost.currency !== null
     ? `${event.cost.amount} ${event.cost.currency}`
-    : 'không biết';
+    : 'unknown';
 
   return (
     <div className="rounded-lg border p-2 text-xs">
@@ -110,9 +110,9 @@ function UsageReport({ event }: { event: RuntimeUsageEvent }) {
         {event.provider_id} · {event.model_id}
       </p>
       <p className="mb-1 text-ink-tertiary">
-        {new Date(event.reported_at).toLocaleString('vi-VN')}
+        {new Date(event.reported_at).toLocaleString('en-GB')}
       </p>
-      {tokenRows.map(([label, value]) => <Row key={label} label={`tokens.${label}`} value={value === null ? 'không biết' : String(value)} />)}
+      {tokenRows.map(([label, value]) => <Row key={label} label={`tokens.${label}`} value={value === null ? 'unknown' : String(value)} />)}
       <Row label="cost" value={cost} />
     </div>
   );

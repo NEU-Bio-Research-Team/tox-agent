@@ -1,5 +1,5 @@
 import type { SessionProjection } from '../../../shared/api/types';
-import { RUN_STATUS_LABEL_VI, INTENT_LABEL_VI } from '../../../shared/lib/labels';
+import { RUN_STATUS_LABEL, INTENT_LABEL } from '../../../shared/lib/labels';
 
 export interface ArtifactPickerOption {
   value: string;
@@ -33,7 +33,7 @@ export function buildArtifactPickerOptions(session: SessionProjection): Artifact
   for (const run of runs) {
     options.push({
       value: `run:${run.run_id}`,
-      label: `Run ${INTENT_LABEL_VI[run.intent] ?? run.intent} · ${RUN_STATUS_LABEL_VI[run.status]} · ${run.run_id.slice(0, 12)}…`,
+      label: `Run ${INTENT_LABEL[run.intent] ?? run.intent} · ${RUN_STATUS_LABEL[run.status]} · ${run.run_id.slice(0, 12)}…`,
     });
   }
 

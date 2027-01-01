@@ -55,15 +55,15 @@ export function WorkspaceHeader({
           <PopoverContent align="start" className="w-80 space-y-3">
             {editing ? (
               <form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); void save(); }}>
-                <Input value={nextTitle} maxLength={120} onChange={(event) => setNextTitle(event.target.value)} aria-label="Tên session" autoFocus />
-                <Button type="submit" size="icon" aria-label="Lưu tên session"><Check className="h-4 w-4" /></Button>
+                <Input value={nextTitle} maxLength={120} onChange={(event) => setNextTitle(event.target.value)} aria-label="Session name" autoFocus />
+                <Button type="submit" size="icon" aria-label="Save session name"><Check className="h-4 w-4" /></Button>
               </form>
             ) : (
-              <Button variant="ghost" size="sm" className="w-full justify-start" onClick={() => setEditing(true)}><Pencil className="h-3.5 w-3.5" /> Đổi tên session</Button>
+              <Button variant="ghost" size="sm" className="w-full justify-start" onClick={() => setEditing(true)}><Pencil className="h-3.5 w-3.5" /> Rename session</Button>
             )}
             <div className="flex items-center justify-between gap-2 rounded-lg bg-muted p-2">
               <code className="truncate text-2xs text-muted-foreground">{sessionId}</code>
-              <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Sao chép ID session" onClick={() => { void navigator.clipboard?.writeText(sessionId); setCopied(true); window.setTimeout(() => setCopied(false), 1500); }}>
+              <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Copy session ID" onClick={() => { void navigator.clipboard?.writeText(sessionId); setCopied(true); window.setTimeout(() => setCopied(false), 1500); }}>
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               </Button>
             </div>

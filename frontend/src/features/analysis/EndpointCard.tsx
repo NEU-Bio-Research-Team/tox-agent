@@ -19,15 +19,15 @@ function ProbabilityBar({ value, threshold }: { value: number; threshold: number
         className="absolute top-0 -translate-x-1/2 whitespace-nowrap font-mono text-2xs text-ink-secondary"
         style={{ left: `${Math.min(Math.max(thresholdPct, 8), 92)}%` }}
       >
-        ngưỡng {formatThreshold(threshold)}
+        threshold {formatThreshold(threshold)}
       </span>
       <div
         role="img"
-        aria-label={`Xác suất ${pct.toFixed(0)} phần trăm, ngưỡng ${thresholdPct.toFixed(0)} phần trăm`}
+        aria-label={`Probability ${pct.toFixed(0)} percent, threshold ${thresholdPct.toFixed(0)} percent`}
         className="relative h-2.5 w-full rounded-full bg-line"
       >
         <div className="h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
-        <div className="absolute -top-[5px] h-5 w-0.5 rounded-sm bg-ink" style={{ left: `${thresholdPct}%` }} title={`ngưỡng ${threshold}`} />
+        <div className="absolute -top-[5px] h-5 w-0.5 rounded-sm bg-ink" style={{ left: `${thresholdPct}%` }} title={`threshold ${threshold}`} />
       </div>
     </div>
   );
@@ -46,13 +46,13 @@ interface EndpointCardProps {
   title: string;
   section: HergSection | ClintoxSection;
   probability: number;
-  /** What the percentage is the probability of ("xác suất blocker"). */
+  /** What the percentage is the probability of ("blocker probability"). */
   probabilityLabel?: string;
 }
 
 /** One measurement, on its own: the value, the threshold it was read against, the
  * model that produced it. Per ADR-0002 nothing here is combined with another card. */
-export function EndpointCard({ title, section, probability, probabilityLabel = 'xác suất' }: EndpointCardProps) {
+export function EndpointCard({ title, section, probability, probabilityLabel = 'probability' }: EndpointCardProps) {
   return (
     <article className="space-y-4 rounded-xl border border-line bg-card p-5">
       <div className="flex items-start justify-between gap-3">
@@ -72,9 +72,9 @@ export function EndpointCard({ title, section, probability, probabilityLabel = '
       </div>
 
       <dl className="grid grid-cols-3 gap-3 border-t border-line pt-4">
-        <Meta label="Ngưỡng" value={formatThreshold(section.threshold)} title={String(section.threshold)} />
-        <Meta label="Nguồn ngưỡng" value={section.threshold_source} />
-        <Meta label="Mô hình" value={section.model_id} />
+        <Meta label="Threshold" value={formatThreshold(section.threshold)} title={String(section.threshold)} />
+        <Meta label="Threshold source" value={section.threshold_source} />
+        <Meta label="Model" value={section.model_id} />
       </dl>
     </article>
   );

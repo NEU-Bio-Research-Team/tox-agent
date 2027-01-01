@@ -3,8 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 const NEAR_BOTTOM_PX = 80;
 
 /**
- * Plan section 8.2: "chỉ tự cuộn nếu người dùng đang ở cuối. Nếu đang đọc
- * phía trên, hiện 'Tin nhắn mới'." `tick` is any value that changes once per
+ * Plan section 8.2: "only auto-scroll if the user is at the bottom. If they are reading
+ * above, show 'New message'." `tick` is any value that changes once per
  * new message/answer arriving (e.g. `messages.length`) — this hook doesn't
  * read message content itself so it stays agnostic of the transcript shape.
  *

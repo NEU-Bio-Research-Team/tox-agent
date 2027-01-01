@@ -6,8 +6,8 @@ import { CompoundNameLookup } from '../../compound-lookup/CompoundNameLookup';
  * resend as a chat message — sending the raw option string back (the
  * previous behavior) produced the exact same clarification again, since the
  * backend never treated "submit_smiles" as anything but ordinary prose. */
-const OPTION_LABEL_VI: Record<string, string> = {
-  submit_smiles: 'Nhập SMILES',
+const OPTION_LABEL: Record<string, string> = {
+  submit_smiles: 'Enter SMILES',
 };
 
 /** The two questions that are waiting for a structure. A name can answer them, once a person
@@ -34,13 +34,13 @@ export function ClarificationCard({
   const reason = content.reason;
   const text =
     code === 'capability_unavailable' && capability === 'structure_recognition'
-      ? 'Dịch vụ nhận diện cấu trúc từ ảnh chưa được bật trong môi trường này. Hãy dùng SMILES hoặc vẽ cấu trúc để phân tích ngay.'
+      ? 'The image structure-recognition service is not enabled in this environment. Use a SMILES or draw the structure to analyse right away.'
       : code === 'structure_recognition_failed' && reason === 'service_unavailable'
-        ? 'Dịch vụ nhận diện cấu trúc hiện không truy cập được. Hãy thử lại sau, hoặc nhập SMILES trực tiếp.'
+        ? 'The structure recognition service is currently unreachable. Try again later, or enter a SMILES directly.'
         : code === 'structure_recognition_failed' && reason === 'no_structure_detected'
-          ? 'Không nhận diện được cấu trúc hoá học trong ảnh. Hãy dùng ảnh rõ hơn, hoặc nhập SMILES trực tiếp.'
+          ? 'No chemical structure could be recognised in the image. Use a clearer image, or enter a SMILES directly.'
           : code === 'structure_recognition_failed' && reason === 'attachment_unavailable'
-            ? 'Ảnh tải lên không còn sẵn sàng để nhận diện. Hãy tải ảnh lên lại hoặc nhập SMILES trực tiếp.'
+            ? 'The uploaded image is no longer available for recognition. Upload the image again or enter a SMILES directly.'
             : content.message || content.question;
 
   return (
@@ -52,7 +52,7 @@ export function ClarificationCard({
         <div className="mt-2 flex flex-wrap gap-2">
           {content.options.map((option) => (
             <Button key={option} size="sm" variant="outline" onClick={() => onAction(option)}>
-              {OPTION_LABEL_VI[option] ?? option}
+              {OPTION_LABEL[option] ?? option}
             </Button>
           ))}
         </div>

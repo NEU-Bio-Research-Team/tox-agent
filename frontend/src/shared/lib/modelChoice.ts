@@ -26,6 +26,6 @@ export function providerDisplayName(providerId: string | null): string | null {
     openai: 'OpenAI',
     anthropic: 'Anthropic',
     google: 'Google',
-    openai_compatible: 'máy chủ model do đơn vị vận hành cấu hình',
+    openai_compatible: 'model server configured by the operator',
   }[providerId] ?? providerId;
 }

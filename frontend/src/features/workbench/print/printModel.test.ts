@@ -39,7 +39,7 @@ describe('buildPrintItems', () => {
 
 describe('printTitle', () => {
   it('makes a name a file system accepts and a person recognises', () => {
-    expect(printTitle('Phân tích HERG: sotalol / "câu 2"?', '2026-12-29')).toBe('ToxAgent - Phân tích HERG sotalol câu 2 - 2026-12-29');
+    expect(printTitle('HERG analysis: sotalol / "question 2"?', '2026-12-29')).toBe('ToxAgent - HERG analysis sotalol question 2 - 2026-12-29');
   });
 
   it('has a name for a session with no title', () => {

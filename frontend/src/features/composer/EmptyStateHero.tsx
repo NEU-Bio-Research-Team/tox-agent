@@ -3,21 +3,21 @@ import { Activity, FlaskConical, MessageCircleQuestion, ScanSearch, ShieldCheck,
 /** Example requests. Each is a sentence with exactly one molecule in it, so
  * the composer keeps the question and extracts the SMILES (I04). */
 export const EMPTY_STATE_EXAMPLES = [
-  'Phân tích aspirin CC(=O)Oc1ccccc1C(=O)O',
-  'Caffeine CN1C=NC2=C1C(=O)N(C(=O)N2C)C có nguy cơ ức chế hERG không?',
-  'CC(=O)Nc1ccc(O)cc1 có tín hiệu Tox21 nào đáng chú ý?',
+  'Analyse aspirin CC(=O)Oc1ccccc1C(=O)O',
+  'Does caffeine CN1C=NC2=C1C(=O)N(C(=O)N2C)C carry a risk of hERG inhibition?',
+  'Which Tox21 signals stand out for CC(=O)Nc1ccc(O)cc1?',
 ];
 
 const EXAMPLE_PRESENTATION = [
-  { icon: FlaskConical, caption: 'Phân tích một phân tử' },
-  { icon: MessageCircleQuestion, caption: 'Hỏi về một nguy cơ cụ thể' },
-  { icon: Activity, caption: 'Tìm tín hiệu cần chú ý' },
+  { icon: FlaskConical, caption: 'Analyse a molecule' },
+  { icon: MessageCircleQuestion, caption: 'Ask about a specific hazard' },
+  { icon: Activity, caption: 'Find signals worth attention' },
 ] as const;
 
 const HOW_IT_WORKS = [
-  { icon: MessageCircleQuestion, label: 'Bạn hỏi' },
-  { icon: ScanSearch, label: 'Mô hình đo' },
-  { icon: ShieldCheck, label: 'Đối chiếu nguồn' },
+  { icon: MessageCircleQuestion, label: 'You ask' },
+  { icon: ScanSearch, label: 'Models measure' },
+  { icon: ShieldCheck, label: 'Cross-check sources' },
 ] as const;
 
 /**
@@ -30,13 +30,13 @@ export function EmptyStateHero({ onPickExample }: { onPickExample: (text: string
   return (
     <div className="flex min-h-[420px] flex-col items-center justify-center gap-7 px-4 py-10 text-center">
       <div className="flex max-w-xl flex-col items-center gap-3">
-        <h2 className="text-3xl font-semibold tracking-tight text-ink">Bạn muốn phân tích gì?</h2>
+        <h2 className="text-3xl font-semibold tracking-tight text-ink">What would you like to analyse?</h2>
         <p className="text-sm text-ink-secondary md:text-base">
-          Hỏi bằng lời thường, kèm công thức SMILES nếu có. Dùng nút + để thêm ảnh hay vẽ cấu trúc.
+          Ask in plain language, with a SMILES if you have one. Use the + button to add an image or draw a structure.
         </p>
       </div>
 
-      <ul className="flex w-full max-w-xl flex-col gap-2.5" aria-label="Ví dụ">
+      <ul className="flex w-full max-w-xl flex-col gap-2.5" aria-label="Examples">
         {EMPTY_STATE_EXAMPLES.map((example, index) => {
           const { icon: Icon, caption } = EXAMPLE_PRESENTATION[index] ?? EXAMPLE_PRESENTATION[0];
           return (
@@ -59,7 +59,7 @@ export function EmptyStateHero({ onPickExample }: { onPickExample: (text: string
         })}
       </ul>
 
-      <ol className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-xs text-ink-secondary" aria-label="Cách ToxAgent trả lời">
+      <ol className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-xs text-ink-secondary" aria-label="How ToxAgent answers">
         {HOW_IT_WORKS.map((step, index) => (
           <li key={step.label} className="flex items-center gap-2">
             {index > 0 ? <ChevronRight className="size-3.5 text-ink-tertiary" aria-hidden="true" /> : null}

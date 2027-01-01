@@ -107,11 +107,11 @@ describe('AnswerRenderer', () => {
       transform: 'identity',
       citation_ids: [],
       rendered_value: 'found',
-      display_value: 'tìm thấy',
+      display_value: 'found here',
       field_path: 'rungs.measured_here.state',
     };
-    renderAnswer(baseAnswer({ answer_markdown: 'Bậc đầu: found.', claims: [claim] }));
-    const chip = screen.getByRole('button', { name: /tìm thấy/ });
+    renderAnswer(baseAnswer({ answer_markdown: 'First rung: found.', claims: [claim] }));
+    const chip = screen.getByRole('button', { name: /found here/ });
     expect(chip).toHaveAttribute('title', 'found');
     expect(chip.className).not.toContain('font-mono');
     expect(screen.queryByText('found')).toBeNull();
@@ -121,7 +121,7 @@ describe('AnswerRenderer', () => {
     const claim: Claim = {
       claim_id: 'clm_n', kind: 'numeric', text: 'x', transform: 'round:3', citation_ids: [], rendered_value: '0.731',
     };
-    renderAnswer(baseAnswer({ answer_markdown: 'Xác suất là 0.731.', claims: [claim] }));
+    renderAnswer(baseAnswer({ answer_markdown: 'The probability is 0.731.', claims: [claim] }));
     const chip = screen.getByRole('button', { name: /0\.731/ });
     expect(chip.className).toContain('font-mono');
     expect(chip).not.toHaveAttribute('title');
@@ -160,10 +160,10 @@ describe('AnswerRenderer', () => {
 
   it('shows the fallback badge only when the answer actually is a fallback', () => {
     renderAnswer(baseAnswer({ answer_markdown: 'ok', is_fallback: false }));
-    expect(screen.queryByText('Bản tóm tắt tự động')).toBeNull();
+    expect(screen.queryByText('Automatic summary')).toBeNull();
     cleanup();
 
     renderAnswer(baseAnswer({ answer_markdown: 'ok', is_fallback: true }));
-    expect(screen.getAllByText('Bản tóm tắt tự động').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Automatic summary').length).toBeGreaterThan(0);
   });
 });

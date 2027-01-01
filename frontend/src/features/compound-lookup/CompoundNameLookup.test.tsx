@@ -32,7 +32,7 @@ const cyanides: CompoundNameResult = {
   source: { provider: 'pubchem', retrieved_at: '2026-12-30T09:00:00+00:00' },
 };
 
-const search = () => fireEvent.click(screen.getByRole('button', { name: /Tra trên PubChem/i }));
+const search = () => fireEvent.click(screen.getByRole('button', { name: /Search PubChem/i }));
 
 describe('CompoundNameLookup', () => {
   beforeEach(() => resolveCompoundName.mockReset());
@@ -40,12 +40,12 @@ describe('CompoundNameLookup', () => {
   it('sends nothing until the person asks, and then only the name', async () => {
     resolveCompoundName.mockResolvedValue(cyanides);
     render(<CompoundNameLookup initialName="xyanua" onUseSmiles={vi.fn()} />);
-    expect(screen.getByLabelText('Tên chất')).toHaveValue('xyanua');
+    expect(screen.getByLabelText('Substance name')).toHaveValue('xyanua');
     expect(resolveCompoundName).not.toHaveBeenCalled();
-    expect(screen.getByText(/Chỉ tên chất được gửi tới PubChem/)).toBeInTheDocument();
+    expect(screen.getByText(/Only the substance name is sent to PubChem/)).toBeInTheDocument();
 
     search();
-    await screen.findByText(/Tìm thấy 3 cấu trúc/);
+    await screen.findByText(/Found 3 structures/);
     expect(resolveCompoundName).toHaveBeenCalledExactlyOnceWith('xyanua');
   });
 
@@ -54,9 +54,9 @@ describe('CompoundNameLookup', () => {
     const onUseSmiles = vi.fn();
     render(<CompoundNameLookup initialName="xyanua" onUseSmiles={onUseSmiles} />);
     search();
-    await screen.findByText(/Tìm thấy 3 cấu trúc cho «xyanua»/);
+    await screen.findByText(/Found 3 structures for «xyanua»/);
 
-    expect(screen.getByText(/đã tra: cyanide, hydrogen cyanide, sodium cyanide, potassium cyanide/)).toBeInTheDocument();
+    expect(screen.getByText(/searched: cyanide, hydrogen cyanide, sodium cyanide, potassium cyanide/)).toBeInTheDocument();
     expect(screen.getByText('Cyanide')).toBeInTheDocument();
     expect(screen.getByText('[C-]#N')).toBeInTheDocument();
     expect(screen.getByText('C#N')).toBeInTheDocument();
@@ -65,10 +65,10 @@ describe('CompoundNameLookup', () => {
       'href', 'https://pubchem.ncbi.nlm.nih.gov/compound/5975',
     );
     // a record with no title says so, instead of borrowing the search term
-    expect(screen.getByText('PubChem không ghi tên cho bản ghi này')).toBeInTheDocument();
-    expect(screen.getByText(/ion \(mang điện tích\); rất nhỏ/)).toBeInTheDocument();
-    expect(screen.getByText(/nhiều thành phần \(muối hoặc hỗn hợp\)/)).toBeInTheDocument();
-    expect(screen.getByText(/PubChem không có bản ghi cho: potassium cyanide/)).toBeInTheDocument();
+    expect(screen.getByText('PubChem lists no name for this record')).toBeInTheDocument();
+    expect(screen.getByText(/ion \(charged\); very small/)).toBeInTheDocument();
+    expect(screen.getByText(/multi-component \(salt or mixture\)/)).toBeInTheDocument();
+    expect(screen.getByText(/PubChem has no record for: potassium cyanide/)).toBeInTheDocument();
     expect(onUseSmiles).not.toHaveBeenCalled();
   });
 
@@ -77,18 +77,18 @@ describe('CompoundNameLookup', () => {
     const onUseSmiles = vi.fn();
     render(<CompoundNameLookup initialName="xyanua" onUseSmiles={onUseSmiles} />);
     search();
-    await screen.findByText(/Tìm thấy 3 cấu trúc/);
+    await screen.findByText(/Found 3 structures/);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dùng cấu trúc Hydrogen Cyanide' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Use structure Hydrogen Cyanide' }));
     expect(onUseSmiles).toHaveBeenCalledExactlyOnceWith('C#N');
-    expect(screen.getByRole('button', { name: 'Dùng cấu trúc Hydrogen Cyanide' })).toHaveTextContent('Đã đưa vào ô SMILES');
+    expect(screen.getByRole('button', { name: 'Use structure Hydrogen Cyanide' })).toHaveTextContent('Added to the SMILES box');
   });
 
   it('searches when Enter is pressed in the field', async () => {
     resolveCompoundName.mockResolvedValue(cyanides);
     render(<CompoundNameLookup onUseSmiles={vi.fn()} />);
-    const field = screen.getByLabelText('Tên chất');
-    expect(screen.getByRole('button', { name: /Tra trên PubChem/i })).toBeDisabled();
+    const field = screen.getByLabelText('Substance name');
+    expect(screen.getByRole('button', { name: /Search PubChem/i })).toBeDisabled();
     fireEvent.change(field, { target: { value: '  paracetamol ' } });
     fireEvent.submit(field.closest('form')!);
     await waitFor(() => expect(resolveCompoundName).toHaveBeenCalledExactlyOnceWith('paracetamol'));
@@ -98,15 +98,15 @@ describe('CompoundNameLookup', () => {
     resolveCompoundName.mockResolvedValue({ ...cyanides, query: 'zzqqxx', terms: ['zzqqxx'], status: 'not_found', candidates: [], not_found: ['zzqqxx'] });
     render(<CompoundNameLookup initialName="zzqqxx" onUseSmiles={vi.fn()} />);
     search();
-    expect(await screen.findByText(/PubChem không có bản ghi nào cho «zzqqxx»/)).toBeInTheDocument();
+    expect(await screen.findByText(/PubChem has no record for «zzqqxx»/)).toBeInTheDocument();
   });
 
   it('does not mistake an outage for a missing substance', async () => {
     resolveCompoundName.mockResolvedValue({ ...cyanides, status: 'unavailable', candidates: [], not_found: [], source: null });
     render(<CompoundNameLookup initialName="aspirin" onUseSmiles={vi.fn()} />);
     search();
-    expect(await screen.findByText(/Chưa hỏi được PubChem. Chưa biết có hay không/)).toBeInTheDocument();
-    expect(screen.queryByText(/không có bản ghi nào/)).not.toBeInTheDocument();
+    expect(await screen.findByText(/PubChem could not be reached. It is unknown whether/)).toBeInTheDocument();
+    expect(screen.queryByText(/has no record for/)).not.toBeInTheDocument();
   });
 
   it('tells a deployment without the feature, and a pasted structure, apart', async () => {
@@ -115,19 +115,19 @@ describe('CompoundNameLookup', () => {
     );
     render(<CompoundNameLookup initialName="aspirin" onUseSmiles={vi.fn()} />);
     search();
-    expect(await screen.findByRole('alert')).toHaveTextContent('chưa bật tra cứu cấu trúc theo tên');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Name-based structure lookup is not enabled');
 
     resolveCompoundName.mockRejectedValueOnce(
       new ApiError(400, { error: { code: 'invalid_request', message: 'x', retryable: false, details: {} } }),
     );
     search();
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Hãy chỉ nhập tên chất'));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Enter only a substance name'));
   });
 
   it('shows the cut-off when there are more records than were listed', async () => {
     resolveCompoundName.mockResolvedValue({ ...cyanides, truncated: true, not_found: [] });
     render(<CompoundNameLookup initialName="glucose" onUseSmiles={vi.fn()} />);
     search();
-    expect(await screen.findByText(/Còn nhiều bản ghi khác/)).toBeInTheDocument();
+    expect(await screen.findByText(/There are more records/)).toBeInTheDocument();
   });
 });

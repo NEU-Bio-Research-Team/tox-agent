@@ -45,3 +45,16 @@ def test_an_unknown_placeholder_is_a_violation_and_has_no_span():
     assert [v.code for v in violations] == ["answer_placeholder_unknown"]
     assert marks == {}
     assert markdown == "x {{ghost}}"
+
+
+def test_template_syntax_that_is_not_a_placeholder_is_a_violation():
+    # Live, 2027-01-01: the model wrote Jinja-style markers that nothing fills in, and
+    # they were published as literal text inside the answer.
+    from toxagent.validation.answer.claim_resolver import _stray_marker_violations
+
+    violations = _stray_marker_violations(
+        'Recorded "{% recorded_here_state %}" and {{ rungs.measured_here.state }} and {{ok}} and {{ ok }}.'
+    )
+    assert [v.code for v in violations] == ["answer_placeholder_malformed"] * 2
+    assert [v.actual for v in violations] == ["{% recorded_here_state %}", "{{ rungs.measured_here.state }}"]
+    assert _stray_marker_violations("Plain prose with {{claim_1}} and a {braced} word.") == []

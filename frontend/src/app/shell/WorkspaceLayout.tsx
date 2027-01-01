@@ -9,7 +9,7 @@ import { useBreakpoint } from '../../shared/hooks/useBreakpoint';
  * The full-viewport workspace frame (plan section 6.3): the rail on the left and
  * everything else — a page, or the chat and artifacts — inside `SidebarInset`.
  * `100dvh`, not a max width: this frame fills the viewport. Every signed-in page
- * (Phân tích nhanh, Sessions, Cài đặt, the session workbench) renders inside it,
+ * (Quick Predict, Sessions, Settings, the session workbench) renders inside it,
  * so there is one navigation and one palette across them.
  */
 export function WorkspaceLayout({ children }: { children: ReactNode }) {
